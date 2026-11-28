@@ -7,7 +7,8 @@
 // counts. File names are in songs/, and without any it takes every song in
 // songs/index.json. Each part keeps the key of its first `do` event. A part
 // with more than one `do` event is left alone, since shifts are placed by
-// hand.
+// hand. Chord and drums parts are left alone too, and each chord part's
+// count of chords and of presses that need a modifier is reported.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -31,6 +32,14 @@ export function arrangeSong(data) {
   const report = [];
   data.parts.forEach((part, index) => {
     const resolved = song.parts[index];
+    if (resolved.buttons === 'chords') {
+      report.push({ name: part.name, chords: chordCounts(resolved), skipped: 'it is a chord part' });
+      return;
+    }
+    if (resolved.buttons !== 'scale') {
+      report.push({ name: part.name, skipped: `it is a ${resolved.buttons} part` });
+      return;
+    }
     const before = measure(resolved.notes);
     if (resolved.positions.length > 1) {
       report.push({ name: part.name, before, skipped: 'it has shifts' });
@@ -57,6 +66,13 @@ export function arrangeSong(data) {
   return report;
 }
 
+export function chordCounts(part) {
+  return {
+    chords: part.chords.length,
+    modifierPresses: part.notes.filter((note) => note.sharp || note.octave).length,
+  };
+}
+
 function describe(counts) {
   return `↑ holds ${counts.octaveHolds}, ↑ notes ${counts.octaveNotes}, ♯ ${counts.sharps}, wide jumps ${counts.wideJumps}`;
 }
@@ -73,7 +89,11 @@ function main(args) {
     console.log(file);
     for (const part of report) {
       console.log(`  ${part.name}`);
-      console.log(`    now: ${describe(part.before)}`);
+      if (part.chords) {
+        console.log(`    chords ${part.chords.chords}, presses with a modifier ${part.chords.modifierPresses}`);
+      } else if (part.before) {
+        console.log(`    now: ${describe(part.before)}`);
+      }
       console.log(part.skipped ? `    left alone: ${part.skipped}` : `    new: ${describe(part.after)}  ${JSON.stringify(part.doEvent)}`);
     }
     const after = formatSong(data);

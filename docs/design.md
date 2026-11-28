@@ -588,8 +588,13 @@ later composition tool and MIDI converter will address.
   button 1.
 - A note event has a `button` (1 to 8) and optional `sharp` and `octave` flags.
 - Notes in a part must not overlap. Each part is monophonic.
-- `buttons` says what the eight buttons mean. Only `"scale"` exists now. The
-  field leaves room for parts whose buttons are chords or percussion sounds.
+- `buttons` says what the eight buttons mean: `"scale"`, `"chords"` or
+  `"drums"` (see "Chord parts" and "Percussion parts" in section 9).
+- A chord event has `at`, `length` and `notes`, a list of note names such as
+  `["D3", "F#3", "A3"]` in any order, and no button or modifiers. A chord
+  part has no `do` events. Its notes must not overlap.
+- A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
+  has no `sound` or `do` events.
 - `sound` names one of the built-in synthesised sounds.
 - The tempo and time signature are fixed for the whole song in format 1.
 

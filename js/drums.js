@@ -1,0 +1,77 @@
+// Drums parts: the kit, its two groups, and the rules for judging and for
+// what a press sounds. See "Percussion parts" in section 9 of
+// docs/design.md.
+
+// The ten sounds by button, 0 being the cymbal. `id` names the synthesised
+// sound and `label` is shown on the button.
+export const DRUM_KIT = {
+  1: { id: 'tom-low', name: 'Low tom', label: 'Tom L' },
+  2: { id: 'tom-mid', name: 'Mid tom', label: 'Tom M' },
+  3: { id: 'tom-high', name: 'High tom', label: 'Tom H' },
+  4: { id: 'hihat', name: 'Closed hi-hat', label: 'HH' },
+  5: { id: 'kick', name: 'Bass drum', label: 'Kick' },
+  6: { id: 'snare', name: 'Snare', label: 'Snare' },
+  7: { id: 'rim', name: 'Rim', label: 'Rim' },
+  8: { id: 'tambourine', name: 'Tambourine', label: 'Tamb' },
+  9: { id: 'open-hihat', name: 'Open hi-hat', label: 'Open HH' },
+  0: { id: 'cymbal', name: 'Cymbal', label: 'Cym' },
+};
+
+export function isDrumButton(button) {
+  return Number.isInteger(button) && button >= 0 && button <= 9;
+}
+
+// Group A is buttons 1 to 4, 9 and 0, and group B buttons 5 to 8. Only one
+// sound from each group plays at a time.
+export function drumGroup(button) {
+  return button >= 5 && button <= 8 ? 'B' : 'A';
+}
+
+// The notes a player plays in each difficulty. In advanced mode they are the
+// written notes, each group judged on its own. In beginner and intermediate
+// modes a pair is merged into one note on its group B button that sounds
+// both, and there are no groups to judge.
+export function drumNotes(part, difficulty) {
+  if (difficulty === 'advanced') {
+    return part.notes;
+  }
+  const merged = [];
+  for (const note of part.notes) {
+    const previous = merged[merged.length - 1];
+    if (previous && previous.startBeat === note.startBeat) {
+      // The part is sorted with group A first at each moment.
+      merged[merged.length - 1] = { ...note, sounds: [...previous.sounds, ...note.sounds], merged: [previous, note] };
+    } else {
+      merged.push(note);
+    }
+  }
+  return merged;
+}
+
+export function isDrumCorrect(note, input, difficulty) {
+  return difficulty === 'beginner' || input.button === note.button;
+}
+
+// The drum buttons whose sounds a press plays. Beginner plays the written
+// sounds of the matched note, or of the nearest one. Intermediate plays
+// both sounds of a pair only for its group B button, and otherwise, like
+// advanced, the button pressed.
+export function drumPressSounds(notes, difficulty, input, matchedNote, time) {
+  if (difficulty === 'beginner') {
+    return (matchedNote ?? nearest(notes, time)).sounds;
+  }
+  if (difficulty === 'intermediate' && matchedNote && input.button === matchedNote.button) {
+    return matchedNote.sounds;
+  }
+  return [input.button];
+}
+
+function nearest(notes, time) {
+  let found = notes[0];
+  for (const note of notes) {
+    if (Math.abs(note.start - time) < Math.abs(found.start - time)) {
+      found = note;
+    }
+  }
+  return found;
+}

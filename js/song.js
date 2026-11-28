@@ -1,7 +1,9 @@
 // Loads and validates song data, and resolves each part's events into notes
 // with absolute pitch and time. See section 6 of docs/design.md.
 
-import { buttonMidi, scalePosition } from './pitch.js';
+import { MAX_CHORDS, assignChords, chordKey } from './chords.js';
+import { drumGroup, isDrumButton } from './drums.js';
+import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
 
 const OVERLAP_TOLERANCE = 1e-9;
 
@@ -107,6 +109,8 @@ export function resolveSong(data) {
   };
 }
 
+const PART_KINDS = ['scale', 'chords', 'drums'];
+
 function resolvePart(part, index, secondsPerBeat) {
   if (!isObject(part)) {
     fail(`Part ${index + 1} must be an object.`);
@@ -115,10 +119,11 @@ function resolvePart(part, index, secondsPerBeat) {
     fail(`Part ${index + 1} needs a name.`);
   }
   const label = `Part "${part.name}"`;
-  if (part.buttons !== 'scale') {
+  if (!PART_KINDS.includes(part.buttons)) {
     fail(`${label}: unsupported buttons "${part.buttons}".`);
   }
-  if (typeof part.sound !== 'string') {
+  // A drums part has its own kit of sounds.
+  if (part.buttons !== 'drums' && typeof part.sound !== 'string') {
     fail(`${label}: the sound must be a string.`);
   }
   if (!Array.isArray(part.events)) {
@@ -141,6 +146,48 @@ function resolvePart(part, index, secondsPerBeat) {
   // order in the file.
   events.sort((a, b) => a.at - b.at || b.isDo - a.isDo || a.order - b.order);
 
+  const resolve = { scale: resolveScaleNotes, chords: resolveChordNotes, drums: resolveDrumNotes }[part.buttons];
+  const resolved = resolve(events, label, secondsPerBeat);
+  if (resolved.notes.length === 0) {
+    fail(`${label}: the part has no notes.`);
+  }
+  return { name: part.name, buttons: part.buttons, sound: part.sound ?? 'drums', positions: [], ...resolved };
+}
+
+// The start, end and grid of a note with a length. A note starts and ends on
+// one grid.
+function noteSpan(event, at, where, secondsPerBeat) {
+  if (!isPositiveNumber(event.length)) {
+    fail(`${where}: the note needs a positive length.`);
+  }
+  const division = noteDivision(event.at, event.at + event.length);
+  if (division === null) {
+    fail(`${where}: the note must start and end on the sixteenth-note grid, or both on the triplet grid.`);
+  }
+  const end = snap(event.at + event.length, division);
+  const length = end - at;
+  if (length < SIXTEENTH - OVERLAP_TOLERANCE) {
+    fail(`${where}: the note is shorter than a sixteenth note.`);
+  }
+  return {
+    startBeat: at,
+    lengthBeats: length,
+    // The spacing of the note's grid, in beats.
+    gridBeats: 1 / division,
+    start: at * secondsPerBeat,
+    end: end * secondsPerBeat,
+  };
+}
+
+// Notes in a scale or chord part must not overlap: one sounds at a time.
+function checkOverlap(notes, at, where) {
+  const previous = notes[notes.length - 1];
+  if (previous && at < previous.startBeat + previous.lengthBeats - OVERLAP_TOLERANCE) {
+    fail(`${where}: the note overlaps the previous note.`);
+  }
+}
+
+function resolveScaleNotes(events, label, secondsPerBeat) {
   const positions = [];
   const notes = [];
   let current = null;
@@ -168,18 +215,7 @@ function resolvePart(part, index, secondsPerBeat) {
     if ('button1' in event) {
       fail(`${where}: button1 belongs on an event that sets Do.`);
     }
-    if (!isPositiveNumber(event.length)) {
-      fail(`${where}: the note needs a positive length.`);
-    }
-    const division = noteDivision(event.at, event.at + event.length);
-    if (division === null) {
-      fail(`${where}: the note must start and end on the sixteenth-note grid, or both on the triplet grid.`);
-    }
-    const end = snap(event.at + event.length, division);
-    const length = end - at;
-    if (length < SIXTEENTH - OVERLAP_TOLERANCE) {
-      fail(`${where}: the note is shorter than a sixteenth note.`);
-    }
+    const span = noteSpan(event, at, where, secondsPerBeat);
     if (!Number.isInteger(event.button) || event.button < 1 || event.button > 8) {
       fail(`${where}: the button must be 1 to 8.`);
     }
@@ -189,34 +225,99 @@ function resolvePart(part, index, secondsPerBeat) {
     if (!current) {
       fail(`${where}: the note comes before any scale position.`);
     }
-    const previous = notes[notes.length - 1];
-    if (previous && at < previous.startBeat + previous.lengthBeats - OVERLAP_TOLERANCE) {
-      fail(`${where}: the note overlaps the previous note.`);
-    }
+    checkOverlap(notes, at, where);
     const sharp = event.sharp === true;
     const octave = event.octave === true;
     const midi = buttonMidi(current, event.button, sharp, octave);
     if (midi < 0 || midi > 127) {
       fail(`${where}: the note is out of range.`);
     }
-    notes.push({
+    notes.push({ ...span, button: event.button, sharp, octave, midi, position: current });
+  }
+  return { notes, positions };
+}
+
+// A chord event lists its notes by name, and the game assigns the buttons.
+function resolveChordNotes(events, label, secondsPerBeat) {
+  const notes = [];
+  for (const { event, at, isDo } of events) {
+    const where = `${label}, beat ${event.at}`;
+    if (isDo || 'button' in event || 'button1' in event || 'sharp' in event || 'octave' in event) {
+      fail(`${where}: a chord event has only "at", "length" and "notes".`);
+    }
+    const span = noteSpan(event, at, where, secondsPerBeat);
+    if (!Array.isArray(event.notes) || event.notes.length === 0) {
+      fail(`${where}: the chord needs a list of notes.`);
+    }
+    const pitches = event.notes.map((name) => {
+      const pitch = typeof name === 'string' ? parseNoteName(name) : null;
+      if (!pitch) {
+        fail(`${where}: "${name}" is not a note name.`);
+      }
+      if (pitch.midi < 0 || pitch.midi > 127) {
+        fail(`${where}: ${name} is out of range.`);
+      }
+      return { name, midi: pitch.midi };
+    }).sort((a, b) => a.midi - b.midi);
+    if (pitches.some((pitch, i) => i > 0 && pitch.midi === pitches[i - 1].midi)) {
+      fail(`${where}: the chord has the same pitch twice.`);
+    }
+    checkOverlap(notes, at, where);
+    notes.push({ ...span, midis: pitches.map((pitch) => pitch.midi), names: pitches.map((pitch) => pitch.name) });
+  }
+  const chords = assignChords(notes);
+  if (chords.length > MAX_CHORDS) {
+    fail(`${label}: the part has ${chords.length} chords, more than ${MAX_CHORDS}.`);
+  }
+  const byKey = new Map(chords.map((chord) => [chord.key, chord]));
+  for (const note of notes) {
+    const chord = byKey.get(chordKey(note.midis));
+    Object.assign(note, { chord, button: chord.button, sharp: chord.sharp, octave: chord.octave });
+  }
+  return { notes, chords };
+}
+
+// A drum event is one hit, with "at" and "button" (0 for the cymbal) and no
+// length. Each group has one note at a time, at least a sixteenth note
+// apart. The notes are sorted by time, with group A first in a pair.
+function resolveDrumNotes(events, label, secondsPerBeat) {
+  const notes = [];
+  const last = { A: null, B: null };
+  for (const { event, at, isDo } of events) {
+    const where = `${label}, beat ${event.at}`;
+    if (isDo || 'length' in event || 'sharp' in event || 'octave' in event) {
+      fail(`${where}: a drum event has only "at" and "button".`);
+    }
+    const division = GRID_DIVISIONS.find((steps) => snap(event.at, steps) !== null);
+    if (division === undefined) {
+      fail(`${where}: the hit must be on the sixteenth-note grid or the triplet grid.`);
+    }
+    if (!isDrumButton(event.button)) {
+      fail(`${where}: the button must be 0 to 9.`);
+    }
+    const group = drumGroup(event.button);
+    const previous = last[group];
+    if (previous && at - previous.startBeat < SIXTEENTH - OVERLAP_TOLERANCE) {
+      fail(previous.startBeat === at
+        ? `${where}: group ${group} has two hits at once.`
+        : `${where}: two hits in group ${group} are closer than a sixteenth note.`);
+    }
+    const note = {
       startBeat: at,
-      lengthBeats: length,
-      // The spacing of the note's grid, in beats.
+      // A hit has no length. It is drawn a sixteenth note wide.
+      lengthBeats: SIXTEENTH,
       gridBeats: 1 / division,
       start: at * secondsPerBeat,
-      end: end * secondsPerBeat,
+      end: (at + SIXTEENTH) * secondsPerBeat,
       button: event.button,
-      sharp,
-      octave,
-      midi,
-      position: current,
-    });
+      group,
+      sounds: [event.button],
+    };
+    last[group] = note;
+    notes.push(note);
   }
-  if (notes.length === 0) {
-    fail(`${label}: the part has no notes.`);
-  }
-  return { name: part.name, buttons: part.buttons, sound: part.sound, notes, positions };
+  notes.sort((a, b) => a.startBeat - b.startBeat || (a.group === 'A' ? -1 : 1));
+  return { notes };
 }
 
 // The scale position in effect at `time` seconds. Before the first change,
