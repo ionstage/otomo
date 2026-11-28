@@ -4,7 +4,8 @@
 import { AudioEngine } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
-import { LATE_MODIFIER_WINDOW, createJudge, pressPitch } from './judge.js';
+import { drumPressSounds } from './drums.js';
+import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
 import { Roll } from './roll.js';
@@ -128,11 +129,14 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   const part = song.parts[partIndex];
   lastSettings = { song, partIndex, difficulty };
   group.songStarting();
+  // The notes played: a drums part merges each pair below advanced mode.
+  const notes = playedNotes(part, difficulty);
   game = {
     song,
     part,
+    notes,
     difficulty,
-    judge: createJudge(part.notes, difficulty),
+    judge: createPartJudge(part, difficulty),
     voice: null,
     held: null,
     shownPosition: null,
@@ -149,7 +153,7 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
     button.disabled = difficulty !== 'advanced';
   }
   show('play');
-  roll.setPart(song, part, difficulty);
+  roll.setPart(song, { ...part, notes }, difficulty);
   input.enable(difficulty === 'advanced');
   audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), countInStart, autoplayShare(devices));
   game.frame = requestAnimationFrame(frame);
@@ -340,12 +344,24 @@ function handlePress({ button, sharp, octave, time }) {
   const songTime = audio.songTime(time);
   const pressed = { button, sharp, octave };
   const { note, correct } = game.judge.press(songTime, pressed);
-  game.voice?.release();
-  game.held = { button, note, time: songTime };
-  const midi = pressPitch(game.part, game.difficulty, pressed, note, songTime);
-  game.voice = audio.noteOn(game.part.sound, midi);
-  if (game.together) {
-    group.sendNote({ action: 'on', midi, sound: game.part.sound });
+  const { part, difficulty } = game;
+  if (part.buttons === 'drums') {
+    // A drum sound rings out on its own, and is not held.
+    for (const sound of drumPressSounds(game.notes, difficulty, pressed, note, songTime)) {
+      audio.drumOn(sound);
+    }
+  } else {
+    game.voice?.release();
+    game.held = { button, note, time: songTime };
+    if (part.buttons === 'chords') {
+      game.voice = audio.chordOn(part.sound, pressChord(part, difficulty, pressed, note, songTime));
+    } else {
+      const midi = pressPitch(part, difficulty, pressed, note, songTime);
+      game.voice = audio.noteOn(part.sound, midi);
+      if (game.together) {
+        group.sendNote({ action: 'on', midi, sound: part.sound });
+      }
+    }
   }
   if (correct) {
     roll.addHit(note);
@@ -367,6 +383,10 @@ function handleModifiers({ sharp, octave, time }) {
     } else {
       roll.removeHit(note);
     }
+  }
+  if (game.part.buttons === 'chords') {
+    game.voice.setChord(pressChord(game.part, game.difficulty, pressed, game.held.note, game.held.time));
+    return;
   }
   const midi = pressPitch(game.part, game.difficulty, pressed, game.held.note, game.held.time);
   game.voice.setPitch(midi);
@@ -401,6 +421,9 @@ function showLit({ buttons, sharp, octave }) {
 }
 
 function showPitchNames(time) {
+  if (game.part.buttons !== 'scale') {
+    return;
+  }
   const change = positionAt(game.part, time);
   if (change === game.shownPosition) {
     return;

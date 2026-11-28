@@ -2,6 +2,7 @@
 // The audio clock is the game's single time reference.
 
 import { retimeStep } from './clock.js';
+import { DRUM_KIT } from './drums.js';
 import { midiToFrequency } from './pitch.js';
 
 const SCHEDULE_AHEAD = 0.15;
@@ -37,6 +38,27 @@ const SOUNDS = {
   },
 };
 
+// The frequencies of the six square waves that make the metallic sound of
+// the hi-hats and the cymbal, as on classic drum machines.
+const METAL_RATIOS = [2, 3, 4.16, 5.43, 6.79, 8.21];
+const METAL_BASE = 40;
+
+// Each drum sound, synthesised from noise and oscillators. `level` is its
+// loudness against the other drums, and `ring` how long it sounds, in
+// seconds, however long the button is held.
+const DRUMS = {
+  kick: { level: 1.4, ring: 0.45 },
+  snare: { level: 0.9, ring: 0.22 },
+  'tom-low': { level: 1, ring: 0.5, pitch: 95 },
+  'tom-mid': { level: 1, ring: 0.42, pitch: 130 },
+  'tom-high': { level: 1, ring: 0.36, pitch: 175 },
+  hihat: { level: 0.45, ring: 0.06 },
+  'open-hihat': { level: 0.45, ring: 0.5 },
+  cymbal: { level: 0.5, ring: 1.8 },
+  rim: { level: 0.7, ring: 0.05 },
+  tambourine: { level: 0.5, ring: 0.22 },
+};
+
 export class AudioEngine {
   constructor() {
     this.context = new AudioContext({ latencyHint: 'interactive' });
@@ -52,6 +74,10 @@ export class AudioEngine {
     this.countInLength = 0;
     this.autoplayLevel = AUTOPLAY_LEVEL;
     this.stampLead = null;
+    this.noiseBuffer = null;
+    // The ringing open hi-hat of each player or autoplay part, which its
+    // closed hi-hat cuts off.
+    this.openHats = new Map();
   }
 
   // Must be called from a user gesture. The fade in is scheduled on the
@@ -81,7 +107,7 @@ export class AudioEngine {
       }
     }
     this.queue = autoplayParts
-      .flatMap((part) => part.notes.map((note) => ({ note, sound: part.sound })))
+      .flatMap((part) => part.notes.map((note) => ({ note, part })))
       .sort((a, b) => a.note.start - b.note.start);
     this.queueIndex = 0;
     while (this.queueIndex < this.queue.length && this.songStart + this.queue[this.queueIndex].note.start < now) {
@@ -120,6 +146,7 @@ export class AudioEngine {
     for (const voice of this.voices) {
       voice.kill();
     }
+    this.openHats.clear();
     this.queue = [];
   }
 
@@ -138,12 +165,18 @@ export class AudioEngine {
   schedule() {
     const until = this.context.currentTime + SCHEDULE_AHEAD;
     while (this.queueIndex < this.queue.length) {
-      const { note, sound } = this.queue[this.queueIndex];
+      const { note, part } = this.queue[this.queueIndex];
       const start = this.songStart + note.start;
       if (start > until) {
         break;
       }
-      this.startVoice(sound, note.midi, start, this.autoplayLevel).release(this.songStart + note.end);
+      if (part.buttons === 'drums') {
+        this.drumHit(note.button, start, this.autoplayLevel, part);
+      } else if (part.buttons === 'chords') {
+        this.startChord(part.sound, note.midis, start, this.autoplayLevel).release(this.songStart + note.end);
+      } else {
+        this.startVoice(part.sound, note.midi, start, this.autoplayLevel).release(this.songStart + note.end);
+      }
       this.queueIndex++;
     }
   }
@@ -157,6 +190,38 @@ export class AudioEngine {
   // autoplay level, so that this device's own player stays the loudest.
   otherNoteOn(sound, midi) {
     return this.startVoice(sound, midi, this.context.currentTime, this.autoplayLevel);
+  }
+
+  // Starts a player chord now. Returns a voice to release.
+  chordOn(sound, midis) {
+    return this.startChord(sound, midis, this.context.currentTime, PLAYER_LEVEL);
+  }
+
+  // Plays a player's drum sound now. It rings out on its own.
+  drumOn(button) {
+    this.drumHit(button, this.context.currentTime, PLAYER_LEVEL, 'player');
+  }
+
+  // Several voices at once, each turned down by the square root of their
+  // number, so that a chord is not louder than a single note. Returns a
+  // voice that changes or releases them together.
+  startChord(soundName, midis, time, level) {
+    const start = (notes, at) => notes.map((midi) => this.startVoice(soundName, midi, at, level / Math.sqrt(notes.length)));
+    let voices = start(midis, time);
+    return {
+      // Changes the chord of a sounding voice now.
+      setChord: (newMidis) => {
+        for (const voice of voices) {
+          voice.release();
+        }
+        voices = start(newMidis, this.context.currentTime);
+      },
+      release: (at) => {
+        for (const voice of voices) {
+          voice.release(at);
+        }
+      },
+    };
   }
 
   now() {
@@ -286,6 +351,171 @@ export class AudioEngine {
     };
     this.voices.add(voice);
     return voice;
+  }
+
+  // A drum sound at `time`. `source` is who plays it, the player or an
+  // autoplay part, so that a closed hi-hat cuts off only that source's
+  // open hi-hat.
+  drumHit(button, time, level, source) {
+    const id = DRUM_KIT[button]?.id;
+    const drum = DRUMS[id];
+    if (!drum) {
+      return;
+    }
+    const context = this.context;
+    const nodes = [];
+    const out = context.createGain();
+    out.gain.value = level * drum.level;
+    out.connect(this.output);
+    const end = time + drum.ring;
+
+    // An envelope that peaks at `time` and decays to silence by `end`.
+    const envelope = (peak, decay = drum.ring, to = out) => {
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(peak, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + decay);
+      gain.connect(to);
+      return gain;
+    };
+    const filter = (type, frequency, q = 1, to) => {
+      const node = context.createBiquadFilter();
+      node.type = type;
+      node.frequency.value = frequency;
+      node.Q.value = q;
+      node.connect(to);
+      return node;
+    };
+    const oscillator = (type, frequency, to) => {
+      const node = context.createOscillator();
+      node.type = type;
+      node.frequency.value = frequency;
+      node.connect(to);
+      node.start(time);
+      node.stop(end);
+      nodes.push(node);
+      return node;
+    };
+    const noise = (to) => {
+      const node = context.createBufferSource();
+      node.buffer = this.noise();
+      node.connect(to);
+      node.start(time);
+      node.stop(end);
+      nodes.push(node);
+      return node;
+    };
+    const metal = (to, base = METAL_BASE) => {
+      for (const ratio of METAL_RATIOS) {
+        oscillator('square', base * ratio, to);
+      }
+    };
+
+    switch (id) {
+      case 'kick': {
+        const body = oscillator('sine', 150, envelope(1));
+        body.frequency.setValueAtTime(150, time);
+        body.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+        noise(filter('lowpass', 1500, 1, envelope(0.3, 0.01)));
+        break;
+      }
+      case 'snare': {
+        noise(filter('highpass', 1200, 0.7, envelope(0.8)));
+        const body = oscillator('triangle', 220, envelope(0.6, 0.1));
+        body.frequency.setValueAtTime(220, time);
+        body.frequency.exponentialRampToValueAtTime(170, time + 0.08);
+        break;
+      }
+      case 'tom-low':
+      case 'tom-mid':
+      case 'tom-high': {
+        const body = oscillator('sine', drum.pitch * 1.6, envelope(1));
+        body.frequency.setValueAtTime(drum.pitch * 1.6, time);
+        body.frequency.exponentialRampToValueAtTime(drum.pitch, time + 0.1);
+        noise(filter('bandpass', drum.pitch * 8, 1, envelope(0.15, 0.03)));
+        break;
+      }
+      case 'hihat':
+      case 'open-hihat': {
+        const tone = envelope(0.6);
+        metal(filter('bandpass', 10000, 1, filter('highpass', 7000, 0.7, tone)));
+        noise(filter('highpass', 8000, 0.7, envelope(0.3)));
+        break;
+      }
+      case 'cymbal': {
+        metal(filter('bandpass', 8000, 0.6, filter('highpass', 5000, 0.7, envelope(0.5))), METAL_BASE * 1.3);
+        noise(filter('highpass', 6000, 0.7, envelope(0.6)));
+        break;
+      }
+      case 'rim': {
+        const click = filter('bandpass', 1800, 2, envelope(1));
+        oscillator('triangle', 1700, click);
+        oscillator('square', 480, click);
+        break;
+      }
+      case 'tambourine': {
+        // A few jingles in quick succession.
+        const gain = context.createGain();
+        gain.gain.setValueAtTime(0, time);
+        gain.connect(out);
+        const jingles = filter('bandpass', 9000, 1.5, gain);
+        noise(jingles);
+        metal(jingles, METAL_BASE * 2.1);
+        for (const [offset, peak] of [[0, 1], [0.018, 0.7], [0.04, 0.5]]) {
+          gain.gain.setValueAtTime(peak, time + offset);
+          gain.gain.exponentialRampToValueAtTime(0.05, time + offset + 0.015);
+        }
+        gain.gain.exponentialRampToValueAtTime(0.001, end);
+        break;
+      }
+    }
+
+    const voice = {
+      kill: () => {
+        for (const node of nodes) {
+          try {
+            node.stop(0);
+          } catch {
+            // Already stopped.
+          }
+        }
+        out.disconnect();
+        this.voices.delete(voice);
+      },
+      // Fades the sound out quickly from `at`.
+      choke: (at) => {
+        out.gain.cancelScheduledValues(at);
+        out.gain.setValueAtTime(level * drum.level, at);
+        out.gain.setTargetAtTime(0, at, 0.01);
+      },
+    };
+    nodes[0].onended = () => {
+      out.disconnect();
+      this.voices.delete(voice);
+    };
+    this.voices.add(voice);
+
+    if (id === 'hihat') {
+      const open = this.openHats.get(source);
+      if (open && open.time < time) {
+        open.voice.choke(time);
+      }
+    } else if (id === 'open-hihat') {
+      this.openHats.set(source, { voice, time });
+    }
+  }
+
+  // Two seconds of white noise, made once and shared by the drums.
+  noise() {
+    if (!this.noiseBuffer) {
+      const length = this.context.sampleRate * 2;
+      this.noiseBuffer = this.context.createBuffer(1, length, this.context.sampleRate);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    return this.noiseBuffer;
   }
 
   click(time) {

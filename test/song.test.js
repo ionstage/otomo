@@ -174,7 +174,7 @@ test('every song in the index is valid', () => {
 
 test('Ode to Joy has the expected melody', () => {
   const song = resolveSong(readSong('ode-to-joy.json'));
-  assert.deepEqual(song.parts.map((part) => part.name), ['Melody', 'Harmony', 'Bass']);
+  assert.deepEqual(song.parts.map((part) => part.name), ['Melody', 'Harmony', 'Chords', 'Bass']);
   const melody = song.parts[0].notes.map((note) => note.midi);
   // F♯ F♯ G A | A G F♯ E | D D E F♯ | F♯ E E
   assert.deepEqual(melody.slice(0, 15), [66, 66, 67, 69, 69, 67, 66, 64, 62, 62, 64, 66, 66, 64, 64]);
@@ -184,6 +184,30 @@ test('Ode to Joy has the expected melody', () => {
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
     assert.equal(last.startBeat + last.lengthBeats, 64, part.name);
+  }
+});
+
+test('the chord part of Ode to Joy fits on buttons 1 to 8 with no modifier', () => {
+  const chords = resolveSong(readSong('ode-to-joy.json')).parts.find((part) => part.buttons === 'chords');
+  assert.ok(chords.chords.length <= 8);
+  assert.ok(chords.notes.every((note) => !note.sharp && !note.octave));
+});
+
+test('When the Saints has melody, chords, bass and drums, using every drum sound', () => {
+  const song = resolveSong(readSong('when-the-saints.json'));
+  assert.deepEqual(song.parts.map((part) => [part.name, part.buttons]), [
+    ['Melody', 'scale'], ['Chords', 'chords'], ['Bass', 'scale'], ['Drums', 'drums'],
+  ]);
+  // "Oh when the saints": F A B♭ C, after an empty first beat.
+  assert.deepEqual(song.parts[0].notes.slice(0, 4).map((note) => [note.startBeat, note.midi]), [[1, 65], [2, 69], [3, 70], [4, 72]]);
+  const drums = song.parts[3];
+  assert.deepEqual([...new Set(drums.notes.map((note) => note.button))].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  // The tambourine plays only the second time through.
+  const secondTime = 17 * 4;
+  assert.ok(drums.notes.filter((note) => note.button === 8).every((note) => note.startBeat >= secondTime));
+  for (const part of song.parts) {
+    const last = part.notes[part.notes.length - 1];
+    assert.ok(last.startBeat + last.lengthBeats <= song.lengthBeats, part.name);
   }
 });
 
