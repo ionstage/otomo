@@ -176,7 +176,10 @@ The game opens on one setup screen with three choices and a Start button:
 - **Song**, from the list of songs.
 - **Part**, from the chosen song's parts.
 - **Difficulty**: Beginner, Intermediate or Advanced, each with a one-line
-  description.
+  description. Intermediate is chosen at first, as the baseline: a player
+  who finds it too easy or too difficult chooses another level themselves.
+  The lobby for playing on several devices still starts with no
+  difficulty chosen (see "Multiple devices" in section 9).
 
 Below them, a short help text lists the keys. Start begins the song with its
 count-in (see [Start of a song](#start-of-a-song)).
