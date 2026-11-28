@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assignChords, chordAt, chordKey } from '../js/chords.js';
+import { createPartJudge, pressChord } from '../js/judge.js';
 import { SongError, resolveSong } from '../js/song.js';
 import { arrangeSong } from '../tools/arrange-songs.js';
 
@@ -124,4 +125,97 @@ test('the arrangement tool leaves chord parts alone and counts their chords', ()
   const [report] = arrangeSong(data);
   assert.equal(JSON.stringify(data), before);
   assert.deepEqual(report.chords, { chords: 2, modifierPresses: 0 });
+});
+
+// Nine chords, so the ninth takes button 1 with the octave modifier. C is
+// pressed most, then the eight others once each in order. The last, at beat
+// 9, is the ninth: C3–E3–A3, on 1 with "0".
+function nineChordPart() {
+  const others = [F, G, ['A2', 'C3', 'E3'], ['D3', 'F3', 'A3'], ['E3', 'G3', 'B3'], ['B2', 'D3', 'F3'], ['C3', 'F3', 'A3'], ['C3', 'E3', 'A3']];
+  return resolveSong(chordSong(eventsOf(C, C, ...others))).parts[0];
+}
+
+const press = (button, sharp = false, octave = false) => ({ button, sharp, octave });
+
+test('chord notes take the button and group of their chord', () => {
+  const part = nineChordPart();
+  const ninth = part.notes[9];
+  assert.deepEqual([ninth.button, ninth.sharp, ninth.octave], [1, false, true]);
+  assert.equal(ninth.chord, part.chords[8]);
+});
+
+test('beginner: any button plays the written chord', () => {
+  const part = nineChordPart();
+  const judge = createPartJudge(part, 'beginner');
+  const result = judge.press(9, press(5, true, false));
+  assert.equal(result.correct, true);
+  assert.deepEqual(pressChord(part, 'beginner', press(5, true, false), result.note, 9), [48, 52, 57]);
+});
+
+test('intermediate: the button decides, and the game supplies the group', () => {
+  const part = nineChordPart();
+  // The written chord is 1 with "0". Button 1 alone is right.
+  const judge = createPartJudge(part, 'intermediate');
+  const right = judge.press(9, press(1));
+  assert.equal(right.correct, true);
+  assert.deepEqual(pressChord(part, 'intermediate', press(1), right.note, 9), [48, 52, 57]);
+  // A wrong button is wrong, and sounds its own chord in the written group:
+  // there is none on 2 with "0", so it is silent.
+  const other = createPartJudge(part, 'intermediate');
+  const wrong = other.press(9, press(2));
+  assert.equal(wrong.correct, false);
+  assert.deepEqual(pressChord(part, 'intermediate', press(2), wrong.note, 9), []);
+  // In the group with no modifier, a wrong button sounds its own chord.
+  const first = createPartJudge(part, 'intermediate');
+  const early = first.press(2, press(3, true, true));
+  assert.equal(early.correct, false);
+  assert.deepEqual(pressChord(part, 'intermediate', press(3, true, true), early.note, 2), part.chords[2].midis);
+  // Modifiers pressed in intermediate do not matter.
+  assert.equal(createPartJudge(part, 'intermediate').press(0, press(1, true, true)).correct, true);
+});
+
+test('advanced: the button and modifiers must match, with one way to play each chord', () => {
+  const part = nineChordPart();
+  const cases = [
+    [press(1, false, true), true],
+    [press(1), false],
+    [press(1, true, true), false],
+    [press(1, true, false), false],
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(createPartJudge(part, 'advanced').press(9, input).correct, expected, JSON.stringify(input));
+  }
+  // It sounds exactly the chord pressed, or nothing where no chord is.
+  assert.deepEqual(pressChord(part, 'advanced', press(2), null, 9), part.chords[1].midis);
+  assert.deepEqual(pressChord(part, 'advanced', press(1, false, true), null, 0), part.chords[8].midis);
+  assert.deepEqual(pressChord(part, 'advanced', press(4, true, false), null, 0), []);
+});
+
+test('advanced: a modifier pressed just after the button still picks the group', () => {
+  const part = nineChordPart();
+  const judge = createPartJudge(part, 'advanced');
+  assert.equal(judge.press(9, press(1)).correct, false);
+  const { correct, changed } = judge.amend(9.04, { sharp: false, octave: true });
+  assert.equal(correct, true);
+  assert.equal(changed, true);
+  judge.release(10);
+  assert.equal(judge.states[9].score, 100);
+});
+
+test('a chord is scored on timing and duration, like a note', () => {
+  const part = resolveSong(chordSong([{ at: 1, length: 2, notes: C }])).parts[0];
+  const judge = createPartJudge(part, 'advanced');
+  judge.press(1.125, press(1));
+  judge.release(1.625);
+  // Timing 50, duration 25.
+  assert.equal(judge.states[0].score, 37.5);
+});
+
+test('a new press replaces the held chord', () => {
+  const part = resolveSong(chordSong(eventsOf(C, F))).parts[0];
+  const judge = createPartJudge(part, 'advanced');
+  judge.press(0, press(1));
+  judge.press(0.6, press(2));
+  assert.equal(judge.states[0].releaseTime, 0.6);
+  assert.equal(judge.states[1].result, null);
 });

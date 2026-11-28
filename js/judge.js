@@ -1,6 +1,8 @@
 // Matches presses to notes and scores them. See section 5 of docs/design.md.
 // All times are in seconds from the start of the song.
 
+import { chordAt, isChordCorrect } from './chords.js';
+import { drumGroup, drumNotes, isDrumCorrect } from './drums.js';
 import { buttonMidi } from './pitch.js';
 
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
@@ -65,9 +67,38 @@ export function isCorrect(note, input, difficulty) {
   }
 }
 
+// How each kind of part is judged. `isCorrect` says whether a press plays
+// the note. With `lane`, a press is matched only to notes in its own lane,
+// as each group of a drums part is judged on its own. An `instant` note is a
+// hit with no length: it is scored at the press, with duration counted as
+// 100, and is not held.
+const SCALE_RULES = { isCorrect };
+const CHORD_RULES = { isCorrect: isChordCorrect };
+const DRUM_RULES = { isCorrect: isDrumCorrect, instant: true };
+const DRUM_GROUP_RULES = { ...DRUM_RULES, lane: (input) => drumGroup(input.button), noteLane: (note) => note.group };
+
+// The notes the player plays and the roll shows. A drums part merges each
+// pair into one note below advanced mode.
+export function playedNotes(part, difficulty) {
+  return part.buttons === 'drums' ? drumNotes(part, difficulty) : part.notes;
+}
+
+// A judge for the notes `playedNotes` gives.
+export function createPartJudge(part, difficulty) {
+  const notes = playedNotes(part, difficulty);
+  switch (part.buttons) {
+    case 'chords':
+      return createJudge(notes, difficulty, CHORD_RULES);
+    case 'drums':
+      return createJudge(notes, difficulty, difficulty === 'advanced' ? DRUM_GROUP_RULES : DRUM_RULES);
+    default:
+      return createJudge(notes, difficulty);
+  }
+}
+
 // Each state is { result, pressTime, releaseTime, score }, where result is
 // null until judged, then 'correct', 'wrong' or 'missed'.
-export function createJudge(notes, difficulty) {
+export function createJudge(notes, difficulty, rules = SCALE_RULES) {
   const states = notes.map(() => ({ result: null, pressTime: null, releaseTime: null, timing: 0, score: null }));
   let held = null;
   let heldInput = null;
@@ -88,10 +119,14 @@ export function createJudge(notes, difficulty) {
 
   function press(time, input) {
     release(time);
+    const lane = rules.lane?.(input);
     let best = -1;
     let bestDistance = Infinity;
     notes.forEach((note, index) => {
       const distance = Math.abs(note.start - time);
+      if (lane !== undefined && rules.noteLane(note) !== lane) {
+        return;
+      }
       if (states[index].result === null && distance <= MATCH_WINDOW && distance < bestDistance) {
         best = index;
         bestDistance = distance;
@@ -102,7 +137,7 @@ export function createJudge(notes, difficulty) {
     }
     const note = notes[best];
     const state = states[best];
-    const correct = isCorrect(note, input, difficulty);
+    const correct = rules.isCorrect(note, input, difficulty);
     state.pressTime = time;
     if (correct) {
       state.result = 'correct';
@@ -110,6 +145,13 @@ export function createJudge(notes, difficulty) {
     } else {
       state.result = 'wrong';
       state.score = 0;
+    }
+    if (rules.instant) {
+      state.releaseTime = time;
+      if (correct) {
+        state.score = (state.timing + 100) / 2;
+      }
+      return { note, correct };
     }
     held = best;
     heldInput = input;
@@ -126,7 +168,7 @@ export function createJudge(notes, difficulty) {
     const note = notes[held];
     const state = states[held];
     heldInput = { ...heldInput, sharp: modifiers.sharp, octave: modifiers.octave };
-    const correct = isCorrect(note, heldInput, difficulty);
+    const correct = rules.isCorrect(note, heldInput, difficulty);
     if (correct === (state.result === 'correct')) {
       return { note, correct, changed: false };
     }
@@ -191,6 +233,22 @@ export function pressPitch(part, difficulty, input, matchedNote, time) {
       return buttonMidi(reference.position, input.button, false, reference.octave);
     default:
       return buttonMidi(reference.position, input.button, input.sharp, input.octave);
+  }
+}
+
+// The notes of the chord a press sounds, following "Chord parts" in section
+// 9 of docs/design.md, or none if no chord is on the button pressed. Beginner
+// sounds the written chord. Intermediate sounds the button's chord in the
+// written chord's group. Advanced sounds the button and modifiers pressed.
+export function pressChord(part, difficulty, input, matchedNote, time) {
+  const reference = matchedNote ?? nearestNote(part.notes, time);
+  switch (difficulty) {
+    case 'beginner':
+      return reference.midis;
+    case 'intermediate':
+      return chordAt(part.chords, input.button, reference.sharp, reference.octave)?.midis ?? [];
+    default:
+      return chordAt(part.chords, input.button, input.sharp, input.octave)?.midis ?? [];
   }
 }
 
