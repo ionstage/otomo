@@ -237,7 +237,8 @@ export function pressPitch(part, difficulty, input, matchedNote, time) {
 }
 
 // The notes of the chord a press sounds, following "Chord parts" in section
-// 9 of docs/design.md, or none if no chord is on the button pressed. Beginner
+// 9 of docs/design.md. A button the part's chords leave free sounds its
+// dummy chord. Beginner
 // sounds the written chord. Intermediate sounds the button's chord in the
 // written chord's group. Advanced sounds the button and modifiers pressed.
 export function pressChord(part, difficulty, input, matchedNote, time) {
@@ -246,9 +247,9 @@ export function pressChord(part, difficulty, input, matchedNote, time) {
     case 'beginner':
       return reference.midis;
     case 'intermediate':
-      return chordAt(part.chords, input.button, reference.sharp, reference.octave)?.midis ?? [];
+      return chordAt(part.buttonChords, input.button, reference.sharp, reference.octave).midis;
     default:
-      return chordAt(part.chords, input.button, input.sharp, input.octave)?.midis ?? [];
+      return chordAt(part.buttonChords, input.button, input.sharp, input.octave).midis;
   }
 }
 

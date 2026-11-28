@@ -854,6 +854,20 @@ The song tools follow once the format has settled.
     to 8 with no modifier, and the groups after it in turn. The song file
     lists each chord event's notes, with no button numbers. The assignment
     is fixed for the whole part.
+  - Buttons the part's chords leave free play dummy chords, so every button
+    sounds a chord. They are three notes in root position, with the root
+    from C3 to B3, and button 8 repeats button 1's chord exactly:
+
+    | Buttons | 1 to 8 |
+    |---|---|
+    | No modifier | C, D, E, F, G, A, B, C |
+    | Octave modifier (`0`) | Cm, Dm, Em, Fm, Gm, Am, Bm, Cm |
+    | Semitone modifier (`9`) | C7, D7, E7, F7, G7, A7, B7, C7 |
+    | Both | Cm7, Dm7, Em7, Fm7, Gm7, Am7, Bm7, Cm7 |
+
+    The seventh chords are the root, third and seventh, with no fifth. A
+    dummy chord is never right, even when its notes match a chord the part
+    uses, since that chord is on another button.
   - A part with more than 32 chords is rejected for now. Another scheme for
     the chords beyond 32 is designed if a song needs it.
   - The difficulty levels work as for scale parts. In beginner mode any

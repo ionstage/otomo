@@ -1,7 +1,7 @@
 // Loads and validates song data, and resolves each part's events into notes
 // with absolute pitch and time. See section 6 of docs/design.md.
 
-import { MAX_CHORDS, assignChords, chordKey } from './chords.js';
+import { MAX_CHORDS, assignChords, chordKey, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
 import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
 
@@ -274,7 +274,9 @@ function resolveChordNotes(events, label, secondsPerBeat) {
     const chord = byKey.get(chordKey(note.midis));
     Object.assign(note, { chord, button: chord.button, sharp: chord.sharp, octave: chord.octave });
   }
-  return { notes, chords };
+  // `chords` are the part's own chords, and `buttonChords` what every
+  // button plays, with dummy chords on the buttons left free.
+  return { notes, chords, buttonChords: withDummyChords(chords, (name) => parseNoteName(name).midi) };
 }
 
 // A drum event is one hit, with "at" and "button" (0 for the cymbal) and no

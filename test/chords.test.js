@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assignChords, chordAt, chordKey } from '../js/chords.js';
+import { CHORD_GROUPS, assignChords, chordAt, chordKey } from '../js/chords.js';
 import { createPartJudge, pressChord } from '../js/judge.js';
 import { SongError, resolveSong } from '../js/song.js';
 import { arrangeSong } from '../tools/arrange-songs.js';
@@ -160,11 +160,11 @@ test('intermediate: the button decides, and the game supplies the group', () => 
   assert.equal(right.correct, true);
   assert.deepEqual(pressChord(part, 'intermediate', press(1), right.note, 9), [48, 52, 57]);
   // A wrong button is wrong, and sounds its own chord in the written group:
-  // there is none on 2 with "0", so it is silent.
+  // on 2 with "0" that is the dummy Dm.
   const other = createPartJudge(part, 'intermediate');
   const wrong = other.press(9, press(2));
   assert.equal(wrong.correct, false);
-  assert.deepEqual(pressChord(part, 'intermediate', press(2), wrong.note, 9), []);
+  assert.deepEqual(pressChord(part, 'intermediate', press(2), wrong.note, 9), [50, 53, 57]);
   // In the group with no modifier, a wrong button sounds its own chord.
   const first = createPartJudge(part, 'intermediate');
   const early = first.press(2, press(3, true, true));
@@ -185,10 +185,11 @@ test('advanced: the button and modifiers must match, with one way to play each c
   for (const [input, expected] of cases) {
     assert.equal(createPartJudge(part, 'advanced').press(9, input).correct, expected, JSON.stringify(input));
   }
-  // It sounds exactly the chord pressed, or nothing where no chord is.
+  // It sounds exactly the chord pressed, or the dummy chord on a free button:
+  // F7 as F3, A3 and E♭4 on 4 with "9".
   assert.deepEqual(pressChord(part, 'advanced', press(2), null, 9), part.chords[1].midis);
   assert.deepEqual(pressChord(part, 'advanced', press(1, false, true), null, 0), part.chords[8].midis);
-  assert.deepEqual(pressChord(part, 'advanced', press(4, true, false), null, 0), []);
+  assert.deepEqual(pressChord(part, 'advanced', press(4, true, false), null, 0), [53, 57, 63]);
 });
 
 test('advanced: a modifier pressed just after the button still picks the group', () => {
@@ -218,4 +219,45 @@ test('a new press replaces the held chord', () => {
   judge.press(0.6, press(2));
   assert.equal(judge.states[0].releaseTime, 0.6);
   assert.equal(judge.states[1].result, null);
+});
+
+test('the buttons the chords leave free play dummy chords', () => {
+  // C, F and G take buttons 1 to 3 with no modifier.
+  const part = resolveSong(chordSong(eventsOf(C, F, G))).parts[0];
+  const { buttonChords } = part;
+  assert.equal(buttonChords.length, 32);
+  for (const group of CHORD_GROUPS) {
+    for (let button = 1; button <= 8; button++) {
+      assert.ok(chordAt(buttonChords, button, group.sharp, group.octave), `${button} ${JSON.stringify(group)}`);
+    }
+  }
+  const names = (sharp, octave) => [1, 2, 3, 4, 5, 6, 7, 8].map((button) => {
+    const chord = chordAt(buttonChords, button, sharp, octave);
+    return chord.dummy ? chord.name : 'own';
+  });
+  assert.deepEqual(names(false, false), ['own', 'own', 'own', 'F', 'G', 'A', 'B', 'C']);
+  assert.deepEqual(names(false, true), ['Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm', 'Cm']);
+  assert.deepEqual(names(true, false), ['C7', 'D7', 'E7', 'F7', 'G7', 'A7', 'B7', 'C7']);
+  assert.deepEqual(names(true, true), ['Cm7', 'Dm7', 'Em7', 'Fm7', 'Gm7', 'Am7', 'Bm7', 'Cm7']);
+  // Three notes each, from a root between C3 and B3. Button 8 repeats 1.
+  const midis = (button, sharp, octave) => chordAt(buttonChords, button, sharp, octave).midis;
+  assert.deepEqual(midis(4, false, false), [53, 57, 60]);
+  assert.deepEqual(midis(1, false, true), [48, 51, 55]);
+  assert.deepEqual(midis(8, false, true), midis(1, false, true));
+  assert.deepEqual(midis(7, false, false), [59, 63, 66]);
+  assert.deepEqual(midis(5, true, false), [55, 59, 65]);
+  assert.deepEqual(midis(1, true, true), [48, 51, 58]);
+  // Only the part's own chords are counted.
+  assert.equal(part.chords.length, 3);
+});
+
+test('a dummy chord that matches a written chord is still wrong on its own button', () => {
+  // The part's only chord is F3–A3–C4, on button 1. The dummy F on button 4
+  // is the same three notes.
+  const part = resolveSong(chordSong(eventsOf(F))).parts[0];
+  assert.deepEqual(chordAt(part.buttonChords, 4, false, false).midis, part.chords[0].midis);
+  for (const difficulty of ['intermediate', 'advanced']) {
+    assert.equal(createPartJudge(part, difficulty).press(0, press(4)).correct, false, difficulty);
+    assert.equal(createPartJudge(part, difficulty).press(0, press(1)).correct, true, difficulty);
+  }
 });
