@@ -100,6 +100,9 @@ const DRUM_SEPARATOR = 1;
 // of the space below, keeping DRUM_MARGIN of the display area clear above
 // and below them. The rows keep their usual height.
 const DRUM_MARGIN = 6;
+// The width of the outline round a white number on a solid head, at the
+// smallest head size. Half of it shows outside the number.
+const DRUM_NUMBER_OUTLINE = 2.5;
 
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
@@ -247,6 +250,8 @@ export class Roll {
     // group B's are solid.
     this.drumBadges = true;
     this.drumSolidB = false;
+    // Whether white numbers on solid heads have a dark outline.
+    this.drumOutline = false;
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -265,6 +270,7 @@ export class Roll {
       badgeText: read('--badge-text'),
       // A number drawn straight on a note's colour, with no badge.
       onNote: read('--accent-fg'),
+      numberOutline: read('--number-outline'),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -619,8 +625,16 @@ export class Roll {
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
+      const textX = x + size / 2;
+      const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
+      if (solid && this.drumOutline) {
+        context.lineJoin = 'round';
+        context.lineWidth = DRUM_NUMBER_OUTLINE * headScale;
+        context.strokeStyle = this.colors.numberOutline;
+        context.strokeText(String(note.button), textX, textY);
+      }
       context.fillStyle = solid ? this.colors.onNote : this.colors.badgeText;
-      context.fillText(String(note.button), x + size / 2, y + (HEAD_SIZE / 2 + 1) * headScale);
+      context.fillText(String(note.button), textX, textY);
       context.textAlign = 'left';
     }
     context.globalAlpha = 1;
