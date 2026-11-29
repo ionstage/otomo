@@ -456,11 +456,8 @@ function labelModifiers(part) {
 }
 
 function showLit({ buttons, sharp, octave }) {
-  // Beginner's one button lights for any of the keys 1 to 8.
-  const single = game?.difficulty === 'beginner';
   for (const element of noteButtons) {
-    const button = Number(element.dataset.button);
-    element.classList.toggle('down', single ? button === 1 && buttons.size > 0 : buttons.has(button));
+    element.classList.toggle('down', buttons.has(Number(element.dataset.button)));
   }
   const drums = game?.part.buttons === 'drums';
   for (const element of modifierButtons) {

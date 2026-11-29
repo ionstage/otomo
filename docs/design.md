@@ -133,9 +133,7 @@ level.
 | Intermediate | Timing, duration and the note button (1 to 8) | Semitone and octave |
 | Advanced | Timing, duration, note button and modifiers | Nothing |
 
-The modifier buttons are hidden in beginner and intermediate modes. In
-beginner mode the eight note buttons are also shown as one button across
-the screen (see [Buttons](#buttons)).
+The modifier buttons are hidden in beginner and intermediate modes.
 
 Buttons 1 and 8 are the same note of the scale an octave apart, and some
 pitches can be played more than one way. What counts as the right note:
@@ -250,7 +248,7 @@ music.
   sizes, weights and fonts side by side. The on-screen buttons' numbers and
   symbols are described under [Buttons](#buttons).
 - In beginner mode, where any button plays, the bars show no numbers but
-  keep their badge, empty. The one button shows no number either.
+  keep their badge, empty. The keys show no numbers either.
 - In intermediate and advanced modes each bar has the colour of its button
   (see [Button colours](#button-colours)). In beginner mode, where any button
   plays, all bars share the colour a button fills with while held.
@@ -371,11 +369,11 @@ removes that trade-off.
   press. It stops above the bottom edges, which run on under it.
 - In beginner and intermediate modes, where the modifiers are hidden, the
   keys reach the bottom of the screen.
-- In beginner mode, where any button plays, the columns are one button
-  across the whole width, with one key and no number. Any of the keys 1 to
-  8 on the keyboard lights it. A second finger still replaces the held
-  note, so two fingers can alternate. Sliding between buttons does not
-  apply.
+- In beginner mode, where any button plays, the keys show no numbers,
+  and every key has the same colour. A single button across the whole
+  width was tried, but lit up as a strong flash, and lighting only the
+  part under the finger made it look like eight buttons anyway, so the
+  eight buttons were kept, with sliding between them.
 - For touch, each button's whole rectangle is its own, so the small
   notches left by rounded corners belong to the button whose corner they
   are.
@@ -385,8 +383,10 @@ removes that trade-off.
   whole roll.
 
 The buttons light up when pressed, including when the press comes from the
-keyboard. A held key fills with a pale version of its colour (30%), and a
-tint in that colour rises from the key's top edge, fading out over about a
+keyboard. A held key fills with its colour, as a drums part's 9 and 0 do,
+so that the keys light up like buttons although the whole column plays.
+A tint in a pale version of that colour (30%) rises from the key's top
+edge, fading out over about a
 third of the screen's height, so that it stays near the fingers and does
 not cover the current row. Both go quickly on release. Its number turns a
 little stronger (30%). A held modifier fills with a deeper version of its
@@ -447,15 +447,19 @@ and the button that plays it can be matched at a glance:
   full size and its tail, whatever the part's shortest note is. On a wrong
   press, the badge fades with the bar.
 - At rest, a key shows its colour as a thick bottom edge. While held, it
-  fills with a pale version of its colour, which also rises above it as a
+  fills with its colour, and a pale version of it rises above the key as a
   tint (see [Buttons](#buttons)).
 - A correct hit's effect is drawn in the bar's colour and spreads from the
   centre of the bar's head, showing which note was hit. The triangles that
   show the current position are brown, which no note uses, so that they do
   not clash with any bar.
-- In beginner mode the one button has one colour: the thick bottom edge at
+- In beginner mode every key shares one colour: the thick bottom edge at
   rest and the fill while held. Every bar has that same colour, and so does
-  a correct hit's effect.
+  a correct hit's effect. It is a salmon pink of its own (`#ec6f86`, and
+  `#ff8fa3` in dark mode), chosen over coral and a coral pink by comparing
+  them in play. It was the general accent blue, which was close to button
+  6's and also used by the setup screen's buttons. It leans towards pink
+  rather than red, so that it does not read as wrong.
 - Colour always accompanies the number and never replaces it.
 
 ### Start of a song
@@ -905,8 +909,8 @@ The song tools follow once the format has settled.
       the other parts, but as strong as the other heads, since they are
       accents. 9's pink leans warm, away from the high tom's
       purple-magenta.
-    - The keys show these colours as their bottom edge, and a pale version
-      of them while held. The sound buttons 9 and 0 keep the modifiers'
+    - The keys show these colours as their bottom edge, and fill with them
+      while held. The sound buttons 9 and 0 keep the modifiers'
       pale colours at rest, and fill with these colours while held.
 
     This was chosen by comparing the buttons' colours, a soft group A, and

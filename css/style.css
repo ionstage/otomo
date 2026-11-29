@@ -7,6 +7,9 @@
   --border: #d6d4cc;
   --accent: #2f6fde;
   --accent-fg: #ffffff;
+  /* Beginner mode's keys and bars, which share one colour since any button
+     plays: a salmon pink of its own, apart from the accent blue. */
+  --beginner: #ec6f86;
   /* Actions that throw something away, such as quitting a song. */
   --danger: #c92a2a;
   --danger-fg: #ffffff;
@@ -65,6 +68,7 @@
     --border: #3a3a40;
     --accent: #5b8ff0;
     --accent-fg: #ffffff;
+    --beginner: #ff8fa3;
     --danger: #e5484d;
     --danger-fg: #ffffff;
     --roll-bg: #1c1c1f;
@@ -622,7 +626,8 @@ legend {
   border-radius: 0;
   color: var(--fg);
   container-type: inline-size;
-  /* The button's colour, and the pale version a held key fills with. */
+  /* The button's colour, and the pale version the tint above a held key
+     starts from. */
   --edge: var(--tone);
   --pale: color-mix(in srgb, var(--edge) 30%, transparent);
 }
@@ -647,15 +652,16 @@ legend {
 .play[data-buttons="drums"] .notes .control[data-button="7"] { --tone: var(--drum-7); }
 .play[data-buttons="drums"] .notes .control[data-button="8"] { --tone: var(--drum-8); }
 
-/* Any button plays in beginner mode, so every button shares the blue of
+/* Any button plays in beginner mode, so every button shares the colour of
    the bars. */
 .play[data-difficulty="beginner"] .notes .control {
-  --edge: var(--accent);
+  --edge: var(--beginner);
 }
 
-/* The tint of a held column: the key's fill colour at the key's top edge,
-   fading out upwards, so that it does not look like the current-beat band
-   or cover the current row. It goes quickly on release. */
+/* The tint of a held column: a pale version of its colour at the key's
+   top edge, fading out upwards, so that it does not look like the
+   current-beat band or cover the current row. It goes quickly on
+   release. */
 .notes .control::before {
   content: "";
   position: absolute;
@@ -678,7 +684,8 @@ legend {
    a line shared with its neighbours and its colour as a thick bottom edge,
    over a light fade so the roll shows through. The number is as large as
    the key allows and faint, with no badge, so that it is not taken for a
-   note's number. A held key fills with its pale colour. */
+   note's number. A held key fills with its colour, as 9 and 0 do, so that
+   it lights up like a button. */
 .key {
   position: relative;
   display: grid;
@@ -699,7 +706,7 @@ legend {
 }
 
 .notes .control.down .key {
-  background: linear-gradient(var(--pale), var(--pale)), var(--key-fade);
+  background: var(--edge);
   color: color-mix(in srgb, var(--fg) 30%, transparent);
 }
 
@@ -708,17 +715,7 @@ legend {
   border-radius: 0;
 }
 
-/* In beginner mode, where any button plays, button 1's column covers the
-   whole width as one button, with no number. js/main.js lights it for any
-   of the keys 1 to 8. */
-.play[data-difficulty="beginner"] .notes {
-  grid-template-columns: 1fr;
-}
-
-.play[data-difficulty="beginner"] .notes .control:not([data-button="1"]) {
-  display: none;
-}
-
+/* In beginner mode, where any button plays, the keys show no numbers. */
 .play[data-difficulty="beginner"] .notes .control .key {
   color: transparent;
 }

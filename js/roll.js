@@ -270,7 +270,7 @@ export class Roll {
     this.colors = {
       background: read('--roll-bg'),
       // Beginner bars share the colour of a held button, since any button plays.
-      beginner: read('--accent'),
+      beginner: read('--beginner'),
       badge: read('--badge'),
       badgeText: read('--badge-text'),
       // A number drawn straight on a note's colour, with no badge.
