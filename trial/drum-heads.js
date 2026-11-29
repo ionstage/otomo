@@ -1,28 +1,31 @@
-// Draws a drums part in each of the row heights being compared, side by
+// Draws a drums part in each of the head styles being compared, side by
 // side, with simulated hits. Not part of the game.
 
 import { playedNotes } from '../js/judge.js';
-import { DRUM_ROWS, Roll } from '../js/roll.js';
+import { Roll } from '../js/roll.js';
 import { resolveSong } from '../js/song.js';
 
-const CAPTIONS = {
-  small: 'Usual row height, smaller heads',
-  margin: 'Usual row height, heads using the margin',
-  tall: 'Taller rows, fewer shown',
-};
+const VARIANTS = [
+  { caption: 'Squares with numbers (now)', style: 'squares', numbers: true },
+  { caption: 'Shapes with numbers', style: 'shapes', numbers: true },
+  { caption: 'Shapes without numbers', style: 'shapes', numbers: false },
+  { caption: 'Solid shapes, no badges', style: 'shapes', numbers: false, badges: false },
+];
 
 const song = resolveSong(await (await fetch('../songs/when-the-saints.json')).json());
 const part = song.parts.find((candidate) => candidate.buttons === 'drums');
 const compare = document.getElementById('compare');
 
-const views = DRUM_ROWS.map((rows) => {
+const views = VARIANTS.map(({ caption, style, numbers, badges = true }) => {
   const figure = document.createElement('figure');
-  figure.innerHTML = `<figcaption>${CAPTIONS[rows]} (${rows})</figcaption>
+  figure.innerHTML = `<figcaption>${caption}</figcaption>
     <div class="roll"><canvas></canvas>
     <div class="roll-title"><span class="song">${song.title}</span><span class="part">${part.name}</span></div></div>`;
   compare.append(figure);
   const roll = new Roll(figure.querySelector('canvas'), figure.querySelector('.roll-title'));
-  roll.drumRows = rows;
+  roll.drumStyle = style;
+  roll.drumNumbers = numbers;
+  roll.drumBadges = badges;
   return { roll, states: [] };
 });
 

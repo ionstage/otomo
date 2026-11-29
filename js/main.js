@@ -9,7 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, nearestNote, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
-import { DRUM_ROWS, Roll } from './roll.js';
+import { DRUM_STYLES, Roll } from './roll.js';
 import { positionAt, resolveSong } from './song.js';
 
 // Time after the last bar before the result screen, so the last notes can
@@ -37,12 +37,16 @@ const resultTitle = document.getElementById('result-title');
 const quitDialog = document.getElementById('quit-dialog');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
-// While the drums row height is being chosen, ?drum-rows=small, margin or
-// tall picks one (see DRUM_ROWS in roll.js).
-const drumRows = new URLSearchParams(location.search).get('drum-rows');
-if (DRUM_ROWS.includes(drumRows)) {
-  roll.drumRows = drumRows;
+// While the drum heads' style is being chosen, ?drum-style=shapes draws
+// shapes for the groups, ?drum-numbers=off leaves out the numbers, and
+// ?drum-numbers=solid the badges too, for solid heads (see
+// DRUM_STYLES in roll.js).
+const drumOptions = new URLSearchParams(location.search);
+if (DRUM_STYLES.includes(drumOptions.get('drum-style'))) {
+  roll.drumStyle = drumOptions.get('drum-style');
 }
+roll.drumNumbers = !['off', 'solid'].includes(drumOptions.get('drum-numbers'));
+roll.drumBadges = drumOptions.get('drum-numbers') !== 'solid';
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);

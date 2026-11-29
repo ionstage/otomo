@@ -830,13 +830,22 @@ The song tools follow once the format has settled.
   - A correct hit makes the head disappear with the hit effect. A wrong hit
     fades it, and a missed one stays.
   - 9 and 0 keep the modifiers' colours, light pink and light blue-grey, for
-    consistency with the other parts. These are paler than the note colours
-    and may look like the faded heads of wrong hits, so this is checked once
-    it is drawn. If it does not work, they get note colours of their own.
+    consistency with the other parts. These are paler than the note colours,
+    but were checked once drawn and can be told apart from the faded heads
+    of wrong hits.
   - Two rows of square heads make a row's notes about two and a half times
-    as tall as in other parts. Whether drums rows keep the usual height with
-    smaller heads, use the space left by having no modifier marks, or show
-    fewer rows on screen is decided after seeing it drawn.
+    as tall as in other parts. Drums rows keep the usual height, and the
+    heads use the space that modifier marks take above the notes in other
+    parts, and part of the space below, keeping 6 px of the display area
+    clear above and below them (at full scale). The heads are a full
+    sixteenth note wide where that fits, and smaller on short screens with
+    wide bars. This was chosen over smaller heads in the usual height and
+    taller rows showing fewer of them, by comparing them side by side.
+  - The many numbers make a drums part hard to read at a glance, so other
+    ways to draw the heads are being tried. The first is a shape for each
+    group, as the modifier buttons have: squares for group A, circles for
+    group B, and squares rounded at the top left for 9 and at the top right
+    for 0.
   - A drum event has `at` and `button` (0 for the cymbal) and no `length`. A
     part has at most one note in each group at a time, and two notes in one
     group are at least a sixteenth note apart.

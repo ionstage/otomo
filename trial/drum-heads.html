@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Otomo drums row heights</title>
+  <title>Otomo drum heads</title>
   <link rel="stylesheet" href="../css/style.css">
   <style>
     body { margin: 0; }
@@ -11,16 +11,16 @@
     .compare-bar h1 { font-size: 1rem; margin: 0; }
     .compare-bar .note { color: var(--muted); font-size: 0.85rem; margin: 0; flex-basis: 100%; }
     .compare-bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    .compare { display: grid; grid-template-columns: repeat(3, minmax(560px, 1fr)); gap: 8px; padding: 0 8px 8px; overflow-x: auto; }
+    .compare { display: grid; grid-template-columns: repeat(4, minmax(560px, 1fr)); gap: 8px; padding: 0 8px 8px; overflow-x: auto; }
     .compare figure { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .compare figcaption { padding: 6px 12px; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
     .compare .roll { height: var(--compare-height, 560px); flex: none; }
   </style>
-  <script type="module" src="drum-rows.js"></script>
+  <script type="module" src="drum-heads.js"></script>
 </head>
 <body>
   <div class="compare-bar">
-    <h1>Drums row heights</h1>
+    <h1>Drum heads</h1>
     <span id="difficulty-buttons">
       <button type="button" data-difficulty="beginner">Beginner</button>
       <button type="button" data-difficulty="intermediate">Intermediate</button>
@@ -32,9 +32,10 @@
     </span>
     <button id="pause-button" type="button">Pause</button>
     <p class="note">Not part of the game. "When the Saints" drums, with every 9th hit played wrong (faded)
-      and every 13th missed (left as it is); the rest are hit and disappear. See step 5 of
-      <code>docs/parts-plan.md</code>. In the game, add <code>?drum-rows=small</code>,
-      <code>margin</code> or <code>tall</code> to the address to play with one.</p>
+      and every 13th missed (left as it is); the rest are hit and disappear. See "Percussion
+      parts" in section 9 of <code>docs/design.md</code>. In the game, add
+      <code>?drum-style=shapes</code> and <code>&amp;drum-numbers=off</code> or
+      <code>&amp;drum-numbers=solid</code> to the address to play with them.</p>
   </div>
   <div id="compare" class="compare"></div>
 </body>

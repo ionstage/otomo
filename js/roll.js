@@ -95,41 +95,57 @@ const ROW_GAP = 16;
 // one sound does not look like one long bar. Group A is the upper lane and
 // group B the lower, or in beginner mode one lane in the middle of the row.
 const DRUM_SEPARATOR = 1;
-// Two lanes of heads are much taller than one row of notes. How the row
-// makes room for them is being compared (see trial/drum-rows.html):
-// - 'small': the usual row height, with smaller heads that fit both lanes
-//   in the height of one note.
-// - 'margin': the usual row height, with heads one sixteenth wide if they
-//   fit, using the space above the notes that modifier marks take in other
-//   parts and part of the space below.
-// - 'tall': heads one sixteenth wide, with the rows made taller to hold
-//   them, so fewer rows are shown.
-export const DRUM_ROWS = ['small', 'margin', 'tall'];
-// In 'margin', the lanes keep this much of the display area clear above and
-// below them, at full scale.
+// Two lanes of heads are taller than one row of notes, so they use the
+// space above the notes that modifier marks take in other parts, and part
+// of the space below, keeping DRUM_MARGIN of the display area clear above
+// and below them. The rows keep their usual height.
 const DRUM_MARGIN = 6;
 
-// The size of a drum head and the height of its notes area, for a row
-// layout where the usual notes area is `headSize` tall, a sixteenth note is
-// `sixteenth` wide, the display area reaches `reach` above and below the
-// notes, and lanes are `separator` apart. The notes area is the usual one
-// but in 'tall', where it holds two lanes in every mode, so that the roll
-// does not change with the difficulty.
-export function drumHeads(rows, { headSize, sixteenth, reach, separator, scale = 1 }) {
-  const full = sixteenth - separator;
-  const twoLanes = (head) => 2 * head + separator;
-  switch (rows) {
-    case 'small': {
-      const head = Math.min(full, (headSize - separator) / 2);
-      return { head, notesHeight: headSize };
-    }
-    case 'tall':
-      return { head: full, notesHeight: Math.max(headSize, twoLanes(full)) };
-    default: {
-      const room = headSize + 2 * (reach - DRUM_MARGIN * scale);
-      return { head: Math.min(full, (room - separator) / 2), notesHeight: headSize };
-    }
+// The size of a drum head: one sixteenth note wide, less the separator, or
+// smaller if two lanes of that size would not fit. `headSize` is the height
+// of the usual notes, `sixteenth` the width of a sixteenth note, `reach` how
+// far the display area reaches above and below the notes, and `separator`
+// the space between the lanes, all at the current scale of `scale`.
+export function drumHeadSize({ headSize, sixteenth, reach, separator, scale = 1 }) {
+  const room = headSize + 2 * (reach - DRUM_MARGIN * scale);
+  return Math.min(sixteenth - separator, (room - separator) / 2);
+}
+
+// The roll's two drum head styles, while they are compared (see
+// trial/drum-heads.html): 'squares' draws every head as a square, and
+// 'shapes' gives each group its own shape, as the modifier buttons have
+// theirs: squares for group A, circles for group B, and for 9 and 0 a
+// square rounded at its top left or top right.
+export const DRUM_STYLES = ['squares', 'shapes'];
+
+// The radius of each corner of a drum head of `size`, as [top left, top
+// right, bottom right, bottom left], given the usual corner `radius`.
+export function drumHeadCorners(style, button, size, radius) {
+  if (style !== 'shapes') {
+    return [radius, radius, radius, radius];
   }
+  const round = size / 2;
+  if (button >= 5 && button <= 8) {
+    return [round, round, round, round];
+  }
+  if (button === 9) {
+    return [round, radius, radius, radius];
+  }
+  if (button === 0) {
+    return [radius, round, radius, radius];
+  }
+  return [radius, radius, radius, radius];
+}
+
+// A rectangle with its own radius at each corner, [top left, top right,
+// bottom right, bottom left].
+function cornerRect(context, x, y, width, height, [topLeft, topRight, bottomRight, bottomLeft]) {
+  context.moveTo(x + topLeft, y);
+  context.arcTo(x + width, y, x + width, y + height, topRight);
+  context.arcTo(x + width, y + height, x, y + height, bottomRight);
+  context.arcTo(x, y + height, x, y, bottomLeft);
+  context.arcTo(x, y, x + width, y, topLeft);
+  context.closePath();
 }
 
 function clamp(value, min, max) {
@@ -223,8 +239,13 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
-    // How a drums part's rows make room for two lanes: one of DRUM_ROWS.
-    this.drumRows = 'margin';
+    // How drum heads are drawn, while it is being chosen: a style from
+    // DRUM_STYLES, and whether they show their numbers.
+    this.drumStyle = 'squares';
+    this.drumNumbers = true;
+    // With no numbers, whether the heads keep their empty badges or are
+    // solid colour.
+    this.drumBadges = true;
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -298,31 +319,24 @@ export class Roll {
     this.space = rowSpace(short);
     this.reach = this.size(this.space.reach);
     // The height of the notes, in the middle of the display area. A drums
-    // part's heads have their own size, and may make the rows taller.
+    // part's heads have their own size, and reach past it.
     this.notesHeight = this.headSize;
     if (this.part.buttons === 'drums') {
       this.separator = this.size(DRUM_SEPARATOR);
-      const drum = drumHeads(this.drumRows, {
+      this.drumHead = drumHeadSize({
         headSize: this.headSize,
         sixteenth: this.beatWidth * SIXTEENTH,
         reach: this.reach,
         separator: this.separator,
         scale: this.scale,
       });
-      this.drumHead = drum.head;
-      this.notesHeight = drum.notesHeight;
     }
     this.rowHeight = this.notesHeight + 2 * this.reach + this.size(this.space.gap);
     // The notes sit in the middle of the row.
     this.headOffset = (this.rowHeight - this.notesHeight) / 2;
   }
 
-  setDrumRows(rows) {
-    this.drumRows = rows;
-    if (this.song) {
-      this.layout();
-    }
-  }
+
 
   // A length at full scale, in pixels at the current scale.
   size(length) {
@@ -580,17 +594,24 @@ export class Roll {
     const context = this.context;
     const headScale = size / HEAD_SIZE;
     context.globalAlpha = state.result === 'wrong' ? FADED_ALPHA : 1;
+    // Beginner mode, where any button plays, has no shapes for the groups.
+    const style = this.difficulty === 'beginner' ? 'squares' : this.drumStyle;
     context.fillStyle = this.noteColor(note);
     context.beginPath();
-    roundedRect(context, x, y, size, size, BAR_RADIUS * headScale);
+    cornerRect(context, x, y, size, size, drumHeadCorners(style, note.button, size, BAR_RADIUS * headScale));
     context.fill();
+    if (!this.drumBadges && !this.drumNumbers) {
+      context.globalAlpha = 1;
+      return;
+    }
+    // The badge follows the head's shape.
     const inset = BADGE_INSET * headScale;
     const badge = size - 2 * inset;
     context.fillStyle = this.colors.badge;
     context.beginPath();
-    roundedRect(context, x + inset, y + inset, badge, badge, BADGE_RADIUS * headScale);
+    cornerRect(context, x + inset, y + inset, badge, badge, drumHeadCorners(style, note.button, badge, BADGE_RADIUS * headScale));
     context.fill();
-    if (this.difficulty !== 'beginner') {
+    if (this.difficulty !== 'beginner' && this.drumNumbers) {
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
