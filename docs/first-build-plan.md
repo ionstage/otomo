@@ -9,6 +9,12 @@ user has made the checks for steps 2, 3, 4 and 6, including on a real phone,
 and the round of tuning described in "After the first build" is done. This
 document is kept as a record.
 
+The touch layout was redesigned after this plan: the buttons are now
+full-height columns over the roll, with numbered keys at the bottom and the
+modifiers (or a drums part's 9 and 0) below them, and they show numbers
+only. Where this document describes the buttons, "Buttons" and "Button
+colours" in section 4 of the design are current.
+
 ## Suggested file layout
 
 This is a suggestion. Change it if a better split appears.

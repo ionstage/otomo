@@ -11,6 +11,12 @@ records how it was built. The decisions made along the way, such as dummy
 chords, sliding between toms, the drum heads' shapes and colours and the
 touch layout with 9 and 0 below, are in section 9 of the design.
 
+The touch layout was redesigned after this plan: the buttons are now
+full-height columns over the roll, with numbered keys at the bottom and the
+modifiers (or a drums part's 9 and 0) below them, and they show numbers
+only. Where this document describes the buttons, "Buttons" and "Button
+colours" in section 4 of the design are current.
+
 Scale parts, playing alone and playing together must keep working exactly as
 they do now. The first build and multiple devices are recorded in
 [first-build-plan.md](first-build-plan.md) and

@@ -1018,7 +1018,15 @@ The song tools follow once the format has settled.
 1. **Tuning after play.** The first build has been played, including on a
    real phone, and the round of tuning after it is complete. The scoring
    windows and weights in section 5 and the touch layout in section 4 may
-   still be adjusted after further play.
+   still be adjusted after further play. For the buttons laid over the roll
+   in particular:
+   - Dark mode has not been tried with them yet.
+   - The heights of the keys and of the row below them may change.
+   - A finger resting near the line between two columns could press them in
+     turn. Some hysteresis there, so that a slide has to go a little past
+     the line, may be added if that happens in play.
+   - Names on the buttons (see open question 7) could be shown during the
+     count-in only, before the song needs the player's attention.
 2. **Latency calibration.** Some devices, and all Bluetooth speakers and
    headphones, delay sound noticeably. The game allows for the output
    latency the browser reports, which covers Bluetooth: Chrome's output
