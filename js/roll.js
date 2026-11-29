@@ -119,7 +119,7 @@ export function drumHeadSize({ headSize, sixteenth, reach, separator, scale = 1 
 }
 
 // The shape of a drum head: a square for group A, a circle for group B, and
-// for 9 and 0 a square rounded on both its left or both its right corners,
+// for 9 and 0 a square rounded at its top left or its top right corner,
 // like their buttons. Beginner mode, where any button
 // plays, draws every head as a circle, as a plain "hit here" that does not
 // stand for either group.
@@ -135,15 +135,17 @@ export function drumHeadShape(button, difficulty) {
 
 // The radius of each corner of a head of `shape` and `size`, as [top left,
 // top right, bottom right, bottom left], given the usual corner `radius`.
+// 9 is round only at its top left corner and 0 at its top right, like
+// their buttons.
 export function drumHeadCorners(shape, size, radius) {
   const round = size / 2;
   switch (shape) {
     case 'circle':
       return [round, round, round, round];
     case 'pad9':
-      return [round, radius, radius, round];
+      return [round, radius, radius, radius];
     case 'pad0':
-      return [radius, round, round, radius];
+      return [radius, round, radius, radius];
     default:
       return [radius, radius, radius, radius];
   }
@@ -253,6 +255,10 @@ export class Roll {
     this.effects = [];
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
+    // Gives the height, in CSS pixels, of the part of the roll that is not
+    // covered by buttons laid over it, or null when nothing covers it. The
+    // rows are sized to show enough of them in that part.
+    this.clearHeight = null;
     this.readColors();
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors());
@@ -309,7 +315,8 @@ export class Roll {
   // Each row holds one bar group. See rowLayout.
   layout() {
     const short = matchMedia(SHORT_SCREEN).matches;
-    const row = rowLayout(this.width, this.song.beatsPerGroup, short, this.height);
+    const clear = this.clearHeight?.() ?? this.height;
+    const row = rowLayout(this.width, this.song.beatsPerGroup, short, clear);
     this.scale = row.scale;
     this.beatsPerRow = this.song.beatsPerGroup;
     this.beatWidth = row.beatWidth;
@@ -320,7 +327,7 @@ export class Roll {
     this.titleHeight = this.title.offsetHeight;
     // The buttons keep the width of a row of 4/4 in every song, so they do
     // not change size from song to song.
-    this.onLayout?.(rowLayout(this.width, 4, short, this.height).width);
+    this.onLayout?.(rowLayout(this.width, 4, short, clear).width);
     // The empty count-in bars come first, in the same rows as the song.
     this.rows = Math.ceil((this.song.countIn.beats + this.song.lengthBeats) / this.beatsPerRow);
     // A sixteenth note is a head and a short tail, then the gap before the

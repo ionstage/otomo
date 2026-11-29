@@ -11,7 +11,7 @@
   --danger: #c92a2a;
   --danger-fg: #ffffff;
   --roll-bg: #ffffff;
-  /* The square behind a number, on bars and held buttons. */
+  /* The square behind a number on a bar. */
   --badge: #ffffff;
   --badge-text: #1d1d1f;
   /* The outline round a white number drawn straight on a note's colour, so
@@ -435,6 +435,7 @@ legend {
 /* Play */
 
 .play {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -550,263 +551,83 @@ legend {
   opacity: 0.8;
 }
 
+/* The note buttons are full-height columns laid over the roll, which fills
+   the screen. Each column ends in a key at the bottom, and the modifiers,
+   or a drums part's 9 and 0, sit below the keys. Nothing about the buttons
+   is drawn on the roll itself, so that column edges are not taken for
+   rhythm lines. */
 .controls {
-  display: grid;
-  gap: 6px;
-  padding: 0 16px 12px;
-  /* One line across the whole width separates the roll from the controls. The
-     note buttons have no top border of their own: the line is above them, or
-     above the modifiers in advanced mode. */
-  border-top: 1px solid var(--border);
+  position: absolute;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+  left: env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  pointer-events: none;
+  --key: 76px;
+  --modifier-height: 100px;
+  /* The size of the numbers on the keys and the text on the modifiers. */
+  --key-text: calc(var(--key) - 16px);
+  /* The fade over the roll behind the keys. */
+  --key-fade: color-mix(in srgb, var(--roll-bg) 70%, transparent);
 }
 
 /* The rows of buttons are capped at the width of the roll's rows, set from
-   the roll's layout, and centred. The line above stays full width. */
+   the roll's layout, and centred. */
 .controls > * {
   width: 100%;
   max-width: var(--row-width, none);
-  justify-self: center;
+  align-self: center;
+  pointer-events: auto;
 }
 
-.modifiers,
-.notes {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 6px;
-  /* The rows respond to presses in the buttons' rounded corners and between
-     the modifiers, so they show the same cursor as the buttons. */
-  cursor: pointer;
-}
-
-/* The note buttons sit side by side like piano keys, so a finger can slide
-   from one to the next. Only the bottom corners are rounded, and neighbours
-   share one border line. */
-.notes {
-  gap: 0;
+/* Over column 1, so it is still the back button there. */
+.back-button {
+  z-index: 1;
 }
 
 .control {
   padding: 0;
-  border-radius: 10px;
   touch-action: none;
 }
 
-/* Semitone and octave sit side by side, each half the width, and the zone
-   holding both is a third button laid over the centre, one note button
-   wide. */
-.modifiers {
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  position: relative;
-}
-
-.modifiers .control {
-  height: 44px;
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-
-/* The row is rounded only at its outer top corners: semitone's top left and
-   octave's top right. The zone is rounded at both its top corners, and the
-   cutouts there show the buttons underneath. Bottom corners are square. The
-   marks on the roll have the same shapes. */
-/* Lines along the top, left and right edges of each modifier, the same as
-   the zone's, thinner along the top. Where the two buttons meet, the zone
-   covers them, so it stays one undivided area. */
-.modifiers .control[data-modifier] {
-  border-top: 1px solid var(--muted);
-  border-left: 2px solid var(--muted);
-  border-right: 2px solid var(--muted);
-  border-bottom: 1px solid var(--modifier-divider);
-}
-
-.modifiers .control[data-modifier="sharp"] {
-  background: var(--sharp);
-  border-radius: var(--modifier-radius) 0 0 0;
-}
-
-.modifiers .control[data-modifier="octave"] {
-  background: var(--octave);
-  border-radius: 0 var(--modifier-radius) 0 0;
-}
-
-.modifiers {
-  --modifier-radius: 24px;
-  /* The line between the modifiers and the note buttons, between the usual
-     border colour and the modifiers' outlines. */
-  --modifier-divider: color-mix(in srgb, var(--border), var(--muted));
-}
-
-.modifiers .control[data-modifier="sharp"].down {
-  background: var(--sharp-held);
-  border-bottom-color: var(--modifier-divider);
-  color: var(--fg);
-}
-
-.modifiers .control[data-modifier="octave"].down {
-  background: var(--octave-held);
-  border-bottom-color: var(--modifier-divider);
-  color: var(--fg);
-}
-
-/* The modifiers sit above the note buttons. In advanced mode they join them
-   with no gap, and the note buttons reach down to the bottom edge with no
-   padding below. The modifiers keep the height they had below the note
-   buttons, so the roll keeps its height. The note buttons keep their rounded
-   bottom corners. */
-.play[data-modifiers] .controls {
-  gap: 0;
-  padding-bottom: 0;
-}
-
-.play[data-modifiers] .modifiers .control {
-  height: 62px;
-}
-
-/* The zone holds both modifiers. It has no symbol. Its halves show the
-   semitone and octave colours, each turning deeper while its modifier is
-   held, and lines along its top, left and right edges mark it as one area. Touches anywhere in the modifiers,
-   including this zone and the rounded corners, are read from their position
-   by js/input.js. */
-.modifiers {
-  touch-action: none;
-}
-
-.modifiers .both {
-  --left: var(--sharp);
-  --right: var(--octave);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 100% / 16);
-  width: calc(100% / 8);
-  background: linear-gradient(to right, var(--left) 50%, var(--right) 50%);
-  border: 0 solid var(--muted);
-  border-width: 1px 2px;
-  border-bottom-color: var(--modifier-divider);
-  border-radius: var(--modifier-radius) var(--modifier-radius) 0 0;
-  pointer-events: none;
-}
-
-.modifiers .both.sharp-down {
-  --left: var(--sharp-held);
-}
-
-.modifiers .both.octave-down {
-  --right: var(--octave-held);
-}
-
-.modifiers .control:disabled {
-  opacity: 0.35;
+/* The columns cover the whole roll, so the cursor stays the usual arrow
+   rather than a pointer. */
+.notes,
+.modifiers,
+.controls .control {
   cursor: default;
 }
 
-/* The modifiers are only used in advanced mode, and the drum sound buttons
-   9 and 0 in their place in intermediate mode too (js/main.js sets
-   data-modifiers). Elsewhere they are hidden and the note buttons take
-   their space: their height plus the gap above them. */
-.play:not([data-modifiers]) .modifiers {
-  display: none;
-}
-
-/* The sound buttons 9 and 0 keep the modifiers' pale colours at rest, and
-   fill with their heads' colours while held. */
-.play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"].down {
-  background: var(--drum-9);
-}
-
-.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"].down {
-  background: var(--drum-0);
-}
-
-/* A drums part has no zone holding both: 9 and 0 are separate sounds. */
-.play[data-buttons="drums"] .modifiers .both {
-  display: none;
-}
-
-/* In a drums part, group B's heads on the roll are circles, so buttons 5
-   to 8 have a round badge while held, where 1 to 4 have a square one. */
-.play[data-buttons="drums"] .notes .control:is([data-button="5"], [data-button="6"], [data-button="7"], [data-button="8"]) .badge {
-  border-radius: 999px;
-}
-
-/* The sound buttons 9 and 0 show their number and sound name, as the note
-   buttons do. */
-.play[data-buttons="drums"] .modifiers .control {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
-}
-
-.play[data-buttons="drums"] .modifiers .control.down .badge {
-  background: var(--badge);
-  color: var(--badge-text);
-}
-
-.play[data-buttons="drums"] .modifiers .control.down .name {
-  color: var(--muted);
+/* The columns sit side by side with no gap, so a finger can slide from one
+   to the next. */
+.notes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: 1fr;
 }
 
 .notes .control {
-  height: 64px;
-  border-radius: 0 0 10px 10px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.1;
+  justify-content: flex-end;
+  align-items: stretch;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--fg);
+  container-type: inline-size;
+  /* The button's colour, and the pale version a held key fills with. */
+  --edge: var(--tone);
+  --pale: color-mix(in srgb, var(--edge) 30%, transparent);
 }
 
-.play:not([data-modifiers]) .notes .control {
-  height: 114px;
-}
-
-.notes .control {
-  border-top-width: 0;
-}
-
-.notes .control + .control {
-  border-left-width: 0;
-}
-
-.badge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-radius: 6px;
-  padding: 2px 10px;
-}
-
-.number {
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
-.name {
-  font-size: 0.75rem;
-  color: var(--muted);
-  min-height: 1.1em;
-}
-
-.play[data-difficulty="beginner"] .name {
-  visibility: hidden;
-}
-
-.control.down {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-}
-
-.control.down .name {
-  color: var(--accent-fg);
-}
-
-/* Each note button shows its colour as a thick bottom edge and fills with it
-   while held. */
-
+/* Each button has its own colour (see Button colours in docs/design.md). */
 .notes .control[data-button="1"] { --tone: var(--note-1); }
 .notes .control[data-button="2"] { --tone: var(--note-2); }
 .notes .control[data-button="3"] { --tone: var(--note-3); }
@@ -826,88 +647,201 @@ legend {
 .play[data-buttons="drums"] .notes .control[data-button="7"] { --tone: var(--drum-7); }
 .play[data-buttons="drums"] .notes .control[data-button="8"] { --tone: var(--drum-8); }
 
-/* In a drums part both hands play sounds, often together, so the sound
-   buttons 9 and 0 sit below 1 to 8, under the thumbs, rather than above
-   them like modifiers. The note buttons are plain squares side by side,
-   not piano keys. 9 is rounded on both its left corners and 0 on both its
-   right corners, as their heads on the roll are. */
-.play[data-buttons="drums"] .modifiers {
-  order: 1;
+/* Any button plays in beginner mode, so every button shares the blue of
+   the bars. */
+.play[data-difficulty="beginner"] .notes .control {
+  --edge: var(--accent);
 }
 
-.play[data-buttons="drums"] .notes .control {
-  border-radius: 0;
+/* The tint of a held column: the key's fill colour at the key's top edge,
+   fading out upwards, so that it does not look like the current-beat band
+   or cover the current row. It goes quickly on release. */
+.notes .control::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--key);
+  left: 0;
+  background: linear-gradient(to top, var(--pale), transparent 35%);
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
 }
 
-/* Each of 9 and 0 is one sound, like 1 to 8, so they have a thin 1 px
-   border like the note buttons rather than the modifiers' thicker
-   outlines, but in the darker muted colour, which gives their pale fills
-   a clear edge. There is no line of their own along the top, where the
-   note buttons' coloured edges sit, and one shared line between them. */
-.play[data-buttons="drums"] .modifiers .control[data-modifier],
-.play[data-buttons="drums"] .modifiers .control[data-modifier].down {
-  border: 1px solid var(--muted);
-  border-top-width: 0;
+.notes .control.down::before {
+  opacity: 1;
+  transition: none;
 }
 
-.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"] {
+/* The key: square top corners, rounded bottom corners like a keyboard's,
+   a line shared with its neighbours and its colour as a thick bottom edge,
+   over a light fade so the roll shows through. The number is as large as
+   the key allows and faint, with no badge, so that it is not taken for a
+   note's number. A held key fills with its pale colour. */
+.key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--key);
+  border: 1px solid var(--border);
+  border-bottom: 6px solid var(--edge);
+  border-radius: 0 0 10px 10px;
+  background: var(--key-fade);
+  font-size: min(60cqw, var(--key-text));
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+
+.notes .control + .control .key {
   border-left-width: 0;
 }
 
-.play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"] {
-  border-radius: var(--modifier-radius) 0 0 var(--modifier-radius);
+.notes .control.down .key {
+  background: linear-gradient(var(--pale), var(--pale)), var(--key-fade);
+  color: color-mix(in srgb, var(--fg) 30%, transparent);
 }
 
-.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"] {
-  border-radius: 0 var(--modifier-radius) var(--modifier-radius) 0;
+/* A drums part's keys are plain squares rather than a keyboard's. */
+.play[data-buttons="drums"] .key {
+  border-radius: 0;
 }
 
-.play:not([data-difficulty="beginner"]) .notes .control {
-  border-bottom: 6px solid var(--tone);
+/* In beginner mode, where any button plays, button 1's column covers the
+   whole width as one button, with no number. js/main.js lights it for any
+   of the keys 1 to 8. */
+.play[data-difficulty="beginner"] .notes {
+  grid-template-columns: 1fr;
 }
 
-/* Any button plays in beginner mode, so every button shares the blue edge,
-   the colour it fills with while held and the colour of the bars. */
-.play[data-difficulty="beginner"] .notes .control {
-  border-bottom: 6px solid var(--accent);
+.play[data-difficulty="beginner"] .notes .control:not([data-button="1"]) {
+  display: none;
 }
 
-.play:not([data-difficulty="beginner"]) .notes .control.down {
-  background: var(--tone);
-  border-color: var(--tone);
+.play[data-difficulty="beginner"] .notes .control .key {
+  color: transparent;
 }
 
-.play:not([data-difficulty="beginner"]) .notes .control.down .badge {
-  background: var(--badge);
-  color: var(--badge-text);
+/* Semitone and octave sit side by side below the keys, each half the
+   width, and the zone holding both is a third button laid over the
+   centre, one key wide. Touches anywhere in the row, including this zone
+   and the rounded corners, are read from their position by js/input.js.
+   The row lets the roll show through at rest. Its symbols are large and
+   faint like the keys' numbers. */
+.modifiers {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  touch-action: none;
+  --modifier-radius: 60px;
+  --sharp-edge: var(--sharp-held);
+  --octave-edge: var(--octave-held);
 }
 
-.play:not([data-difficulty="beginner"]) .notes .control.down .name {
-  color: var(--muted);
+/* The modifiers are only used in advanced mode, and a drums part's 9 and 0
+   in their place in intermediate mode too (js/main.js sets
+   data-modifiers). Elsewhere they are hidden and the columns reach the
+   bottom of the screen. */
+.play:not([data-modifiers]) .modifiers {
+  display: none;
+}
+
+/* They have the keys' border: a line shared between them, their colour as
+   a thick bottom edge, and the keys' coloured edges above them. The row is
+   round only at its outer top corners. */
+.modifiers .control {
+  height: var(--modifier-height);
+  border: 1px solid var(--border);
+  border-top-width: 0;
+  font-size: var(--key-text);
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+
+.modifiers .control.down {
+  color: color-mix(in srgb, var(--fg) 30%, transparent);
+}
+
+.modifiers .control[data-modifier="sharp"] {
+  border-bottom: 6px solid var(--sharp-edge);
+  border-radius: var(--modifier-radius) 0 0 0;
+  background: color-mix(in srgb, var(--sharp) 75%, transparent);
+}
+
+.modifiers .control[data-modifier="octave"] {
+  border-left-width: 0;
+  border-bottom: 6px solid var(--octave-edge);
+  border-radius: 0 var(--modifier-radius) 0 0;
+  background: color-mix(in srgb, var(--octave) 75%, transparent);
+}
+
+.modifiers .control[data-modifier="sharp"].down {
+  background: var(--sharp-held);
+}
+
+.modifiers .control[data-modifier="octave"].down {
+  background: var(--octave-held);
+}
+
+/* The zone holds both modifiers. It has no symbol. Its halves show the
+   semitone and octave colours, each turning deeper while its modifier is
+   held, and lines along its sides mark it as one area. It stops above the
+   bottom edges, so they run on under it. */
+.modifiers .both {
+  --left: color-mix(in srgb, var(--sharp) 75%, transparent);
+  --right: color-mix(in srgb, var(--octave) 75%, transparent);
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: calc(50% - 100% / 16);
+  width: calc(100% / 8);
+  background: linear-gradient(to right, var(--left) 50%, var(--right) 50%);
+  border: 0 solid var(--border);
+  border-width: 0 1px;
+  border-radius: var(--modifier-radius) var(--modifier-radius) 0 0;
+  pointer-events: none;
+}
+
+.modifiers .both.sharp-down {
+  --left: var(--sharp-held);
+}
+
+.modifiers .both.octave-down {
+  --right: var(--octave-held);
+}
+
+/* In a drums part the row holds the sound buttons 9 and 0, under the
+   thumbs. They keep the modifiers' pale colours at rest and fill with
+   their heads' colours while held, which are also their bottom edges.
+   There is no zone holding both: 9 and 0 are separate sounds. */
+.play[data-buttons="drums"] .modifiers {
+  --sharp-edge: var(--drum-9);
+  --octave-edge: var(--drum-0);
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"].down {
+  background: var(--drum-9);
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"].down {
+  background: var(--drum-0);
+}
+
+.play[data-buttons="drums"] .modifiers .both {
+  display: none;
 }
 
 /* Short screens, which include every phone in landscape. Keep in step with
    SHORT_SCREEN in js/roll.js. */
 @media (max-height: 500px) {
-  .modifiers .control {
-    height: 36px;
+  .controls {
+    --key: 64px;
+    --modifier-height: 84px;
   }
 
-  .play[data-modifiers] .modifiers .control {
-    height: 54px;
-  }
-
-  .notes .control {
-    height: 52px;
-  }
-
-  .play:not([data-modifiers]) .notes .control {
-    height: 94px;
-  }
-
-  /* The full-size number and pitch name do not fit in the shorter button.
-     Without the modifiers the note buttons are tall enough for them. */
-  .play[data-modifiers] .number {
-    font-size: 1.5rem;
+  .modifiers {
+    --modifier-radius: 50px;
   }
 }

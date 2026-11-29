@@ -117,9 +117,10 @@ for the lowest total of these costs:
   played. If the costs tie, Do goes on button 1, otherwise the highest tied
   note.
 
-Shifts are not announced on screen. Instead, each on-screen button shows its
-current pitch name in small text beside the number (for example "1" with a
-small "D"), and that text updates when the scale position moves.
+Shifts are not announced on screen. The player follows the button numbers,
+which a shift does not change, and the on-screen buttons show numbers only.
+Showing names, such as each button's current pitch, may be offered as a
+setting later (see open question 7).
 
 ### Difficulty
 
@@ -132,7 +133,9 @@ level.
 | Intermediate | Timing, duration and the note button (1 to 8) | Semitone and octave |
 | Advanced | Timing, duration, note button and modifiers | Nothing |
 
-The modifier buttons are hidden in beginner and intermediate modes.
+The modifier buttons are hidden in beginner and intermediate modes. In
+beginner mode the eight note buttons are also shown as one button across
+the screen (see [Buttons](#buttons)).
 
 Buttons 1 and 8 are the same note of the scale an octave apart, and some
 pitches can be played more than one way. What counts as the right note:
@@ -200,7 +203,9 @@ music.
   plain background with no frame. This was chosen by comparing caps of 1,
   1.1, 1.25 and 1.5 times and no cap. Wider bars mean larger heads and
   taller rows, so the bar also grows only while the roll still shows two
-  and a half rows below the space above the first row. The next row is
+  and a half rows below the space above the first row. Only the part of
+  the roll above the keys counts, since the buttons cover the rest (see
+  [Buttons](#buttons)). The next row is
   then fully in view by halfway through the current one. The bar is not
   made narrower than its narrowest to reach that.
 - Short screens are those 500 px tall or less, which includes every phone
@@ -240,13 +245,12 @@ music.
   change after play.
 - Numbers and symbols are drawn large so they read at a glance, in the system
   font (no font file). On a bar, the number is semibold (600) and 24/34 of the
-  head's size, and the symbols are bold (700) at 18 px at full scale. On the
-  on-screen buttons, the numbers are bold (700) at 1.75rem (1.5rem on short
-  screens in advanced mode, where the buttons are lower) and the modifier
-  symbols bold at 1.6rem. Only the sizes were raised, not the weights. This
-  was chosen by comparing sizes, weights and fonts side by side.
+  head's size, and the symbols are bold (700) at 18 px at full scale. Only
+  the sizes were raised, not the weights. This was chosen by comparing
+  sizes, weights and fonts side by side. The on-screen buttons' numbers and
+  symbols are described under [Buttons](#buttons).
 - In beginner mode, where any button plays, the bars show no numbers but
-  keep their badge, empty. The buttons keep their numbers.
+  keep their badge, empty. The one button shows no number either.
 - In intermediate and advanced modes each bar has the colour of its button
   (see [Button colours](#button-colours)). In beginner mode, where any button
   plays, all bars share the colour a button fills with while held.
@@ -327,48 +331,66 @@ affects only the display. The score uses the exact release time.
 
 ### Buttons
 
-The eight note buttons are always on screen, on desktop as well. The two
-modifier buttons are on screen in advanced mode only. They light up when
-pressed, including when the press comes from the keyboard.
+The play screen has no separate control area. The roll fills the screen,
+and the buttons are laid over it, on desktop as well. Until then the roll
+and the buttons shared the screen's height, so a taller roll, showing the
+next row sooner, meant lower buttons that were harder to press. This
+removes that trade-off.
 
-Touch layout, checked on a real phone: landscape orientation, the eight note buttons in a row along the bottom, and the two
-modifier buttons in a row above them. Each modifier button is as wide as four
-note buttons: semitone above buttons 1 to 4, octave above buttons 5 to 8. In
-beginner and intermediate modes, where the modifier buttons are hidden, the
-note buttons grow taller to fill their space.
+- The eight note buttons are columns side by side with no gap, each
+  reaching from the top of the screen to the bottom, so a press anywhere
+  in a column plays its button. They are no wider than a row of 4/4 would
+  be on that screen, and centred, so they are the same width in every song.
+  On wide screens their outer edges line up with the rows' edges in 4/4
+  and 2/4 songs, and reach beyond the narrower rows of a 3/4 song. Presses
+  in the margins beside them do nothing.
+- Nothing about the buttons is drawn on the roll itself. Lines between the
+  columns would fall on the eighth-note positions and be taken for rhythm
+  lines, and a full-height tint would look like the current-beat band.
+- Each column ends in a key at the bottom, 76 px tall (64 px on short
+  screens), drawn like a keyboard's key: square top corners, rounded bottom
+  corners, and one line shared with its neighbours. The key lies over a
+  light fade of the roll's background, so the roll shows faintly through
+  it. It shows the column's number as large as the key allows, up to the
+  key's height less 16 px, bold and faint (the text colour at 14%), with no
+  badge, so that it is not taken for a note's number.
+- In advanced mode the two modifier buttons sit below the keys, side by
+  side, each as wide as four keys: semitone below buttons 1 to 4, octave
+  below buttons 5 to 8. They are 100 px tall (84 px on short screens),
+  more than the 62 px they had when they sat above the note buttons, so
+  that they are easy to press, but less than the whole control area they
+  replace. They reach the bottom of the screen. Their fill is partly
+  see-through at rest. Their symbols, "♯" and "↑" (or "9" and "0" in a
+  chord part), have the keys' size, weight and faintness.
+- The modifiers have the keys' borders: one line shared between them, the
+  keys' coloured edges above them, and their own colour as a thick bottom
+  edge. A third button, one key wide, is laid over the centre where they
+  meet. It holds both modifiers at once, so "♯↑" needs one finger. It has
+  no text or symbol: its left half is pink and its right half blue-grey,
+  and lines along its sides show that the central area is one place to
+  press. It stops above the bottom edges, which run on under it.
+- In beginner and intermediate modes, where the modifiers are hidden, the
+  keys reach the bottom of the screen.
+- In beginner mode, where any button plays, the columns are one button
+  across the whole width, with one key and no number. Any of the keys 1 to
+  8 on the keyboard lights it. A second finger still replaces the held
+  note, so two fingers can alternate. Sliding between buttons does not
+  apply.
+- For touch, each button's whole rectangle is its own, so the small
+  notches left by rounded corners belong to the button whose corner they
+  are.
+- The back button stays in the top left corner, over column 1, and takes
+  presses there.
+- The cursor stays the usual arrow over the buttons, since they cover the
+  whole roll.
 
-In advanced mode the modifier buttons join the note buttons with no gap. The
-note buttons keep their rounded bottom corners, and the modifier buttons'
-top corners are rounded as described under
-[Button colours](#button-colours). The modifiers sit above the note
-buttons as their marks sit above the note heads on the roll. For touch, each button's whole rectangle is its
-own, so the small notches left by rounded corners belong to the button whose
-corner they are: a note button's to that note button, a modifier button's to
-that modifier button. The note buttons
-reach down to the bottom of the screen with no padding below, so that space
-is part of them too. The modifier buttons are 62 px tall (54 px on short
-screens), the height of the gap and padding they replaced when they were
-below the note buttons, so the roll keeps its height.
-
-The two modifier buttons sit side by side with no gap. A third button, one
-note button wide, is laid over the centre where they meet. It holds both
-modifiers at once, so "♯↑" needs one finger. It has no text or symbol: its
-left half is pink and its right half blue-grey, and lines along its top,
-left and right edges show that the central area is one place to press. The
-two modifier buttons have the same lines along their top and outer edges.
-The lines are 2 px at the sides and 1 px along the top. The line between
-the modifier buttons and the note buttons is 1 px, a little darker than the
-usual border colour. Where they
-meet, the "♯↑" button covers them, so it stays one undivided area.
-
-The note buttons sit side by side with no gap, like piano keys. Their top
-corners are square and their bottom corners rounded, and neighbours share one
-border line. A single line across the full width of the screen separates the
-roll from the buttons, in place of a top border on each note button. The
-buttons are no wider than a row of 4/4 would be on that screen, and centred
-below the roll, so they are the same width in every song. On wide screens
-their outer edges line up with the rows' edges in 4/4 and 2/4 songs, and
-reach beyond the narrower rows of a 3/4 song. The line stays full width.
+The buttons light up when pressed, including when the press comes from the
+keyboard. A held key fills with a pale version of its colour (30%), and a
+tint in that colour rises from the key's top edge, fading out over about a
+third of the screen's height, so that it stays near the fingers and does
+not cover the current row. Both go quickly on release. Its number turns a
+little stronger (30%). A held modifier fills with a deeper version of its
+colour, and its symbol turns a little stronger in the same way.
 
 A finger or mouse held on a note button can slide onto another without lifting:
 - Entering another note button presses it, exactly as a new press would. The
@@ -376,8 +398,8 @@ A finger or mouse held on a note button can slide onto another without lifting:
   treats it as any other press, so a button crossed on the way is pressed too
   and can score a note as wrong.
 - The next button takes over as soon as the finger crosses the boundary.
-- Leaving the note buttons, for example onto the roll, keeps the note held
-  until the finger lifts. Coming back onto the same button does nothing.
+- Leaving the note buttons, for example onto the modifiers or the margins
+  beside the columns, keeps the note held until the finger lifts. Coming back onto the same button does nothing.
 - A finger whose note was replaced by another finger's press takes over again
   when it slides onto a different button.
 - A finger on the modifiers also slides: between semitone, the "♯↑" zone and
@@ -402,16 +424,18 @@ and the button that plays it can be matched at a glance:
 - The modifiers have colours of their own, paler and greyer than any note
   colour so that they cannot be taken for a note button: light pink for
   semitone and light blue-grey for octave (muted dark versions in dark
-  mode). The modifier buttons are filled with their colour at rest and with
-  a deeper version while held. The "♯↑" button is pink on its left half
+  mode). The modifier buttons are filled with their colour, partly
+  see-through, at rest, and with a deeper version while held, which is
+  also their bottom edge. The "♯↑" button is pink on its left half
   and blue-grey on its right, and each half deepens while its modifier is
   held.
 - Each modifier also has a shape, so it can be told apart without colour.
   Only top corners are rounded: the modifier row as a whole is rounded at
   its outer top corners (the semitone button's top left and the octave
   button's top right), and the "♯↑" button over the centre at both of its
-  top corners, with a larger radius than the note buttons. The cutouts at
-  the "♯↑" button's corners show the buttons underneath. Bottom corners are
+  top corners, with a much larger radius than the keys (60 px, 50 px on
+  short screens). The cutouts at the "♯↑" button's corners show the
+  buttons underneath. Bottom corners are
   square. The marks on the roll match: top corner rounded on the left,
   the right, or both, so the rounded side points to the button that plays
   it.
@@ -422,16 +446,16 @@ and the button that plays it can be matched at a glance:
   change. A row is always wide enough for a sixteenth note to hold a head of
   full size and its tail, whatever the part's shortest note is. On a wrong
   press, the badge fades with the bar.
-- At rest, a button shows its colour as a thick bottom edge. While held, it
-  fills with its colour and its number and pitch name sit on the same kind of
-  badge. This style may change after play.
+- At rest, a key shows its colour as a thick bottom edge. While held, it
+  fills with a pale version of its colour, which also rises above it as a
+  tint (see [Buttons](#buttons)).
 - A correct hit's effect is drawn in the bar's colour and spreads from the
   centre of the bar's head, showing which note was hit. The triangles that
   show the current position are brown, which no note uses, so that they do
   not clash with any bar.
-- In beginner mode every button shares one colour: the thick bottom edge at
+- In beginner mode the one button has one colour: the thick bottom edge at
   rest and the fill while held. Every bar has that same colour, and so does
-  a correct hit's effect. The buttons show their number but no pitch name.
+  a correct hit's effect.
 - Colour always accompanies the number and never replaces it.
 
 ### Start of a song
@@ -582,8 +606,8 @@ later composition tool and MIDI converter will address.
   that grid position. Composition and conversion tools are expected to write
   positions this precisely.
 - A `do` event sets the pitch of Do from that point on. The note name (such
-  as `"D4"` or `"Bb3"`) also tells the game how to spell the pitch names shown
-  on the buttons.
+  as `"D4"` or `"Bb3"`) also tells the game how to spell pitch names, for
+  when they are shown (see open question 7).
 - A `do` event may also have `button1`, the note on button 1, such as
   `{ "at": 0, "do": "D4", "button1": "A3" }`. It must be a note of Do's major
   scale, and then only Do's note matters, not its octave. Without it, Do is on
@@ -785,17 +809,14 @@ The song tools follow once the format has settled.
     9 on its left half and 0 on its right. The "♯↑" button over the centre
     of that row is not shown. Other kinds of percussion can later add their
     own value with their own sounds.
-  - On touch, the row of 9 and 0 sits below buttons 1 to 8, not above them.
-    In other parts one hand plays notes while the other holds modifiers,
-    but a drums part plays sounds with both hands, often together: the
-    fingers on 1 to 4 and 5 to 8, and the thumbs on 9 and 0 below. Buttons 1
-    to 8 are plain squares side by side, sharing borders, rather than piano
-    keys with rounded bottom corners. 9 is rounded on both its left corners
-    and 0 on both its right corners, and the row reaches the bottom of the
-    screen. Each of 9 and 0 is one sound, like 1 to 8, so they have a
-    thin 1 px border like the note buttons rather than the modifiers'
-    thicker outlines, in the darker muted colour so that their pale fills
-    keep a clear edge.
+  - On touch, the row of 9 and 0 sits below the keys of buttons 1 to 8, in
+    the modifiers' place. A drums part plays sounds with both hands, often
+    together: the fingers on 1 to 4 and 5 to 8, and the thumbs on 9 and 0
+    below. The keys of 1 to 8 are plain squares, rather than a keyboard's
+    with rounded bottom corners. 9 and 0 have the modifiers' size and
+    borders, with their own colours as the thick bottom edge, and are
+    round only at the row's outer top corners: 9 at its top left and 0 at
+    its top right.
 
     | Button | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
     |---|---|---|---|---|---|---|---|---|---|---|
@@ -814,9 +835,10 @@ The song tools follow once the format has settled.
   - Each sound is synthesised, rings out on its own however long the button
     is held, and is not stopped by release. A closed hi-hat cuts off a
     ringing open hi-hat.
-  - Each button shows a short sound name beside its number: "Tom L", "Tom M",
-    "Tom H", "HH", "Kick", "Snare", "Rim", "Tamb", "Open HH" and "Cym". As
-    for scale parts, beginner mode, where any button plays, shows no names.
+  - Each sound has a short name: "Tom L", "Tom M", "Tom H", "HH", "Kick",
+    "Snare", "Rim", "Tamb", "Open HH" and "Cym". The buttons show numbers
+    only, as for other parts, and the names are kept for a later setting
+    (see open question 7).
   - Only timing is judged. A hit has no length, so it is scored as a note
     shorter than a beat is, with duration counted as 100. The same timing
     then gives the same score in every kind of part.
@@ -883,8 +905,9 @@ The song tools follow once the format has settled.
       the other parts, but as strong as the other heads, since they are
       accents. 9's pink leans warm, away from the high tom's
       purple-magenta.
-    - The buttons show these colours as their bottom edge and while held.
-      The sound buttons 9 and 0 keep the modifiers' pale colours at rest.
+    - The keys show these colours as their bottom edge, and a pale version
+      of them while held. The sound buttons 9 and 0 keep the modifiers'
+      pale colours at rest, and fill with these colours while held.
 
     This was chosen by comparing the buttons' colours, a soft group A, and
     group A at full strength and a step back, in light and dark mode.
@@ -898,8 +921,8 @@ The song tools follow once the format has settled.
     taller rows showing fewer of them, by comparing them side by side.
   - So that a drums part reads at a glance, each group has its own shape,
     as the modifier buttons have theirs: squares for group A, circles for
-    group B, and squares rounded on both left corners for 9 and both right
-    corners for 0, like their buttons. Each head is solid colour with a 2 px outline
+    group B, and squares rounded at the top left corner for 9 and the top
+    right corner for 0, like their buttons. Each head is solid colour with a 2 px outline
     in the modifier buttons' outline colour, and its number is white with a
     thin near-black outline, which reads on every colour, pale or bright.
     Unlike other parts, the number has no badge: the outline does the
@@ -909,8 +932,6 @@ The song tools follow once the format has settled.
     no numbers, and every head is a circle: a plain "hit here" that stands
     for neither group, and a pair keeps the round shape of its group B head
     when the player moves up to intermediate.
-  - While held, buttons 5 to 8 of a drums part have a round badge, where 1
-    to 4 have a square one, matching their heads.
   - The numbers stay on the heads, so that a first-time player can play
     without confusion (see open question 7).
   - A drum event has `at` and `button` (0 for the cymbal) and no `length`. A
@@ -966,14 +987,12 @@ The song tools follow once the format has settled.
     for the semitone modifier and "0" for the octave modifier, carrying on
     from the note buttons' 1 to 8. "C" and "V" were considered, but "C" is
     also a chord name.
-  - Each button shows a chord name worked out from its notes, such as "Am"
-    or "G7", beside its number, and nothing when the notes have no standard
-    name. While modifiers are held, the buttons show that group's chords.
-    In intermediate mode, where the game supplies the modifiers, they show
-    the group of the nearest chord in time, and beginner mode shows no
-    names. Major, minor, diminished and augmented triads, sus2 and sus4, and
-    dominant, major and minor sevenths are named, spelled as written, and
-    an inversion is a slash chord such as "C/E".
+  - Each chord has a name worked out from its notes, such as "Am" or "G7",
+    or none when the notes have no standard name. Major, minor, diminished
+    and augmented triads, sus2 and sus4, and dominant, major and minor
+    sevenths are named, spelled as written, and an inversion is a slash
+    chord such as "C/E". The buttons show numbers only, as for other parts,
+    and the names are kept for a later setting (see open question 7).
   - One chord sounds at a time, and a new press replaces the held chord, as
     for scale parts.
   - Frequent chords may land far apart, such as on buttons 1 and 8. This is
@@ -1029,7 +1048,9 @@ The song tools follow once the format has settled.
 7. **Number display.** Every note shows its number, so that a first-time
    player is never lost. Letting players choose how numbers are shown,
    such as fewer numbers on a drums part's most common sounds, may be
-   useful later.
+   useful later. So may a setting that shows names on the buttons again:
+   each button's current pitch, which also showed shifts, a chord part's
+   chord names and a drums part's sound names.
 8. **Gamepads.** Supporting gamepads may be useful later. A gamepad is
    closer to a home console's controller than to a keyboard or a
    touchscreen, so it would get a button layout of its own, perhaps
