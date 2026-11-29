@@ -777,7 +777,8 @@ The song tools follow once the format has settled.
     Privacy & Security) before it can connect. When a connection does not
     open, the game says so and mentions this.
 - **Percussion parts**, where each button is a different percussive sound.
-  The first kind is drums. Agreed so far:
+  The first kind is drums. Done, alone and on two devices together, and
+  recorded in `docs/parts-plan.md`. Agreed:
   - A drums part (`"buttons": "drums"`) has ten sounds, on buttons 1 to 8,
     9 and 0. 9 and 0 are sound buttons like 1 to 8, not modifiers, and keep
     their keys (`C` and `9`, `V` and `0`) and the modifier row, which holds
@@ -916,7 +917,8 @@ The song tools follow once the format has settled.
     part has at most one note in each group at a time, and two notes in one
     group are at least a sixteenth note apart.
 - **Chord parts**, where each button plays one of the chords used in the
-  part. Chord and drums parts are built from `docs/parts-plan.md`. They
+  part. Done, alone and on two devices together. Chord and drums parts
+  were built from `docs/parts-plan.md`. They
   are tried with a chord part added to "Ode to Joy", and a new song, "When
   the Saints Go Marching In", arranged for the project with melody, chords,
   bass and drums. "Ode to Joy" has no drums in the original, so it gets no

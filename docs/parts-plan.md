@@ -5,6 +5,12 @@ items in section 9 of [design.md](design.md). The design records what was
 agreed, under "Chord parts" and "Percussion parts". This document suggests
 how to build it, and lists what is not yet decided.
 
+All six steps are done. The user checked steps 3 to 6, including "When the
+Saints" played on two devices with one on drums, so this document now
+records how it was built. The decisions made along the way, such as dummy
+chords, sliding between toms, the drum heads' shapes and colours and the
+touch layout with 9 and 0 below, are in section 9 of the design.
+
 Scale parts, playing alone and playing together must keep working exactly as
 they do now. The first build and multiple devices are recorded in
 [first-build-plan.md](first-build-plan.md) and
@@ -126,6 +132,8 @@ out to need more than that. Ask the user before anything larger.
 
 ## After this plan
 
-The design notes several things to look at after play: chords that are
-used often but land far apart, the modifiers' colours on drum heads, and
-the drums row height. Record what is decided in section 9 of the design.
+The design noted three things to look at after play. The drums row height
+and the colours of 9 and 0 were decided during step 5. Frequent chords that
+land far apart, such as on buttons 1 and 8, are still to be looked at once
+more chord parts have been played. Record what is decided in section 9 of
+the design.
