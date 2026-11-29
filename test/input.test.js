@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_EVENT_AGE, drumPadTarget, eventTime, keyControl, modifierTarget, slideTarget } from '../js/input.js';
+import { MAX_EVENT_AGE, drumPadTarget, drumSlideTarget, eventTime, keyControl, modifierTarget, slideTarget } from '../js/input.js';
 
 // Eight buttons, each 100 wide and side by side, from y 0 to 60.
 const rects = Array.from({ length: 8 }, (_, i) => ({
@@ -111,4 +111,17 @@ test('in a drums part the modifier row is 9 on the left half and 0 on the right,
   assert.equal(drumPadTarget({ x: 400, y: 30 }, row), 0);
   assert.equal(drumPadTarget({ x: 790, y: 30 }, row), 0);
   assert.equal(drumPadTarget({ x: 400, y: 70 }, row), null);
+});
+
+test('in a drums part a finger slides only from one tom to another', () => {
+  assert.equal(drumSlideTarget(3, 2), 2);
+  assert.equal(drumSlideTarget(2, 1), 1);
+  assert.equal(drumSlideTarget(1, 3), 3);
+  assert.equal(drumSlideTarget(3, 3), 3);
+  // Onto or from any other button, or off the buttons, nothing changes.
+  assert.equal(drumSlideTarget(3, 4), 3);
+  assert.equal(drumSlideTarget(4, 3), 4);
+  assert.equal(drumSlideTarget(5, 6), 5);
+  assert.equal(drumSlideTarget(9, 1), 9);
+  assert.equal(drumSlideTarget(2, null), 2);
 });

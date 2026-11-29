@@ -811,8 +811,12 @@ The song tools follow once the format has settled.
   - In beginner mode 9 and 0 are hidden, as the modifiers are for other
     parts, and any button at the right moment plays the written sound, or
     both sounds of a pair.
-  - Sliding a finger onto another button does not press it in a drums part.
-    Each touch is one hit. One button of each group can be held at once: a
+  - In a drums part a finger slides only between the toms, buttons 1 to 3,
+    so a fill such as 3, 2, 1 can be played with one finger: sliding onto
+    another tom hits it, as on scale parts. Sliding onto any other button
+    does not press it. Coming back onto the toms from there hits only a
+    tom other than the one the finger started on.
+    Otherwise each touch is one hit. One button of each group can be held at once: a
     press replaces the held button of its own group, which stops being lit,
     and leaves the other group's alone. On touch, the left half of the
     modifier row is 9 and the right half 0.

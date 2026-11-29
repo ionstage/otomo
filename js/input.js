@@ -12,7 +12,8 @@
 // their shared edge that holds both, and leaving them keeps what it held.
 //
 // In a drums part, 9 and 0 are sound buttons in the modifiers' place. Each
-// press is one hit, so a finger does not slide and a release does nothing.
+// press is one hit and a release does nothing. A finger slides only between
+// the toms, buttons 1 to 3, for fills.
 // One button of each group can be held at once: a new press replaces the
 // held button of its own group only.
 
@@ -82,6 +83,16 @@ export function drumPadTarget(point, rect) {
     return null;
   }
   return point.x < (rect.left + rect.right) / 2 ? 9 : 0;
+}
+
+// The toms, which a finger can slide between in a drums part.
+const TOMS = [1, 2, 3];
+
+// The drum button a finger holds after moving over button `over` (or null
+// off the buttons) while holding `held`: a different tom when it slides
+// from one tom to another, and otherwise `held`.
+export function drumSlideTarget(held, over) {
+  return TOMS.includes(held) && TOMS.includes(over) ? over : held;
 }
 
 // How old an event time stamp may be, in milliseconds, and still be used. An
@@ -256,7 +267,11 @@ export class Input {
   slide(event) {
     const id = `pointer:${event.pointerId}`;
     const control = this.sources.get(id);
-    if (!this.enabled || !control || this.drums) {
+    if (!this.enabled || !control) {
+      return;
+    }
+    if (this.drums) {
+      this.slideDrum(id, control, event);
       return;
     }
     const point = { x: event.clientX, y: event.clientY };
@@ -275,6 +290,18 @@ export class Input {
     }
     this.sources.delete(id);
     this.down(id, { type: 'note', button }, timeOf(event));
+  }
+
+  slideDrum(id, control, event) {
+    if (control.type !== 'note') {
+      return;
+    }
+    const rects = this.noteElements.map((element) => element.getBoundingClientRect());
+    const over = slideTarget(null, { x: event.clientX, y: event.clientY }, rects);
+    const button = drumSlideTarget(control.button, over);
+    if (button !== control.button) {
+      this.hit(id, { type: 'note', button }, timeOf(event));
+    }
   }
 
   up(id, time) {
