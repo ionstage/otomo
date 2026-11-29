@@ -19,14 +19,30 @@ const TOMS_FAMILY = {
 };
 
 // Group B in the primaries, kick and snare related as yellow and red, and
-// group A in the hues between them, at the same strength.
-const PRIMARIES_AND_BETWEEN = {
-  light: { 5: '#f0b400', 6: '#e03a3a', 7: '#2fa84f', 8: '#2f6fde', 1: '#8cc63f', 2: '#f08a1c', 3: '#c03ab8', 4: '#22b5d6' },
-  dark: { 5: '#ffcc33', 6: '#f05757', 7: '#4cc96a', 8: '#5b8ff0', 1: '#a6dc55', 2: '#ff9a3d', 3: '#e05cd0', 4: '#3cd0ea' },
+// group A in the hues between them. 9 and 0 keep the modifiers' pink and
+// blue-grey, but as strong as the other heads, since they are accents.
+const GROUP_B = {
+  light: { 5: '#f0b400', 6: '#e03a3a', 7: '#2fa84f', 8: '#2f6fde' },
+  dark: { 5: '#ffcc33', 6: '#f05757', 7: '#4cc96a', 8: '#5b8ff0' },
+};
+const BRIGHT_PADS = {
+  light: { 9: '#ec6f9f', 0: '#7f95b5' },
+  dark: { 9: '#f27fae', 0: '#8ea6c8' },
+};
+// Group A as strong as group B.
+const BETWEEN = {
+  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#8cc63f', 2: '#f08a1c', 3: '#c03ab8', 4: '#22b5d6' },
+  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#a6dc55', 2: '#ff9a3d', 3: '#e05cd0', 4: '#3cd0ea' },
+};
+// Group A a step back: the same hues, lighter in light mode and a little
+// less saturated in dark mode, so the hi-hat does not lead.
+const BETWEEN_LIGHTER = {
+  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#b4da82', 2: '#f5b36c', 3: '#d67fd1', 4: '#6fcfe4' },
+  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#9fc862', 2: '#e29650', 3: '#ca68be', 4: '#50bed2' },
 };
 
 function palette(scheme, mode) {
-  if (scheme === PRIMARIES_AND_BETWEEN) {
+  if (scheme === BETWEEN || scheme === BETWEEN_LIGHTER) {
     return { heads: scheme[mode], effects: scheme[mode] };
   }
   return {
@@ -42,7 +58,8 @@ const PROPOSED_FADE = { alpha: 0.45, keepEdge: true };
 const VARIANTS = [
   { caption: 'Now: the buttons’ colours', soft: null, fade: { alpha: 0.3, keepEdge: false } },
   { caption: 'Group B vivid, group A soft, toms as one family', soft: TOMS_FAMILY, fade: PROPOSED_FADE },
-  { caption: 'Group B in yellow, red, green and blue; group A in the hues between', soft: PRIMARIES_AND_BETWEEN, fade: PROPOSED_FADE },
+  { caption: 'Yellow, red, green and blue for B; the hues between for A; brighter 9 and 0', soft: BETWEEN, fade: PROPOSED_FADE },
+  { caption: 'As before, with group A a step back (lighter, or less saturated in dark mode)', soft: BETWEEN_LIGHTER, fade: PROPOSED_FADE },
 ];
 
 // The game's dark colours, whatever the device's setting.
