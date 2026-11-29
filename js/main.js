@@ -38,17 +38,17 @@ const quitDialog = document.getElementById('quit-dialog');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
 // While the drum heads' style is being chosen, ?drum-style=shapes draws
-// shapes for the groups, ?drum-numbers=off leaves out the numbers, and
-// ?drum-numbers=solid the badges too, for solid heads, and
-// ?drum-numbers=solid-b makes group B solid with outlined numbers (see
+// shapes for the groups, ?drum-numbers=off leaves out the numbers,
+// ?drum-fill=solid makes every head solid colour with no badge, and
+// ?drum-fill=solid-b only group B's (see
 // DRUM_STYLES in roll.js).
 const drumOptions = new URLSearchParams(location.search);
 if (DRUM_STYLES.includes(drumOptions.get('drum-style'))) {
   roll.drumStyle = drumOptions.get('drum-style');
 }
-roll.drumNumbers = !['off', 'solid'].includes(drumOptions.get('drum-numbers'));
-roll.drumBadges = drumOptions.get('drum-numbers') !== 'solid';
-roll.drumSolidB = drumOptions.get('drum-numbers') === 'solid-b';
+roll.drumNumbers = drumOptions.get('drum-numbers') !== 'off';
+roll.drumBadges = drumOptions.get('drum-fill') !== 'solid';
+roll.drumSolidB = drumOptions.get('drum-fill') === 'solid-b';
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);

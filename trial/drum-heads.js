@@ -10,7 +10,8 @@ const VARIANTS = [
   { caption: 'Shapes with numbers', style: 'shapes', numbers: true },
   { caption: 'Shapes without numbers', style: 'shapes', numbers: false },
   { caption: 'Solid shapes, no badges', style: 'shapes', numbers: false, badges: false },
-  { caption: 'Shapes, group B solid with outlined numbers', style: 'shapes', numbers: true, solidB: true },
+  { caption: 'Solid shapes with white numbers', style: 'shapes', numbers: true, badges: false },
+  { caption: 'Shapes, group B solid with white numbers', style: 'shapes', numbers: true, solidB: true },
 ];
 
 const song = resolveSong(await (await fetch('../songs/when-the-saints.json')).json());

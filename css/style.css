@@ -14,10 +14,6 @@
   /* The square behind a number, on bars and held buttons. */
   --badge: #ffffff;
   --badge-text: #1d1d1f;
-  /* A number drawn straight on a note's colour, with no badge: black with a
-     white outline in both light and dark mode, so it reads on any colour. */
-  --outlined-number: #1d1d1f;
-  --outlined-number-edge: #ffffff;
   /* Note buttons 1 to 8 and their bars, a rainbow by scale step. */
   --note-1: #d93636;
   --note-2: #f08a1c;

@@ -100,9 +100,6 @@ const DRUM_SEPARATOR = 1;
 // of the space below, keeping DRUM_MARGIN of the display area clear above
 // and below them. The rows keep their usual height.
 const DRUM_MARGIN = 6;
-// The width of the white outline round a number drawn straight on a head's
-// colour, at the smallest head size. Half of it shows outside the number.
-const DRUM_NUMBER_OUTLINE = 2.5;
 
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
@@ -267,8 +264,7 @@ export class Roll {
       badge: read('--badge'),
       badgeText: read('--badge-text'),
       // A number drawn straight on a note's colour, with no badge.
-      outlinedNumber: read('--outlined-number'),
-      outlinedNumberEdge: read('--outlined-number-edge'),
+      onNote: read('--accent-fg'),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -607,8 +603,7 @@ export class Roll {
     context.beginPath();
     cornerRect(context, x, y, size, size, drumHeadCorners(style, note.button, size, BAR_RADIUS * headScale));
     context.fill();
-    // A solid head has no badge, and its number is black with a white
-    // outline on its colour.
+    // A solid head has no badge, and its number is white on its colour.
     // Group B can be solid while group A keeps its badges.
     const solid = !this.drumBadges || (this.drumSolidB && note.group === 'B' && this.difficulty !== 'beginner');
     if (!solid) {
@@ -624,16 +619,8 @@ export class Roll {
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
-      const textX = x + size / 2;
-      const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
-      if (solid) {
-        context.lineJoin = 'round';
-        context.lineWidth = DRUM_NUMBER_OUTLINE * headScale;
-        context.strokeStyle = this.colors.outlinedNumberEdge;
-        context.strokeText(String(note.button), textX, textY);
-      }
-      context.fillStyle = solid ? this.colors.outlinedNumber : this.colors.badgeText;
-      context.fillText(String(note.button), textX, textY);
+      context.fillStyle = solid ? this.colors.onNote : this.colors.badgeText;
+      context.fillText(String(note.button), x + size / 2, y + (HEAD_SIZE / 2 + 1) * headScale);
       context.textAlign = 'left';
     }
     context.globalAlpha = 1;
