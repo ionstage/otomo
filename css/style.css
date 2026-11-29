@@ -32,6 +32,22 @@
   --sharp-held: #e68aa8;
   --octave: #bfcad8;
   --octave-held: #8a9fb8;
+  /* A drums part's own colours, by button. Group B (5 to 8) takes the
+     primaries, with kick and snare related as yellow and red, and group A
+     (1 to 4) the hues between them, a step lighter so that group B leads.
+     9 and 0 keep the modifiers' pink and blue-grey, as strong as the
+     others since they are accents, with 9's pink leaning warm, away from
+     Tom H's purple-magenta. */
+  --drum-1: #b4da82;
+  --drum-2: #f5b36c;
+  --drum-3: #d67fd1;
+  --drum-4: #6fcfe4;
+  --drum-5: #f0b400;
+  --drum-6: #e03a3a;
+  --drum-7: #2fa84f;
+  --drum-8: #2f6fde;
+  --drum-9: #f28aa0;
+  --drum-0: #7f95b5;
   --grid: rgba(0, 0, 0, 0.07);
   --grid-strong: rgba(0, 0, 0, 0.25);
   --grid-faint: rgba(0, 0, 0, 0.04);
@@ -66,6 +82,17 @@
     --sharp-held: #a65a7a;
     --octave: #3b4757;
     --octave-held: #5f7894;
+    /* Group A is a little less saturated, not lighter, in dark mode. */
+    --drum-1: #9fc862;
+    --drum-2: #e29650;
+    --drum-3: #ca68be;
+    --drum-4: #50bed2;
+    --drum-5: #ffcc33;
+    --drum-6: #f05757;
+    --drum-7: #4cc96a;
+    --drum-8: #5b8ff0;
+    --drum-9: #ff98ae;
+    --drum-0: #8ea6c8;
     --grid: rgba(255, 255, 255, 0.07);
     --grid-strong: rgba(255, 255, 255, 0.25);
     --grid-faint: rgba(255, 255, 255, 0.04);
@@ -682,6 +709,16 @@ legend {
   display: none;
 }
 
+/* The sound buttons 9 and 0 keep the modifiers' pale colours at rest, and
+   fill with their heads' colours while held. */
+.play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"].down {
+  background: var(--drum-9);
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"].down {
+  background: var(--drum-0);
+}
+
 /* A drums part has no zone holding both: 9 and 0 are separate sounds. */
 .play[data-buttons="drums"] .modifiers .both {
   display: none;
@@ -778,6 +815,16 @@ legend {
 .notes .control[data-button="6"] { --tone: var(--note-6); }
 .notes .control[data-button="7"] { --tone: var(--note-7); }
 .notes .control[data-button="8"] { --tone: var(--note-8); }
+
+/* A drums part has colours of its own (see --drum-1 and on). */
+.play[data-buttons="drums"] .notes .control[data-button="1"] { --tone: var(--drum-1); }
+.play[data-buttons="drums"] .notes .control[data-button="2"] { --tone: var(--drum-2); }
+.play[data-buttons="drums"] .notes .control[data-button="3"] { --tone: var(--drum-3); }
+.play[data-buttons="drums"] .notes .control[data-button="4"] { --tone: var(--drum-4); }
+.play[data-buttons="drums"] .notes .control[data-button="5"] { --tone: var(--drum-5); }
+.play[data-buttons="drums"] .notes .control[data-button="6"] { --tone: var(--drum-6); }
+.play[data-buttons="drums"] .notes .control[data-button="7"] { --tone: var(--drum-7); }
+.play[data-buttons="drums"] .notes .control[data-button="8"] { --tone: var(--drum-8); }
 
 .play:not([data-difficulty="beginner"]) .notes .control {
   border-bottom: 6px solid var(--tone);

@@ -395,7 +395,9 @@ and the button that plays it can be matched at a glance:
 
 - The colour belongs to the button number, not to a pitch, so it stays the same
   when the scale position moves. Button 8 has its own colour rather than
-  repeating button 1's.
+  repeating button 1's. A drums part is the exception: its buttons are
+  sounds in two groups, and have colours of their own (see "Percussion
+  parts" in section 9).
 - Modifiers do not change a note's colour. The "♯" and "↑" marks show them.
 - The modifiers have colours of their own, paler and greyer than any note
   colour so that they cannot be taken for a note button: light pink for
@@ -828,11 +830,46 @@ The song tools follow once the format has settled.
     not split by group and sit in a single line centred in the row, with a
     pair shown as one head.
   - A correct hit makes the head disappear with the hit effect. A wrong hit
-    fades it, and a missed one stays.
-  - 9 and 0 keep the modifiers' colours, light pink and light blue-grey, for
-    consistency with the other parts. These are paler than the note colours,
-    but were checked once drawn and can be told apart from the faded heads
-    of wrong hits.
+    fades it, less than a bar fades (to 45%), and keeps its outline at full
+    strength, so that a light head does not vanish and look hit. A missed
+    one stays.
+  - A drums part has colours of its own, used by its heads, their hit
+    effects and its buttons. The scale buttons' rainbow put the three most
+    frequent sounds, hi-hat, kick and snare, on neighbouring hues. Group B
+    takes the primaries and group A the hues between them, so the eight
+    sounds are spread evenly round the colour wheel:
+
+    | Button | Sound | Colour | Light | Dark |
+    |---|---|---|---|---|
+    | 5 | Bass drum | Yellow | `#f0b400` | `#ffcc33` |
+    | 6 | Snare | Red | `#e03a3a` | `#f05757` |
+    | 7 | Rim | Green | `#2fa84f` | `#4cc96a` |
+    | 8 | Tambourine | Blue | `#2f6fde` | `#5b8ff0` |
+    | 1 | Low tom | Yellow-green | `#b4da82` | `#9fc862` |
+    | 2 | Mid tom | Orange | `#f5b36c` | `#e29650` |
+    | 3 | High tom | Purple-magenta | `#d67fd1` | `#ca68be` |
+    | 4 | Closed hi-hat | Cyan | `#6fcfe4` | `#50bed2` |
+    | 9 | Open hi-hat | Pink | `#f28aa0` | `#ff98ae` |
+    | 0 | Cymbal | Blue-grey | `#7f95b5` | `#8ea6c8` |
+
+    - Kick and snare are related, as yellow and red, since they make one
+      phrase, but differ clearly in hue and lightness. Rim and tambourine
+      are told apart from them by green and blue.
+    - Group A is a step back, so that group B leads: lighter in light
+      mode, and a little less saturated in dark mode. Colours that were
+      muted as well became murky in dark mode and made the whole group hard
+      to notice.
+    - The toms run one way round the colour wheel, from yellow-green to
+      purple-magenta, so a fill reads as one sweep.
+    - 9 and 0 keep the modifiers' pink and blue-grey for consistency with
+      the other parts, but as strong as the other heads, since they are
+      accents. 9's pink leans warm, away from the high tom's
+      purple-magenta.
+    - The buttons show these colours as their bottom edge and while held.
+      The sound buttons 9 and 0 keep the modifiers' pale colours at rest.
+
+    This was chosen by comparing the buttons' colours, a soft group A, and
+    group A at full strength and a step back, in light and dark mode.
   - Two rows of square heads make a row's notes about two and a half times
     as tall as in other parts. Drums rows keep the usual height, and the
     heads use the space that modifier marks take above the notes in other
@@ -856,10 +893,6 @@ The song tools follow once the format has settled.
     when the player moves up to intermediate.
   - While held, buttons 5 to 8 of a drums part have a round badge, where 1
     to 4 have a square one, matching their heads.
-  - The 9 and 0 heads, and their hit effects, are in the modifiers' held
-    colours, which carry a white number, show as an effect, and stay clear
-    of faded heads in dark mode too. This was chosen over the colours at
-    rest by comparing them in light and dark mode.
   - The numbers stay on the heads, so that a first-time player can play
     without confusion (see open question 7).
   - A drum event has `at` and `button` (0 for the cymbal) and no `length`. A
@@ -928,10 +961,10 @@ The song tools follow once the format has settled.
     accepted for a simple rule, and looked at after play. Chord parts are
     written for the project with consistent voicings, so that the count of
     chords stays low.
-- **Solid heads for other parts.** Drawing scale and chord parts' heads
-  like drum heads, solid with white outlined numbers and no badge, is to be
-  tried on a comparison page once chord and drums parts are complete. Their
-  current design may well be better left as it is: the badge is what sets a
+- **Solid heads for other parts.** On hold. Drawing scale and chord parts'
+  heads like drum heads, solid with white outlined numbers and no badge,
+  was considered. A drums part is now played differently and has its own
+  colours, so the two need not look alike, and the badge is what sets a
   scale bar's head apart from its tail.
 - **MIDI conversion** into the format.
 - **Composition tool** for writing songs in the format.

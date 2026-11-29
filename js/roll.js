@@ -106,6 +106,7 @@ const DRUM_MARGIN = 6;
 // it outside the number, and DRUM_EDGE the head's, at full scale.
 const DRUM_NUMBER_OUTLINE = 2.5;
 const DRUM_EDGE = 2;
+const DRUM_FADED_ALPHA = 0.45;
 
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
@@ -250,11 +251,6 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
-    // Being compared (see trial/drum-colors.html): a drum palette, as
-    // colours by button for the heads and for their hit effects, in place
-    // of the buttons' own colours, and how a wrong hit fades its head.
-    this.drumPalette = null;
-    this.drumFade = { alpha: FADED_ALPHA, keepEdge: false };
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -275,8 +271,8 @@ export class Roll {
       onNote: read('--accent-fg'),
       numberOutline: read('--number-outline'),
       muted: read('--muted'),
-      sharpHeld: read('--sharp-held'),
-      octaveHeld: read('--octave-held'),
+      // A drums part's own colours, by button.
+      drums: Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((button) => [button, read(`--drum-${button}`)])),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -384,21 +380,13 @@ export class Roll {
 
   // Bars take the colour of their button, except in beginner mode where any
   // button plays and every bar has the colour of a held button.
-  // The drum sound buttons 9 and 0 keep the modifiers' colours: the deeper
-  // ones of a held button, which carry a white number and stay clear of
-  // faded heads in dark mode too.
+  // A drums part has colours of its own, by group rather than by scale step.
   noteColor(note) {
     if (this.difficulty === 'beginner') {
       return this.colors.beginner;
     }
-    if (this.part?.buttons === 'drums' && this.drumPalette?.heads[note.button]) {
-      return this.drumPalette.heads[note.button];
-    }
-    if (note.button === 9) {
-      return this.colors.sharpHeld;
-    }
-    if (note.button === 0) {
-      return this.colors.octaveHeld;
+    if (this.part.buttons === 'drums') {
+      return this.colors.drums[note.button];
     }
     return this.colors.notes[note.button - 1];
   }
@@ -406,8 +394,7 @@ export class Roll {
   // The effect spreads from the centre of the note's head, so it shows which
   // note was hit, whenever within the timing window the press came.
   addHit(note) {
-    const effect = this.difficulty !== 'beginner' && this.part?.buttons === 'drums' && this.drumPalette?.effects[note.button];
-    this.effects.push({ note, color: effect || this.noteColor(note), born: performance.now() });
+    this.effects.push({ note, color: this.noteColor(note), born: performance.now() });
   }
 
   // Takes back the effect of a hit that turned out wrong.
@@ -619,15 +606,15 @@ export class Roll {
     const headScale = size / HEAD_SIZE;
     const shape = drumHeadShape(note.button, this.difficulty);
     const radius = BAR_RADIUS * headScale;
+    // A wrong hit fades less than a bar does, and keeps its outline, so that
+    // a light head does not vanish and look hit.
     const wrong = state.result === 'wrong';
-    context.globalAlpha = wrong ? this.drumFade.alpha : 1;
+    context.globalAlpha = wrong ? DRUM_FADED_ALPHA : 1;
     context.fillStyle = this.noteColor(note);
     context.beginPath();
     cornerRect(context, x, y, size, size, drumHeadCorners(shape, size, radius));
     context.fill();
-    if (wrong && this.drumFade.keepEdge) {
-      context.globalAlpha = 1;
-    }
+    context.globalAlpha = 1;
     // The outline is inside the head, so it keeps its size and the
     // separator.
     const edge = this.size(DRUM_EDGE);
@@ -637,7 +624,7 @@ export class Roll {
     context.beginPath();
     cornerRect(context, x + edge / 2, y + edge / 2, inner, inner, drumHeadCorners(shape, inner, Math.max(0, radius - edge / 2)));
     context.stroke();
-    context.globalAlpha = wrong ? this.drumFade.alpha : 1;
+    context.globalAlpha = wrong ? DRUM_FADED_ALPHA : 1;
     if (this.difficulty !== 'beginner') {
       const textX = x + size / 2;
       const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
