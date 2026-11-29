@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bounce, rowLayout, rowSpace, scrollRows, squash } from '../js/roll.js';
+import { bounce, drumHeads, rowLayout, rowSpace, scrollRows, squash } from '../js/roll.js';
 
 test('scroll keeps the first row at the top', () => {
   assert.equal(scrollRows(0, 8), 0);
@@ -106,4 +106,25 @@ test('the triangles are back in shape for the middle of the bounce', () => {
   assert.equal(squash(0.5), 0);
   assert.equal(squash(0.25), 0);
   assert.ok(squash(0.05) > 0 && squash(0.05) < 1);
+});
+
+test('drum heads in the three row heights being compared', () => {
+  // The narrowest full-scale row: a 34 px head, so a sixteenth note is
+  // 34 * 1.25 + 2 = 44.5 px wide, and the display area reaches 40 px.
+  const row = { headSize: 34, sixteenth: 44.5, reach: 40, separator: 1 };
+  // Smaller heads: both lanes fit in the height of one note.
+  assert.deepEqual(drumHeads('small', row), { head: 16.5, notesHeight: 34 });
+  // Using the margin: heads a sixteenth wide, less the separator, in the
+  // usual row.
+  assert.deepEqual(drumHeads('margin', row), { head: 43.5, notesHeight: 34 });
+  // Taller rows: the notes area holds two full heads.
+  assert.deepEqual(drumHeads('tall', row), { head: 43.5, notesHeight: 88 });
+});
+
+test('heads using the margin shrink to keep it clear on short screens', () => {
+  // A short screen reaches 30 px, and a wide row has a larger head.
+  const row = { headSize: 42.5, sixteenth: 55.125, reach: 30, separator: 1 };
+  const { head } = drumHeads('margin', row);
+  assert.equal(head, (42.5 + 2 * (30 - 6) - 1) / 2);
+  assert.ok(head < 55.125 - 1);
 });

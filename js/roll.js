@@ -40,6 +40,9 @@ const SYMBOL_SIZE = 18;
 // little shorter so that both still fit in the space above the head.
 const MARK_HEIGHT = 20;
 const MARK_SYMBOLS = { sharp: '♯', octave: '↑' };
+// A chord part's modifiers only pick a group, so they are labelled by their
+// keys on the number row.
+const CHORD_MARK_SYMBOLS = { sharp: '9', octave: '0' };
 const MARK_GAP = 6;
 // Below this the numbers get too small to read, so short notes squeeze instead.
 const MIN_SCALE = 0.75;
@@ -86,6 +89,48 @@ const SQUASH_TIME = 0.25;
 // neighbouring row's display area. They only ever mark the current beat, so
 // the overlap does not distract.
 const ROW_GAP = 16;
+
+// Drums parts draw heads only, with no tails: squares one sixteenth note
+// wide, less a thin separator in the background colour, so that a run of
+// one sound does not look like one long bar. Group A is the upper lane and
+// group B the lower, or in beginner mode one lane in the middle of the row.
+const DRUM_SEPARATOR = 1;
+// Two lanes of heads are much taller than one row of notes. How the row
+// makes room for them is being compared (see trial/drum-rows.html):
+// - 'small': the usual row height, with smaller heads that fit both lanes
+//   in the height of one note.
+// - 'margin': the usual row height, with heads one sixteenth wide if they
+//   fit, using the space above the notes that modifier marks take in other
+//   parts and part of the space below.
+// - 'tall': heads one sixteenth wide, with the rows made taller to hold
+//   them, so fewer rows are shown.
+export const DRUM_ROWS = ['small', 'margin', 'tall'];
+// In 'margin', the lanes keep this much of the display area clear above and
+// below them, at full scale.
+const DRUM_MARGIN = 6;
+
+// The size of a drum head and the height of its notes area, for a row
+// layout where the usual notes area is `headSize` tall, a sixteenth note is
+// `sixteenth` wide, the display area reaches `reach` above and below the
+// notes, and lanes are `separator` apart. The notes area is the usual one
+// but in 'tall', where it holds two lanes in every mode, so that the roll
+// does not change with the difficulty.
+export function drumHeads(rows, { headSize, sixteenth, reach, separator, scale = 1 }) {
+  const full = sixteenth - separator;
+  const twoLanes = (head) => 2 * head + separator;
+  switch (rows) {
+    case 'small': {
+      const head = Math.min(full, (headSize - separator) / 2);
+      return { head, notesHeight: headSize };
+    }
+    case 'tall':
+      return { head: full, notesHeight: Math.max(headSize, twoLanes(full)) };
+    default: {
+      const room = headSize + 2 * (reach - DRUM_MARGIN * scale);
+      return { head: Math.min(full, (room - separator) / 2), notesHeight: headSize };
+    }
+  }
+}
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -178,6 +223,8 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
+    // How a drums part's rows make room for two lanes: one of DRUM_ROWS.
+    this.drumRows = 'margin';
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -250,9 +297,31 @@ export class Roll {
     this.tailHeight = this.headSize * TAIL_RATIO;
     this.space = rowSpace(short);
     this.reach = this.size(this.space.reach);
-    this.rowHeight = this.headSize + 2 * this.reach + this.size(this.space.gap);
+    // The height of the notes, in the middle of the display area. A drums
+    // part's heads have their own size, and may make the rows taller.
+    this.notesHeight = this.headSize;
+    if (this.part.buttons === 'drums') {
+      this.separator = this.size(DRUM_SEPARATOR);
+      const drum = drumHeads(this.drumRows, {
+        headSize: this.headSize,
+        sixteenth: this.beatWidth * SIXTEENTH,
+        reach: this.reach,
+        separator: this.separator,
+        scale: this.scale,
+      });
+      this.drumHead = drum.head;
+      this.notesHeight = drum.notesHeight;
+    }
+    this.rowHeight = this.notesHeight + 2 * this.reach + this.size(this.space.gap);
     // The notes sit in the middle of the row.
-    this.headOffset = (this.rowHeight - this.headSize) / 2;
+    this.headOffset = (this.rowHeight - this.notesHeight) / 2;
+  }
+
+  setDrumRows(rows) {
+    this.drumRows = rows;
+    if (this.song) {
+      this.layout();
+    }
   }
 
   // A length at full scale, in pixels at the current scale.
@@ -286,19 +355,53 @@ export class Roll {
 
   // Bars take the colour of their button, except in beginner mode where any
   // button plays and every bar has the colour of a held button.
+  // The drum sound buttons 9 and 0 keep the modifiers' colours.
   noteColor(note) {
-    return this.difficulty === 'beginner' ? this.colors.beginner : this.colors.notes[note.button - 1];
+    if (this.difficulty === 'beginner') {
+      return this.colors.beginner;
+    }
+    if (note.button === 9) {
+      return this.colors.sharp;
+    }
+    if (note.button === 0) {
+      return this.colors.octave;
+    }
+    return this.colors.notes[note.button - 1];
   }
 
   // The effect spreads from the centre of the note's head, so it shows which
   // note was hit, whenever within the timing window the press came.
   addHit(note) {
-    this.effects.push({ beat: note.startBeat, color: this.noteColor(note), born: performance.now() });
+    this.effects.push({ note, color: this.noteColor(note), born: performance.now() });
   }
 
   // Takes back the effect of a hit that turned out wrong.
   removeHit(note) {
-    this.effects = this.effects.filter((effect) => effect.beat !== note.startBeat);
+    this.effects = this.effects.filter((effect) => effect.note !== note);
+  }
+
+  // The size, left edge and top of a drum note's head. In beginner mode
+  // every head is in one lane in the middle of the row, and otherwise group
+  // A is in the upper lane and group B in the lower.
+  drumHeadBox(note) {
+    const row = this.rowOf(note.startBeat);
+    const size = this.drumHead;
+    const middle = this.headTop(row) + this.notesHeight / 2;
+    let top = middle - size / 2;
+    if (this.difficulty !== 'beginner') {
+      top = note.group === 'A' ? middle - this.separator / 2 - size : middle + this.separator / 2;
+    }
+    return { row, size, x: this.x(note.startBeat, row), y: top };
+  }
+
+  // The centre of a note's head.
+  headCenter(note) {
+    if (this.part.buttons === 'drums') {
+      const box = this.drumHeadBox(note);
+      return { x: box.x + box.size / 2, y: box.y + box.size / 2, size: box.size };
+    }
+    const row = this.rowOf(note.startBeat);
+    return { x: this.x(note.startBeat, row) + this.headSize / 2, y: this.headTop(row) + this.headSize / 2, size: this.headSize };
   }
 
   draw(time, states) {
@@ -328,7 +431,11 @@ export class Roll {
     for (let r = firstRow; r <= lastRow; r++) {
       this.drawGrid(r);
     }
-    this.part.notes.forEach((note, index) => this.drawNote(note, states[index], beat, firstRow, lastRow));
+    if (this.part.buttons === 'drums') {
+      this.part.notes.forEach((note, index) => this.drawDrumNote(note, states[index], firstRow, lastRow));
+    } else {
+      this.part.notes.forEach((note, index) => this.drawNote(note, states[index], beat, firstRow, lastRow));
+    }
     this.drawLine(beat, row);
     this.drawEffects(now);
   }
@@ -342,7 +449,7 @@ export class Roll {
     }
     const context = this.context;
     const top = this.headTop(row) - this.reach;
-    const bottom = this.headTop(row) + this.headSize + this.reach;
+    const bottom = this.headTop(row) + this.notesHeight + this.reach;
     const x0 = Math.round(this.x(start, row)) + 0.5;
     const x1 = Math.round(this.x(start + 1, row)) + 0.5;
     context.fillStyle = this.colors.currentBeat;
@@ -354,7 +461,7 @@ export class Roll {
   drawGrid(row) {
     const context = this.context;
     const top = this.headTop(row) - this.reach;
-    const bottom = this.headTop(row) + this.headSize + this.reach;
+    const bottom = this.headTop(row) + this.notesHeight + this.reach;
     const steps = Math.round(1 / SIXTEENTH);
     context.lineWidth = 1;
     for (let i = 0; i <= this.beatsPerRow * steps; i++) {
@@ -459,6 +566,41 @@ export class Roll {
     context.globalAlpha = 1;
   }
 
+  // A drum note is a square head, with its number on a badge as other notes
+  // have. A correct hit takes it away with the hit effect, a wrong one fades
+  // it, and a missed one leaves it.
+  drawDrumNote(note, state, firstRow, lastRow) {
+    if (state.result === 'correct') {
+      return;
+    }
+    const { row, size, x, y } = this.drumHeadBox(note);
+    if (row < firstRow || row > lastRow) {
+      return;
+    }
+    const context = this.context;
+    const headScale = size / HEAD_SIZE;
+    context.globalAlpha = state.result === 'wrong' ? FADED_ALPHA : 1;
+    context.fillStyle = this.noteColor(note);
+    context.beginPath();
+    roundedRect(context, x, y, size, size, BAR_RADIUS * headScale);
+    context.fill();
+    const inset = BADGE_INSET * headScale;
+    const badge = size - 2 * inset;
+    context.fillStyle = this.colors.badge;
+    context.beginPath();
+    roundedRect(context, x + inset, y + inset, badge, badge, BADGE_RADIUS * headScale);
+    context.fill();
+    if (this.difficulty !== 'beginner') {
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
+      context.fillStyle = this.colors.badgeText;
+      context.fillText(String(note.button), x + size / 2, y + (HEAD_SIZE / 2 + 1) * headScale);
+      context.textAlign = 'left';
+    }
+    context.globalAlpha = 1;
+  }
+
   // The modifiers held now, which move their marks onto the heads.
   setModifiers({ sharp, octave }) {
     this.modifiers = { sharp, octave };
@@ -493,7 +635,8 @@ export class Roll {
       topRoundedRect(context, piece.x, pieceTop, piece.width, height, piece.left, piece.right);
       context.fill();
       context.fillStyle = this.colors.symbol;
-      context.fillText(MARK_SYMBOLS[piece.modifier], piece.x + piece.width / 2, pieceTop + height / 2 + this.size(1));
+      const symbols = this.part.buttons === 'chords' ? CHORD_MARK_SYMBOLS : MARK_SYMBOLS;
+      context.fillText(symbols[piece.modifier], piece.x + piece.width / 2, pieceTop + height / 2 + this.size(1));
     }
     context.textAlign = 'left';
   }
@@ -542,7 +685,7 @@ export class Roll {
     const context = this.context;
     const x = this.x(beat, row);
     const top = this.headTop(row) - this.reach;
-    const bottom = this.headTop(row) + this.headSize + this.reach;
+    const bottom = this.headTop(row) + this.notesHeight + this.reach;
     const landing = squash(beat);
     const distance = this.size(TRIANGLE_GAP + BOUNCE * bounce(beat));
     const height = this.size(TRIANGLE_HEIGHT) * (1 - SQUASH * landing);
@@ -583,11 +726,9 @@ export class Roll {
       const progress = (now - effect.born) / HIT_DURATION;
       context.globalAlpha = 1 - progress;
       context.beginPath();
-      const row = this.rowOf(effect.beat);
-      const x = this.x(effect.beat, row) + this.headSize / 2;
-      const y = this.headTop(row) + this.headSize / 2;
+      const { x, y, size } = this.headCenter(effect.note);
       // The effect grows with the head.
-      context.arc(x, y, ((8 + 28 * progress) * this.headSize) / HEAD_SIZE, 0, Math.PI * 2);
+      context.arc(x, y, ((8 + 28 * progress) * size) / HEAD_SIZE, 0, Math.PI * 2);
       context.stroke();
     }
     context.globalAlpha = 1;

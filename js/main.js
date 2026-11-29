@@ -9,7 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, nearestNote, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
-import { Roll } from './roll.js';
+import { DRUM_ROWS, Roll } from './roll.js';
 import { positionAt, resolveSong } from './song.js';
 
 // Time after the last bar before the result screen, so the last notes can
@@ -37,6 +37,12 @@ const resultTitle = document.getElementById('result-title');
 const quitDialog = document.getElementById('quit-dialog');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
+// While the drums row height is being chosen, ?drum-rows=small, margin or
+// tall picks one (see DRUM_ROWS in roll.js).
+const drumRows = new URLSearchParams(location.search).get('drum-rows');
+if (DRUM_ROWS.includes(drumRows)) {
+  roll.drumRows = drumRows;
+}
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);
