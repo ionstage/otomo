@@ -51,6 +51,9 @@ roll.drumNumbers = drumOptions.get('drum-numbers') !== 'off';
 roll.drumBadges = drumOptions.get('drum-fill') !== 'solid';
 roll.drumSolidB = drumOptions.get('drum-fill') === 'solid-b';
 roll.drumOutline = drumOptions.get('drum-outline') === 'on';
+// ?drum-edge=border or muted outlines each head like a note or modifier
+// button.
+roll.drumEdge = drumOptions.get('drum-edge');
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);

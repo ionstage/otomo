@@ -11,7 +11,7 @@
     .compare-bar h1 { font-size: 1rem; margin: 0; }
     .compare-bar .note { color: var(--muted); font-size: 0.85rem; margin: 0; flex-basis: 100%; }
     .compare-bar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    .compare { display: grid; grid-template-columns: repeat(7, minmax(560px, 1fr)); gap: 8px; padding: 0 8px 8px; overflow-x: auto; }
+    .compare { display: grid; grid-template-columns: repeat(9, minmax(560px, 1fr)); gap: 8px; padding: 0 8px 8px; overflow-x: auto; }
     .compare figure { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .compare figcaption { padding: 6px 12px; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
     .compare .roll { height: var(--compare-height, 560px); flex: none; }
@@ -35,7 +35,8 @@
       and every 13th missed (left as it is); the rest are hit and disappear. See "Percussion
       parts" in section 9 of <code>docs/design.md</code>. In the game, add
       <code>?drum-style=shapes</code>, with <code>&amp;drum-fill=solid</code> or
-      <code>&amp;drum-fill=solid-b</code> for solid heads, <code>&amp;drum-outline=on</code> to outline their numbers, and
+      <code>&amp;drum-fill=solid-b</code> for solid heads, <code>&amp;drum-outline=on</code> to outline their numbers,
+      <code>&amp;drum-edge=border</code> or <code>muted</code> to outline the heads, and
       <code>&amp;drum-numbers=off</code>
       for none, to the address to play with them.</p>
   </div>

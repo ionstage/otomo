@@ -103,6 +103,9 @@ const DRUM_MARGIN = 6;
 // The width of the outline round a white number on a solid head, at the
 // smallest head size. Half of it shows outside the number.
 const DRUM_NUMBER_OUTLINE = 2.5;
+// An outline round each drum head, in the colour and width of a button's:
+// the note buttons' 1 px border, or the modifier buttons' 2 px outline.
+const DRUM_EDGES = { border: { color: 'border', width: 1 }, muted: { color: 'muted', width: 2 } };
 
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
@@ -252,6 +255,8 @@ export class Roll {
     this.drumSolidB = false;
     // Whether white numbers on solid heads have a dark outline.
     this.drumOutline = false;
+    // The outline round each head: null for none, or a key of DRUM_EDGES.
+    this.drumEdge = null;
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -271,6 +276,8 @@ export class Roll {
       // A number drawn straight on a note's colour, with no badge.
       onNote: read('--accent-fg'),
       numberOutline: read('--number-outline'),
+      border: read('--border'),
+      muted: read('--muted'),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -609,6 +616,17 @@ export class Roll {
     context.beginPath();
     cornerRect(context, x, y, size, size, drumHeadCorners(style, note.button, size, BAR_RADIUS * headScale));
     context.fill();
+    const edge = DRUM_EDGES[this.drumEdge];
+    if (edge) {
+      // Drawn inside the head, so it keeps its size and the separator.
+      const inset = this.size(edge.width) / 2;
+      context.lineWidth = this.size(edge.width);
+      context.strokeStyle = this.colors[edge.color];
+      context.beginPath();
+      cornerRect(context, x + inset, y + inset, size - 2 * inset, size - 2 * inset,
+        drumHeadCorners(style, note.button, size - 2 * inset, Math.max(0, BAR_RADIUS * headScale - inset)));
+      context.stroke();
+    }
     // A solid head has no badge, and its number is white on its colour.
     // Group B can be solid while group A keeps its badges.
     const solid = !this.drumBadges || (this.drumSolidB && note.group === 'B' && this.difficulty !== 'beginner');
