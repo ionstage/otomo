@@ -250,6 +250,11 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
+    // Being compared (see trial/drum-colors.html): a drum palette, as
+    // colours by button for the heads and for their hit effects, in place
+    // of the buttons' own colours, and how a wrong hit fades its head.
+    this.drumPalette = null;
+    this.drumFade = { alpha: FADED_ALPHA, keepEdge: false };
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -386,6 +391,9 @@ export class Roll {
     if (this.difficulty === 'beginner') {
       return this.colors.beginner;
     }
+    if (this.part?.buttons === 'drums' && this.drumPalette?.heads[note.button]) {
+      return this.drumPalette.heads[note.button];
+    }
     if (note.button === 9) {
       return this.colors.sharpHeld;
     }
@@ -398,7 +406,8 @@ export class Roll {
   // The effect spreads from the centre of the note's head, so it shows which
   // note was hit, whenever within the timing window the press came.
   addHit(note) {
-    this.effects.push({ note, color: this.noteColor(note), born: performance.now() });
+    const effect = this.difficulty !== 'beginner' && this.part?.buttons === 'drums' && this.drumPalette?.effects[note.button];
+    this.effects.push({ note, color: effect || this.noteColor(note), born: performance.now() });
   }
 
   // Takes back the effect of a hit that turned out wrong.
@@ -610,11 +619,15 @@ export class Roll {
     const headScale = size / HEAD_SIZE;
     const shape = drumHeadShape(note.button, this.difficulty);
     const radius = BAR_RADIUS * headScale;
-    context.globalAlpha = state.result === 'wrong' ? FADED_ALPHA : 1;
+    const wrong = state.result === 'wrong';
+    context.globalAlpha = wrong ? this.drumFade.alpha : 1;
     context.fillStyle = this.noteColor(note);
     context.beginPath();
     cornerRect(context, x, y, size, size, drumHeadCorners(shape, size, radius));
     context.fill();
+    if (wrong && this.drumFade.keepEdge) {
+      context.globalAlpha = 1;
+    }
     // The outline is inside the head, so it keeps its size and the
     // separator.
     const edge = this.size(DRUM_EDGE);
@@ -624,6 +637,7 @@ export class Roll {
     context.beginPath();
     cornerRect(context, x + edge / 2, y + edge / 2, inner, inner, drumHeadCorners(shape, inner, Math.max(0, radius - edge / 2)));
     context.stroke();
+    context.globalAlpha = wrong ? this.drumFade.alpha : 1;
     if (this.difficulty !== 'beginner') {
       const textX = x + size / 2;
       const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
