@@ -253,7 +253,7 @@ export function pressChord(part, difficulty, input, matchedNote, time) {
   }
 }
 
-function nearestNote(notes, time) {
+export function nearestNote(notes, time) {
   let nearest = notes[0];
   for (const note of notes) {
     if (Math.abs(note.start - time) < Math.abs(nearest.start - time)) {

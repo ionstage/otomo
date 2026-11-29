@@ -10,6 +10,13 @@
 // button. Leaving the buttons keeps the note held until the finger lifts. A
 // finger on the modifiers slides between semitone, octave and the zone at
 // their shared edge that holds both, and leaving them keeps what it held.
+//
+// In a drums part, 9 and 0 are sound buttons in the modifiers' place. Each
+// press is one hit, so a finger does not slide and a release does nothing.
+// One button of each group can be held at once: a new press replaces the
+// held button of its own group only.
+
+import { drumGroup } from './drums.js';
 
 const NOTE_KEYS = {
   Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Digit6: 6, Digit7: 7, Digit8: 8,
@@ -27,7 +34,13 @@ const MODIFIER_KEYS = {
 // both, as a share of the modifiers' width: one note button.
 export const BOTH_ZONE = 1 / 8;
 
-export function keyControl(code) {
+// In a drums part the modifier keys play the sound buttons 9 and 0.
+const DRUM_PAD_KEYS = { KeyC: 9, Digit9: 9, KeyV: 0, Digit0: 0 };
+
+export function keyControl(code, drums = false) {
+  if (drums && code in DRUM_PAD_KEYS) {
+    return { type: 'note', button: DRUM_PAD_KEYS[code] };
+  }
   if (code in NOTE_KEYS) {
     return { type: 'note', button: NOTE_KEYS[code] };
   }
@@ -59,6 +72,16 @@ export function modifierTarget(held, point, rect) {
     return { sharp: true, octave: true };
   }
   return offset < 0 ? { sharp: true, octave: false } : { sharp: false, octave: true };
+}
+
+// The drum sound button under `point` in the modifier row `rect`: 9 on the
+// left half and 0 on the right, with no zone between them. Null when it is
+// off the row.
+export function drumPadTarget(point, rect) {
+  if (point.x < rect.left || point.x >= rect.right || point.y < rect.top || point.y >= rect.bottom) {
+    return null;
+  }
+  return point.x < (rect.left + rect.right) / 2 ? 9 : 0;
 }
 
 // How old an event time stamp may be, in milliseconds, and still be used. An
@@ -95,6 +118,8 @@ export class Input {
     this.onChange = onChange;
     this.enabled = false;
     this.modifiersAllowed = false;
+    this.drums = false;
+    this.padsAllowed = false;
     this.sources = new Map();
     this.activeSource = null;
     this.modifiers = { sharp: false, octave: false };
@@ -124,15 +149,23 @@ export class Input {
     return button === null ? null : { type: 'note', button };
   }
 
-  // The modifiers under a finger at `x` across the modifier buttons.
+  // The modifiers under a finger at `x` across the modifier buttons, or in
+  // a drums part the sound button there.
   modifiersAt(x) {
     const rect = this.modifierArea.getBoundingClientRect();
+    if (this.drums) {
+      return { type: 'note', button: drumPadTarget({ x, y: rect.top }, rect) };
+    }
     return { type: 'modifier', ...modifierTarget({ sharp: false, octave: false }, { x, y: rect.top }, rect) };
   }
 
-  enable(modifiersAllowed) {
+  // `modifiers` allows the modifiers. With `drums` the buttons are a drums
+  // part's, and `pads` allows its sound buttons 9 and 0.
+  enable({ modifiers = false, drums = false, pads = false } = {}) {
     this.enabled = true;
-    this.modifiersAllowed = modifiersAllowed;
+    this.modifiersAllowed = modifiers && !drums;
+    this.drums = drums;
+    this.padsAllowed = drums && pads;
   }
 
   disable() {
@@ -141,7 +174,7 @@ export class Input {
   }
 
   handleKeyDown(event) {
-    const control = keyControl(event.code);
+    const control = keyControl(event.code, this.drums);
     if (!this.enabled || !control || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
@@ -186,6 +219,10 @@ export class Input {
     if (this.sources.has(id) || (control.type === 'modifier' && !this.modifiersAllowed)) {
       return;
     }
+    if (this.drums) {
+      this.hit(id, control, time);
+      return;
+    }
     this.sources.set(id, control);
     if (control.type === 'note') {
       this.activeSource = id;
@@ -199,10 +236,27 @@ export class Input {
     this.changed(time);
   }
 
+  // A drum hit. It replaces the held button of its group, which stays down
+  // but is no longer lit.
+  hit(id, control, time) {
+    const { button } = control;
+    if ((button === 9 || button === 0) && !this.padsAllowed) {
+      return;
+    }
+    for (const [other, held] of this.sources) {
+      if (drumGroup(held.button) === drumGroup(button)) {
+        this.sources.delete(other);
+      }
+    }
+    this.sources.set(id, control);
+    this.onPress({ button, sharp: false, octave: false, time });
+    this.changed(time);
+  }
+
   slide(event) {
     const id = `pointer:${event.pointerId}`;
     const control = this.sources.get(id);
-    if (!this.enabled || !control) {
+    if (!this.enabled || !control || this.drums) {
       return;
     }
     const point = { x: event.clientX, y: event.clientY };

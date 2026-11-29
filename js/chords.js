@@ -1,5 +1,7 @@
-// Chord parts: which button and modifiers play each chord, and what a press
-// sounds. See "Chord parts" in section 9 of docs/design.md.
+// Chord parts: which button and modifiers play each chord, and their names.
+// See "Chord parts" in section 9 of docs/design.md.
+
+import { parseNoteName } from './pitch.js';
 
 // The four groups of eight buttons, in the order chords fill them: no
 // modifier, then the octave modifier, then the semitone modifier, then both.
@@ -40,9 +42,49 @@ export function assignChords(events) {
   const chords = [...byKey.values()].sort((a, b) => b.count - a.count);
   return chords.map((chord, index) => ({
     ...chord,
+    name: chordName(chord.names),
     button: (index % 8) + 1,
     ...(CHORD_GROUPS[Math.floor(index / 8)] ?? { sharp: true, octave: true }),
   }));
+}
+
+// The chords that are named, by their pitch classes above the root.
+const CHORD_KINDS = [
+  { intervals: [0, 4, 7], suffix: '' },
+  { intervals: [0, 3, 7], suffix: 'm' },
+  { intervals: [0, 3, 6], suffix: 'dim' },
+  { intervals: [0, 4, 8], suffix: 'aug' },
+  { intervals: [0, 2, 7], suffix: 'sus2' },
+  { intervals: [0, 5, 7], suffix: 'sus4' },
+  { intervals: [0, 4, 7, 10], suffix: '7' },
+  { intervals: [0, 4, 7, 11], suffix: 'maj7' },
+  { intervals: [0, 3, 7, 10], suffix: 'm7' },
+];
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+function spell(pitch) {
+  return LETTERS[pitch.letterIndex] + (pitch.alter > 0 ? '♯' : pitch.alter < 0 ? '♭' : '');
+}
+
+// The name of the chord with these notes, lowest first, such as "Am", "G7"
+// or "C/E" for an inversion, or null if it has no standard name. Octaves do
+// not matter, and the spelling follows the notes as written. A chord that
+// can be read from more than one root, such as Csus2 and Gsus4, takes the
+// lowest note as its root if it can.
+export function chordName(names) {
+  const pitches = names.map(parseNoteName);
+  const pitchClass = (pitch) => ((pitch.midi % 12) + 12) % 12;
+  const classes = [...new Set(pitches.map(pitchClass))];
+  for (const root of classes) {
+    const intervals = classes.map((pc) => (pc - root + 12) % 12).sort((a, b) => a - b);
+    const kind = CHORD_KINDS.find((candidate) =>
+      candidate.intervals.length === intervals.length && candidate.intervals.every((step, i) => step === intervals[i]));
+    if (kind) {
+      const name = spell(pitches.find((pitch) => pitchClass(pitch) === root)) + kind.suffix;
+      return root === classes[0] ? name : `${name}/${spell(pitches[0])}`;
+    }
+  }
+  return null;
 }
 
 // Dummy chords for the buttons a part's own chords leave free, so every

@@ -794,8 +794,9 @@ The song tools follow once the format has settled.
   - Each sound is synthesised, rings out on its own however long the button
     is held, and is not stopped by release. A closed hi-hat cuts off a
     ringing open hi-hat.
-  - Each button shows a short sound name beside its number, such as "Kick",
-    "Snare", "HH", "Open HH" or "Cym".
+  - Each button shows a short sound name beside its number: "Tom L", "Tom M",
+    "Tom H", "HH", "Kick", "Snare", "Rim", "Tamb", "Open HH" and "Cym". As
+    for scale parts, beginner mode, where any button plays, shows no names.
   - Only timing is judged. A hit has no length, so it is scored as a note
     shorter than a beat is, with duration counted as 100. The same timing
     then gives the same score in every kind of part.
@@ -811,7 +812,10 @@ The song tools follow once the format has settled.
     parts, and any button at the right moment plays the written sound, or
     both sounds of a pair.
   - Sliding a finger onto another button does not press it in a drums part.
-    Each touch is one hit.
+    Each touch is one hit. One button of each group can be held at once: a
+    press replaces the held button of its own group, which stops being lit,
+    and leaves the other group's alone. On touch, the left half of the
+    modifier row is 9 and the right half 0.
   - On the roll, notes are heads only, with no tails: squares one sixteenth
     note wide, so four sixteenths sit edge to edge. A thin gap or outline in
     the background colour separates neighbouring heads, so that a run of one
@@ -884,6 +888,11 @@ The song tools follow once the format has settled.
   - Each button shows a chord name worked out from its notes, such as "Am"
     or "G7", beside its number, and nothing when the notes have no standard
     name. While modifiers are held, the buttons show that group's chords.
+    In intermediate mode, where the game supplies the modifiers, they show
+    the group of the nearest chord in time, and beginner mode shows no
+    names. Major, minor, diminished and augmented triads, sus2 and sus4, and
+    dominant, major and minor sevenths are named, spelled as written, and
+    an inversion is a slash chord such as "C/E".
   - One chord sounds at a time, and a new press replaces the held chord, as
     for scale parts.
   - Frequent chords may land far apart, such as on buttons 1 and 8. This is

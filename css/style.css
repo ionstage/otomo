@@ -624,12 +624,12 @@ legend {
    padding below. The modifiers keep the height they had below the note
    buttons, so the roll keeps its height. The note buttons keep their rounded
    bottom corners. */
-.play[data-difficulty="advanced"] .controls {
+.play[data-modifiers] .controls {
   gap: 0;
   padding-bottom: 0;
 }
 
-.play[data-difficulty="advanced"] .modifiers .control {
+.play[data-modifiers] .modifiers .control {
   height: 62px;
 }
 
@@ -671,10 +671,36 @@ legend {
   cursor: default;
 }
 
-/* The modifiers are only used in advanced mode. Elsewhere they are hidden and
-   the note buttons take their space: their height plus the gap above them. */
-.play:not([data-difficulty="advanced"]) .modifiers {
+/* The modifiers are only used in advanced mode, and the drum sound buttons
+   9 and 0 in their place in intermediate mode too (js/main.js sets
+   data-modifiers). Elsewhere they are hidden and the note buttons take
+   their space: their height plus the gap above them. */
+.play:not([data-modifiers]) .modifiers {
   display: none;
+}
+
+/* A drums part has no zone holding both: 9 and 0 are separate sounds. */
+.play[data-buttons="drums"] .modifiers .both {
+  display: none;
+}
+
+/* The sound buttons 9 and 0 show their number and sound name, as the note
+   buttons do. */
+.play[data-buttons="drums"] .modifiers .control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.play[data-buttons="drums"] .modifiers .control.down .badge {
+  background: var(--badge);
+  color: var(--badge-text);
+}
+
+.play[data-buttons="drums"] .modifiers .control.down .name {
+  color: var(--muted);
 }
 
 .notes .control {
@@ -687,7 +713,7 @@ legend {
   line-height: 1.1;
 }
 
-.play:not([data-difficulty="advanced"]) .notes .control {
+.play:not([data-modifiers]) .notes .control {
   height: 114px;
 }
 
@@ -775,7 +801,7 @@ legend {
     height: 36px;
   }
 
-  .play[data-difficulty="advanced"] .modifiers .control {
+  .play[data-modifiers] .modifiers .control {
     height: 54px;
   }
 
@@ -783,13 +809,13 @@ legend {
     height: 52px;
   }
 
-  .play:not([data-difficulty="advanced"]) .notes .control {
+  .play:not([data-modifiers]) .notes .control {
     height: 94px;
   }
 
   /* The full-size number and pitch name do not fit in the shorter button.
      Without the modifiers the note buttons are tall enough for them. */
-  .play[data-difficulty="advanced"] .number {
+  .play[data-modifiers] .number {
     font-size: 1.5rem;
   }
 }

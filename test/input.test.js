@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_EVENT_AGE, eventTime, keyControl, modifierTarget, slideTarget } from '../js/input.js';
+import { MAX_EVENT_AGE, drumPadTarget, eventTime, keyControl, modifierTarget, slideTarget } from '../js/input.js';
 
 // Eight buttons, each 100 wide and side by side, from y 0 to 60.
 const rects = Array.from({ length: 8 }, (_, i) => ({
@@ -92,4 +92,23 @@ test('a time stamp from the future gives way to the handling time', () => {
 test('copied time stamps from Safari on iPad give way to the handling time', () => {
   const touches = [[38018, 38029], [38018, 38298], [38018, 38762], [38018, 38880], [39331, 39346]];
   assert.deepEqual(touches.map(([stamp, now]) => eventTime(stamp, now)), [38018, 38298, 38762, 38880, 39331]);
+});
+
+test('in a drums part the modifier keys play the sound buttons 9 and 0', () => {
+  for (const code of ['KeyC', 'Digit9']) {
+    assert.deepEqual(keyControl(code, true), { type: 'note', button: 9 });
+  }
+  for (const code of ['KeyV', 'Digit0']) {
+    assert.deepEqual(keyControl(code, true), { type: 'note', button: 0 });
+  }
+  assert.deepEqual(keyControl('Digit4', true), { type: 'note', button: 4 });
+});
+
+test('in a drums part the modifier row is 9 on the left half and 0 on the right, with no zone for both', () => {
+  const row = { left: 0, right: 800, top: 0, bottom: 60 };
+  assert.equal(drumPadTarget({ x: 10, y: 30 }, row), 9);
+  assert.equal(drumPadTarget({ x: 399, y: 30 }, row), 9);
+  assert.equal(drumPadTarget({ x: 400, y: 30 }, row), 0);
+  assert.equal(drumPadTarget({ x: 790, y: 30 }, row), 0);
+  assert.equal(drumPadTarget({ x: 400, y: 70 }, row), null);
 });

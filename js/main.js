@@ -4,8 +4,9 @@
 import { AudioEngine } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
-import { drumPressSounds } from './drums.js';
-import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressPitch } from './judge.js';
+import { chordAt } from './chords.js';
+import { DRUM_KIT, drumPressSounds } from './drums.js';
+import { LATE_MODIFIER_WINDOW, createPartJudge, nearestNote, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
 import { Roll } from './roll.js';
@@ -139,7 +140,8 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
     judge: createPartJudge(part, difficulty),
     voice: null,
     held: null,
-    shownPosition: null,
+    shownNames: null,
+    heldGroup: null,
     frame: 0,
     paused: false,
     together,
@@ -149,12 +151,18 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   playSong.textContent = song.title;
   playPart.textContent = part.name;
   screens.play.dataset.difficulty = difficulty;
+  screens.play.dataset.buttons = part.buttons;
+  // The modifier row is shown in advanced mode. In a drums part it holds the
+  // sound buttons 9 and 0, shown in intermediate mode too.
+  const rowShown = part.buttons === 'drums' ? difficulty !== 'beginner' : difficulty === 'advanced';
+  screens.play.toggleAttribute('data-modifiers', rowShown);
   for (const button of modifierButtons) {
-    button.disabled = difficulty !== 'advanced';
+    button.disabled = !rowShown;
   }
+  labelModifiers(part);
   show('play');
   roll.setPart(song, { ...part, notes }, difficulty);
-  input.enable(difficulty === 'advanced');
+  enableInput();
   audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), countInStart, autoplayShare(devices));
   game.frame = requestAnimationFrame(frame);
 }
@@ -163,7 +171,7 @@ function frame() {
   const time = audio.songTime();
   game.judge.update(time);
   roll.draw(time, game.judge.states);
-  showPitchNames(time);
+  showButtonNames(time);
   if (time >= game.song.length + END_DELAY) {
     finishGame(time);
     return;
@@ -220,7 +228,7 @@ async function resumeGame() {
   quitDialog.close();
   if (game?.confirming) {
     game.confirming = false;
-    input.enable(game.difficulty === 'advanced');
+    enableInput();
     return;
   }
   if (!game?.paused) {
@@ -232,7 +240,7 @@ async function resumeGame() {
   if (game !== resumed || game.paused) {
     return;
   }
-  input.enable(game.difficulty === 'advanced');
+  enableInput();
   game.frame = requestAnimationFrame(frame);
 }
 
@@ -408,29 +416,89 @@ function handleRelease({ time }) {
   }
 }
 
+// In a drums part the modifier buttons are the sound buttons 9 and 0.
+const PAD_BUTTONS = { sharp: 9, octave: 0 };
+
+function enableInput() {
+  const drums = game.part.buttons === 'drums';
+  input.enable({ modifiers: game.difficulty === 'advanced', drums, pads: drums && game.difficulty !== 'beginner' });
+}
+
+// The modifiers show "♯" and "↑" for a scale part. For a chord part they
+// only pick a group, so they show their keys on the number row, "9" and
+// "0". For a drums part they are the sound buttons 9 and 0, with their
+// sound names like the other buttons.
+function labelModifiers(part) {
+  for (const element of modifierButtons) {
+    const modifier = element.dataset.modifier;
+    if (part.buttons === 'drums') {
+      const sound = DRUM_KIT[PAD_BUTTONS[modifier]];
+      const badge = Object.assign(document.createElement('span'), { className: 'badge' });
+      badge.append(
+        Object.assign(document.createElement('span'), { className: 'number', textContent: String(PAD_BUTTONS[modifier]) }),
+        Object.assign(document.createElement('span'), { className: 'name', textContent: sound.label }),
+      );
+      element.replaceChildren(badge);
+      element.setAttribute('aria-label', sound.name);
+    } else if (part.buttons === 'chords') {
+      element.textContent = modifier === 'sharp' ? '9' : '0';
+      element.setAttribute('aria-label', modifier === 'sharp' ? '9' : '0');
+    } else {
+      element.textContent = modifier === 'sharp' ? '♯' : '↑';
+      element.setAttribute('aria-label', modifier === 'sharp' ? 'Semitone up' : 'Octave up');
+    }
+  }
+}
+
 function showLit({ buttons, sharp, octave }) {
   for (const element of noteButtons) {
     element.classList.toggle('down', buttons.has(Number(element.dataset.button)));
   }
+  const drums = game?.part.buttons === 'drums';
   for (const element of modifierButtons) {
-    element.classList.toggle('down', element.dataset.modifier === 'sharp' ? sharp : octave);
+    const modifier = element.dataset.modifier;
+    element.classList.toggle('down', drums ? buttons.has(PAD_BUTTONS[modifier]) : modifier === 'sharp' ? sharp : octave);
+  }
+  if (game) {
+    game.heldGroup = { sharp, octave };
   }
   roll.setModifiers({ sharp, octave });
   bothLabel.classList.toggle('sharp-down', sharp);
   bothLabel.classList.toggle('octave-down', octave);
 }
 
-function showPitchNames(time) {
-  if (game.part.buttons !== 'scale') {
+// The name beside each button's number: its pitch for a scale part, its
+// sound for a drums part, and for a chord part the chord it plays in the
+// group in use. That is the group of the modifiers held in advanced mode,
+// and in intermediate mode the group of the nearest chord, which the game
+// supplies. Beginner mode hides the names.
+function showButtonNames(time) {
+  const { part } = game;
+  let shown;
+  if (part.buttons === 'drums') {
+    shown = part;
+  } else if (part.buttons === 'chords') {
+    const group = game.difficulty === 'advanced' ? game.heldGroup ?? { sharp: false, octave: false } : nearestNote(part.notes, time);
+    shown = `${group.sharp} ${group.octave}`;
+  } else {
+    shown = positionAt(part, time);
+  }
+  if (shown === game.shownNames) {
     return;
   }
-  const change = positionAt(game.part, time);
-  if (change === game.shownPosition) {
-    return;
-  }
-  game.shownPosition = change;
+  game.shownNames = shown;
   for (const element of noteButtons) {
-    element.querySelector('.name').textContent = buttonPitchName(change, Number(element.dataset.button));
+    const button = Number(element.dataset.button);
+    let name;
+    if (part.buttons === 'drums') {
+      name = DRUM_KIT[button].label;
+    } else if (part.buttons === 'chords') {
+      const [sharp, octave] = shown.split(' ').map((flag) => flag === 'true');
+      name = chordAt(part.buttonChords, button, sharp, octave).name ?? '';
+    } else {
+      name = buttonPitchName(shown, button);
+    }
+    element.querySelector('.name').textContent = name;
   }
 }
 

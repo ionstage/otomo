@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHORD_GROUPS, assignChords, chordAt, chordKey } from '../js/chords.js';
+import { CHORD_GROUPS, assignChords, chordAt, chordKey, chordName } from '../js/chords.js';
 import { createPartJudge, pressChord } from '../js/judge.js';
 import { SongError, resolveSong } from '../js/song.js';
 import { arrangeSong } from '../tools/arrange-songs.js';
@@ -260,4 +260,39 @@ test('a dummy chord that matches a written chord is still wrong on its own butto
     assert.equal(createPartJudge(part, difficulty).press(0, press(4)).correct, false, difficulty);
     assert.equal(createPartJudge(part, difficulty).press(0, press(1)).correct, true, difficulty);
   }
+});
+
+test('chords are named from their notes, with inversions as slash chords', () => {
+  const cases = [
+    [['C3', 'E3', 'G3'], 'C'],
+    [['A2', 'C3', 'E3'], 'Am'],
+    [['B2', 'D3', 'F3'], 'Bdim'],
+    [['C3', 'E3', 'G#3'], 'Caug'],
+    [['C3', 'D3', 'G3'], 'Csus2'],
+    [['C3', 'F3', 'G3'], 'Csus4'],
+    [['G2', 'B2', 'D3', 'F3'], 'G7'],
+    [['C3', 'E3', 'G3', 'B3'], 'Cmaj7'],
+    [['D3', 'F3', 'A3', 'C4'], 'Dm7'],
+    // Inversions, and doubled notes.
+    [['E3', 'G3', 'C4'], 'C/E'],
+    [['C#3', 'E3', 'G3', 'A3'], 'A7/C♯'],
+    [['F3', 'Bb3', 'Db4'], 'B♭m/F'],
+    [['C3', 'G3', 'C4', 'E4'], 'C'],
+    // Spelled as written.
+    [['D3', 'F#3', 'A3'], 'D'],
+    [['Gb3', 'Bb3', 'Db4'], 'G♭'],
+    [['F#3', 'A#3', 'C#4'], 'F♯'],
+    // No standard name.
+    [['C3', 'Db3', 'D3'], null],
+    [['C3', 'E3'], null],
+    [['C3', 'E3', 'Bb3'], null],
+  ];
+  for (const [names, expected] of cases) {
+    assert.equal(chordName(names), expected, names.join(' '));
+  }
+});
+
+test("a part's chords carry their names", () => {
+  const part = resolveSong(chordSong(eventsOf(C, ['E3', 'G3', 'C4'], ['C3', 'Db3', 'D3']))).parts[0];
+  assert.deepEqual(part.chords.map((chord) => chord.name), ['C', 'C/E', null]);
 });
