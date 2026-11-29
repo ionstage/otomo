@@ -786,7 +786,8 @@ The song tools follow once the format has settled.
     to 8 are plain squares side by side, sharing borders, rather than piano
     keys with rounded bottom corners. 9 is rounded on both its left corners
     and 0 on both its right corners, and the row reaches the bottom of the
-    screen.
+    screen. Each of 9 and 0 is one sound, like 1 to 8, so they have the
+    note buttons' borders rather than the modifiers' outlines.
 
     | Button | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
     |---|---|---|---|---|---|---|---|---|---|---|

@@ -839,10 +839,18 @@ legend {
   border-radius: 0;
 }
 
+/* Each of 9 and 0 is one sound, like 1 to 8, so they have the note
+   buttons' borders rather than the modifiers' outlines: the usual 1 px
+   border colour, with no line of their own along the top, where the note
+   buttons' coloured edges sit, and one shared line between them. */
 .play[data-buttons="drums"] .modifiers .control[data-modifier],
 .play[data-buttons="drums"] .modifiers .control[data-modifier].down {
-  border-top: 1px solid var(--modifier-divider);
-  border-bottom: 1px solid var(--muted);
+  border: 1px solid var(--border);
+  border-top-width: 0;
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"] {
+  border-left-width: 0;
 }
 
 .play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"] {
