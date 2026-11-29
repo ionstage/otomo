@@ -9,6 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, nearestNote, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
+import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { positionAt, resolveSong } from './song.js';
 
@@ -282,19 +283,22 @@ function quitGame() {
 // Another player's note, sent from their device, while this device plays
 // the song with them. Each player is monophonic, so a new note replaces
 // their sounding one.
-function playOtherNote(number, { action, midi, sound }) {
-  if (!game?.together) {
+// A chord sounds all its notes, and a drum hit rings out on its own.
+function playOtherNote(number, message) {
+  const note = readNote(message);
+  if (!game?.together || !note) {
     return;
   }
-  const valid = Number.isInteger(midi) && midi >= 0 && midi <= 127;
-  if (action === 'on' && valid && typeof sound === 'string') {
+  if (note.action === 'on') {
     otherVoices.get(number)?.release();
-    otherVoices.set(number, audio.otherNoteOn(sound, midi));
-  } else if (action === 'pitch' && valid) {
-    otherVoices.get(number)?.setPitch(midi);
-  } else if (action === 'off') {
+    otherVoices.set(number, audio.otherNoteOn(note.sound, note.midis));
+  } else if (note.action === 'pitch') {
+    otherVoices.get(number)?.setNotes(note.midis);
+  } else if (note.action === 'off') {
     otherVoices.get(number)?.release();
     otherVoices.delete(number);
+  } else if (note.action === 'hit') {
+    audio.otherDrumOn(note.drum, number);
   }
 }
 
@@ -357,18 +361,23 @@ function handlePress({ button, sharp, octave, time }) {
     // A drum sound rings out on its own, and is not held.
     for (const sound of drumPressSounds(game.notes, difficulty, pressed, note, songTime)) {
       audio.drumOn(sound);
+      if (game.together) {
+        group.sendNote({ action: 'hit', drum: sound });
+      }
     }
   } else {
     game.voice?.release();
     game.held = { button, note, time: songTime };
+    let midis;
     if (part.buttons === 'chords') {
-      game.voice = audio.chordOn(part.sound, pressChord(part, difficulty, pressed, note, songTime));
+      midis = pressChord(part, difficulty, pressed, note, songTime);
+      game.voice = audio.chordOn(part.sound, midis);
     } else {
-      const midi = pressPitch(part, difficulty, pressed, note, songTime);
-      game.voice = audio.noteOn(part.sound, midi);
-      if (game.together) {
-        group.sendNote({ action: 'on', midi, sound: part.sound });
-      }
+      midis = [pressPitch(part, difficulty, pressed, note, songTime)];
+      game.voice = audio.noteOn(part.sound, midis[0]);
+    }
+    if (game.together) {
+      group.sendNote({ action: 'on', midis, sound: part.sound });
     }
   }
   if (correct) {
@@ -392,14 +401,16 @@ function handleModifiers({ sharp, octave, time }) {
       roll.removeHit(note);
     }
   }
+  let midis;
   if (game.part.buttons === 'chords') {
-    game.voice.setChord(pressChord(game.part, game.difficulty, pressed, game.held.note, game.held.time));
-    return;
+    midis = pressChord(game.part, game.difficulty, pressed, game.held.note, game.held.time);
+    game.voice.setChord(midis);
+  } else {
+    midis = [pressPitch(game.part, game.difficulty, pressed, game.held.note, game.held.time)];
+    game.voice.setPitch(midis[0]);
   }
-  const midi = pressPitch(game.part, game.difficulty, pressed, game.held.note, game.held.time);
-  game.voice.setPitch(midi);
   if (game.together) {
-    group.sendNote({ action: 'pitch', midi });
+    group.sendNote({ action: 'pitch', midis });
   }
 }
 

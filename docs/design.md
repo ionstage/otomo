@@ -715,7 +715,12 @@ The song tools follow once the format has settled.
     which plays them at once at the lowered autoplay level, so a player's
     own device plays them loudest. Wrong notes and timing are heard
     everywhere, as in a band. The host passes each guest's notes on to the
-    other guests. A note arrives a few milliseconds after it is played.
+    other guests. A note arrives a few milliseconds after it is played. A
+    chord is sent as all its pitches, and changes with modifiers pressed
+    just after it, as a note does. A drum hit is sent as its sound, and
+    rings out on the other devices as it does on the player's own, where a
+    player's closed hi-hat cuts off only that player's open hi-hat. Each
+    device checks a note before playing it or passing it on.
   - Neither a part nor a difficulty is chosen when a song is chosen, so each
     player chooses both afresh for every song. Choosing both marks the player
     ready, and the tap also starts the device's audio.

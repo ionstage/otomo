@@ -186,10 +186,24 @@ export class AudioEngine {
     return this.startVoice(sound, midi, this.context.currentTime, PLAYER_LEVEL);
   }
 
-  // Starts another player's note now, as their device sent it, at the
-  // autoplay level, so that this device's own player stays the loudest.
-  otherNoteOn(sound, midi) {
-    return this.startVoice(sound, midi, this.context.currentTime, this.autoplayLevel);
+  // Starts another player's note or chord now, as their device sent it, at
+  // the autoplay level, so that this device's own player stays the loudest.
+  // Returns a voice whose notes setNotes() changes: a single note glides to
+  // its new pitch, as the player's own does.
+  otherNoteOn(sound, midis) {
+    const now = this.context.currentTime;
+    if (midis.length === 1) {
+      const voice = this.startVoice(sound, midis[0], now, this.autoplayLevel);
+      return { setNotes: (notes) => (notes.length === 1 ? voice.setPitch(notes[0]) : null), release: (at) => voice.release(at) };
+    }
+    const chord = this.startChord(sound, midis, now, this.autoplayLevel);
+    return { setNotes: (notes) => chord.setChord(notes), release: (at) => chord.release(at) };
+  }
+
+  // Plays another player's drum sound now, at the autoplay level. Their
+  // closed hi-hat cuts off only their own open hi-hat.
+  otherDrumOn(button, player) {
+    this.drumHit(button, this.context.currentTime, this.autoplayLevel, `player ${player}`);
   }
 
   // Starts a player chord now. Returns a voice to release.

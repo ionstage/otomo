@@ -32,6 +32,7 @@ import {
 } from './lobby.js';
 import { Peer } from './peer.js';
 import { drawCode, scanCode } from './qr.js';
+import { readNote } from './remote.js';
 import { addPlayer, createRoster, playerName, removePlayer } from './roster.js';
 import { addScore, createTally, groupScore, leaveTally, tallyComplete } from './scores.js';
 import { findPackedText } from './signal.js';
@@ -80,8 +81,7 @@ export class Group {
   // countInStart }) starts this device's song, with the count-in at
   // countInStart on its audio clock. onRetime(countInStart) moves it there
   // for drift. onStop() ends it when the host quits. onNote(number, note)
-  // plays another player's note: { action: "on", "pitch" or "off", midi,
-  // sound }. onGroupScore({ average, count }) shows the group score after a
+  // plays another player's note, a chord or a drum hit (see remote.js). onGroupScore({ average, count }) shows the group score after a
   // song.
   constructor({ show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore }) {
     this.show = show;
@@ -601,7 +601,11 @@ export class Group {
       } else if (message.type === 'unsynced') {
         this.synced.delete(number);
       } else if (message.type === 'note') {
-        const note = { type: 'note', from: number, action: message.action, midi: message.midi, sound: message.sound };
+        const checked = readNote(message);
+        if (!checked) {
+          return;
+        }
+        const note = { type: 'note', from: number, ...checked };
         this.onNote(number, note);
         for (const [other, otherPeer] of this.guests) {
           if (other !== number) {
