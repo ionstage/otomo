@@ -17,15 +17,21 @@ const TOMS_FAMILY = {
   light: { heads: { 1: '#e6a17e', 2: '#efbf8f', 3: '#f4d79a', 4: '#a9cfb0' }, effects: { 1: '#d9774a', 2: '#e09a55', 3: '#d9b450', 4: '#5fae6f' } },
   dark: { heads: { 1: '#8a5d4a', 2: '#8f7150', 3: '#8c7f55', 4: '#4d6b55' }, effects: { 1: '#d9774a', 2: '#e09a55', 3: '#d9b450', 4: '#6fc27f' } },
 };
-const TOMS_DISTINCT = {
-  light: { heads: { 1: '#e99a9a', 2: '#c4a8e0', 3: '#9cc4e8', 4: '#a9cfb0' }, effects: { 1: '#d96a6a', 2: '#9a6fd0', 3: '#5a9ad8', 4: '#5fae6f' } },
-  dark: { heads: { 1: '#8a4f4f', 2: '#6e5a8a', 3: '#4f6f8a', 4: '#4d6b55' }, effects: { 1: '#e07a7a', 2: '#a880e0', 3: '#6aa8e8', 4: '#6fc27f' } },
+
+// Group B in the primaries, kick and snare related as yellow and red, and
+// group A in the hues between them, at the same strength.
+const PRIMARIES_AND_BETWEEN = {
+  light: { 5: '#f0b400', 6: '#e03a3a', 7: '#2fa84f', 8: '#2f6fde', 1: '#8cc63f', 2: '#f08a1c', 3: '#c03ab8', 4: '#22b5d6' },
+  dark: { 5: '#ffcc33', 6: '#f05757', 7: '#4cc96a', 8: '#5b8ff0', 1: '#a6dc55', 2: '#ff9a3d', 3: '#e05cd0', 4: '#3cd0ea' },
 };
 
-function palette(soft, mode) {
+function palette(scheme, mode) {
+  if (scheme === PRIMARIES_AND_BETWEEN) {
+    return { heads: scheme[mode], effects: scheme[mode] };
+  }
   return {
-    heads: { ...soft[mode].heads, ...VIVID_B[mode] },
-    effects: { ...soft[mode].effects, ...VIVID_B[mode] },
+    heads: { ...scheme[mode].heads, ...VIVID_B[mode] },
+    effects: { ...scheme[mode].effects, ...VIVID_B[mode] },
   };
 }
 
@@ -36,7 +42,7 @@ const PROPOSED_FADE = { alpha: 0.45, keepEdge: true };
 const VARIANTS = [
   { caption: 'Now: the buttons’ colours', soft: null, fade: { alpha: 0.3, keepEdge: false } },
   { caption: 'Group B vivid, group A soft, toms as one family', soft: TOMS_FAMILY, fade: PROPOSED_FADE },
-  { caption: 'Group B vivid, group A soft, each tom its own hue', soft: TOMS_DISTINCT, fade: PROPOSED_FADE },
+  { caption: 'Group B in yellow, red, green and blue; group A in the hues between', soft: PRIMARIES_AND_BETWEEN, fade: PROPOSED_FADE },
 ];
 
 // The game's dark colours, whatever the device's setting.
