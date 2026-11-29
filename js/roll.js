@@ -100,12 +100,12 @@ const DRUM_SEPARATOR = 1;
 // of the space below, keeping DRUM_MARGIN of the display area clear above
 // and below them. The rows keep their usual height.
 const DRUM_MARGIN = 6;
-// The width of the outline round a white number on a solid head, at the
-// smallest head size. Half of it shows outside the number.
+// A drum head is solid colour with a white number outlined in near-black,
+// and an outline of its own like the modifier buttons'. DRUM_NUMBER_OUTLINE
+// is the width of the number's outline at the smallest head size, half of
+// it outside the number, and DRUM_EDGE the head's, at full scale.
 const DRUM_NUMBER_OUTLINE = 2.5;
-// An outline round each drum head, in the colour and width of a button's:
-// the note buttons' 1 px border, or the modifier buttons' 2 px outline.
-const DRUM_EDGES = { border: { color: 'border', width: 1 }, muted: { color: 'muted', width: 2 } };
+const DRUM_EDGE = 2;
 
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
@@ -117,30 +117,34 @@ export function drumHeadSize({ headSize, sixteenth, reach, separator, scale = 1 
   return Math.min(sixteenth - separator, (room - separator) / 2);
 }
 
-// The roll's two drum head styles, while they are compared (see
-// trial/drum-heads.html): 'squares' draws every head as a square, and
-// 'shapes' gives each group its own shape, as the modifier buttons have
-// theirs: squares for group A, circles for group B, and for 9 and 0 a
-// square rounded at its top left or top right.
-export const DRUM_STYLES = ['squares', 'shapes'];
+// The shape of a drum head, as the modifier buttons have theirs: a square
+// for group A, a circle for group B, and for 9 and 0 a square rounded at its
+// top left or top right, like their buttons. Beginner mode, where any button
+// plays, draws every head the same, in `beginnerShape`.
+export function drumHeadShape(button, difficulty, beginnerShape = 'square') {
+  if (difficulty === 'beginner') {
+    return beginnerShape;
+  }
+  if (button === 9 || button === 0) {
+    return `pad${button}`;
+  }
+  return button >= 5 ? 'circle' : 'square';
+}
 
-// The radius of each corner of a drum head of `size`, as [top left, top
-// right, bottom right, bottom left], given the usual corner `radius`.
-export function drumHeadCorners(style, button, size, radius) {
-  if (style !== 'shapes') {
-    return [radius, radius, radius, radius];
-  }
+// The radius of each corner of a head of `shape` and `size`, as [top left,
+// top right, bottom right, bottom left], given the usual corner `radius`.
+export function drumHeadCorners(shape, size, radius) {
   const round = size / 2;
-  if (button >= 5 && button <= 8) {
-    return [round, round, round, round];
+  switch (shape) {
+    case 'circle':
+      return [round, round, round, round];
+    case 'pad9':
+      return [round, radius, radius, radius];
+    case 'pad0':
+      return [radius, round, radius, radius];
+    default:
+      return [radius, radius, radius, radius];
   }
-  if (button === 9) {
-    return [round, radius, radius, radius];
-  }
-  if (button === 0) {
-    return [radius, round, radius, radius];
-  }
-  return [radius, radius, radius, radius];
 }
 
 // A rectangle with its own radius at each corner, [top left, top right,
@@ -245,18 +249,11 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
-    // How drum heads are drawn, while it is being chosen: a style from
-    // DRUM_STYLES, and whether they show their numbers.
-    this.drumStyle = 'squares';
-    this.drumNumbers = true;
-    // Whether the heads have badges, or are solid colour, and whether only
-    // group B's are solid.
-    this.drumBadges = true;
-    this.drumSolidB = false;
-    // Whether white numbers on solid heads have a dark outline.
-    this.drumOutline = false;
-    // The outline round each head: null for none, or a key of DRUM_EDGES.
-    this.drumEdge = null;
+    // Being compared (see trial/drum-heads.html): whether the 9 and 0 heads
+    // take the modifiers' colours at rest or held, and the shape of every
+    // head in beginner mode.
+    this.drumPadTint = 'rest';
+    this.drumBeginnerShape = 'square';
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -276,8 +273,9 @@ export class Roll {
       // A number drawn straight on a note's colour, with no badge.
       onNote: read('--accent-fg'),
       numberOutline: read('--number-outline'),
-      border: read('--border'),
       muted: read('--muted'),
+      sharpHeld: read('--sharp-held'),
+      octaveHeld: read('--octave-held'),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -385,24 +383,26 @@ export class Roll {
 
   // Bars take the colour of their button, except in beginner mode where any
   // button plays and every bar has the colour of a held button.
-  // The drum sound buttons 9 and 0 keep the modifiers' colours.
-  noteColor(note) {
+  // The drum sound buttons 9 and 0 keep the modifiers' colours, at rest or
+  // the deeper ones of a held button (`held`).
+  noteColor(note, held = this.drumPadTint === 'held') {
     if (this.difficulty === 'beginner') {
       return this.colors.beginner;
     }
     if (note.button === 9) {
-      return this.colors.sharp;
+      return held ? this.colors.sharpHeld : this.colors.sharp;
     }
     if (note.button === 0) {
-      return this.colors.octave;
+      return held ? this.colors.octaveHeld : this.colors.octave;
     }
     return this.colors.notes[note.button - 1];
   }
 
   // The effect spreads from the centre of the note's head, so it shows which
-  // note was hit, whenever within the timing window the press came.
+  // note was hit, whenever within the timing window the press came. A hit
+  // on 9 or 0 takes the deeper colour, since the pale one hardly shows.
   addHit(note) {
-    this.effects.push({ note, color: this.noteColor(note), born: performance.now() });
+    this.effects.push({ note, color: this.noteColor(note, true), born: performance.now() });
   }
 
   // Takes back the effect of a hit that turned out wrong.
@@ -596,9 +596,12 @@ export class Roll {
     context.globalAlpha = 1;
   }
 
-  // A drum note is a square head, with its number on a badge as other notes
-  // have. A correct hit takes it away with the hit effect, a wrong one fades
-  // it, and a missed one leaves it.
+  // A drum note is a head in the shape of its group, solid colour with an
+  // outline like the modifier buttons', and its number in white with a
+  // near-black outline, which reads on every colour, pale and bright. The
+  // number has no badge, unlike other parts. Beginner mode, where any button
+  // plays, shows no numbers. A correct hit takes the head away with the hit
+  // effect, a wrong one fades it, and a missed one leaves it.
   drawDrumNote(note, state, firstRow, lastRow) {
     if (state.result === 'correct') {
       return;
@@ -609,49 +612,33 @@ export class Roll {
     }
     const context = this.context;
     const headScale = size / HEAD_SIZE;
+    const shape = drumHeadShape(note.button, this.difficulty, this.drumBeginnerShape);
+    const radius = BAR_RADIUS * headScale;
     context.globalAlpha = state.result === 'wrong' ? FADED_ALPHA : 1;
-    // Beginner mode, where any button plays, has no shapes for the groups.
-    const style = this.difficulty === 'beginner' ? 'squares' : this.drumStyle;
     context.fillStyle = this.noteColor(note);
     context.beginPath();
-    cornerRect(context, x, y, size, size, drumHeadCorners(style, note.button, size, BAR_RADIUS * headScale));
+    cornerRect(context, x, y, size, size, drumHeadCorners(shape, size, radius));
     context.fill();
-    const edge = DRUM_EDGES[this.drumEdge];
-    if (edge) {
-      // Drawn inside the head, so it keeps its size and the separator.
-      const inset = this.size(edge.width) / 2;
-      context.lineWidth = this.size(edge.width);
-      context.strokeStyle = this.colors[edge.color];
-      context.beginPath();
-      cornerRect(context, x + inset, y + inset, size - 2 * inset, size - 2 * inset,
-        drumHeadCorners(style, note.button, size - 2 * inset, Math.max(0, BAR_RADIUS * headScale - inset)));
-      context.stroke();
-    }
-    // A solid head has no badge, and its number is white on its colour.
-    // Group B can be solid while group A keeps its badges.
-    const solid = !this.drumBadges || (this.drumSolidB && note.group === 'B' && this.difficulty !== 'beginner');
-    if (!solid) {
-      // The badge follows the head's shape.
-      const inset = BADGE_INSET * headScale;
-      const badge = size - 2 * inset;
-      context.fillStyle = this.colors.badge;
-      context.beginPath();
-      cornerRect(context, x + inset, y + inset, badge, badge, drumHeadCorners(style, note.button, badge, BADGE_RADIUS * headScale));
-      context.fill();
-    }
-    if (this.difficulty !== 'beginner' && this.drumNumbers) {
+    // The outline is inside the head, so it keeps its size and the
+    // separator.
+    const edge = this.size(DRUM_EDGE);
+    const inner = size - edge;
+    context.lineWidth = edge;
+    context.strokeStyle = this.colors.muted;
+    context.beginPath();
+    cornerRect(context, x + edge / 2, y + edge / 2, inner, inner, drumHeadCorners(shape, inner, Math.max(0, radius - edge / 2)));
+    context.stroke();
+    if (this.difficulty !== 'beginner') {
+      const textX = x + size / 2;
+      const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
-      const textX = x + size / 2;
-      const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
-      if (solid && this.drumOutline) {
-        context.lineJoin = 'round';
-        context.lineWidth = DRUM_NUMBER_OUTLINE * headScale;
-        context.strokeStyle = this.colors.numberOutline;
-        context.strokeText(String(note.button), textX, textY);
-      }
-      context.fillStyle = solid ? this.colors.onNote : this.colors.badgeText;
+      context.lineJoin = 'round';
+      context.lineWidth = DRUM_NUMBER_OUTLINE * headScale;
+      context.strokeStyle = this.colors.numberOutline;
+      context.strokeText(String(note.button), textX, textY);
+      context.fillStyle = this.colors.onNote;
       context.fillText(String(note.button), textX, textY);
       context.textAlign = 'left';
     }

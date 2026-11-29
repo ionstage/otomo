@@ -841,11 +841,26 @@ The song tools follow once the format has settled.
     sixteenth note wide where that fits, and smaller on short screens with
     wide bars. This was chosen over smaller heads in the usual height and
     taller rows showing fewer of them, by comparing them side by side.
-  - The many numbers make a drums part hard to read at a glance, so other
-    ways to draw the heads are being tried. The first is a shape for each
-    group, as the modifier buttons have: squares for group A, circles for
+  - So that a drums part reads at a glance, each group has its own shape,
+    as the modifier buttons have theirs: squares for group A, circles for
     group B, and squares rounded at the top left for 9 and at the top right
-    for 0.
+    for 0, like their buttons. Each head is solid colour with a 2 px outline
+    in the modifier buttons' outline colour, and its number is white with a
+    thin near-black outline, which reads on every colour, pale or bright.
+    Unlike other parts, the number has no badge: the outline does the
+    badge's work. This was chosen by comparing squares and shapes, with and
+    without numbers and badges, white and outlined numbers, and outlines
+    like the note buttons' and the modifier buttons'. Beginner mode shows
+    no numbers and gives every head one shape.
+  - While held, buttons 5 to 8 of a drums part have a round badge, where 1
+    to 4 have a square one, matching their heads.
+  - A hit on 9 or 0 makes its effect in the modifier's held colour, since
+    the colour at rest hardly shows.
+  - Being compared: the 9 and 0 heads in the modifiers' held colours, which
+    keep them clear of faded heads in dark mode too, and circles for every
+    head in beginner mode.
+  - The numbers stay on the heads, so that a first-time player can play
+    without confusion (see open question 7).
   - A drum event has `at` and `button` (0 for the cymbal) and no `length`. A
     part has at most one note in each group at a time, and two notes in one
     group are at least a sixteenth note apart.
@@ -953,7 +968,11 @@ The song tools follow once the format has settled.
    and "0" on chord parts' modifiers, must follow the keys actually
    assigned, so the relationship between labels and keys needs to be
    worked out first.
-7. **Gamepads.** Supporting gamepads may be useful later. A gamepad is
+7. **Number display.** Every note shows its number, so that a first-time
+   player is never lost. Letting players choose how numbers are shown,
+   such as fewer numbers on a drums part's most common sounds, may be
+   useful later.
+8. **Gamepads.** Supporting gamepads may be useful later. A gamepad is
    closer to a home console's controller than to a keyboard or a
    touchscreen, so it would get a button layout of its own, perhaps
    inspired by console music games such as the Band Brothers series,

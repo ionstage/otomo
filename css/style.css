@@ -687,6 +687,12 @@ legend {
   display: none;
 }
 
+/* In a drums part, group B's heads on the roll are circles, so buttons 5
+   to 8 have a round badge while held, where 1 to 4 have a square one. */
+.play[data-buttons="drums"] .notes .control:is([data-button="5"], [data-button="6"], [data-button="7"], [data-button="8"]) .badge {
+  border-radius: 999px;
+}
+
 /* The sound buttons 9 and 0 show their number and sound name, as the note
    buttons do. */
 .play[data-buttons="drums"] .modifiers .control {

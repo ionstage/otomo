@@ -1,39 +1,44 @@
-// Draws a drums part in each of the head styles being compared, side by
-// side, with simulated hits. Not part of the game.
+// Draws a drums part with the drum heads as they are and as proposed, side
+// by side, with simulated hits. Not part of the game.
 
 import { playedNotes } from '../js/judge.js';
 import { Roll } from '../js/roll.js';
 import { resolveSong } from '../js/song.js';
 
 const VARIANTS = [
-  { caption: 'Squares with numbers (now)', style: 'squares', numbers: true },
-  { caption: 'Shapes with numbers', style: 'shapes', numbers: true },
-  { caption: 'Shapes without numbers', style: 'shapes', numbers: false },
-  { caption: 'Solid shapes, no badges', style: 'shapes', numbers: false, badges: false },
-  { caption: 'Solid shapes with white numbers', style: 'shapes', numbers: true, badges: false },
-  { caption: 'Solid shapes with outlined white numbers', style: 'shapes', numbers: true, badges: false, outline: true },
-  { caption: 'Outlined numbers, heads outlined like the note buttons', style: 'shapes', numbers: true, badges: false, outline: true, edge: 'border' },
-  { caption: 'Outlined numbers, heads outlined like the modifier buttons', style: 'shapes', numbers: true, badges: false, outline: true, edge: 'muted' },
-  { caption: 'Shapes, group B solid with white numbers', style: 'shapes', numbers: true, solidB: true },
+  { caption: 'Now: 9 and 0 in the modifiers’ colours at rest; beginner heads square', padTint: 'rest', beginnerShape: 'square' },
+  { caption: 'Proposed: 9 and 0 in the modifiers’ held colours; beginner heads round', padTint: 'held', beginnerShape: 'circle' },
 ];
+
+// The game's dark colours, whatever the device's setting.
+const darkColors = [];
+for (const sheet of document.styleSheets) {
+  for (const rule of sheet.cssRules) {
+    if (rule.media?.mediaText.includes('prefers-color-scheme: dark')) {
+      for (const inner of rule.cssRules) {
+        if (inner.selectorText === ':root') {
+          for (const name of inner.style) {
+            darkColors.push([name, inner.style.getPropertyValue(name)]);
+          }
+        }
+      }
+    }
+  }
+}
 
 const song = resolveSong(await (await fetch('../songs/when-the-saints.json')).json());
 const part = song.parts.find((candidate) => candidate.buttons === 'drums');
 const compare = document.getElementById('compare');
 
-const views = VARIANTS.map(({ caption, style, numbers, badges = true, solidB = false, outline = false, edge = null }) => {
+const views = VARIANTS.map(({ caption, padTint, beginnerShape }) => {
   const figure = document.createElement('figure');
   figure.innerHTML = `<figcaption>${caption}</figcaption>
     <div class="roll"><canvas></canvas>
     <div class="roll-title"><span class="song">${song.title}</span><span class="part">${part.name}</span></div></div>`;
   compare.append(figure);
   const roll = new Roll(figure.querySelector('canvas'), figure.querySelector('.roll-title'));
-  roll.drumStyle = style;
-  roll.drumNumbers = numbers;
-  roll.drumBadges = badges;
-  roll.drumSolidB = solidB;
-  roll.drumOutline = outline;
-  roll.drumEdge = edge;
+  roll.drumPadTint = padTint;
+  roll.drumBeginnerShape = beginnerShape;
   return { roll, states: [] };
 });
 
@@ -41,6 +46,7 @@ let difficulty = 'advanced';
 let notes = [];
 let start = performance.now();
 let paused = null;
+let dark = false;
 
 // Every 9th hit is wrong and every 13th missed. The rest are hit.
 function outcome(index) {
@@ -67,6 +73,22 @@ function setHeight(value) {
   document.documentElement.style.setProperty('--compare-height', `${value}px`);
   for (const button of document.querySelectorAll('[data-height]')) {
     button.setAttribute('aria-pressed', String(button.dataset.height === value));
+  }
+}
+
+function toggleDark() {
+  dark = !dark;
+  for (const [name, value] of darkColors) {
+    if (dark) {
+      document.documentElement.style.setProperty(name, value);
+    } else {
+      document.documentElement.style.removeProperty(name);
+    }
+  }
+  document.documentElement.style.colorScheme = dark ? 'dark' : '';
+  document.getElementById('dark-button').setAttribute('aria-pressed', String(dark));
+  for (const view of views) {
+    view.roll.readColors();
   }
 }
 
@@ -105,6 +127,7 @@ document.getElementById('height-buttons').addEventListener('click', (event) => {
     setHeight(value);
   }
 });
+document.getElementById('dark-button').addEventListener('click', toggleDark);
 document.getElementById('pause-button').addEventListener('click', (event) => {
   if (paused === null) {
     paused = performance.now();

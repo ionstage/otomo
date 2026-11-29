@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bounce, drumHeadCorners, drumHeadSize, rowLayout, rowSpace, scrollRows, squash } from '../js/roll.js';
+import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, rowLayout, rowSpace, scrollRows, squash } from '../js/roll.js';
 
 test('scroll keeps the first row at the top', () => {
   assert.equal(scrollRows(0, 8), 0);
@@ -120,15 +120,20 @@ test('drum heads shrink to keep a margin clear on short screens', () => {
   assert.equal(head, (42.5 + 2 * (30 - 6) - 1) / 2);
 });
 
-test('with shapes, group A heads are square, group B round, and 9 and 0 rounded on one top corner', () => {
-  const corners = (button) => drumHeadCorners('shapes', button, 40, 6);
-  for (const button of [1, 2, 3, 4]) {
-    assert.deepEqual(corners(button), [6, 6, 6, 6]);
+test('group A heads are square, group B round, and 9 and 0 rounded on one top corner', () => {
+  for (const difficulty of ['intermediate', 'advanced']) {
+    assert.deepEqual([1, 2, 3, 4].map((button) => drumHeadShape(button, difficulty)), ['square', 'square', 'square', 'square']);
+    assert.deepEqual([5, 6, 7, 8].map((button) => drumHeadShape(button, difficulty)), ['circle', 'circle', 'circle', 'circle']);
+    assert.equal(drumHeadShape(9, difficulty), 'pad9');
+    assert.equal(drumHeadShape(0, difficulty), 'pad0');
   }
-  for (const button of [5, 6, 7, 8]) {
-    assert.deepEqual(corners(button), [20, 20, 20, 20]);
-  }
-  assert.deepEqual(corners(9), [20, 6, 6, 6]);
-  assert.deepEqual(corners(0), [6, 20, 6, 6]);
-  assert.deepEqual(drumHeadCorners('squares', 6, 40, 6), [6, 6, 6, 6]);
+  assert.deepEqual(drumHeadCorners('square', 40, 6), [6, 6, 6, 6]);
+  assert.deepEqual(drumHeadCorners('circle', 40, 6), [20, 20, 20, 20]);
+  assert.deepEqual(drumHeadCorners('pad9', 40, 6), [20, 6, 6, 6]);
+  assert.deepEqual(drumHeadCorners('pad0', 40, 6), [6, 20, 6, 6]);
+});
+
+test('beginner heads all share one shape', () => {
+  assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner')), ['square', 'square', 'square', 'square']);
+  assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner', 'circle')), ['circle', 'circle', 'circle', 'circle']);
 });

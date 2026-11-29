@@ -9,7 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, nearestNote, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { buttonPitchName } from './pitch.js';
-import { DRUM_STYLES, Roll } from './roll.js';
+import { Roll } from './roll.js';
 import { positionAt, resolveSong } from './song.js';
 
 // Time after the last bar before the result screen, so the last notes can
@@ -37,23 +37,16 @@ const resultTitle = document.getElementById('result-title');
 const quitDialog = document.getElementById('quit-dialog');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
-// While the drum heads' style is being chosen, ?drum-style=shapes draws
-// shapes for the groups, ?drum-numbers=off leaves out the numbers,
-// ?drum-fill=solid makes every head solid colour with no badge, and
-// ?drum-fill=solid-b only group B's, and ?drum-outline=on outlines the
-// white numbers on solid heads (see
-// DRUM_STYLES in roll.js).
+// While they are being compared, ?drum-pads=held draws the 9 and 0 heads
+// in the modifiers' held colours, and ?drum-beginner=circle every beginner
+// head as a circle (see trial/drum-heads.html).
 const drumOptions = new URLSearchParams(location.search);
-if (DRUM_STYLES.includes(drumOptions.get('drum-style'))) {
-  roll.drumStyle = drumOptions.get('drum-style');
+if (drumOptions.get('drum-pads') === 'held') {
+  roll.drumPadTint = 'held';
 }
-roll.drumNumbers = drumOptions.get('drum-numbers') !== 'off';
-roll.drumBadges = drumOptions.get('drum-fill') !== 'solid';
-roll.drumSolidB = drumOptions.get('drum-fill') === 'solid-b';
-roll.drumOutline = drumOptions.get('drum-outline') === 'on';
-// ?drum-edge=border or muted outlines each head like a note or modifier
-// button.
-roll.drumEdge = drumOptions.get('drum-edge');
+if (drumOptions.get('drum-beginner') === 'circle') {
+  roll.drumBeginnerShape = 'circle';
+}
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);
