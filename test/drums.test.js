@@ -125,6 +125,28 @@ test('advanced: each group is judged on its own, both buttons of a pair', () => 
   assert.equal(judge.press(3, hit(7)).correct, false);
 });
 
+test('advanced: an unplayed tom before a pair does not take the cymbal press', () => {
+  // At 110 BPM, as in "When the Saints Go Marching In": a fill of 3, 2, 1 in
+  // sixteenths, then the cymbal with the bass drum.
+  const part = resolveSong({
+    ...drumSong([
+      { at: 1.25, button: 3 }, { at: 1.5, button: 2 }, { at: 1.75, button: 1 },
+      { at: 2, button: 0 }, { at: 2, button: 5 },
+    ]),
+    tempo: 110,
+  }).parts[0];
+  const judge = createPartJudge(part, 'advanced');
+  const cymbal = part.notes[3];
+  // The fill is left unplayed, and the pair is pressed 80 ms early, nearer
+  // to the low tom than to the cymbal.
+  assert.equal(judge.press(cymbal.start - 0.08, hit(5)).correct, true);
+  const { note, correct } = judge.press(cymbal.start - 0.08, hit(0));
+  assert.equal(note, cymbal);
+  assert.equal(correct, true);
+  judge.update(cymbal.start + 0.5);
+  assert.deepEqual(judge.states.map((state) => state.result), ['missed', 'missed', 'missed', 'correct', 'correct']);
+});
+
 test('advanced: a wrong button in one group leaves the other group alone', () => {
   const part = kitPart();
   const judge = createPartJudge(part, 'advanced');

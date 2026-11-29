@@ -394,13 +394,15 @@ function handleModifiers({ sharp, octave, time }) {
     return;
   }
   const pressed = { button: game.held.button, sharp, octave };
-  const { note, correct, changed } = game.judge.amend(songTime, pressed);
+  const { note, correct, changed, previous } = game.judge.amend(songTime, pressed);
   if (changed) {
+    roll.removeHit(previous);
     if (correct) {
       roll.addHit(note);
-    } else {
-      roll.removeHit(note);
     }
+  }
+  if (note) {
+    game.held.note = note;
   }
   let midis;
   if (game.part.buttons === 'chords') {

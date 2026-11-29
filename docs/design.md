@@ -530,10 +530,15 @@ numbers below will need tuning by playing.
 ### Matching presses to notes
 
 - A press is matched to the nearest unjudged note whose start is within
-  200 ms of the press.
+  200 ms of the press and which the press plays correctly. With no such note,
+  it is matched to the nearest unjudged note in range, and is wrong. So a
+  note left unplayed does not take a press meant for the note next to it,
+  even when the press is nearer to it.
 - The first press matched to a note judges it. A wrong button cannot be
   corrected for that note. Its modifiers can be, within 60 ms of the press
-  (see [Modifier buttons](#modifier-buttons)).
+  (see [Modifier buttons](#modifier-buttons)). The press is then matched
+  again as if the new modifiers had been held at the press, so it can move
+  to a neighbouring note that they play correctly.
 - A press with no note in range sounds but does not affect the score.
 
 ### Score for one note (0 to 100)
@@ -848,7 +853,7 @@ The song tools follow once the format has settled.
     then gives the same score in every kind of part.
   - In advanced mode the player presses exactly the written buttons, both of
     them for a pair. Each group is judged on its own, so a press is matched
-    to the nearest note in its own group.
+    only to a note in its own group, by the rule in section 5.
   - In intermediate mode 9 and 0 are shown and are pressed like any other
     button, and the player presses one button at each moment. A pair shows
     only its group B button, and pressing that button plays both sounds.

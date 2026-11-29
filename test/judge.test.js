@@ -175,6 +175,45 @@ test('a press matches the nearest unjudged note', () => {
   assert.equal(note, part.notes[1]);
 });
 
+test('a press prefers a note it plays correctly to a nearer wrong one', () => {
+  const part = partWith([
+    { at: 1, length: 0.25, button: 1 },
+    { at: 1.25, length: 0.25, button: 2 },
+  ]);
+  // Note 1 is left unplayed, and the press for note 2 is early, nearer to 1.
+  const judge = createJudge(part.notes, 'advanced');
+  const { note, correct } = judge.press(1.1, { button: 2, sharp: false, octave: false });
+  assert.equal(note, part.notes[1]);
+  assert.equal(correct, true);
+  judge.update(1.5);
+  assert.deepEqual(judge.states.map((state) => state.result), ['missed', 'correct']);
+  // A press no note in range plays correctly is still the nearest note's.
+  const other = createJudge(part.notes, 'advanced');
+  assert.equal(other.press(1.1, { button: 5, sharp: false, octave: false }).note, part.notes[0]);
+});
+
+test('a late modifier can move the press to the note it now plays', () => {
+  const part = partWith([
+    { at: 1, length: 0.25, button: 4 },
+    { at: 1.25, length: 0.25, button: 4, sharp: true },
+  ]);
+  // Note 1 is left unplayed. Without the semitone the press plays it, and the
+  // semitone just after moves the press to note 2.
+  const judge = createJudge(part.notes, 'advanced');
+  const press = judge.press(1.2, { button: 4, sharp: false, octave: false });
+  assert.equal(press.note, part.notes[0]);
+  assert.equal(press.correct, true);
+  const { note, correct, changed, previous } = judge.amend(1.22, { sharp: true, octave: false });
+  assert.equal(note, part.notes[1]);
+  assert.equal(previous, part.notes[0]);
+  assert.equal(correct, true);
+  assert.equal(changed, true);
+  judge.update(1.4);
+  // The note left behind is unjudged again, and is missed once its window has passed.
+  assert.deepEqual(judge.states.map((state) => state.result), ['missed', 'correct']);
+  assert.equal(judge.states[1].pressTime, 1.2);
+});
+
 test('unpressed notes are missed once their window has passed', () => {
   const part = partWith([
     { at: 1, length: 1, button: 1 },
@@ -235,7 +274,7 @@ test('modifiers pressed just after the note still count for it', () => {
   const judge = createJudge(part.notes, 'advanced');
   assert.equal(judge.press(1.02, { button: 4, sharp: false, octave: false }).correct, false);
   assert.deepEqual(judge.amend(1.04, { sharp: true, octave: false }), {
-    note: part.notes[0], correct: false, changed: false,
+    note: part.notes[0], correct: false, changed: false, previous: part.notes[0],
   });
   const { correct, changed } = judge.amend(1.07, { sharp: true, octave: true });
   assert.equal(correct, true);

@@ -117,35 +117,59 @@ export function createJudge(notes, difficulty, rules = SCALE_RULES) {
     heldInput = null;
   }
 
-  function press(time, input) {
-    release(time);
+  // The index of the note a press at `time` is matched to, or -1: the
+  // nearest unjudged note in range that the press plays correctly, or with
+  // none, the nearest unjudged note in range. So an unplayed note next to
+  // the written one does not take a press meant for it.
+  function match(time, input) {
     const lane = rules.lane?.(input);
-    let best = -1;
-    let bestDistance = Infinity;
+    let nearest = -1;
+    let nearestCorrect = -1;
     notes.forEach((note, index) => {
-      const distance = Math.abs(note.start - time);
+      if (states[index].result !== null || Math.abs(note.start - time) > MATCH_WINDOW) {
+        return;
+      }
       if (lane !== undefined && rules.noteLane(note) !== lane) {
         return;
       }
-      if (states[index].result === null && distance <= MATCH_WINDOW && distance < bestDistance) {
-        best = index;
-        bestDistance = distance;
+      const closer = (found) => found < 0 || Math.abs(note.start - time) < Math.abs(notes[found].start - time);
+      if (closer(nearest)) {
+        nearest = index;
+      }
+      if (closer(nearestCorrect) && rules.isCorrect(note, input, difficulty)) {
+        nearestCorrect = index;
       }
     });
-    if (best < 0) {
-      return { note: null, correct: false };
-    }
-    const note = notes[best];
-    const state = states[best];
+    return nearestCorrect >= 0 ? nearestCorrect : nearest;
+  }
+
+  // Judges note `index` as pressed at `time` with `input`.
+  function judge(index, time, input) {
+    const note = notes[index];
+    const state = states[index];
     const correct = rules.isCorrect(note, input, difficulty);
     state.pressTime = time;
     if (correct) {
       state.result = 'correct';
       state.timing = timingScore(time - note.start);
+      state.score = null;
     } else {
       state.result = 'wrong';
+      state.timing = 0;
       state.score = 0;
     }
+    return correct;
+  }
+
+  function press(time, input) {
+    release(time);
+    const best = match(time, input);
+    if (best < 0) {
+      return { note: null, correct: false };
+    }
+    const note = notes[best];
+    const state = states[best];
+    const correct = judge(best, time, input);
     if (rules.instant) {
       state.releaseTime = time;
       if (correct) {
@@ -158,30 +182,30 @@ export function createJudge(notes, difficulty, rules = SCALE_RULES) {
     return { note, correct };
   }
 
-  // Judges the held note again with the modifiers changed at `time`, if that
-  // is within LATE_MODIFIER_WINDOW of its press. `changed` says whether the
-  // result went between correct and wrong.
+  // Matches the held press again with the modifiers changed at `time`, if
+  // that is within LATE_MODIFIER_WINDOW of the press, as if they had been
+  // held at the press. It can move to another note that the new modifiers
+  // play correctly. `changed` says whether the note or the result changed,
+  // and `previous` is the note matched before.
   function amend(time, modifiers) {
     if (held === null || time - states[held].pressTime > LATE_MODIFIER_WINDOW) {
-      return { note: null, correct: false, changed: false };
+      return { note: null, correct: false, changed: false, previous: null };
     }
-    const note = notes[held];
-    const state = states[held];
+    const previous = held;
+    const wasCorrect = states[previous].result === 'correct';
+    const pressTime = states[previous].pressTime;
     heldInput = { ...heldInput, sharp: modifiers.sharp, octave: modifiers.octave };
-    const correct = rules.isCorrect(note, heldInput, difficulty);
-    if (correct === (state.result === 'correct')) {
-      return { note, correct, changed: false };
-    }
-    if (correct) {
-      state.result = 'correct';
-      state.timing = timingScore(state.pressTime - note.start);
-      state.score = null;
-    } else {
-      state.result = 'wrong';
-      state.timing = 0;
-      state.score = 0;
-    }
-    return { note, correct, changed: true };
+    Object.assign(states[previous], { result: null, pressTime: null, timing: 0, score: null });
+    missCursor = Math.min(missCursor, previous);
+    // The previous note is in range and unjudged again, so a note is found.
+    held = match(pressTime, heldInput);
+    const correct = judge(held, pressTime, heldInput);
+    return {
+      note: notes[held],
+      correct,
+      changed: held !== previous || correct !== wasCorrect,
+      previous: notes[previous],
+    };
   }
 
   function update(time) {
