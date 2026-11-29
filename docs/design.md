@@ -851,14 +851,15 @@ The song tools follow once the format has settled.
     badge's work. This was chosen by comparing squares and shapes, with and
     without numbers and badges, white and outlined numbers, and outlines
     like the note buttons' and the modifier buttons'. Beginner mode shows
-    no numbers and gives every head one shape.
+    no numbers, and every head is a circle: a plain "hit here" that stands
+    for neither group, and a pair keeps the round shape of its group B head
+    when the player moves up to intermediate.
   - While held, buttons 5 to 8 of a drums part have a round badge, where 1
     to 4 have a square one, matching their heads.
-  - A hit on 9 or 0 makes its effect in the modifier's held colour, since
-    the colour at rest hardly shows.
-  - Being compared: the 9 and 0 heads in the modifiers' held colours, which
-    keep them clear of faded heads in dark mode too, and circles for every
-    head in beginner mode.
+  - The 9 and 0 heads, and their hit effects, are in the modifiers' held
+    colours, which carry a white number, show as an effect, and stay clear
+    of faded heads in dark mode too. This was chosen over the colours at
+    rest by comparing them in light and dark mode.
   - The numbers stay on the heads, so that a first-time player can play
     without confusion (see open question 7).
   - A drum event has `at` and `button` (0 for the cymbal) and no `length`. A
@@ -927,6 +928,11 @@ The song tools follow once the format has settled.
     accepted for a simple rule, and looked at after play. Chord parts are
     written for the project with consistent voicings, so that the count of
     chords stays low.
+- **Solid heads for other parts.** Drawing scale and chord parts' heads
+  like drum heads, solid with white outlined numbers and no badge, is to be
+  tried on a comparison page once chord and drums parts are complete. Their
+  current design may well be better left as it is: the badge is what sets a
+  scale bar's head apart from its tail.
 - **MIDI conversion** into the format.
 - **Composition tool** for writing songs in the format.
 - **Sampled instrument sounds.**

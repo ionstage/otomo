@@ -37,16 +37,6 @@ const resultTitle = document.getElementById('result-title');
 const quitDialog = document.getElementById('quit-dialog');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
-// While they are being compared, ?drum-pads=held draws the 9 and 0 heads
-// in the modifiers' held colours, and ?drum-beginner=circle every beginner
-// head as a circle (see trial/drum-heads.html).
-const drumOptions = new URLSearchParams(location.search);
-if (drumOptions.get('drum-pads') === 'held') {
-  roll.drumPadTint = 'held';
-}
-if (drumOptions.get('drum-beginner') === 'circle') {
-  roll.drumBeginnerShape = 'circle';
-}
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);

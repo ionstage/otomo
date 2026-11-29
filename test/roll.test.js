@@ -133,7 +133,6 @@ test('group A heads are square, group B round, and 9 and 0 rounded on one top co
   assert.deepEqual(drumHeadCorners('pad0', 40, 6), [6, 20, 6, 6]);
 });
 
-test('beginner heads all share one shape', () => {
-  assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner')), ['square', 'square', 'square', 'square']);
-  assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner', 'circle')), ['circle', 'circle', 'circle', 'circle']);
+test('beginner heads are all circles', () => {
+  assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner')), ['circle', 'circle', 'circle', 'circle']);
 });

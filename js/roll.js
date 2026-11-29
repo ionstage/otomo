@@ -120,10 +120,11 @@ export function drumHeadSize({ headSize, sixteenth, reach, separator, scale = 1 
 // The shape of a drum head, as the modifier buttons have theirs: a square
 // for group A, a circle for group B, and for 9 and 0 a square rounded at its
 // top left or top right, like their buttons. Beginner mode, where any button
-// plays, draws every head the same, in `beginnerShape`.
-export function drumHeadShape(button, difficulty, beginnerShape = 'square') {
+// plays, draws every head as a circle, as a plain "hit here" that does not
+// stand for either group.
+export function drumHeadShape(button, difficulty) {
   if (difficulty === 'beginner') {
-    return beginnerShape;
+    return 'circle';
   }
   if (button === 9 || button === 0) {
     return `pad${button}`;
@@ -249,11 +250,6 @@ export class Roll {
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
-    // Being compared (see trial/drum-heads.html): whether the 9 and 0 heads
-    // take the modifiers' colours at rest or held, and the shape of every
-    // head in beginner mode.
-    this.drumPadTint = 'rest';
-    this.drumBeginnerShape = 'square';
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -383,26 +379,26 @@ export class Roll {
 
   // Bars take the colour of their button, except in beginner mode where any
   // button plays and every bar has the colour of a held button.
-  // The drum sound buttons 9 and 0 keep the modifiers' colours, at rest or
-  // the deeper ones of a held button (`held`).
-  noteColor(note, held = this.drumPadTint === 'held') {
+  // The drum sound buttons 9 and 0 keep the modifiers' colours: the deeper
+  // ones of a held button, which carry a white number and stay clear of
+  // faded heads in dark mode too.
+  noteColor(note) {
     if (this.difficulty === 'beginner') {
       return this.colors.beginner;
     }
     if (note.button === 9) {
-      return held ? this.colors.sharpHeld : this.colors.sharp;
+      return this.colors.sharpHeld;
     }
     if (note.button === 0) {
-      return held ? this.colors.octaveHeld : this.colors.octave;
+      return this.colors.octaveHeld;
     }
     return this.colors.notes[note.button - 1];
   }
 
   // The effect spreads from the centre of the note's head, so it shows which
-  // note was hit, whenever within the timing window the press came. A hit
-  // on 9 or 0 takes the deeper colour, since the pale one hardly shows.
+  // note was hit, whenever within the timing window the press came.
   addHit(note) {
-    this.effects.push({ note, color: this.noteColor(note, true), born: performance.now() });
+    this.effects.push({ note, color: this.noteColor(note), born: performance.now() });
   }
 
   // Takes back the effect of a hit that turned out wrong.
@@ -612,7 +608,7 @@ export class Roll {
     }
     const context = this.context;
     const headScale = size / HEAD_SIZE;
-    const shape = drumHeadShape(note.button, this.difficulty, this.drumBeginnerShape);
+    const shape = drumHeadShape(note.button, this.difficulty);
     const radius = BAR_RADIUS * headScale;
     context.globalAlpha = state.result === 'wrong' ? FADED_ALPHA : 1;
     context.fillStyle = this.noteColor(note);
