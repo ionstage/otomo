@@ -19,7 +19,8 @@ const TOMS_FAMILY = {
 };
 
 // Group B in the primaries, kick and snare related as yellow and red, and
-// group A in the hues between them. 9 and 0 keep the modifiers' pink and
+// group A in the hues between them, with Tom H violet rather than magenta
+// so that it stands apart from the open hi-hat's pink. 9 and 0 keep the modifiers' pink and
 // blue-grey, but as strong as the other heads, since they are accents.
 const GROUP_B = {
   light: { 5: '#f0b400', 6: '#e03a3a', 7: '#2fa84f', 8: '#2f6fde' },
@@ -31,14 +32,14 @@ const BRIGHT_PADS = {
 };
 // Group A as strong as group B.
 const BETWEEN = {
-  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#8cc63f', 2: '#f08a1c', 3: '#c03ab8', 4: '#22b5d6' },
-  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#a6dc55', 2: '#ff9a3d', 3: '#e05cd0', 4: '#3cd0ea' },
+  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#8cc63f', 2: '#f08a1c', 3: '#8f4fd6', 4: '#22b5d6' },
+  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#a6dc55', 2: '#ff9a3d', 3: '#b07ff0', 4: '#3cd0ea' },
 };
 // Group A a step back: the same hues, lighter in light mode and a little
 // less saturated in dark mode, so the hi-hat does not lead.
 const BETWEEN_LIGHTER = {
-  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#b4da82', 2: '#f5b36c', 3: '#d67fd1', 4: '#6fcfe4' },
-  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#9fc862', 2: '#e29650', 3: '#ca68be', 4: '#50bed2' },
+  light: { ...GROUP_B.light, ...BRIGHT_PADS.light, 1: '#b4da82', 2: '#f5b36c', 3: '#b48be6', 4: '#6fcfe4' },
+  dark: { ...GROUP_B.dark, ...BRIGHT_PADS.dark, 1: '#9fc862', 2: '#e29650', 3: '#a37fd6', 4: '#50bed2' },
 };
 
 function palette(scheme, mode) {
