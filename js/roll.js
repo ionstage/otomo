@@ -243,9 +243,10 @@ export class Roll {
     // DRUM_STYLES, and whether they show their numbers.
     this.drumStyle = 'squares';
     this.drumNumbers = true;
-    // With no numbers, whether the heads keep their empty badges or are
-    // solid colour.
+    // Whether the heads have badges, or are solid colour, and whether only
+    // group B's are solid.
     this.drumBadges = true;
+    this.drumSolidB = false;
     // Called with the width of a row, in CSS pixels, whenever it changes.
     this.onLayout = null;
     this.readColors();
@@ -262,6 +263,8 @@ export class Roll {
       beginner: read('--accent'),
       badge: read('--badge'),
       badgeText: read('--badge-text'),
+      // A number drawn straight on a note's colour, with no badge.
+      onNote: read('--accent-fg'),
       notes: [1, 2, 3, 4, 5, 6, 7, 8].map((button) => read(`--note-${button}`)),
       symbol: read('--fg'),
       sharp: read('--sharp'),
@@ -600,22 +603,23 @@ export class Roll {
     context.beginPath();
     cornerRect(context, x, y, size, size, drumHeadCorners(style, note.button, size, BAR_RADIUS * headScale));
     context.fill();
-    if (!this.drumBadges && !this.drumNumbers) {
-      context.globalAlpha = 1;
-      return;
+    // A solid head has no badge, and its number is white on its colour.
+    // Group B can be solid while group A keeps its badges.
+    const solid = !this.drumBadges || (this.drumSolidB && note.group === 'B' && this.difficulty !== 'beginner');
+    if (!solid) {
+      // The badge follows the head's shape.
+      const inset = BADGE_INSET * headScale;
+      const badge = size - 2 * inset;
+      context.fillStyle = this.colors.badge;
+      context.beginPath();
+      cornerRect(context, x + inset, y + inset, badge, badge, drumHeadCorners(style, note.button, badge, BADGE_RADIUS * headScale));
+      context.fill();
     }
-    // The badge follows the head's shape.
-    const inset = BADGE_INSET * headScale;
-    const badge = size - 2 * inset;
-    context.fillStyle = this.colors.badge;
-    context.beginPath();
-    cornerRect(context, x + inset, y + inset, badge, badge, drumHeadCorners(style, note.button, badge, BADGE_RADIUS * headScale));
-    context.fill();
     if (this.difficulty !== 'beginner' && this.drumNumbers) {
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
-      context.fillStyle = this.colors.badgeText;
+      context.fillStyle = solid ? this.colors.onNote : this.colors.badgeText;
       context.fillText(String(note.button), x + size / 2, y + (HEAD_SIZE / 2 + 1) * headScale);
       context.textAlign = 'left';
     }

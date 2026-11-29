@@ -10,13 +10,14 @@ const VARIANTS = [
   { caption: 'Shapes with numbers', style: 'shapes', numbers: true },
   { caption: 'Shapes without numbers', style: 'shapes', numbers: false },
   { caption: 'Solid shapes, no badges', style: 'shapes', numbers: false, badges: false },
+  { caption: 'Shapes, group B solid with white numbers', style: 'shapes', numbers: true, solidB: true },
 ];
 
 const song = resolveSong(await (await fetch('../songs/when-the-saints.json')).json());
 const part = song.parts.find((candidate) => candidate.buttons === 'drums');
 const compare = document.getElementById('compare');
 
-const views = VARIANTS.map(({ caption, style, numbers, badges = true }) => {
+const views = VARIANTS.map(({ caption, style, numbers, badges = true, solidB = false }) => {
   const figure = document.createElement('figure');
   figure.innerHTML = `<figcaption>${caption}</figcaption>
     <div class="roll"><canvas></canvas>
@@ -26,6 +27,7 @@ const views = VARIANTS.map(({ caption, style, numbers, badges = true }) => {
   roll.drumStyle = style;
   roll.drumNumbers = numbers;
   roll.drumBadges = badges;
+  roll.drumSolidB = solidB;
   return { roll, states: [] };
 });
 
