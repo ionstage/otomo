@@ -40,7 +40,7 @@ const roll = new Roll(document.getElementById('roll'), document.getElementById('
 // While the drum heads' style is being chosen, ?drum-style=shapes draws
 // shapes for the groups, ?drum-numbers=off leaves out the numbers, and
 // ?drum-numbers=solid the badges too, for solid heads, and
-// ?drum-numbers=solid-b makes group B solid with white numbers (see
+// ?drum-numbers=solid-b makes group B solid with outlined numbers (see
 // DRUM_STYLES in roll.js).
 const drumOptions = new URLSearchParams(location.search);
 if (DRUM_STYLES.includes(drumOptions.get('drum-style'))) {
