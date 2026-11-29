@@ -118,9 +118,9 @@ export function drumHeadSize({ headSize, sixteenth, reach, separator, scale = 1 
   return Math.min(sixteenth - separator, (room - separator) / 2);
 }
 
-// The shape of a drum head, as the modifier buttons have theirs: a square
-// for group A, a circle for group B, and for 9 and 0 a square rounded at its
-// top left or top right, like their buttons. Beginner mode, where any button
+// The shape of a drum head: a square for group A, a circle for group B, and
+// for 9 and 0 a square rounded on both its left or both its right corners,
+// like their buttons. Beginner mode, where any button
 // plays, draws every head as a circle, as a plain "hit here" that does not
 // stand for either group.
 export function drumHeadShape(button, difficulty) {
@@ -141,9 +141,9 @@ export function drumHeadCorners(shape, size, radius) {
     case 'circle':
       return [round, round, round, round];
     case 'pad9':
-      return [round, radius, radius, radius];
+      return [round, radius, radius, round];
     case 'pad0':
-      return [radius, round, radius, radius];
+      return [radius, round, round, radius];
     default:
       return [radius, radius, radius, radius];
   }

@@ -775,9 +775,18 @@ The song tools follow once the format has settled.
   The first kind is drums. Agreed so far:
   - A drums part (`"buttons": "drums"`) has ten sounds, on buttons 1 to 8,
     9 and 0. 9 and 0 are sound buttons like 1 to 8, not modifiers, and keep
-    their keys (`C` and `9`, `V` and `0`) and their place in the modifier
-    row. The "♯↑" button over the centre of that row is not shown. Other
-    kinds of percussion can later add their own value with their own sounds.
+    their keys (`C` and `9`, `V` and `0`) and the modifier row, which holds
+    9 on its left half and 0 on its right. The "♯↑" button over the centre
+    of that row is not shown. Other kinds of percussion can later add their
+    own value with their own sounds.
+  - On touch, the row of 9 and 0 sits below buttons 1 to 8, not above them.
+    In other parts one hand plays notes while the other holds modifiers,
+    but a drums part plays sounds with both hands, often together: the
+    fingers on 1 to 4 and 5 to 8, and the thumbs on 9 and 0 below. Buttons 1
+    to 8 are plain squares side by side, sharing borders, rather than piano
+    keys with rounded bottom corners. 9 is rounded on both its left corners
+    and 0 on both its right corners, and the row reaches the bottom of the
+    screen.
 
     | Button | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
     |---|---|---|---|---|---|---|---|---|---|---|
@@ -880,8 +889,8 @@ The song tools follow once the format has settled.
     taller rows showing fewer of them, by comparing them side by side.
   - So that a drums part reads at a glance, each group has its own shape,
     as the modifier buttons have theirs: squares for group A, circles for
-    group B, and squares rounded at the top left for 9 and at the top right
-    for 0, like their buttons. Each head is solid colour with a 2 px outline
+    group B, and squares rounded on both left corners for 9 and both right
+    corners for 0, like their buttons. Each head is solid colour with a 2 px outline
     in the modifier buttons' outline colour, and its number is white with a
     thin near-black outline, which reads on every colour, pale or bright.
     Unlike other parts, the number has no badge: the outline does the

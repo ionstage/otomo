@@ -120,7 +120,7 @@ test('drum heads shrink to keep a margin clear on short screens', () => {
   assert.equal(head, (42.5 + 2 * (30 - 6) - 1) / 2);
 });
 
-test('group A heads are square, group B round, and 9 and 0 rounded on one top corner', () => {
+test('group A heads are square, group B round, and 9 and 0 rounded on their left and right sides', () => {
   for (const difficulty of ['intermediate', 'advanced']) {
     assert.deepEqual([1, 2, 3, 4].map((button) => drumHeadShape(button, difficulty)), ['square', 'square', 'square', 'square']);
     assert.deepEqual([5, 6, 7, 8].map((button) => drumHeadShape(button, difficulty)), ['circle', 'circle', 'circle', 'circle']);
@@ -129,8 +129,8 @@ test('group A heads are square, group B round, and 9 and 0 rounded on one top co
   }
   assert.deepEqual(drumHeadCorners('square', 40, 6), [6, 6, 6, 6]);
   assert.deepEqual(drumHeadCorners('circle', 40, 6), [20, 20, 20, 20]);
-  assert.deepEqual(drumHeadCorners('pad9', 40, 6), [20, 6, 6, 6]);
-  assert.deepEqual(drumHeadCorners('pad0', 40, 6), [6, 20, 6, 6]);
+  assert.deepEqual(drumHeadCorners('pad9', 40, 6), [20, 6, 6, 20]);
+  assert.deepEqual(drumHeadCorners('pad0', 40, 6), [6, 20, 20, 6]);
 });
 
 test('beginner heads are all circles', () => {

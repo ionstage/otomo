@@ -826,6 +826,33 @@ legend {
 .play[data-buttons="drums"] .notes .control[data-button="7"] { --tone: var(--drum-7); }
 .play[data-buttons="drums"] .notes .control[data-button="8"] { --tone: var(--drum-8); }
 
+/* In a drums part both hands play sounds, often together, so the sound
+   buttons 9 and 0 sit below 1 to 8, under the thumbs, rather than above
+   them like modifiers. The note buttons are plain squares side by side,
+   not piano keys. 9 is rounded on both its left corners and 0 on both its
+   right corners, as their heads on the roll are. */
+.play[data-buttons="drums"] .modifiers {
+  order: 1;
+}
+
+.play[data-buttons="drums"] .notes .control {
+  border-radius: 0;
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier],
+.play[data-buttons="drums"] .modifiers .control[data-modifier].down {
+  border-top: 1px solid var(--modifier-divider);
+  border-bottom: 1px solid var(--muted);
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="sharp"] {
+  border-radius: var(--modifier-radius) 0 0 var(--modifier-radius);
+}
+
+.play[data-buttons="drums"] .modifiers .control[data-modifier="octave"] {
+  border-radius: 0 var(--modifier-radius) var(--modifier-radius) 0;
+}
+
 .play:not([data-difficulty="beginner"]) .notes .control {
   border-bottom: 6px solid var(--tone);
 }
