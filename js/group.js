@@ -82,8 +82,9 @@ export class Group {
   // countInStart on its audio clock. onRetime(countInStart) moves it there
   // for drift. onStop() ends it when the host quits. onNote(number, note)
   // plays another player's note, a chord or a drum hit (see remote.js). onGroupScore({ average, count }) shows the group score after a
-  // song.
-  constructor({ show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore }) {
+  // song. startPause() is any pause the host adds before the count-in, in
+  // seconds.
+  constructor({ show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore, startPause = () => 0 }) {
     this.show = show;
     this.songs = songs;
     this.startAudio = startAudio;
@@ -93,6 +94,7 @@ export class Group {
     this.onStop = onStop;
     this.onNote = onNote;
     this.onGroupScore = onGroupScore;
+    this.startPause = startPause;
     this.role = null;
     this.wakeLock = null;
     this.reset();
@@ -437,7 +439,7 @@ export class Group {
       return;
     }
     const lobby = startSong(this.lobby);
-    const at = audio.audibleTime(performance.now()) + START_LEAD;
+    const at = audio.audibleTime(performance.now()) + START_LEAD + this.startPause();
     this.lobby = lobby;
     this.startTally(playing(lobby));
     this.sendAll({ type: 'lobby', lobby });

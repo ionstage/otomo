@@ -484,6 +484,60 @@ set its timing. It is not part of the song data.
 - The count-in ends at beat 0 of the song data, so a song whose data starts
   with empty beats before a pickup keeps them after the count-in.
 
+Short explanations of the buttons are shown on the play screen before the
+song, for first-time players. Once players know the controls they are not
+needed, so they are never prominent for long:
+
+- A short pause comes before the count-in's silent first bar, so there is
+  time to take them in. It starts as the animation below ends, and has
+  the same length in every mode, so the count-in comes sooner where the
+  animation is shorter. The roll stays at the start during the animation
+  and the pause.
+- They are fully shown from the moment the play screen appears, through
+  the pause, until the roll begins to scroll during the count-in (see
+  [Layout](#layout)), and then fade out. The fade takes the same time
+  whatever the tempo. It ends one beat before the song starts at the
+  latest, cut short if needed, so the eye is free for the first note.
+- They are shown before every song, including Play again, with no
+  first-run tracking. Keep playing resumes with no count-in, and they do
+  not come back.
+
+What they show:
+
+- As the play screen appears, the keys and modifier buttons rise in from
+  the bottom edge, fading in as they come. Keys 1 to 8 rise in turn, 50 ms
+  apart. In beginner mode, where any key plays and they share one colour,
+  they stay hidden for 0.15 s and then rise together, as one. Where the
+  modifier row is shown (advanced mode, and a drums part's 9 and 0), the
+  keys first rise into the place they have without it, at the bottom of
+  the screen. Then the row slides up from the bottom edge, and the keys
+  move up with it, as if making room for it. The animation takes 0.5 s in
+  beginner mode, 0.7 s in intermediate mode and 1.15 s where the modifier
+  row is shown. Players whose device asks for reduced motion get a plain
+  fade in, over 0.3 s.
+- Keys 1 to 8 and the modifier buttons are opaque at first, hiding the
+  roll behind them, with their numbers and symbols in the text colour.
+  They fade to how they usually look: the keys over a light fade of the
+  roll, the modifiers partly see-through, and the numbers and symbols
+  faint (14%). The keys still show no numbers in beginner mode.
+- The pause after the animation is 0.55 s, so that in advanced mode the
+  count-in starts 1.7 s after the play screen appears, as it did with an
+  earlier pause of fixed length from the screen appearing. The fade is
+  0.5 s.
+- In a group, players can be in different modes, and the host's message
+  that the song starts takes a moment to arrive. So the host starts the
+  count-in the longest animation and the pause after the time it allows
+  for the message, and every player's animation ends at least the pause
+  before the count-in.
+
+This was chosen by comparing explanations in the game. The keys lighting
+up in turn from 1 to 8, the first note's key glowing, "low" and "high"
+above keys 1 and 8 with a line on what to press, and captions on what each
+modifier does were not chosen. The keys and modifiers rising in was chosen
+over a rising staircase that settles into line, each growing in with a
+slight overshoot, and a soft edge sweeping from left to right, and over
+revealing only their numbers and symbols.
+
 ### Quitting a song
 
 A back icon button, named "Quit" for screen readers, is in the top-left

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, rowLayout, rowSpace, scrollRows, squash } from '../js/roll.js';
+import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, rowLayout, rowSpace, scrollRows, scrollStartBeat, squash } from '../js/roll.js';
 
 test('scroll keeps the first row at the top', () => {
   assert.equal(scrollRows(0, 8), 0);
@@ -135,4 +135,15 @@ test('group A heads are square, group B round, and 9 and 0 rounded at their top 
 
 test('beginner heads are all circles', () => {
   assert.deepEqual([1, 5, 9, 0].map((button) => drumHeadShape(button, 'beginner')), ['circle', 'circle', 'circle', 'circle']);
+});
+
+test('the view begins to scroll a title’s height before the end of the first row', () => {
+  assert.equal(scrollStartBeat(4), 4);
+  assert.equal(scrollStartBeat(4, 0.25), 3);
+  assert.equal(scrollStartBeat(4, 1.5), 0);
+  for (const lead of [0, 0.25, 0.6]) {
+    const beat = scrollStartBeat(4, lead);
+    assert.equal(scrollRows(beat, 4, lead) + lead, 0);
+    assert.ok(scrollRows(beat + 0.01, 4, lead) > -lead);
+  }
 });

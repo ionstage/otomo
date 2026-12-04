@@ -4,6 +4,7 @@
 import { AudioEngine } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
+import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
@@ -35,6 +36,17 @@ const scoreText = document.getElementById('score');
 const resultTitle = document.getElementById('result-title');
 const quitDialog = document.getElementById('quit-dialog');
 
+// The order in which the keys rise in at the start of a song.
+noteButtons.forEach((element, index) => element.style.setProperty('--i', index));
+
+// The animation at the start of a song (see js/intro.js). Its times go to
+// the CSS, so the two always agree.
+for (const [name, seconds] of Object.entries(REVEAL)) {
+  const property = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  screens.play.style.setProperty(`--reveal-${property}`, `${seconds}s`);
+}
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
@@ -42,9 +54,12 @@ roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px
 
 // The rows are sized for the part of the roll above the keys, which the
 // columns and modifiers cover.
+// Measured from the column, which never moves, since the keys can be
+// moving as they are revealed.
 const firstKey = noteButtons[0].querySelector('.key');
 const rollCanvas = document.getElementById('roll');
-roll.clearHeight = () => firstKey.getBoundingClientRect().top - rollCanvas.getBoundingClientRect().top;
+roll.clearHeight = () => noteButtons[0].getBoundingClientRect().bottom - firstKey.offsetHeight
+  - rollCanvas.getBoundingClientRect().top;
 const input = new Input({
   noteButtons,
   modifierArea,
@@ -71,6 +86,9 @@ const group = new Group({
   onStop: stopGroupSong,
   onNote: playOtherNote,
   onGroupScore: showGroupScore,
+  // Players in a group can be in different modes, so the host waits for
+  // the longest animation.
+  startPause: () => LONGEST_REVEAL + INTRO_PAUSE,
 });
 // With several devices, the other players' sounding notes, by player.
 const otherVoices = new Map();
@@ -166,12 +184,54 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   show('play');
   roll.setPart(song, { ...part, notes }, difficulty);
   enableInput();
-  audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), countInStart, autoplayShare(devices));
+  // Alone, the count-in starts a fixed pause after the animation ends.
+  const reveal = revealLength({ difficulty, modifierRow: rowShown, reducedMotion: reducedMotion.matches });
+  const start = countInStart ?? audio.context.currentTime + reveal + INTRO_PAUSE;
+  audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), start, autoplayShare(devices));
+  startIntro();
   game.frame = requestAnimationFrame(frame);
+}
+
+// Starts the explanations: setting data-intro reveals the keys and
+// modifiers (see css/style.css). Removing it and reading the layout first
+// lets the animation run again on Play again.
+function startIntro() {
+  const play = screens.play;
+  delete play.dataset.intro;
+  void play.offsetWidth;
+  play.dataset.intro = '';
+  game.intro = true;
+  showIntro(audio.songTime());
+}
+
+// Shows the explanations at full strength, then fades them from when the
+// roll begins to scroll.
+function showIntro(time) {
+  const strength = introStrength(time, {
+    fadeStart: roll.scrollStartTime(),
+    secondsPerBeat: game.song.secondsPerBeat,
+    fade: INTRO_FADE,
+  });
+  if (strength === 0) {
+    endIntro();
+    return;
+  }
+  screens.play.style.setProperty('--intro', strength);
+}
+
+function endIntro() {
+  if (!game?.intro) {
+    return;
+  }
+  game.intro = false;
+  screens.play.style.removeProperty('--intro');
 }
 
 function frame() {
   const time = audio.songTime();
+  if (game.intro) {
+    showIntro(time);
+  }
   game.judge.update(time);
   roll.draw(time, game.judge.states);
   if (time >= game.song.length + END_DELAY) {
@@ -183,6 +243,7 @@ function frame() {
 
 function stopGame() {
   cancelAnimationFrame(game.frame);
+  endIntro();
   input.disable();
   game.voice?.release();
   audio.stopSong();

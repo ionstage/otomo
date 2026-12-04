@@ -180,6 +180,13 @@ export function scrollRows(beat, beatsPerRow, lead = 0) {
   return Math.max(0 - lead, beat / beatsPerRow - 1);
 }
 
+// The beat, from the start of the roll, at which the view begins to scroll
+// (see scrollRows). A title a row or more tall starts the view moving at
+// once.
+export function scrollStartBeat(beatsPerRow, lead = 0) {
+  return Math.max(0, (1 - lead) * beatsPerRow);
+}
+
 // The bounce of the line's triangles at `beat`, from 0 on a beat to 1
 // halfway between beats. It follows a ball's path, so it touches sharply on
 // the beat and turns smoothly at the top.
@@ -431,6 +438,12 @@ export class Roll {
     }
     const row = this.rowOf(note.startBeat);
     return { x: this.x(note.startBeat, row) + this.headSize / 2, y: this.headTop(row) + this.headSize / 2, size: this.headSize };
+  }
+
+  // The song time, in seconds, at which the view begins to scroll.
+  scrollStartTime() {
+    const beat = scrollStartBeat(this.beatsPerRow, this.titleHeight / this.rowHeight);
+    return (beat - this.song.countIn.beats) * this.song.secondsPerBeat;
   }
 
   draw(time, states) {

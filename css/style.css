@@ -732,6 +732,8 @@ legend {
   grid-template-columns: 1fr 1fr;
   touch-action: none;
   --modifier-radius: 60px;
+  /* How much of the modifiers' colour shows at rest: partly see-through. */
+  --modifier-fill: 75%;
   --sharp-edge: var(--sharp-held);
   --octave-edge: var(--octave-held);
 }
@@ -764,14 +766,14 @@ legend {
 .modifiers .control[data-modifier="sharp"] {
   border-bottom: 6px solid var(--sharp-edge);
   border-radius: var(--modifier-radius) 0 0 0;
-  background: color-mix(in srgb, var(--sharp) 75%, transparent);
+  background: color-mix(in srgb, var(--sharp) var(--modifier-fill), transparent);
 }
 
 .modifiers .control[data-modifier="octave"] {
   border-left-width: 0;
   border-bottom: 6px solid var(--octave-edge);
   border-radius: 0 var(--modifier-radius) 0 0;
-  background: color-mix(in srgb, var(--octave) 75%, transparent);
+  background: color-mix(in srgb, var(--octave) var(--modifier-fill), transparent);
 }
 
 .modifiers .control[data-modifier="sharp"].down {
@@ -787,8 +789,8 @@ legend {
    held, and lines along its sides mark it as one area. It stops above the
    bottom edges, so they run on under it. */
 .modifiers .both {
-  --left: color-mix(in srgb, var(--sharp) 75%, transparent);
-  --right: color-mix(in srgb, var(--octave) 75%, transparent);
+  --left: color-mix(in srgb, var(--sharp) var(--modifier-fill), transparent);
+  --right: color-mix(in srgb, var(--octave) var(--modifier-fill), transparent);
   position: absolute;
   top: 0;
   bottom: 6px;
@@ -799,6 +801,9 @@ legend {
   border-width: 0 1px;
   border-radius: var(--modifier-radius) var(--modifier-radius) 0 0;
   pointer-events: none;
+  /* Above the modifier buttons even while they are animated, which puts
+     each in a layer of its own. */
+  z-index: 1;
 }
 
 .modifiers .both.sharp-down {
@@ -828,6 +833,102 @@ legend {
 
 .play[data-buttons="drums"] .modifiers .both {
   display: none;
+}
+
+/* The start of a song (see "Start of a song" in docs/design.md).
+   js/main.js sets data-intro as the play screen appears, which reveals the
+   keys and modifiers, and sets --intro from 1 to 0 as they fade. */
+
+/* The keys and modifiers at full strength, fading to how they usually
+   look with --intro: the keys' backgrounds and the modifiers' fills
+   opaque, hiding the roll behind them, and the numbers and symbols in the
+   text colour. In beginner mode the keys still show no numbers. While
+   they rise in, nothing shows below the controls' bottom edge, so they
+   come up out of it. */
+.play[data-intro] .controls {
+  --key-fade: color-mix(in srgb, var(--roll-bg) calc(70% + 30% * var(--intro, 0)), transparent);
+  overflow: clip;
+}
+
+.play[data-intro] .modifiers {
+  --modifier-fill: calc(75% + 25% * var(--intro, 0));
+}
+
+.play[data-intro] .key,
+.play[data-intro] .modifiers .control {
+  color: color-mix(in srgb, var(--fg) calc(14% + 86% * var(--intro, 0)), transparent);
+}
+
+.play[data-intro] .notes .control.down .key,
+.play[data-intro] .modifiers .control.down {
+  color: color-mix(in srgb, var(--fg) calc(30% + 70% * var(--intro, 0)), transparent);
+}
+
+.play[data-intro][data-difficulty="beginner"] .notes .control .key {
+  color: transparent;
+}
+
+/* The keys rise in from the bottom edge, fading in as they come, in turn
+   from 1 to 8 (--i, set in js/main.js). Only transforms and opacity
+   change, so nothing moves the layout or where presses land. The times,
+   --reveal-*, come from REVEAL in js/intro.js, which also works out when
+   the animation ends. */
+@keyframes intro-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes intro-rise {
+  from { opacity: 0; translate: 0 100%; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Where the modifier row is shown (advanced mode, and a drums part's 9 and
+   0), the keys first rise into the place they have without it, at the
+   bottom. Then the row slides up from the bottom edge, and the keys move
+   up with it, as if making room for it. --room is the row's height. */
+@keyframes intro-make-room {
+  from { transform: translateY(var(--room)); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play[data-intro] .key {
+    animation: intro-rise var(--reveal-rise) cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--intro-delay, 0s) + var(--i) * var(--reveal-step)) both;
+  }
+
+  /* In beginner mode, where any key plays and they share one colour, the
+     keys rise together, as one. They stay hidden for a moment first: the
+     play screen takes a moment to draw, and without the wait its first
+     frame could already show them partly risen. */
+  .play[data-intro][data-difficulty="beginner"] .key {
+    --i: 0;
+    --intro-delay: var(--reveal-beginner-delay);
+  }
+
+  .play[data-intro][data-modifiers] .controls {
+    --room: var(--modifier-height);
+  }
+
+  .play[data-intro][data-modifiers] .key {
+    animation:
+      intro-rise var(--reveal-rise) cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--i) * var(--reveal-step)) both,
+      intro-make-room var(--reveal-room) cubic-bezier(0.3, 0, 0.2, 1) var(--reveal-room-start) both;
+  }
+
+  .play[data-intro][data-modifiers] .modifiers .control,
+  .play[data-intro][data-modifiers] .modifiers .both {
+    animation: intro-make-room var(--reveal-room) cubic-bezier(0.3, 0, 0.2, 1) var(--reveal-room-start) both;
+  }
+}
+
+/* Players whose device asks for reduced motion get a plain fade in. */
+@media (prefers-reduced-motion: reduce) {
+  .play[data-intro] .key,
+  .play[data-intro] .modifiers .control,
+  .play[data-intro] .modifiers .both {
+    animation: intro-appear var(--reveal-fade) ease-out both;
+  }
 }
 
 /* Short screens, which include every phone in landscape. Keep in step with
