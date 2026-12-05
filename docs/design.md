@@ -1084,7 +1084,7 @@ The song tools follow once the format has settled.
   the format, as the sixteenth note was chosen as the shortest note. Tempo
   and time signature change what the player does, so their limits are set
   for playability. Volume, the mixer and instruments only change how the
-  song sounds. Agreed so far:
+  song sounds. It is built from `docs/midi-plan.md`. Agreed so far:
   - **The converter** is a tool for adding songs to the project: a Node
     command in `tools/` that writes a song file for a person to review,
     edit and play before it goes into `songs/`. It reports everything it
