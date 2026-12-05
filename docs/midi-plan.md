@@ -6,6 +6,15 @@ records what was agreed, under "MIDI conversion", and the sectioning of
 chord parts with more than 32 chords under "Chord parts". This document
 suggests how to build it, and lists what is not yet decided.
 
+All seven steps are done. The user checked steps 2 to 4: the tempo marker,
+the dynamics alone and on two devices, and the mix, including on a phone.
+The last check of step 7, converting a real MIDI file of a piece the
+project has, waits until such a file is available. Converting "When the
+Saints" to a MIDI file made from the song itself and back gave the same
+notes, scale positions, tempo and length. So this document now records how
+it was built. The decisions made along the way, such as the tempo marker
+and the converter's details, are in section 9 of the design.
+
 Everything already built must keep working as it does now: playing alone and
 together, and scale, chord and drums parts. Every existing song stays valid
 and sounds the same, since everything new is optional and the format stays at
@@ -108,6 +117,8 @@ can import it later. It is not loaded by the game. `tempo.js`, `midi.js` and
 
 Each has a suggested default. Use the default and report it, unless it turns
 out to need more than that. Ask the user before anything larger.
+
+Every default below was used as suggested.
 
 | Topic | Suggested default |
 |---|---|
