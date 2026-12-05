@@ -685,7 +685,9 @@ later composition tool and MIDI converter will address.
 - A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
   has no `sound` or `do` events.
 - `sound` names one of the built-in synthesised sounds.
-- The tempo and time signature are fixed for the whole song in format 1.
+- The tempo and time signature are fixed for the whole song. Tempo changes,
+  velocity, volume changes and a mixer are agreed as additions (see "MIDI
+  conversion" in section 9).
 
 ## 7. Technical approach
 
@@ -1021,8 +1023,8 @@ The song tools follow once the format has settled.
     times each chord is pressed in the part, and sorts them from most to
     least, with ties in order of first appearance. They then take button 1
     to 8 with no modifier, and the groups after it in turn. The song file
-    lists each chord event's notes, with no button numbers. The assignment
-    is fixed for the whole part.
+    lists each chord event's notes, with no button numbers. With 32 chords
+    or fewer, the assignment is fixed for the whole part.
   - Buttons the part's chords leave free play dummy chords, so every button
     sounds a chord. They are three notes in root position, with the root
     from C3 to B3, and button 8 repeats button 1's chord exactly:
@@ -1037,8 +1039,17 @@ The song tools follow once the format has settled.
     The seventh chords are the root, third and seventh, with no fifth. A
     dummy chord is never right, even when its notes match a chord the part
     uses, since that chord is on another button.
-  - A part with more than 32 chords is rejected for now. Another scheme for
-    the chords beyond 32 is designed if a song needs it.
+  - A part with more than 32 chords is split into sections. A new section
+    begins at the chord event where a 33rd distinct chord would appear, so
+    each section has at most 32. Every section is assigned afresh by the
+    same rule, counting presses within that section only, so its most
+    frequent chords are on buttons 1 to 8 with no modifier. A chord used in
+    two sections may be on different buttons in each. The bars show their
+    button numbers, so the player follows them as usual. Keeping chords
+    that carry on where they were, and giving new chords only the places
+    freed, was considered, but it could put a frequent new chord in a
+    modifier group. Free buttons in each section play the dummy chords.
+    (Not yet built.)
   - The difficulty levels work as for scale parts. In beginner mode any
     button plays the written chord. In intermediate mode the game supplies
     the modifiers, so the button decides. A wrong button sounds its own
@@ -1067,9 +1078,85 @@ The song tools follow once the format has settled.
   was considered. A drums part is now played differently and has its own
   colours, so the two need not look alike, and the badge is what sets a
   scale bar's head apart from its tail.
-- **MIDI conversion** into the format.
+- **MIDI conversion** into the format. MIDI is made for writing music down
+  in full detail, and Otomo is played by people, so only what serves
+  playing, or listening without making songs hard to write, becomes part of
+  the format, as the sixteenth note was chosen as the shortest note. Tempo
+  and time signature change what the player does, so their limits are set
+  for playability. Volume, the mixer and instruments only change how the
+  song sounds. Agreed so far:
+  - **The converter** is a tool for adding songs to the project: a Node
+    command in `tools/` that writes a song file for a person to review,
+    edit and play before it goes into `songs/`. It reports everything it
+    could not convert or had to change. Loading MIDI files in the game is
+    not planned for now. The MIDI file reader is a pure module, so that the
+    composition tool can reuse it.
+  - **Order of work:** the game's new features come first, each usable in
+    hand-written songs: tempo changes, then velocity and volume changes,
+    then the mixer. The converter comes last and writes all of them.
+  - **Tempo changes.** A song can change tempo any number of times, in
+    steps, at any sixteenth-note position. The triangles still land on
+    every beat: a beat with a change in it is partly at each tempo. The
+    tempo given for the song is the tempo at the start, and the count-in
+    uses it. Each change is shown on the roll, where it happens, by a
+    marker at least as large as a note head. Its exact look is still to be
+    decided. The triangles, the beat band and the scrolling follow the
+    beat, so they speed up and slow down with it. The judging windows stay
+    in milliseconds, and the duration rule's "one beat" is a beat at the
+    tempo of that moment.
+  - **Velocity.** Each note, chord or drum hit can have its own loudness.
+  - **Volume changes.** A part's volume can change during a song, in steps.
+  - **Gradual changes** of tempo or volume are not supported for now. They
+    may make songs harder to play, and a gradual change of volume moves at
+    times that do not follow the player's presses. The format leaves room
+    for them, so that they can be tried later and adopted if they work.
+  - **The player's own notes** follow the velocity and the volume changes
+    written for their part, since the player cannot control loudness. A
+    correct press sounds at its note's velocity, and any other press at
+    the velocity of the nearest note.
+  - **The mixer** sets each part's volume, stereo position and reverb, fixed
+    for the whole song. The mixer volume sets the balance between parts,
+    volume changes shape a part over time, and velocity accents single
+    notes. The three multiply. The player's own part is always in the
+    centre, but has its reverb, which does not change during the song and
+    so does not blur timing.
+  - **Instruments.** Each part has one sound for the whole song, as now. The
+    converter maps each MIDI instrument to the nearest built-in sound.
+  - **Time signature.** One for the whole song: 2/4, 3/4 or 4/4. 6/8 and
+    12/8 are not supported. The converter writes 2/2 as 4/4, and a short
+    first bar as a pickup, with empty beats before it, as the format
+    already allows.
+  - **What the converter decides.** The person running it names each part's
+    source track or channel, its kind and its name. Notes snap to the
+    sixteenth or triplet grid, whichever fits each note better. Notes
+    shorter than a sixteenth are lengthened, or merged where they collide.
+    In a scale part an earlier note is cut where the next begins, and from a
+    track playing several notes at once the top note is kept, or the
+    bottom one for a bass part. Notes starting together become a chord
+    event in a chord part. General MIDI drum notes map to the ten drum
+    sounds, for example every tom to the nearest of the three, ride and
+    crash to the cymbal, clap to the snare and side stick to the rim, and
+    others are dropped. Do comes from the file's key signature, or is
+    given, and the scale positions are chosen by the rules in
+    [Scale position](#scale-position). Each kind of part gets a default
+    sound unless one is given.
+  - **Thinning dense changes.** MIDI writes a slowdown or crescendo as many
+    small steps. The converter snaps tempo and volume changes to
+    sixteenths, drops tempo changes under about 3% and volume changes too
+    small to hear, and keeps at most one of each per sixteenth. The person
+    reviewing the song tidies further if needed.
+  - **Rights.** Only MIDI files whose licence allows it, or that were made
+    for the project, are converted for the game. MIDI files of
+    public-domain pieces are often protected arrangements in their own
+    right.
+  - **Other MIDI events** are ignored: stereo position and instrument
+    changes during a song, pitch bend and the sustain pedal.
+  - **The format** stays at version 1. Everything new is optional, so every
+    existing song stays valid.
 - **Composition tool** for writing songs in the format.
-- **Sampled instrument sounds.**
+- **Sounds.** Sampled instrument sounds. Later, each part's sound
+  characteristics (envelope, modulation, effects and filters) could be
+  changed, with presets defined in advance and switched during a song.
 - **Online play.** Deferred because of network latency.
 
 ## 10. Open questions
