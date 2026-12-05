@@ -108,6 +108,38 @@ const DRUM_NUMBER_OUTLINE = 2.5;
 const DRUM_EDGE = 2;
 const DRUM_FADED_ALPHA = 0.45;
 
+// A tempo change is marked by three arrows side by side, pointing right,
+// over the sixteenth note after the change and as wide as it, with their
+// points on the top edge of the row's display area. They are red for
+// faster and blue for slower, and faint, since they are not notes. They
+// light up in turn from left to right, one sweep per beat at the new tempo,
+// so that the stripes seem to move. With reduced motion they stay still. A
+// change to the same tempo has no marker. The arrows are evenly spaced, so
+// changes on consecutive sixteenth notes join into one run of arrows.
+// The height is a share of a note head's, the thickness a share of the
+// spacing, and the depth of each arrow's point a share of the height.
+const TEMPO_HEIGHT = 0.6;
+const TEMPO_THICKNESS = 0.55;
+const TEMPO_DEPTH = 0.4;
+// How strongly the arrows show, and the arrow lit at the moment.
+const TEMPO_ALPHA = 0.3;
+const TEMPO_LIT_ALPHA = 0.85;
+
+// Whether each of a song's tempo changes is faster (1), slower (-1) or the
+// same (0) as the tempo before it.
+export function tempoDirections(song) {
+  const steps = song.tempoMap.steps;
+  return steps.slice(1).map((step, i) => Math.sign(step.tempo - steps[i].tempo));
+}
+
+// Which of the three arrows of a tempo marker is lit `time` seconds after
+// its change, before or after: they sweep from left to right once per beat
+// of `tempo`, starting on the change.
+export function litArrow(time, tempo) {
+  const phase = time / (60 / tempo);
+  return Math.min(2, Math.floor((phase - Math.floor(phase)) * 3));
+}
+
 // The size of a drum head: one sixteenth note wide, less the separator, or
 // smaller if two lanes of that size would not fit. `headSize` is the height
 // of the usual notes, `sixteenth` the width of a sixteenth note, `reach` how
@@ -266,6 +298,7 @@ export class Roll {
     // covered by buttons laid over it, or null when nothing covers it. The
     // rows are sized to show enough of them in that part.
     this.clearHeight = null;
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     this.readColors();
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.readColors());
@@ -295,6 +328,8 @@ export class Roll {
       gridFaint: read('--grid-faint'),
       currentBeat: read('--current-beat'),
       position: read('--position'),
+      tempoFaster: read('--tempo-faster'),
+      tempoSlower: read('--tempo-slower'),
     };
   }
 
@@ -387,7 +422,7 @@ export class Roll {
   }
 
   position(time) {
-    const beat = clamp(time / this.song.secondsPerBeat, -this.song.countIn.beats, this.song.lengthBeats);
+    const beat = clamp(this.song.tempoMap.beatAt(time), -this.song.countIn.beats, this.song.lengthBeats);
     const row = Math.min(this.rowOf(beat), this.rows - 1);
     return { beat, row };
   }
@@ -443,7 +478,7 @@ export class Roll {
   // The song time, in seconds, at which the view begins to scroll.
   scrollStartTime() {
     const beat = scrollStartBeat(this.beatsPerRow, this.titleHeight / this.rowHeight);
-    return (beat - this.song.countIn.beats) * this.song.secondsPerBeat;
+    return this.song.tempoMap.timeAt(beat - this.song.countIn.beats);
   }
 
   draw(time, states) {
@@ -478,8 +513,56 @@ export class Roll {
     } else {
       this.part.notes.forEach((note, index) => this.drawNote(note, states[index], beat, firstRow, lastRow));
     }
+    this.drawTempoChanges(firstRow, lastRow, time);
     this.drawLine(beat, row);
     this.drawEffects(now);
+  }
+
+  // Tempo changes, in the rows in view, over the notes and below the line's
+  // triangles.
+  drawTempoChanges(firstRow, lastRow, time) {
+    const changes = this.song.tempoChanges;
+    if (!changes?.length) {
+      return;
+    }
+    const directions = tempoDirections(this.song);
+    changes.forEach((change, i) => {
+      const row = this.rowOf(change.beat);
+      if (row >= firstRow && row <= lastRow && directions[i] !== 0) {
+        this.drawTempoChange(change, directions[i], row, time);
+      }
+    });
+  }
+
+  drawTempoChange(change, direction, row, time) {
+    const context = this.context;
+    const width = this.beatWidth * SIXTEENTH;
+    const spacing = width / 3;
+    const height = this.headSize * TEMPO_HEIGHT;
+    const thick = spacing * TEMPO_THICKNESS;
+    const depth = height * TEMPO_DEPTH;
+    // Across the sixteenth note, with the arrows' points on the top edge of
+    // the row's display area, so it is clear which row it belongs to.
+    const middle = this.headTop(row) - this.reach;
+    const top = middle - height / 2;
+    const bottom = middle + height / 2;
+    const left = this.x(change.beat, row) + (spacing - thick - depth) / 2;
+    const lit = this.reducedMotion.matches ? -1 : litArrow(time - change.time, change.tempo);
+    context.fillStyle = direction > 0 ? this.colors.tempoFaster : this.colors.tempoSlower;
+    for (let i = 0; i < 3; i++) {
+      const x = left + i * spacing;
+      context.globalAlpha = i === lit ? TEMPO_LIT_ALPHA : TEMPO_ALPHA;
+      context.beginPath();
+      context.moveTo(x, top);
+      context.lineTo(x + thick, top);
+      context.lineTo(x + thick + depth, middle);
+      context.lineTo(x + thick, bottom);
+      context.lineTo(x, bottom);
+      context.lineTo(x + depth, middle);
+      context.closePath();
+      context.fill();
+    }
+    context.globalAlpha = 1;
   }
 
   // A faint band behind the beat the line is in, in the current row, as tall
@@ -539,7 +622,7 @@ export class Roll {
       // sixteenth notes, or thirds of a beat for a triplet. A press always
       // takes some time, so at least one grid step goes, however quick it was.
       const held = state.releaseTime === null || heldToEnd(note, state.releaseTime);
-      const remainingBeats = (note.end - state.releaseTime) / this.song.secondsPerBeat;
+      const remainingBeats = end - this.song.tempoMap.beatAt(state.releaseTime);
       const roundedBeat = end - Math.round(remainingBeats / note.gridBeats) * note.gridBeats;
       const releaseBeat = held ? Infinity : Math.max(roundedBeat, start + note.gridBeats);
       treatedEnd = clamp(Math.min(beat, releaseBeat), start, end);

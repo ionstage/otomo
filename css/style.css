@@ -57,6 +57,8 @@
   --current-beat: rgba(0, 0, 0, 0.035);
   /* The triangles that show the current position. No note uses brown. */
   --position: #6b4423;
+  --tempo-faster: #e03131;
+  --tempo-slower: #1c7ed6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -102,7 +104,9 @@
     --grid-faint: rgba(255, 255, 255, 0.04);
     --current-beat: rgba(255, 255, 255, 0.035);
     --position: #c9a27e;
-  }
+    --tempo-faster: #ff6b6b;
+    --tempo-slower: #4dabf7;
+    }
 }
 
 * {

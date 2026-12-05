@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, rowLayout, rowSpace, scrollRows, scrollStartBeat, squash } from '../js/roll.js';
+import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, litArrow, rowLayout, rowSpace, scrollRows, scrollStartBeat, squash } from '../js/roll.js';
 
 test('scroll keeps the first row at the top', () => {
   assert.equal(scrollRows(0, 8), 0);
@@ -146,4 +146,17 @@ test('the view begins to scroll a title’s height before the end of the first r
     assert.equal(scrollRows(beat, 4, lead) + lead, 0);
     assert.ok(scrollRows(beat + 0.01, 4, lead) > -lead);
   }
+});
+
+test('a tempo marker lights its arrows in turn, once per beat of the new tempo', () => {
+  // At 120 a beat is 0.5 s, so each arrow is lit for a sixth of a second.
+  assert.equal(litArrow(0, 120), 0);
+  assert.equal(litArrow(0.17, 120), 1);
+  assert.equal(litArrow(0.34, 120), 2);
+  assert.equal(litArrow(0.5, 120), 0);
+  // Before the change too, so the marker moves as it comes into view.
+  assert.equal(litArrow(-0.1, 120), 2);
+  assert.equal(litArrow(-0.5, 120), 0);
+  // At 60, twice as slow.
+  assert.equal(litArrow(0.34, 60), 1);
 });

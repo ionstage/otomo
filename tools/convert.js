@@ -1,0 +1,625 @@
+// Turns MIDI data read by js/midi.js into a song, following "MIDI
+// conversion" in section 9 of docs/design.md. The person running it names
+// each part's source track or channel, its kind and its name. Everything
+// the conversion changes or drops is reported, for the person reviewing the
+// song. Pure, so it can be tested.
+
+import { arrangePart } from './arrange.js';
+
+export class ConvertError extends Error {}
+
+function fail(message) {
+  throw new ConvertError(message);
+}
+
+const SIXTEENTH = 0.25;
+// Steps per beat of the two grids: sixteenth notes and triplets.
+const GRIDS = [4, 3];
+const EPSILON = 1e-9;
+// Tempo changes smaller than this share of the tempo are dropped.
+const TEMPO_THRESHOLD = 0.03;
+// Volume changes smaller than this, in dB, are too small to hear.
+const VOLUME_THRESHOLD_DB = 1;
+// Velocity is written in steps of this, and left out when it is the
+// default.
+const VELOCITY_STEP = 0.05;
+const DEFAULT_VELOCITY = 0.8;
+// More notes than a chord sends to other devices (see js/remote.js).
+const MAX_CHORD_NOTES = 8;
+// General MIDI's default channel volume and expression.
+const DEFAULT_CC = { 7: 100, 11: 127 };
+const DRUM_CHANNEL = 9;
+
+// General MIDI drum notes, by button: toms to the nearest of the three,
+// ride and crash to the cymbal, clap to the snare and side stick to the
+// rim. Others are dropped.
+const GM_DRUMS = {
+  35: 5, 36: 5,
+  37: 7,
+  38: 6, 39: 6, 40: 6,
+  41: 1, 43: 1, 45: 2, 47: 2, 48: 3, 50: 3,
+  42: 4, 44: 4,
+  46: 9,
+  49: 0, 51: 0, 52: 0, 53: 0, 55: 0, 57: 0, 59: 0,
+  54: 8,
+};
+// When two sounds of one group fall at the same moment, the one first in
+// this order is kept (see "Percussion parts" in section 9 of the design).
+const DRUM_PRIORITY = [6, 5, 7, 8, 0, 3, 2, 1, 9, 4];
+
+// The built-in sound for a General MIDI program: bass instruments to
+// `bass`, organs, strings, choirs and pads to `soft`, and the rest to
+// `lead`.
+export function soundForProgram(program) {
+  if (program >= 32 && program <= 39) {
+    return 'bass';
+  }
+  if ((program >= 16 && program <= 23) || (program >= 40 && program <= 54) || (program >= 88 && program <= 95)) {
+    return 'soft';
+  }
+  return 'lead';
+}
+
+const KIND_SOUNDS = { scale: 'lead', chords: 'soft' };
+
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+// The major key with each number of sharps (negative for flats). A minor
+// key has the same signature as its relative major, which is Do.
+const MAJOR_KEYS = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
+
+export function noteName(midi, flats = false) {
+  return `${(flats ? FLAT_NAMES : SHARP_NAMES)[midi % 12]}${Math.floor(midi / 12) - 1}`;
+}
+
+// Positions are written precisely enough that a third is read as a third.
+function round(value, places = 4) {
+  const factor = 10 ** places;
+  return Math.round(value * factor) / factor;
+}
+
+function onGrid(beat, steps) {
+  return Math.abs(Math.round(beat * steps) - beat * steps) < EPSILON * steps;
+}
+
+// A note's start and end on the grid that fits it better, sixteenth notes
+// on a tie. A note that would be shorter than one step of its grid is
+// lengthened to one step.
+export function snapNote(start, end) {
+  let best = null;
+  for (const steps of GRIDS) {
+    const snappedStart = Math.round(start * steps) / steps;
+    const snappedEnd = Math.round(end * steps) / steps;
+    const error = Math.abs(snappedStart - start) + Math.abs(snappedEnd - end);
+    if (!best || error < best.error - EPSILON) {
+      best = { start: snappedStart, end: snappedEnd, steps, error };
+    }
+  }
+  const lengthened = best.end - best.start < 1 / best.steps - EPSILON;
+  if (lengthened) {
+    best.end = best.start + 1 / best.steps;
+  }
+  return { start: best.start, end: best.end, steps: best.steps, lengthened };
+}
+
+// A moment, such as a drum hit, on the nearer grid.
+function snapMoment(beat) {
+  const options = GRIDS.map((steps) => Math.round(beat * steps) / steps);
+  return Math.abs(options[1] - beat) < Math.abs(options[0] - beat) - EPSILON ? options[1] : options[0];
+}
+
+// A velocity from 1 to 127 as the format's, from 0 to 1, in steps.
+export function velocityOf(midiVelocity) {
+  const value = Math.round(midiVelocity / 127 / VELOCITY_STEP) * VELOCITY_STEP;
+  return round(Math.min(1, Math.max(VELOCITY_STEP, value)), 2);
+}
+
+// Cuts each note where the next begins, so that one sounds at a time. A
+// cut end that is off the note's grid moves back onto it, or the note
+// takes the other grid if its start is on that too. A note left with no
+// length is merged into the next: it is dropped. Counts go into `counts`.
+function cutOverlaps(notes, counts) {
+  const kept = [];
+  notes.forEach((note, i) => {
+    const next = notes[i + 1];
+    if (next && note.end > next.start + EPSILON) {
+      counts.cut++;
+      note.end = next.start;
+      if (!onGrid(note.end, note.steps)) {
+        const other = GRIDS.find((steps) => steps !== note.steps);
+        if (onGrid(note.start, other) && onGrid(note.end, other)) {
+          note.steps = other;
+        } else {
+          note.end = Math.floor(note.end * note.steps + EPSILON) / note.steps;
+        }
+      }
+      if (note.end <= note.start + EPSILON) {
+        counts.merged++;
+        return;
+      }
+    }
+    kept.push(note);
+  });
+  return kept;
+}
+
+// The time signature, the beats to add before the first bar for a pickup,
+// and what was changed. 2/2 is written as 4/4. A short first bar followed
+// by a full one is a pickup. 6/8, 12/8 and other signatures are not
+// supported.
+function timeSignature(midi, report) {
+  const signatures = midi.timeSignatures;
+  if (signatures.length === 0) {
+    report.push('The file has no time signature, so the song is in 4/4.');
+    return { beatsPerBar: 4, offset: 0 };
+  }
+  const barBeats = (signature) => (signature.numerator * 4) / signature.denominator;
+  let main = signatures[0];
+  let offset = 0;
+  let used = 1;
+  const [first, second] = signatures;
+  if (second && first.tick === 0 && second.tick === barBeats(first) * midi.division && barBeats(second) > barBeats(first)) {
+    main = second;
+    offset = barBeats(second) - barBeats(first);
+    used = 2;
+    report.push(`The first bar, of ${barBeats(first)} beats, is a pickup, with ${offset} empty beats before it.`);
+  }
+  const name = `${main.numerator}/${main.denominator}`;
+  let beatsPerBar;
+  if (main.denominator === 4 && [2, 3, 4].includes(main.numerator)) {
+    beatsPerBar = main.numerator;
+  } else if (name === '2/2') {
+    beatsPerBar = 4;
+    report.push('2/2 is written as 4/4.');
+  } else {
+    fail(`The time signature is ${name}. Only 2/4, 3/4, 4/4 and 2/2 are supported.`);
+  }
+  const later = signatures.slice(used).filter((signature) => `${signature.numerator}/${signature.denominator}` !== name);
+  if (later.length > 0) {
+    report.push(`${later.length} later time signature changes are ignored: the song stays in ${beatsPerBar}/4.`);
+  }
+  return { beatsPerBar, offset };
+}
+
+// The start tempo and the tempo changes, snapped to sixteenth notes, at
+// most one per sixteenth, with changes under about 3% dropped.
+function tempos(midi, beatOf, report) {
+  const events = midi.tempos;
+  if (events.length === 0) {
+    report.push('The file has no tempo, so the song is at 120.');
+    return { tempo: 120, changes: [] };
+  }
+  let start = 120;
+  const changes = [];
+  let dropped = 0;
+  for (const event of events) {
+    const beat = Math.round(beatOf(event.tick) / SIXTEENTH) * SIXTEENTH;
+    const tempo = round(event.tempo, 1);
+    if (event.tick === 0 || beat <= 0) {
+      start = tempo;
+      continue;
+    }
+    const last = changes[changes.length - 1];
+    if (last && Math.abs(last.at - beat) < EPSILON) {
+      changes.pop();
+      dropped++;
+    }
+    changes.push({ at: beat, tempo });
+  }
+  const kept = [];
+  let current = start;
+  for (const change of changes) {
+    if (Math.abs(change.tempo / current - 1) < TEMPO_THRESHOLD) {
+      dropped++;
+      continue;
+    }
+    kept.push(change);
+    current = change.tempo;
+  }
+  if (dropped > 0) {
+    report.push(`${dropped} tempo changes were dropped: under 3%, or more than one in a sixteenth note.`);
+  }
+  return { tempo: start, changes: kept };
+}
+
+// The notes and controllers of a part's source: a track, or one channel of
+// it. Track and channel numbers count from 0.
+function sourceEvents(midi, source) {
+  const track = midi.tracks[source.track];
+  if (!track) {
+    fail(`There is no track ${source.track + 1}.`);
+  }
+  const fromSource = (event) => source.channel === undefined || source.channel === null || event.channel === source.channel;
+  return {
+    notes: track.notes.filter(fromSource),
+    controllers: track.controllers.filter(fromSource),
+    programs: track.programs.filter(fromSource),
+  };
+}
+
+// The volume of a part over time, from controllers 7 and 11: each event's
+// tick and the product of the two, from 0 to 1.
+function volumeCurve(controllers) {
+  const values = { ...DEFAULT_CC };
+  const curve = [{ tick: 0, value: (values[7] / 127) * (values[11] / 127) }];
+  for (const event of [...controllers].sort((a, b) => a.tick - b.tick)) {
+    values[event.controller] = event.value;
+    const value = (values[7] / 127) * (values[11] / 127);
+    if (curve[curve.length - 1].tick === event.tick) {
+      curve[curve.length - 1].value = value;
+    } else if (value === curve[curve.length - 1].value) {
+      // An event that changes nothing is no change.
+      continue;
+    } else {
+      curve.push({ tick: event.tick, value });
+    }
+  }
+  return curve;
+}
+
+// A part's volume changes against its loudest moment, snapped to sixteenth
+// notes, at most one per sixteenth, with changes under about 1 dB dropped.
+function volumeChanges(curve, beatOf, peak) {
+  const steps = [];
+  let dropped = 0;
+  for (const point of curve) {
+    // The volume at the start applies from beat 0, before any pickup.
+    const at = point.tick === 0 ? 0 : Math.round(beatOf(point.tick) / SIXTEENTH) * SIXTEENTH;
+    const volume = peak > 0 ? point.value / peak : 1;
+    if (steps.length && Math.abs(steps[steps.length - 1].at - at) < EPSILON) {
+      steps.pop();
+      dropped++;
+    }
+    steps.push({ at, volume });
+  }
+  const kept = [];
+  let current = 1;
+  steps.forEach((step, i) => {
+    // The loudness is the square of the volume.
+    const db = current > 0 && step.volume > 0 ? Math.abs(40 * Math.log10(step.volume / current)) : (current === step.volume ? 0 : Infinity);
+    if (db < VOLUME_THRESHOLD_DB) {
+      // A part starting at its loudest needs no change, and is not counted.
+      dropped += i > 0 ? 1 : 0;
+      return;
+    }
+    kept.push({ at: step.at, volume: round(step.volume, 2) });
+    current = step.volume;
+  });
+  return { changes: kept, dropped };
+}
+
+// Splits a scale part where it shifts scale position, with as few shifts
+// as possible, at rests where it can be, preferring the longest rests.
+// Returns each segment's first note index and its arrangement.
+function arrangeWithShifts(notes, doLetter) {
+  const midis = notes.map((note) => note.pitch);
+  const arrangeable = (from, to) => {
+    try {
+      return arrangePart(midis.slice(from, to), doLetter);
+    } catch {
+      return null;
+    }
+  };
+  const whole = arrangeable(0, notes.length);
+  if (whole) {
+    return [{ from: 0, arrangement: whole }];
+  }
+  const rest = (i) => (i === 0 ? 0 : notes[i].start - notes[i - 1].end);
+  // The furthest each segment can reach: a part of an arrangeable segment
+  // is arrangeable too.
+  const reach = notes.map((_, from) => {
+    let low = from + 1;
+    let high = notes.length;
+    if (!arrangeable(from, low)) {
+      fail(`The note at beat ${notes[from].start} cannot be played.`);
+    }
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (arrangeable(from, middle)) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+    return low;
+  });
+  // Shifts without a rest before them, then shifts, then longer rests.
+  const better = (a, b) => a.midPhrase - b.midPhrase || a.shifts - b.shifts || b.rests - a.rests;
+  const best = [{ midPhrase: 0, shifts: -1, rests: 0, from: null }];
+  for (let to = 1; to <= notes.length; to++) {
+    let found = null;
+    for (let from = 0; from < to; from++) {
+      if (!best[from] || reach[from] < to) {
+        continue;
+      }
+      const candidate = {
+        midPhrase: best[from].midPhrase + (from > 0 && rest(from) <= EPSILON ? 1 : 0),
+        shifts: best[from].shifts + 1,
+        rests: best[from].rests + rest(from),
+        from,
+      };
+      if (!found || better(candidate, found) < 0) {
+        found = candidate;
+      }
+    }
+    best[to] = found;
+  }
+  const starts = [];
+  for (let to = notes.length; to > 0; to = best[to].from) {
+    starts.unshift(best[to].from);
+  }
+  return starts.map((from, i) => ({ from, arrangement: arrangeable(from, starts[i + 1] ?? notes.length) }));
+}
+
+function convertScalePart(notes, spec, doLetter, report) {
+  const counts = { lengthened: 0, together: 0, cut: 0, merged: 0 };
+  const bottom = spec.sound === 'bass';
+  const snapped = notes.map((note) => {
+    const span = snapNote(note.start, note.end);
+    counts.lengthened += span.lengthened ? 1 : 0;
+    return { ...span, pitch: note.pitch, velocity: note.velocity };
+  });
+  // From notes starting together, the top one is kept, or the bottom one
+  // for a bass part.
+  const byStart = new Map();
+  for (const note of snapped) {
+    const key = round(note.start);
+    const other = byStart.get(key);
+    if (other) {
+      counts.together++;
+      if (bottom ? note.pitch < other.pitch : note.pitch > other.pitch) {
+        byStart.set(key, note);
+      }
+    } else {
+      byStart.set(key, note);
+    }
+  }
+  const line = cutOverlaps([...byStart.values()].sort((a, b) => a.start - b.start), counts);
+  reportCounts(counts, bottom, report);
+  const segments = arrangeWithShifts(line, doLetter);
+  const events = [];
+  segments.forEach(({ from, arrangement }, index) => {
+    const at = index === 0 ? 0 : line[from].start;
+    events.push({ at: round(at), ...arrangement.doEvent });
+    if (index > 0) {
+      const midPhrase = line[from].start - line[from - 1].end <= EPSILON;
+      report.push(`Shifts scale position at beat ${round(at)}${midPhrase ? ', in the middle of a phrase, as no rest allowed fewer shifts' : ''}.`);
+    }
+    arrangement.notes.forEach((way, i) => {
+      const note = line[from + i];
+      const event = { at: round(note.start), length: round(note.end - note.start), button: way.button };
+      if (way.sharp) {
+        event.sharp = true;
+      }
+      if (way.octave) {
+        event.octave = true;
+      }
+      events.push(withVelocity(event, note.velocity));
+    });
+  });
+  return events;
+}
+
+function convertChordPart(notes, flats, report) {
+  const counts = { lengthened: 0, together: 0, cut: 0, merged: 0, trimmed: 0 };
+  const groups = new Map();
+  for (const note of notes) {
+    const start = snapNote(note.start, note.end).start;
+    const key = round(start);
+    if (!groups.has(key)) {
+      groups.set(key, { start, ends: [], pitches: new Set(), velocity: 0 });
+    }
+    const group = groups.get(key);
+    group.ends.push(note.end);
+    group.pitches.add(note.pitch);
+    group.velocity = Math.max(group.velocity, note.velocity);
+  }
+  // Each chord ends with its longest note, on a grid its start is on.
+  const chords = [...groups.values()].sort((a, b) => a.start - b.start).map((group) => {
+    const end = Math.max(...group.ends);
+    let best = null;
+    for (const steps of GRIDS.filter((candidate) => onGrid(group.start, candidate))) {
+      let snappedEnd = Math.round(end * steps) / steps;
+      const lengthened = snappedEnd - group.start < 1 / steps - EPSILON;
+      if (lengthened) {
+        snappedEnd = group.start + 1 / steps;
+      }
+      const error = Math.abs(snappedEnd - end);
+      if (!best || error < best.error - EPSILON) {
+        best = { end: snappedEnd, steps, error, lengthened };
+      }
+    }
+    counts.lengthened += best.lengthened ? 1 : 0;
+    let pitches = [...group.pitches].sort((a, b) => a - b);
+    if (pitches.length > MAX_CHORD_NOTES) {
+      counts.trimmed++;
+      pitches = pitches.slice(0, MAX_CHORD_NOTES);
+    }
+    return { start: group.start, end: best.end, steps: best.steps, pitches, velocity: group.velocity };
+  });
+  const kept = cutOverlaps(chords, counts);
+  reportCounts(counts, false, report);
+  if (counts.trimmed > 0) {
+    report.push(`${counts.trimmed} chords had more than ${MAX_CHORD_NOTES} notes, and keep the lowest ${MAX_CHORD_NOTES}.`);
+  }
+  const distinct = new Set(kept.map((chord) => chord.pitches.join(' '))).size;
+  if (distinct > 32) {
+    report.push(`${distinct} different chords: the game splits the part into sections of 32.`);
+  }
+  return kept.map((chord) => withVelocity({
+    at: round(chord.start),
+    length: round(chord.end - chord.start),
+    notes: chord.pitches.map((pitch) => noteName(pitch, flats)),
+  }, chord.velocity));
+}
+
+function convertDrumPart(notes, report) {
+  const dropped = new Map();
+  let collided = 0;
+  let close = 0;
+  const hits = [];
+  for (const note of notes) {
+    const button = GM_DRUMS[note.pitch];
+    if (button === undefined) {
+      dropped.set(note.pitch, (dropped.get(note.pitch) ?? 0) + 1);
+      continue;
+    }
+    hits.push({ at: snapMoment(note.start), button, velocity: note.velocity, group: button >= 5 && button <= 8 ? 'B' : 'A' });
+  }
+  hits.sort((a, b) => a.at - b.at || DRUM_PRIORITY.indexOf(a.button) - DRUM_PRIORITY.indexOf(b.button));
+  const kept = [];
+  const last = { A: null, B: null };
+  for (const hit of hits) {
+    const previous = last[hit.group];
+    if (previous && Math.abs(previous.at - hit.at) < EPSILON) {
+      // The same moment: the first in priority order stays, and the louder
+      // velocity carries over.
+      if (hit.button !== previous.button) {
+        collided++;
+      }
+      previous.velocity = Math.max(previous.velocity, hit.velocity);
+      continue;
+    }
+    if (previous && hit.at - previous.at < SIXTEENTH - EPSILON) {
+      close++;
+      continue;
+    }
+    kept.push(hit);
+    last[hit.group] = hit;
+  }
+  if (dropped.size > 0) {
+    const list = [...dropped].map(([pitch, count]) => `${count} of note ${pitch}`).join(', ');
+    report.push(`Drum sounds with no button were dropped: ${list}.`);
+  }
+  if (collided > 0) {
+    report.push(`${collided} hits were dropped where two sounds of one group fell together.`);
+  }
+  if (close > 0) {
+    report.push(`${close} hits closer than a sixteenth note to the one before in their group were dropped.`);
+  }
+  return kept.map((hit) => withVelocity({ at: round(hit.at), button: hit.button }, hit.velocity));
+}
+
+function withVelocity(event, midiVelocity) {
+  const velocity = velocityOf(midiVelocity);
+  return Math.abs(velocity - DEFAULT_VELOCITY) < EPSILON ? event : { ...event, velocity };
+}
+
+function reportCounts(counts, bottom, report) {
+  if (counts.lengthened > 0) {
+    report.push(`${counts.lengthened} notes shorter than their grid allows were lengthened.`);
+  }
+  if (counts.together > 0) {
+    report.push(`${counts.together} notes starting with another were dropped, keeping the ${bottom ? 'bottom' : 'top'} one.`);
+  }
+  if (counts.cut > 0) {
+    report.push(`${counts.cut} notes were cut where the next begins.`);
+  }
+  if (counts.merged > 0) {
+    report.push(`${counts.merged} notes left with no length were merged into the next.`);
+  }
+}
+
+// Converts `midi`, as readMidi gives it. `options` are { title, composer,
+// do, parts }, where `do` is Do's letter, such as "Bb", when the file has
+// no key signature, and each part is { name, kind, source: { track,
+// channel }, sound }, with track and channel from 0, channel and sound
+// optional. Returns { song, report }, where report has the song's messages
+// under `song` and each part's under its name.
+export function convertMidi(midi, options) {
+  const songReport = [];
+  const { beatsPerBar, offset } = timeSignature(midi, songReport);
+  const beatOf = (tick) => tick / midi.division + offset;
+  const { tempo, changes } = tempos(midi, beatOf, songReport);
+
+  const key = midi.keySignatures[0];
+  let doLetter = options.do;
+  if (!doLetter && key) {
+    doLetter = MAJOR_KEYS[key.sharps];
+    songReport.push(`Do is ${doLetter}, from the key signature${key.minor ? ', the relative major of the minor key' : ''}.`);
+  }
+  if (midi.keySignatures.length > 1 && !options.do) {
+    songReport.push(`The key signature changes ${midi.keySignatures.length - 1} times. Do stays ${doLetter}: shifts may need placing by hand.`);
+  }
+  const flats = doLetter ? doLetter.includes('b') || doLetter === 'F' : (key?.sharps ?? 0) < 0;
+
+  const sources = options.parts.map((spec) => {
+    const source = sourceEvents(midi, spec.source);
+    if (source.notes.length === 0) {
+      fail(`Part "${spec.name}" has no notes in its source.`);
+    }
+    return { spec, source, curve: volumeCurve(source.controllers) };
+  });
+  // The mix sets the balance between parts by their loudest moments, with
+  // the loudest part at 1.
+  const peaks = sources.map(({ curve }) => Math.max(...curve.map((point) => point.value)));
+  const loudest = Math.max(...peaks);
+
+  const report = { song: songReport };
+  const parts = sources.map(({ spec, source, curve }, index) => {
+    const partReport = [];
+    report[spec.name] = partReport;
+    if (!['scale', 'chords', 'drums'].includes(spec.kind)) {
+      fail(`Part "${spec.name}": the kind must be scale, chords or drums.`);
+    }
+    const notes = source.notes.map((note) => ({
+      start: beatOf(note.start),
+      end: beatOf(note.end),
+      pitch: note.pitch,
+      velocity: note.velocity,
+    }));
+    const part = { name: spec.name, buttons: spec.kind };
+    if (spec.kind !== 'drums') {
+      const program = source.programs.find((change) => change.tick <= source.notes[0].start) ?? source.programs[0];
+      if (spec.sound) {
+        part.sound = spec.sound;
+      } else if (program) {
+        part.sound = soundForProgram(program.program);
+        partReport.push(`Program ${program.program} plays as "${part.sound}".`);
+      } else {
+        part.sound = KIND_SOUNDS[spec.kind];
+      }
+      if (source.programs.length > 1) {
+        partReport.push('Instrument changes during the song are ignored.');
+      }
+    }
+    if (spec.kind === 'drums' && source.notes.some((note) => note.channel !== DRUM_CHANNEL)) {
+      partReport.push('Some notes are not on channel 10, and are read as General MIDI drums anyway.');
+    }
+    const mixVolume = loudest > 0 ? round(peaks[index] / loudest, 2) : 1;
+    if (mixVolume < 1) {
+      part.mix = { volume: mixVolume };
+    }
+    let events;
+    if (spec.kind === 'scale') {
+      if (!doLetter) {
+        fail('The file has no key signature: give Do with --do.');
+      }
+      events = convertScalePart(notes, { ...spec, sound: part.sound }, doLetter, partReport);
+    } else if (spec.kind === 'chords') {
+      events = convertChordPart(notes, flats, partReport);
+    } else {
+      events = convertDrumPart(notes, partReport);
+    }
+    const volumes = volumeChanges(curve, beatOf, peaks[index]);
+    if (volumes.dropped > 0) {
+      partReport.push(`${volumes.dropped} volume changes were dropped: too small to hear, or more than one in a sixteenth note.`);
+    }
+    // Do events come first at a moment, then volume changes, then notes.
+    const order = (event) => ('do' in event ? 0 : 'volume' in event ? 1 : 2);
+    part.events = [...events, ...volumes.changes].sort((a, b) => a.at - b.at || order(a) - order(b));
+    return part;
+  });
+
+  const song = { format: 1, title: options.title };
+  if (options.composer) {
+    song.composer = options.composer;
+  }
+  song.tempo = tempo;
+  if (changes.length > 0) {
+    song.tempoChanges = changes;
+  }
+  song.beatsPerBar = beatsPerBar;
+  song.parts = parts;
+  return { song, report };
+}

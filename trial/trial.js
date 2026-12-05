@@ -31,16 +31,19 @@ class TrialAudio extends AudioEngine {
   // on this device's clock.
   startSongAt(song, songStart) {
     this.stopSong();
+    for (const part of song.parts) {
+      this.buses.set(part, this.createBus(part.mix));
+    }
     this.songStart = songStart;
     const now = this.context.currentTime;
     for (const beat of song.countIn.clicks) {
-      const time = songStart + beat * song.secondsPerBeat;
+      const time = songStart + song.tempoMap.timeAt(beat);
       if (time > now) {
         this.click(time);
       }
     }
     this.queue = song.parts
-      .flatMap((part) => part.notes.map((note) => ({ note, sound: part.sound })))
+      .flatMap((part) => part.notes.map((note) => ({ note, part })))
       .sort((a, b) => a.note.start - b.note.start);
     this.queueIndex = 0;
     while (this.queueIndex < this.queue.length && songStart + this.queue[this.queueIndex].note.start < now) {
@@ -607,7 +610,7 @@ $('song-button').addEventListener('click', () => {
     return;
   }
   const { song } = entry;
-  const start = audio.context.currentTime + SONG_LEAD + song.countIn.beats * song.secondsPerBeat;
+  const start = audio.context.currentTime + SONG_LEAD + -song.tempoMap.timeAt(-song.countIn.beats);
   broadcast({ type: 'song', file, start });
   playSong(file, start);
 });

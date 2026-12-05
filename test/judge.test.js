@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createJudge, durationScore, pressPitch, timingScore } from '../js/judge.js';
+import { createJudge, durationScore, pressLoudness, pressPitch, timingScore } from '../js/judge.js';
 import { resolveSong } from '../js/song.js';
 
 // At 60 BPM one beat is one second, so beats and seconds are the same.
@@ -27,26 +27,37 @@ test('timingScore is full within 50 ms and falls to 0 at 200 ms', () => {
 
 test('durationScore is the share held, with release near the end counting as full', () => {
   // Two beats: up to one beat early counts as held to the end.
-  const half = { start: 0, end: 2, lengthBeats: 2 };
+  const half = { start: 0, end: 2, lengthBeats: 2, beatLength: 1 };
   assert.equal(durationScore(half, 0, 1), 100);
   assert.equal(durationScore(half, 0, 0.9), 45);
   assert.equal(durationScore(half, 0, 2.5), 100);
   assert.equal(durationScore(half, 0.1, 0.05), 0);
   // Four beats: still only one beat early.
-  const whole = { start: 0, end: 4, lengthBeats: 4 };
+  const whole = { start: 0, end: 4, lengthBeats: 4, beatLength: 1 };
   assert.equal(durationScore(whole, 0, 3), 100);
   assert.equal(durationScore(whole, 0, 2.9), 72.5);
 });
 
 test('a quarter note needs to be held for half its length', () => {
-  const quarter = { start: 0, end: 1, lengthBeats: 1 };
+  const quarter = { start: 0, end: 1, lengthBeats: 1, beatLength: 1 };
   assert.equal(durationScore(quarter, 0, 0.5), 100);
   assert.equal(durationScore(quarter, 0, 0.4), 40);
 });
 
 test('notes shorter than a beat have no duration check', () => {
-  const eighth = { start: 0, end: 0.5, lengthBeats: 0.5 };
+  const eighth = { start: 0, end: 0.5, lengthBeats: 0.5, beatLength: 1 };
   assert.equal(durationScore(eighth, 0, 0.01), 100);
+});
+
+test('the one beat a long note may be released early is a beat at its start', () => {
+  // Two beats at 60 then a change to 120 inside the note: 1.5 s long, so
+  // half its length is 0.75 s, and the beat at its start is 1 s.
+  const slowing = { start: 0, end: 1.5, lengthBeats: 2, beatLength: 1 };
+  assert.equal(durationScore(slowing, 0, 0.75), 100);
+  assert.equal(durationScore(slowing, 0, 0.6), 40);
+  const quickening = { start: 0, end: 1.5, lengthBeats: 2, beatLength: 0.5 };
+  assert.equal(durationScore(quickening, 0, 1), 100);
+  assert.ok(Math.abs(durationScore(quickening, 0, 0.9) - 60) < 1e-9);
 });
 
 test('a well-timed press held to the end scores 100', () => {
@@ -311,4 +322,22 @@ test('late modifiers cannot correct a wrong note button', () => {
   judge.press(1, { button: 3, sharp: false, octave: false });
   assert.equal(judge.amend(1.02, { sharp: true, octave: false }).correct, false);
   assert.equal(judge.states[0].result, 'wrong');
+});
+
+test('a correct press sounds at its note’s loudness, and any other at the nearest note’s', () => {
+  const part = partWith([
+    { at: 1, length: 1, button: 1, velocity: 0.4 },
+    { at: 2, length: 1, button: 2, velocity: 1 },
+  ]);
+  const [soft, loud] = part.notes;
+  const judge = createJudge(part.notes, 'advanced');
+  const right = judge.press(1, plain);
+  assert.equal(pressLoudness(part.notes, right.note, right.correct, 1), soft.loudness);
+  // A wrong button just before the loud note sounds at the loud note's level.
+  const wrong = judge.press(1.95, { ...plain, button: 5 });
+  assert.equal(wrong.correct, false);
+  assert.equal(pressLoudness(part.notes, wrong.note, wrong.correct, 1.95), loud.loudness);
+  // With no note in range, the nearest one.
+  assert.equal(pressLoudness(part.notes, null, false, 10), loud.loudness);
+  assert.equal(pressLoudness(part.notes, null, false, 0), soft.loudness);
 });

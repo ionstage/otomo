@@ -20,6 +20,9 @@ export function drumPart(events) {
   return resolveSong(drumSong(events)).parts[0];
 }
 
+// The buttons of the sounds a press plays.
+const pressButtons = (...args) => drumPressSounds(...args).map((sound) => sound.button);
+
 test('the kit has ten sounds in two groups', () => {
   assert.deepEqual(Object.keys(DRUM_KIT).map(Number).sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual([1, 2, 3, 4, 9, 0].map(drumGroup), ['A', 'A', 'A', 'A', 'A', 'A']);
@@ -159,8 +162,8 @@ test('advanced: a wrong button in one group leaves the other group alone', () =>
 test('advanced sounds exactly the button pressed', () => {
   const part = kitPart();
   const notes = playedNotes(part, 'advanced');
-  assert.deepEqual(drumPressSounds(notes, 'advanced', hit(4), notes[0], 1), [4]);
-  assert.deepEqual(drumPressSounds(notes, 'advanced', hit(0), null, 5), [0]);
+  assert.deepEqual(pressButtons(notes, 'advanced', hit(4), notes[0], 1), [4]);
+  assert.deepEqual(pressButtons(notes, 'advanced', hit(0), null, 5), [0]);
 });
 
 test('intermediate: a pair is one note on its group B button, which sounds both', () => {
@@ -170,7 +173,7 @@ test('intermediate: a pair is one note on its group B button, which sounds both'
   const judge = createPartJudge(part, 'intermediate');
   const result = judge.press(1, hit(5));
   assert.equal(result.correct, true);
-  assert.deepEqual(drumPressSounds(notes, 'intermediate', hit(5), result.note, 1), [4, 5]);
+  assert.deepEqual(pressButtons(notes, 'intermediate', hit(5), result.note, 1), [4, 5]);
   // 9 and 0 are pressed like any other button.
   assert.equal(judge.press(2, hit(9)).correct, true);
   assert.equal(judge.finish(4).score, 200 / 3);
@@ -182,13 +185,13 @@ test("intermediate: the pair's group A button is wrong and plays only its own so
   const judge = createPartJudge(part, 'intermediate');
   const result = judge.press(1, hit(4));
   assert.equal(result.correct, false);
-  assert.deepEqual(drumPressSounds(notes, 'intermediate', hit(4), result.note, 1), [4]);
+  assert.deepEqual(pressButtons(notes, 'intermediate', hit(4), result.note, 1), [4]);
   // Any other wrong button plays its own sound too.
   const other = createPartJudge(part, 'intermediate').press(3, hit(8));
   assert.equal(other.correct, false);
-  assert.deepEqual(drumPressSounds(notes, 'intermediate', hit(8), other.note, 3), [8]);
+  assert.deepEqual(pressButtons(notes, 'intermediate', hit(8), other.note, 3), [8]);
   // So does a press with no note in range.
-  assert.deepEqual(drumPressSounds(notes, 'intermediate', hit(6), null, 5), [6]);
+  assert.deepEqual(pressButtons(notes, 'intermediate', hit(6), null, 5), [6]);
 });
 
 test('intermediate: the player presses one button at each moment', () => {
@@ -205,12 +208,12 @@ test('beginner: any button at the right moment plays the written sounds', () => 
   const judge = createPartJudge(part, 'beginner');
   const pair = judge.press(1, hit(2));
   assert.equal(pair.correct, true);
-  assert.deepEqual(drumPressSounds(notes, 'beginner', hit(2), pair.note, 1), [4, 5]);
+  assert.deepEqual(pressButtons(notes, 'beginner', hit(2), pair.note, 1), [4, 5]);
   const snare = judge.press(3.05, hit(8));
   assert.equal(snare.correct, true);
-  assert.deepEqual(drumPressSounds(notes, 'beginner', hit(8), snare.note, 3.05), [6]);
+  assert.deepEqual(pressButtons(notes, 'beginner', hit(8), snare.note, 3.05), [6]);
   // With no note in range, the nearest note's sounds.
-  assert.deepEqual(drumPressSounds(notes, 'beginner', hit(1), null, 2.4), [9]);
+  assert.deepEqual(pressButtons(notes, 'beginner', hit(1), null, 2.4), [9]);
 });
 
 test('an unplayed hit is missed once its window has passed', () => {
@@ -218,4 +221,20 @@ test('an unplayed hit is missed once its window has passed', () => {
   judge.update(1.4);
   assert.deepEqual(judge.states.slice(0, 2).map((state) => state.result), ['missed', 'missed']);
   assert.equal(judge.states[2].result, null);
+});
+
+test('a drum press sounds each written sound at its own loudness, and a wrong one at the nearest note’s', () => {
+  const part = drumPart([{ at: 1, button: 4, velocity: 0.4 }, { at: 1, button: 5, velocity: 1 }, { at: 3, button: 6 }]);
+  const [hat, kick, snare] = part.notes;
+  const advanced = playedNotes(part, 'advanced');
+  assert.deepEqual(drumPressSounds(advanced, 'advanced', hit(5), kick, 1), [{ button: 5, loudness: kick.loudness }]);
+  // The kick pressed at the hi-hat's note is wrong, and sounds at the nearest note's loudness.
+  assert.deepEqual(drumPressSounds(advanced, 'advanced', hit(1), hat, 2.9), [{ button: 1, loudness: snare.loudness }]);
+  const pairs = playedNotes(part, 'intermediate');
+  assert.equal(pairs[0].loudness, kick.loudness);
+  const both = [{ button: 4, loudness: hat.loudness }, { button: 5, loudness: kick.loudness }];
+  assert.deepEqual(drumPressSounds(pairs, 'intermediate', hit(5), pairs[0], 1), both);
+  assert.deepEqual(drumPressSounds(pairs, 'beginner', hit(2), pairs[0], 1), both);
+  // The pair's group A button alone is wrong, and sounds at the pair's louder level.
+  assert.deepEqual(drumPressSounds(pairs, 'intermediate', hit(4), pairs[0], 1), [{ button: 4, loudness: kick.loudness }]);
 });

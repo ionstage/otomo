@@ -47,9 +47,9 @@ export const LONGEST_REVEAL = revealLength({ modifierRow: true });
 
 // How strongly the explanations show at `time`, from 1 to 0. They fade over
 // `fade` seconds from `fadeStart`, when the roll begins to scroll, ending
-// one beat before beat 0 at the latest.
-export function introStrength(time, { fadeStart, secondsPerBeat, fade }) {
-  const end = Math.min(fadeStart + fade, -secondsPerBeat);
+// one beat before beat 0 at the latest, by the song's `tempoMap`.
+export function introStrength(time, { fadeStart, tempoMap, fade }) {
+  const end = Math.min(fadeStart + fade, tempoMap.timeAt(-1));
   if (time >= end) {
     return 0;
   }

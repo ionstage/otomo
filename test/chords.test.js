@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHORD_GROUPS, assignChords, chordAt, chordKey, chordName } from '../js/chords.js';
+import { CHORD_GROUPS, assignChords, chordAt, chordKey, chordName, chordSections } from '../js/chords.js';
 import { createPartJudge, pressChord } from '../js/judge.js';
 import { SongError, resolveSong } from '../js/song.js';
 import { arrangeSong } from '../tools/arrange-songs.js';
@@ -85,13 +85,71 @@ test('chords beyond eight take the octave group, then semitone, then both', () =
   assert.equal(chordAt(chords, 3, true, false), chords[18]);
 });
 
-test('a part with more than 32 chords is rejected', () => {
-  const events = [];
-  for (let i = 0; i < 33; i++) {
-    events.push({ at: i, length: 1, notes: ['C2', `${['C', 'D', 'E', 'F', 'G', 'A', 'B'][i % 7]}${3 + Math.floor(i / 7)}`] });
-  }
-  assert.throws(() => resolveSong(chordSong(events)), /33 chords, more than 32/);
-  assert.doesNotThrow(() => resolveSong(chordSong(events.slice(0, 32))));
+// A chord of C2 and a note `i` steps up the white keys from C3, so that
+// each `i` is a different chord.
+function nthChord(i) {
+  return ['C2', `${['C', 'D', 'E', 'F', 'G', 'A', 'B'][i % 7]}${3 + Math.floor(i / 7)}`];
+}
+
+test('a part of 32 chords or fewer stays one section, as before', () => {
+  const events = Array.from({ length: 32 }, (_, i) => ({ at: i, length: 1, notes: nthChord(i) }));
+  const part = resolveSong(chordSong(events)).parts[0];
+  assert.equal(part.sections.length, 1);
+  assert.equal(part.sections[0].chords, part.notes[0].section.chords);
+  assert.deepEqual(part.chords, part.sections[0].chords);
+  assert.equal(part.buttonChords, part.sections[0].buttonChords);
+  // The 32nd chord takes the last place: 8 with both modifiers.
+  assert.equal(label(part.notes[31]), '890');
+});
+
+test('chordSections starts a section where a 33rd distinct chord would appear', () => {
+  const event = (i) => ({ midis: [i] });
+  const thirtyTwo = Array.from({ length: 32 }, (_, i) => event(i));
+  // Chords already in the section stay in it.
+  const sections = chordSections([...thirtyTwo, event(5), event(32), event(0)]);
+  assert.deepEqual(sections.map((section) => section.length), [33, 2]);
+  assert.deepEqual(chordSections(thirtyTwo).map((section) => section.length), [32]);
+  assert.deepEqual(chordSections([]), []);
+});
+
+test('each section is assigned afresh, counting its own presses', () => {
+  // 32 chords, then the first again; then a 33rd chord twice and the first
+  // chord twice, which starts a second section.
+  const order = [...Array.from({ length: 32 }, (_, i) => i), 0, 32, 32, 0, 0];
+  const events = order.map((i, at) => ({ at, length: 1, notes: nthChord(i) }));
+  const part = resolveSong(chordSong(events)).parts[0];
+  assert.equal(part.sections.length, 2);
+  assert.deepEqual(part.notes.map((note) => part.sections.indexOf(note.section)), [...Array(33).fill(0), 1, 1, 1, 1]);
+  const [first, second] = part.sections;
+  assert.deepEqual([first.startBeat, second.startBeat], [0, 33]);
+  assert.equal(first.chords.length, 32);
+  // In the second section both are pressed twice, so the 33rd chord, which
+  // comes first, takes button 1.
+  assert.deepEqual(second.chords.map((chord) => [chord.names.join(' '), chord.count, label(chord)]), [
+    ['C2 G7', 2, '1'],
+    ['C2 C3', 2, '2'],
+  ]);
+  // The first chord moves between sections: button 1 in the first, where
+  // it is pressed most, and button 2 in the second.
+  assert.equal(label(part.notes[0]), '1');
+  assert.equal(label(part.notes[35]), '2');
+  assert.equal(part.notes[35].chord, second.chords[1]);
+  // Each section fills its free buttons with dummy chords.
+  assert.equal(second.buttonChords.length, 32);
+  assert.equal(second.buttonChords.filter((chord) => chord.dummy).length, 30);
+});
+
+test('a press sounds the chords of the section of the note it is matched to, or the nearest', () => {
+  const order = [...Array.from({ length: 32 }, (_, i) => i), 32];
+  const events = order.map((i, at) => ({ at, length: 1, notes: nthChord(i) }));
+  const part = resolveSong(chordSong(events)).parts[0];
+  const [first, second] = part.sections;
+  // Button 2 plays the second chord in the first section, and a dummy in the
+  // second, which has one chord.
+  assert.deepEqual(pressChord(part, 'advanced', press(2), null, 1), first.chords[1].midis);
+  assert.deepEqual(pressChord(part, 'advanced', press(2), null, 32), chordAt(second.buttonChords, 2, false, false).midis);
+  assert.ok(chordAt(second.buttonChords, 2, false, false).dummy);
+  assert.deepEqual(pressChord(part, 'advanced', press(1), part.notes[32], 31.9), second.chords[0].midis);
 });
 
 test('assignChords counts each event as one press', () => {
@@ -124,7 +182,7 @@ test('the arrangement tool leaves chord parts alone and counts their chords', ()
   const before = JSON.stringify(data);
   const [report] = arrangeSong(data);
   assert.equal(JSON.stringify(data), before);
-  assert.deepEqual(report.chords, { chords: 2, modifierPresses: 0 });
+  assert.deepEqual(report.chords, { chords: 2, sections: 1, modifierPresses: 0 });
 });
 
 // Nine chords, so the ninth takes button 1 with the octave modifier. C is

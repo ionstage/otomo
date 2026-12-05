@@ -20,13 +20,34 @@ export function chordKey(midis) {
   return [...midis].sort((a, b) => a - b).join(' ');
 }
 
+// Splits a part's chord events, in time order, into sections of at most
+// MAX_CHORDS distinct chords. A new section begins at the event where one
+// more distinct chord would appear. A part with MAX_CHORDS chords or fewer
+// is one section. Returns the events of each section.
+export function chordSections(events) {
+  const sections = [];
+  let current = null;
+  let keys = null;
+  for (const event of events) {
+    const key = chordKey(event.midis);
+    if (!current || (!keys.has(key) && keys.size === MAX_CHORDS)) {
+      current = [];
+      keys = new Set();
+      sections.push(current);
+    }
+    keys.add(key);
+    current.push(event);
+  }
+  return sections;
+}
+
 // Assigns buttons to the chords of a part, given its chord events in time
 // order, each { midis, names } with the notes sorted from the lowest. Each
 // event is one press. The chords are sorted from the most pressed, with
 // ties in order of first appearance, and take buttons 1 to 8 of each group
 // in turn. Returns the chords, each { key, midis, names, count, button,
-// sharp, octave }. A part may have more chords than the groups hold, which
-// the caller rejects.
+// sharp, octave }. A part with more chords than the groups hold is split
+// into sections first (see chordSections), each assigned on its own.
 export function assignChords(events) {
   const byKey = new Map();
   for (const { midis, names } of events) {

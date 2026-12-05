@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { SongError, countIn, positionAt, resolveSong } from '../js/song.js';
+import { DEFAULT_VELOCITY, SongError, countIn, loudness, positionAt, resolveSong } from '../js/song.js';
 
 function songWith(events, overrides = {}) {
   return {
@@ -25,7 +25,7 @@ test('resolveSong converts beats to seconds and pitches to MIDI', () => {
     { at: 2, length: 0.5, button: 4, sharp: true, octave: true },
   ]));
   const [first, second] = song.parts[0].notes;
-  assert.equal(song.secondsPerBeat, 0.5);
+  assert.equal(song.tempoMap.beatLength(0), 0.5);
   assert.deepEqual([first.start, first.end, first.midi], [0, 0.5, 66]);
   assert.deepEqual([second.start, second.end, second.midi], [1, 1.25, 80]);
   assert.equal(second.position.doName, 'D4');
@@ -107,7 +107,7 @@ test('notes may sit on the triplet grid, snapped to exact thirds', () => {
   const notes = song.parts[0].notes;
   assert.deepEqual(notes.map((note) => note.startBeat), [0, 1 / 3, 2 / 3, 1, 5 / 3, 2]);
   assert.deepEqual(notes.map((note) => note.startBeat + note.lengthBeats), [1 / 3, 2 / 3, 1, 5 / 3, 2, 2.75]);
-  assert.equal(notes[1].end, (2 / 3) * song.secondsPerBeat);
+  assert.equal(notes[1].end, (2 / 3) * 0.5);
   assert.deepEqual(notes.map((note) => note.gridBeats), [1 / 3, 1 / 3, 1 / 3, 1 / 3, 1 / 3, 0.25]);
 });
 
@@ -157,6 +157,9 @@ test('resolveSong rejects invalid songs', () => {
     songWith([{ at: 0, do: 'C4' }]),
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { format: 2 }),
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { tempo: 0 }),
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 6 }),
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 1 }),
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 5 }),
     { ...songWith([]), parts: [{ name: 'Drums', buttons: 'percussion', sound: 'lead', events: [] }] },
   ];
   for (const data of invalid) {
@@ -244,4 +247,178 @@ test('resolveSong attaches the count-in for its time signature', () => {
   const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
   assert.equal(resolveSong(songWith(events, { beatsPerBar: 3 })).countIn.beats, 9);
   assert.equal(resolveSong(songWith(events)).countIn.beats, 12);
+});
+
+const twoBars = [{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }, { at: 4, length: 4, button: 2 }];
+
+test('a song with no tempo changes keeps one tempo', () => {
+  const song = resolveSong(songWith(twoBars));
+  assert.deepEqual(song.tempoChanges, []);
+  assert.equal(song.length, 4);
+});
+
+test('tempo changes place notes, scale positions and the end by the tempo map', () => {
+  const song = resolveSong(songWith([
+    { at: 0, do: 'C4' },
+    { at: 0, length: 2, button: 1 },
+    { at: 2, do: 'D4' },
+    { at: 2, length: 2, button: 1 },
+    { at: 4, length: 4, button: 2 },
+  ], { tempo: 120, tempoChanges: [{ at: 3, tempo: 60 }, { at: 4.5, tempo: 240 }] }));
+  const notes = song.parts[0].notes;
+  // Beat 3 is at 1.5 s, so the note across the change ends at 1.5 + 1 = 2.5 s.
+  // Beat 4.5 is at 3 s, and the last note ends 3.5 beats at 240 later.
+  assert.deepEqual(notes.map((note) => [note.start, note.end]), [[0, 1], [1, 2.5], [2.5, 3.875]]);
+  assert.deepEqual(notes.map((note) => note.beatLength), [0.5, 0.5, 1]);
+  assert.equal(song.parts[0].positions[1].time, 1);
+  assert.deepEqual(song.tempoChanges, [{ beat: 3, tempo: 60, time: 1.5 }, { beat: 4.5, tempo: 240, time: 3 }]);
+  assert.equal(song.length, 3.875);
+  assert.equal(song.tempo, 120);
+});
+
+test('a drum hit is a sixteenth note long at the tempo where it is', () => {
+  const song = resolveSong({
+    format: 1, title: 'Test', tempo: 120, beatsPerBar: 4, tempoChanges: [{ at: 1.25, tempo: 60 }],
+    parts: [{ name: 'Drums', buttons: 'drums', events: [{ at: 1, button: 1 }, { at: 1.25, button: 2 }] }],
+  });
+  const [first, second] = song.parts[0].notes;
+  assert.deepEqual([first.start, first.end], [0.5, 0.625]);
+  assert.deepEqual([second.start, second.end], [0.625, 0.875]);
+});
+
+test('tempo changes must be steps on the sixteenth-note grid, after the start and in order', () => {
+  const invalid = [
+    { at: 0, tempo: 100 },
+    { at: 1.1, tempo: 100 },
+    { at: 1 / 3, tempo: 100 },
+    { at: 2, tempo: 0 },
+    { at: 2 },
+    { tempo: 100 },
+    5,
+  ].map((change) => [change]);
+  invalid.push([{ at: 2, tempo: 100 }, { at: 2, tempo: 90 }]);
+  invalid.push([{ at: 2, tempo: 100 }, { at: 1, tempo: 90 }]);
+  for (const tempoChanges of invalid) {
+    assert.throws(() => resolveSong(songWith(twoBars, { tempoChanges })), SongError, JSON.stringify(tempoChanges));
+  }
+  assert.throws(() => resolveSong(songWith(twoBars, { tempoChanges: {} })), SongError);
+  assert.doesNotThrow(() => resolveSong(songWith(twoBars, { tempoChanges: [{ at: 0.25, tempo: 100 }, { at: 0.5, tempo: 100.5 }] })));
+});
+
+test('every song without its tempo changes resolves exactly as it would at one fixed tempo', () => {
+  for (const file of readSong('index.json')) {
+    const { tempoChanges, ...data } = readSong(file);
+    const song = resolveSong(data);
+    const seconds = 60 / data.tempo;
+    assert.equal(song.length, song.lengthBeats * seconds, file);
+    for (const part of song.parts) {
+      for (const note of part.notes) {
+        const lengthBeats = part.buttons === 'drums' ? 0.25 : note.lengthBeats;
+        assert.equal(note.start, note.startBeat * seconds, file);
+        assert.equal(note.end, (note.startBeat + lengthBeats) * seconds, file);
+        assert.equal(note.beatLength, seconds, file);
+      }
+      for (const position of part.positions) {
+        assert.equal(position.time, position.beat * seconds, file);
+      }
+    }
+  }
+});
+
+const near = (a, b) => Math.abs(a - b) < 1e-12;
+
+test('a note with no velocity at full volume has a loudness of 1', () => {
+  assert.equal(loudness(DEFAULT_VELOCITY), 1);
+  assert.equal(loudness(DEFAULT_VELOCITY, 1), 1);
+  // MIDI's usual curve: the square of each.
+  assert.ok(near(loudness(0.4), 0.25));
+  assert.ok(near(loudness(1), 1.5625));
+  assert.ok(near(loudness(0.8, 0.5), 0.25));
+  assert.ok(near(loudness(0.4, 0.5), 0.0625));
+  assert.equal(loudness(0), 0);
+});
+
+test('every note, chord and drum hit carries its velocity and the volume at its start', () => {
+  const song = resolveSong({
+    format: 1, title: 'Test', tempo: 60, beatsPerBar: 4,
+    parts: [
+      { name: 'Melody', buttons: 'scale', sound: 'lead', events: [
+        { at: 0, do: 'C4' },
+        { at: 0, length: 2, button: 1 },
+        // A change during a held note does not change it.
+        { at: 1, volume: 0.5 },
+        { at: 2, length: 1, button: 2, velocity: 0.4 },
+        { at: 3, length: 1, button: 3 },
+        { at: 3, volume: 1 },
+      ] },
+      { name: 'Chords', buttons: 'chords', sound: 'soft', events: [
+        { at: 0, volume: 0.5 },
+        { at: 0, length: 1, notes: ['C3', 'E3', 'G3'], velocity: 1 },
+      ] },
+      { name: 'Drums', buttons: 'drums', events: [{ at: 0, button: 5, velocity: 1 }, { at: 1, button: 4 }] },
+    ],
+  });
+  const [melody, chords, drums] = song.parts;
+  assert.deepEqual(melody.notes.map((note) => note.loudness), [1, loudness(0.4, 0.5), 1]);
+  assert.deepEqual(melody.volumes, [{ beat: 0, volume: 1 }, { beat: 1, volume: 0.5 }, { beat: 3, volume: 1 }]);
+  assert.ok(near(chords.notes[0].loudness, loudness(1, 0.5)));
+  assert.deepEqual(drums.notes.map((note) => note.loudness), [loudness(1), 1]);
+  assert.deepEqual(drums.notes.map((note) => note.loudnesses), [[loudness(1)], [1]]);
+});
+
+test('velocity and volume changes must be from 0 to 1, and volume changes on the sixteenth-note grid', () => {
+  const melody = (events) => songWith([{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }, ...events]);
+  const invalid = [
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1, velocity: 1.1 }]),
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1, velocity: -0.1 }]),
+    songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1, velocity: '0.5' }]),
+    melody([{ at: 1, volume: 1.5 }]),
+    melody([{ at: 1, volume: -1 }]),
+    melody([{ at: 1, volume: null }]),
+    melody([{ at: 1 / 3, volume: 0.5 }]),
+    melody([{ at: 1, volume: 0.5 }, { at: 1, volume: 0.6 }]),
+    melody([{ at: 0, volume: 0.5 }, { at: 0, volume: 0.6 }]),
+    melody([{ at: 1, volume: 0.5, button: 2 }]),
+    melody([{ at: 1, volume: 0.5, length: 1 }]),
+  ];
+  for (const data of invalid) {
+    assert.throws(() => resolveSong(data), SongError, JSON.stringify(data.parts[0].events));
+  }
+  assert.doesNotThrow(() => resolveSong(melody([{ at: 0, volume: 0 }, { at: 2.25, volume: 1 }])));
+});
+
+test('songs with no velocity or volume changes sound as before', () => {
+  for (const file of readSong('index.json')) {
+    const data = readSong(file);
+    const marked = data.parts.some((part) => part.events.some((event) => 'velocity' in event || 'volume' in event));
+    if (marked) {
+      continue;
+    }
+    for (const part of resolveSong(data).parts) {
+      assert.ok(part.notes.every((note) => note.loudness === 1), `${file} ${part.name}`);
+    }
+  }
+});
+
+test('a part’s mix has its volume, pan and reverb, each optional', () => {
+  const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
+  const plain = resolveSong(songWith(events)).parts[0];
+  assert.deepEqual(plain.mix, { volume: 1, pan: 0, reverb: 0 });
+  const mixed = resolveSong({ ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'lead', mix: { pan: -0.5, volume: 0.5 }, events }] }).parts[0];
+  assert.deepEqual(mixed.mix, { volume: 0.5, pan: -0.5, reverb: 0 });
+  // The mix's volume multiplies the loudness, squared like the others.
+  assert.equal(mixed.notes[0].loudness, 0.25);
+  assert.ok(near(loudness(1, 0.5, 0.5), 1.5625 / 16));
+});
+
+test('the mix must be in range, with only its own settings', () => {
+  const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
+  const invalid = [
+    { volume: 1.1 }, { volume: -0.1 }, { reverb: 2 }, { pan: 1.5 }, { pan: -2 }, { pan: '0' }, { pan: NaN },
+    { echo: 0.5 }, [], 'loud', null,
+  ];
+  for (const mix of invalid) {
+    const data = { ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'lead', mix, events }] };
+    assert.throws(() => resolveSong(data), SongError, JSON.stringify(mix));
+  }
 });

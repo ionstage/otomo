@@ -9,10 +9,22 @@ const SCHEDULE_AHEAD = 0.15;
 const TICK_INTERVAL = 25;
 const START_DELAY = 0.2;
 
-// The player's own part is slightly louder than autoplay.
+// The player's own part is slightly louder than autoplay. Each note is
+// played at these levels times its loudness, which is 1 for a note with no
+// velocity at full volume (see song.js).
 const PLAYER_LEVEL = 0.3;
 const AUTOPLAY_LEVEL = 0.2;
 const CLICK_LEVEL = 0.25;
+
+// The shared reverb: one impulse of noise that dies away, made in code so
+// that no audio file is needed. It is a short room, the same for every
+// song. Each part sends to it as much as its mix's reverb says.
+const REVERB_LENGTH = 1.5;
+// How fast the impulse dies away: by 60 dB over its length.
+const REVERB_DECAY = Math.log(1000) / REVERB_LENGTH;
+
+// The limiter's settings, in dB and seconds.
+const LIMITER = { threshold: -1, knee: 0, ratio: 20, attack: 0.001, release: 0.1 };
 
 // Pausing fades all output out over this time before freezing the clock,
 // and resuming fades it back in. Stopping the output mid-waveform pops.
@@ -64,7 +76,18 @@ export class AudioEngine {
     this.context = new AudioContext({ latencyHint: 'interactive' });
     this.output = this.context.createDynamicsCompressor();
     this.master = this.context.createGain();
-    this.output.connect(this.master).connect(this.context.destination);
+    // A limiter after it catches only peaks close to full scale, so that
+    // loud mix settings and the reverb do not clip.
+    this.limiter = new DynamicsCompressorNode(this.context, LIMITER);
+    this.output.connect(this.limiter).connect(this.master).connect(this.context.destination);
+    // The reverb is before the master gain, so that pausing fades it too.
+    this.reverb = this.context.createConvolver();
+    this.reverb.buffer = this.reverbImpulse();
+    this.reverb.connect(this.output);
+    // Each part's way into the output, with its stereo position and reverb
+    // (see busFor), and the player's own, set up for each song.
+    this.buses = new Map();
+    this.playerBus = null;
     this.pausing = null;
     this.voices = new Set();
     this.timer = null;
@@ -92,16 +115,22 @@ export class AudioEngine {
   // shortly after now. With several devices it is a time the host sent,
   // which may already have passed if the message was slow: anything due
   // before now is left out. Autoplay plays at `autoplayShare` of its solo
-  // level (see mix.js).
-  startSong(song, autoplayParts, countInStart = this.context.currentTime + START_DELAY, autoplayShare = 1) {
+  // level (see mix.js). `ownPart` is the player's own part, if any.
+  startSong(song, autoplayParts, countInStart = this.context.currentTime + START_DELAY, autoplayShare = 1, ownPart = null) {
     this.stopSong();
-    const beatLength = song.secondsPerBeat;
+    // Every part has its mix, autoplay or another player's. The player's
+    // own part is always in the centre, but has its reverb.
+    for (const part of song.parts) {
+      this.buses.set(part, this.createBus(part.mix));
+    }
+    this.playerBus = ownPart ? this.createBus({ ...ownPart.mix, pan: 0 }) : null;
     const now = this.context.currentTime;
-    this.countInLength = song.countIn.beats * beatLength;
+    // The count-in is at the song's start tempo.
+    this.countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
     this.songStart = countInStart + this.countInLength;
     this.autoplayLevel = AUTOPLAY_LEVEL * autoplayShare;
     for (const beat of song.countIn.clicks) {
-      const time = this.songStart + beat * beatLength;
+      const time = this.songStart + song.tempoMap.timeAt(beat);
       if (time >= now) {
         this.click(time);
       }
@@ -148,6 +177,61 @@ export class AudioEngine {
     }
     this.openHats.clear();
     this.queue = [];
+    for (const bus of this.buses.values()) {
+      bus.disconnect();
+    }
+    this.playerBus?.disconnect();
+    this.buses.clear();
+    this.playerBus = null;
+  }
+
+  // A part's way into the output: a stereo position, and a send to the
+  // reverb. Voices connect to its `input`. A panner in the centre turns a
+  // mono voice down by 3 dB on each side, so the input turns it up by as
+  // much: a part in the centre is as loud as before there was a mixer.
+  createBus({ pan = 0, reverb = 0 } = {}) {
+    const context = this.context;
+    const input = context.createGain();
+    input.gain.value = Math.SQRT2;
+    const panner = context.createStereoPanner();
+    panner.pan.value = pan;
+    input.connect(panner).connect(this.output);
+    const send = context.createGain();
+    send.gain.value = reverb;
+    panner.connect(send).connect(this.reverb);
+    return {
+      input,
+      disconnect: () => {
+        input.disconnect();
+        panner.disconnect();
+        send.disconnect();
+      },
+    };
+  }
+
+  // Where a part's voices go on this device: its bus, or the plain output
+  // for a part the song does not have.
+  busFor(part) {
+    return this.buses.get(part)?.input ?? this.output;
+  }
+
+  // Where the player's own voices go.
+  playerInput() {
+    return this.playerBus?.input ?? this.output;
+  }
+
+  // Stereo noise that dies away, for the reverb.
+  reverbImpulse() {
+    const rate = this.context.sampleRate;
+    const length = Math.round(rate * REVERB_LENGTH);
+    const impulse = this.context.createBuffer(2, length, rate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-REVERB_DECAY * (i / rate));
+      }
+    }
+    return impulse;
   }
 
   // Moves the song towards a count-in start of `countInStart`, for drift
@@ -170,57 +254,62 @@ export class AudioEngine {
       if (start > until) {
         break;
       }
+      const level = this.autoplayLevel * note.loudness;
+      const bus = this.busFor(part);
       if (part.buttons === 'drums') {
-        this.drumHit(note.button, start, this.autoplayLevel, part);
+        this.drumHit(note.button, start, level, part, bus);
       } else if (part.buttons === 'chords') {
-        this.startChord(part.sound, note.midis, start, this.autoplayLevel).release(this.songStart + note.end);
+        this.startChord(part.sound, note.midis, start, level, bus).release(this.songStart + note.end);
       } else {
-        this.startVoice(part.sound, note.midi, start, this.autoplayLevel).release(this.songStart + note.end);
+        this.startVoice(part.sound, note.midi, start, level, bus).release(this.songStart + note.end);
       }
       this.queueIndex++;
     }
   }
 
-  // Starts a player note now. Returns a voice to release.
-  noteOn(sound, midi) {
-    return this.startVoice(sound, midi, this.context.currentTime, PLAYER_LEVEL);
+  // Starts a player note now, at `loudness`. Returns a voice to release.
+  noteOn(sound, midi, loudness = 1) {
+    return this.startVoice(sound, midi, this.context.currentTime, PLAYER_LEVEL * loudness, this.playerInput());
   }
 
   // Starts another player's note or chord now, as their device sent it, at
-  // the autoplay level, so that this device's own player stays the loudest.
+  // the autoplay level, so that this device's own player stays the loudest,
+  // and with the mix of their `part`.
   // Returns a voice whose notes setNotes() changes: a single note glides to
   // its new pitch, as the player's own does.
-  otherNoteOn(sound, midis) {
+  otherNoteOn(sound, midis, loudness = 1, part = null) {
     const now = this.context.currentTime;
+    const level = this.autoplayLevel * loudness;
+    const bus = this.busFor(part);
     if (midis.length === 1) {
-      const voice = this.startVoice(sound, midis[0], now, this.autoplayLevel);
+      const voice = this.startVoice(sound, midis[0], now, level, bus);
       return { setNotes: (notes) => (notes.length === 1 ? voice.setPitch(notes[0]) : null), release: (at) => voice.release(at) };
     }
-    const chord = this.startChord(sound, midis, now, this.autoplayLevel);
+    const chord = this.startChord(sound, midis, now, level, bus);
     return { setNotes: (notes) => chord.setChord(notes), release: (at) => chord.release(at) };
   }
 
   // Plays another player's drum sound now, at the autoplay level. Their
   // closed hi-hat cuts off only their own open hi-hat.
-  otherDrumOn(button, player) {
-    this.drumHit(button, this.context.currentTime, this.autoplayLevel, `player ${player}`);
+  otherDrumOn(button, player, loudness = 1, part = null) {
+    this.drumHit(button, this.context.currentTime, this.autoplayLevel * loudness, `player ${player}`, this.busFor(part));
   }
 
-  // Starts a player chord now. Returns a voice to release.
-  chordOn(sound, midis) {
-    return this.startChord(sound, midis, this.context.currentTime, PLAYER_LEVEL);
+  // Starts a player chord now, at `loudness`. Returns a voice to release.
+  chordOn(sound, midis, loudness = 1) {
+    return this.startChord(sound, midis, this.context.currentTime, PLAYER_LEVEL * loudness, this.playerInput());
   }
 
-  // Plays a player's drum sound now. It rings out on its own.
-  drumOn(button) {
-    this.drumHit(button, this.context.currentTime, PLAYER_LEVEL, 'player');
+  // Plays a player's drum sound now, at `loudness`. It rings out on its own.
+  drumOn(button, loudness = 1) {
+    this.drumHit(button, this.context.currentTime, PLAYER_LEVEL * loudness, 'player', this.playerInput());
   }
 
   // Several voices at once, each turned down by the square root of their
   // number, so that a chord is not louder than a single note. Returns a
   // voice that changes or releases them together.
-  startChord(soundName, midis, time, level) {
-    const start = (notes, at) => notes.map((midi) => this.startVoice(soundName, midi, at, level / Math.sqrt(notes.length)));
+  startChord(soundName, midis, time, level, destination = this.output) {
+    const start = (notes, at) => notes.map((midi) => this.startVoice(soundName, midi, at, level / Math.sqrt(notes.length), destination));
     let voices = start(midis, time);
     return {
       // Changes the chord of a sounding voice now.
@@ -290,7 +379,8 @@ export class AudioEngine {
     return this.stampLead === null ? 0 : Math.max(0, this.reportedLatency() - this.stampLead);
   }
 
-  startVoice(soundName, midi, time, level) {
+  // A voice into `destination`, a part's bus or the plain output.
+  startVoice(soundName, midi, time, level, destination = this.output) {
     const context = this.context;
     const sound = SOUNDS[soundName] ?? SOUNDS.lead;
     const frequency = midiToFrequency(midi);
@@ -299,7 +389,7 @@ export class AudioEngine {
     gain.setValueAtTime(0, time);
     gain.linearRampToValueAtTime(level, time + sound.attack);
     gain.setTargetAtTime(level * sound.sustain, time + sound.attack, sound.decay / 3);
-    envelope.connect(this.output);
+    envelope.connect(destination);
 
     let input = envelope;
     if (sound.filter) {
@@ -370,7 +460,7 @@ export class AudioEngine {
   // A drum sound at `time`. `source` is who plays it, the player or an
   // autoplay part, so that a closed hi-hat cuts off only that source's
   // open hi-hat.
-  drumHit(button, time, level, source) {
+  drumHit(button, time, level, source, destination = this.output) {
     const id = DRUM_KIT[button]?.id;
     const drum = DRUMS[id];
     if (!drum) {
@@ -380,7 +470,7 @@ export class AudioEngine {
     const nodes = [];
     const out = context.createGain();
     out.gain.value = level * drum.level;
-    out.connect(this.output);
+    out.connect(destination);
     const end = time + drum.ring;
 
     // An envelope that peaks at `time` and decays to silence by `end`.

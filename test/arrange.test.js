@@ -101,9 +101,9 @@ test('arrangePart throws when a part needs a shift', () => {
 test('arrangeSong keeps every note of the songs', () => {
   for (const file of songFiles()) {
     const data = JSON.parse(songFile(file));
-    const before = resolveSong(data).parts.map((part) => part.notes.map((n) => [n.start, n.end, n.midi]));
+    const before = resolveSong(data).parts.map((part) => part.notes.map((n) => [n.start, n.end, n.midi, n.loudness]));
     arrangeSong(data);
-    const after = resolveSong(data).parts.map((part) => part.notes.map((n) => [n.start, n.end, n.midi]));
+    const after = resolveSong(data).parts.map((part) => part.notes.map((n) => [n.start, n.end, n.midi, n.loudness]));
     assert.deepEqual(after, before, file);
   }
 });

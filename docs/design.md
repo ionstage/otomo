@@ -685,9 +685,30 @@ later composition tool and MIDI converter will address.
 - A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
   has no `sound` or `do` events.
 - `sound` names one of the built-in synthesised sounds.
-- The tempo and time signature are fixed for the whole song. Tempo changes,
-  velocity, volume changes and a mixer are agreed as additions (see "MIDI
+- `tempo` is the tempo at the start, in beats per minute. `tempoChanges`,
+  which is optional, changes it in steps, such as
+  `"tempoChanges": [{ "at": 64, "tempo": 96 }]`. Each change is at a
+  sixteenth-note position after beat 0, in order, one at a time (see "MIDI
   conversion" in section 9).
+- `beatsPerBar` is 2, 3 or 4, for 2/4, 3/4 or 4/4. The time signature is
+  fixed for the whole song.
+- A note, chord or drum event may have a `velocity`, from 0 to 1, for how
+  hard it is played. Without one it is 0.8, which sounds as every note did
+  before velocity was added, so 1 is a little louder.
+- A part's volume changes in steps with events such as
+  `{ "at": 32, "volume": 0.6 }`, from 0 to 1, each at a sixteenth-note
+  position, one at a time. A part starts at 1. A change during a held note
+  does not change it.
+- A part may have a `mix`, such as
+  `"mix": { "volume": 0.8, "pan": -0.4, "reverb": 0.3 }`, each setting
+  optional: its volume from 0 to 1 (1 without one), its stereo position
+  from -1 (left) to 1 (right) (0, the centre, without one), and how much
+  of it goes to the reverb, from 0 to 1 (0 without one). The reverb is
+  one short room, about 1.5 seconds, shared by every part and the same in
+  every song. A limiter on the output keeps loud settings from clipping.
+  The player's own part is always in the centre, but has its reverb.
+- A note's loudness is the square of its velocity times the squares of
+  its part's volume at its start and its mix volume, MIDI's usual curve.
 
 ## 7. Technical approach
 
@@ -1048,8 +1069,9 @@ The song tools follow once the format has settled.
     button numbers, so the player follows them as usual. Keeping chords
     that carry on where they were, and giving new chords only the places
     freed, was considered, but it could put a frequent new chord in a
-    modifier group. Free buttons in each section play the dummy chords.
-    (Not yet built.)
+    modifier group. Free buttons in each section play the dummy chords. A
+    press plays the buttons of the section of the note it is matched to,
+    or of the nearest note.
   - The difficulty levels work as for scale parts. In beginner mode any
     button plays the written chord. In intermediate mode the game supplies
     the modifiers, so the button decides. A wrong button sounds its own
@@ -1099,11 +1121,24 @@ The song tools follow once the format has settled.
     every beat: a beat with a change in it is partly at each tempo. The
     tempo given for the song is the tempo at the start, and the count-in
     uses it. Each change is shown on the roll, where it happens, by a
-    marker at least as large as a note head. Its exact look is still to be
-    decided. The triangles, the beat band and the scrolling follow the
+    tempo marker (below). The triangles, the beat band and the scrolling follow the
     beat, so they speed up and slow down with it. The judging windows stay
     in milliseconds, and the duration rule's "one beat" is a beat at the
     tempo of that moment.
+  - **The tempo marker** is three arrows side by side, pointing right,
+    over the sixteenth note after the change and exactly as wide as it.
+    They are 60% as tall as a note head, with their points on the top edge
+    of the row's display area, so it is clear which row they belong to.
+    They are red for faster and blue for slower, and faint, since they are
+    not notes. They light up in turn from left to right, one sweep per beat
+    at the new tempo starting on the change, so that the stripes seem to
+    move and show the new pace before it arrives. With reduced motion they
+    stay still. There is no rectangle around them, and a change to the
+    same tempo shows none. Changes on consecutive sixteenth notes join into
+    one run of six arrows, each three sweeping at its own tempo. This was
+    chosen by comparing, side by side, a line with the new tempo or with
+    arrows below the notes, a pin above the row, and faint arrows behind
+    the notes, and then the arrows one or two sixteenth notes wide.
   - **Velocity.** Each note, chord or drum hit can have its own loudness.
   - **Volume changes.** A part's volume can change during a song, in steps.
   - **Gradual changes** of tempo or volume are not supported for now. They
@@ -1145,6 +1180,26 @@ The song tools follow once the format has settled.
     sixteenths, drops tempo changes under about 3% and volume changes too
     small to hear, and keeps at most one of each per sixteenth. The person
     reviewing the song tidies further if needed.
+  - **How the converter is used and what it decides in detail.**
+    `node tools/midi-to-song.js file.mid` lists the tracks and channels.
+    Adding `--part "Melody=2:scale"` for each part, where the source is a
+    track or a track's channel such as `1/10`, converts, with `--title`,
+    `--composer` and `--do` where the file does not say, and writes the
+    song named by `--out` with a report. A part's sound comes from its
+    first instrument unless one is given: bass instruments are `bass`,
+    organs, strings, choirs and pads `soft`, and the rest `lead`. With no
+    instrument, a scale part is `lead` and a chord part `soft`. A part
+    whose sound is `bass` keeps the bottom note of notes played together.
+    Velocity is written in steps of 0.05 and left out at 0.8. Channel
+    volume and expression multiply into one volume. The mix volume sets
+    each part's loudest moment against the loudest part's, which is at 1,
+    and volume changes are against the part's own loudest. Where two drum
+    sounds of one group fall together, the one kept is, in order: snare,
+    bass drum, rim, tambourine, and cymbal, toms from high to low, open
+    hi-hat, closed hi-hat. A scale part too wide for one scale position
+    shifts as few times as possible, at rests where it can, preferring the
+    longest, and the report says where. A chord keeps its lowest eight
+    notes, as no more are sent between devices.
   - **Rights.** Only MIDI files whose licence allows it, or that were made
     for the project, are converted for the game. MIDI files of
     public-domain pieces are often protected arrangements in their own

@@ -6,7 +6,7 @@ import { Group } from './group.js';
 import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
-import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressPitch } from './judge.js';
+import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
@@ -187,7 +187,7 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   // Alone, the count-in starts a fixed pause after the animation ends.
   const reveal = revealLength({ difficulty, modifierRow: rowShown, reducedMotion: reducedMotion.matches });
   const start = countInStart ?? audio.context.currentTime + reveal + INTRO_PAUSE;
-  audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), start, autoplayShare(devices));
+  audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), start, autoplayShare(devices), part);
   startIntro();
   game.frame = requestAnimationFrame(frame);
 }
@@ -209,7 +209,7 @@ function startIntro() {
 function showIntro(time) {
   const strength = introStrength(time, {
     fadeStart: roll.scrollStartTime(),
-    secondsPerBeat: game.song.secondsPerBeat,
+    tempoMap: game.song.tempoMap,
     fade: INTRO_FADE,
   });
   if (strength === 0) {
@@ -351,16 +351,18 @@ function playOtherNote(number, message) {
   if (!game?.together || !note) {
     return;
   }
+  // Their part's mix: its stereo position and reverb.
+  const part = game.song.parts[group.partOf(number)] ?? null;
   if (note.action === 'on') {
     otherVoices.get(number)?.release();
-    otherVoices.set(number, audio.otherNoteOn(note.sound, note.midis));
+    otherVoices.set(number, audio.otherNoteOn(note.sound, note.midis, note.loudness, part));
   } else if (note.action === 'pitch') {
     otherVoices.get(number)?.setNotes(note.midis);
   } else if (note.action === 'off') {
     otherVoices.get(number)?.release();
     otherVoices.delete(number);
   } else if (note.action === 'hit') {
-    audio.otherDrumOn(note.drum, number);
+    audio.otherDrumOn(note.drum, number, note.loudness, part);
   }
 }
 
@@ -421,25 +423,28 @@ function handlePress({ button, sharp, octave, time }) {
   const { part, difficulty } = game;
   if (part.buttons === 'drums') {
     // A drum sound rings out on its own, and is not held.
-    for (const sound of drumPressSounds(game.notes, difficulty, pressed, note, songTime)) {
-      audio.drumOn(sound);
+    for (const { button: sound, loudness } of drumPressSounds(game.notes, difficulty, pressed, note, songTime)) {
+      audio.drumOn(sound, loudness);
       if (game.together) {
-        group.sendNote({ action: 'hit', drum: sound });
+        group.sendNote({ action: 'hit', drum: sound, loudness });
       }
     }
   } else {
     game.voice?.release();
     game.held = { button, note, time: songTime };
+    // The loudness is set at the press: modifiers changed just after it
+    // change the pitch, not the loudness.
+    const loudness = pressLoudness(game.notes, note, correct, songTime);
     let midis;
     if (part.buttons === 'chords') {
       midis = pressChord(part, difficulty, pressed, note, songTime);
-      game.voice = audio.chordOn(part.sound, midis);
+      game.voice = audio.chordOn(part.sound, midis, loudness);
     } else {
       midis = [pressPitch(part, difficulty, pressed, note, songTime)];
-      game.voice = audio.noteOn(part.sound, midis[0]);
+      game.voice = audio.noteOn(part.sound, midis[0], loudness);
     }
     if (game.together) {
-      group.sendNote({ action: 'on', midis, sound: part.sound });
+      group.sendNote({ action: 'on', midis, sound: part.sound, loudness });
     }
   }
   if (correct) {

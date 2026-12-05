@@ -24,7 +24,17 @@ export function formatSong(data) {
     /"events": \[[\s\S]*?\n {6}\]/g,
     (block) => `"events": [\n${JSON.parse(`{${block}}`).events.map((e) => `        ${event(e)}`).join(',\n')}\n      ]`,
   );
-  return `${text}\n`;
+  // Tempo changes are one to a line too.
+  const withTempo = text.replace(
+    /"tempoChanges": \[[\s\S]*?\n {2}\]/,
+    (block) => `"tempoChanges": [\n${JSON.parse(`{${block}}`).tempoChanges.map((e) => `    ${event(e)}`).join(',\n')}\n  ]`,
+  );
+  // A part's mix is on one line.
+  const withMix = withTempo.replace(
+    /"mix": \{[\s\S]*?\n {6}\}/g,
+    (block) => `"mix": ${event(JSON.parse(`{${block}}`).mix)}`,
+  );
+  return `${withMix}\n`;
 }
 
 export function arrangeSong(data) {
@@ -47,20 +57,29 @@ export function arrangeSong(data) {
     }
     const doLetter = resolved.positions[0].doName.replace(/-?\d+$/, '');
     const arranged = arrangePart(resolved.notes.map((note) => note.midi), doLetter);
-    const sources = part.events.filter((e) => !('do' in e));
-    part.events = [
-      { at: 0, ...arranged.doEvent },
-      ...arranged.notes.map((way, i) => {
-        const e = { at: sources[i].at, length: sources[i].length, button: way.button };
-        if (way.sharp) {
-          e.sharp = true;
-        }
-        if (way.octave) {
-          e.octave = true;
-        }
-        return e;
-      }),
-    ];
+    // The Do event and each note are rewritten in place. A note keeps its
+    // velocity, and volume changes stay as they are.
+    let next = 0;
+    part.events = part.events.map((source) => {
+      if ('volume' in source) {
+        return source;
+      }
+      if ('do' in source) {
+        return { at: 0, ...arranged.doEvent };
+      }
+      const way = arranged.notes[next++];
+      const e = { at: source.at, length: source.length, button: way.button };
+      if (way.sharp) {
+        e.sharp = true;
+      }
+      if (way.octave) {
+        e.octave = true;
+      }
+      if ('velocity' in source) {
+        e.velocity = source.velocity;
+      }
+      return e;
+    });
     report.push({ name: part.name, before, after: arranged.counts, doEvent: arranged.doEvent });
   });
   return report;
@@ -68,7 +87,8 @@ export function arrangeSong(data) {
 
 export function chordCounts(part) {
   return {
-    chords: part.chords.length,
+    chords: new Set(part.notes.map((note) => note.chord.key)).size,
+    sections: part.sections.length,
     modifierPresses: part.notes.filter((note) => note.sharp || note.octave).length,
   };
 }
@@ -90,7 +110,8 @@ function main(args) {
     for (const part of report) {
       console.log(`  ${part.name}`);
       if (part.chords) {
-        console.log(`    chords ${part.chords.chords}, presses with a modifier ${part.chords.modifierPresses}`);
+        const sections = part.chords.sections > 1 ? ` in ${part.chords.sections} sections` : '';
+        console.log(`    chords ${part.chords.chords}${sections}, presses with a modifier ${part.chords.modifierPresses}`);
       } else if (part.before) {
         console.log(`    now: ${describe(part.before)}`);
       }

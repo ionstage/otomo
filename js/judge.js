@@ -32,14 +32,14 @@ export function timingScore(offset) {
 // release before pressing again, a slightly shorter note can sound natural, and
 // some sounds ring on after the button is released. Notes shorter than a beat
 // have no duration check. Longer notes may be released early by up to half
-// their length or one beat, whichever is less.
+// their length or one beat, whichever is less. The beat is a beat at the
+// tempo of the note's start.
 export function heldToEnd(note, releaseTime) {
   if (note.lengthBeats < 1) {
     return true;
   }
   const length = note.end - note.start;
-  const beat = length / note.lengthBeats;
-  return note.end - releaseTime <= Math.min(length / 2, beat);
+  return note.end - releaseTime <= Math.min(length / 2, note.beatLength);
 }
 
 export function durationScore(note, pressTime, releaseTime) {
@@ -265,16 +265,26 @@ export function pressPitch(part, difficulty, input, matchedNote, time) {
 // dummy chord. Beginner
 // sounds the written chord. Intermediate sounds the button's chord in the
 // written chord's group. Advanced sounds the button and modifiers pressed.
+// In a part split into sections, the buttons play the chords of the
+// section of the matched note, or of the nearest one.
 export function pressChord(part, difficulty, input, matchedNote, time) {
   const reference = matchedNote ?? nearestNote(part.notes, time);
+  const { buttonChords } = reference.section ?? part;
   switch (difficulty) {
     case 'beginner':
       return reference.midis;
     case 'intermediate':
-      return chordAt(part.buttonChords, input.button, reference.sharp, reference.octave).midis;
+      return chordAt(buttonChords, input.button, reference.sharp, reference.octave).midis;
     default:
-      return chordAt(part.buttonChords, input.button, input.sharp, input.octave).midis;
+      return chordAt(buttonChords, input.button, input.sharp, input.octave).midis;
   }
+}
+
+// How loud a press sounds: at the loudness of the note it plays correctly,
+// and otherwise at that of the nearest note, since the player cannot
+// control loudness.
+export function pressLoudness(notes, matchedNote, correct, time) {
+  return (correct ? matchedNote : nearestNote(notes, time)).loudness;
 }
 
 export function nearestNote(notes, time) {

@@ -40,7 +40,15 @@ export function drumNotes(part, difficulty) {
     const previous = merged[merged.length - 1];
     if (previous && previous.startBeat === note.startBeat) {
       // The part is sorted with group A first at each moment.
-      merged[merged.length - 1] = { ...note, sounds: [...previous.sounds, ...note.sounds], merged: [previous, note] };
+      // Each sound keeps its own loudness, and the pair counts as the
+      // louder of the two.
+      merged[merged.length - 1] = {
+        ...note,
+        sounds: [...previous.sounds, ...note.sounds],
+        loudnesses: [...previous.loudnesses, ...note.loudnesses],
+        loudness: Math.max(previous.loudness, note.loudness),
+        merged: [previous, note],
+      };
     } else {
       merged.push(note);
     }
@@ -52,18 +60,24 @@ export function isDrumCorrect(note, input, difficulty) {
   return difficulty === 'beginner' || input.button === note.button;
 }
 
-// The drum buttons whose sounds a press plays. Beginner plays the written
-// sounds of the matched note, or of the nearest one. Intermediate plays
-// both sounds of a pair only for its group B button, and otherwise, like
-// advanced, the button pressed.
+// The drum sounds a press plays, each { button, loudness }. Beginner plays
+// the written sounds of the matched note, or of the nearest one.
+// Intermediate plays both sounds of a pair only for its group B button, and
+// otherwise, like advanced, the button pressed. A press that plays its
+// matched note sounds at that note's loudness, each sound at its own, and
+// any other press at the loudness of the nearest note.
 export function drumPressSounds(notes, difficulty, input, matchedNote, time) {
+  const written = (note) => note.sounds.map((button, i) => ({ button, loudness: note.loudnesses[i] }));
   if (difficulty === 'beginner') {
-    return (matchedNote ?? nearest(notes, time)).sounds;
+    return written(matchedNote ?? nearest(notes, time));
   }
-  if (difficulty === 'intermediate' && matchedNote && input.button === matchedNote.button) {
-    return matchedNote.sounds;
+  if (matchedNote && input.button === matchedNote.button) {
+    if (difficulty === 'intermediate') {
+      return written(matchedNote);
+    }
+    return [{ button: input.button, loudness: matchedNote.loudness }];
   }
-  return [input.button];
+  return [{ button: input.button, loudness: nearest(notes, time).loudness }];
 }
 
 function nearest(notes, time) {

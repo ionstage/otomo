@@ -241,6 +241,11 @@ export class Group {
     }
   }
 
+  // The index of the part player `number` plays in the song, or undefined.
+  partOf(number) {
+    return this.lobby?.choices[number]?.part;
+  }
+
   // Sends this player's note to the other devices.
   sendNote(note) {
     if (this.role === 'host') {

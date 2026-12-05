@@ -1,9 +1,10 @@
 // Loads and validates song data, and resolves each part's events into notes
 // with absolute pitch and time. See section 6 of docs/design.md.
 
-import { MAX_CHORDS, assignChords, chordKey, withDummyChords } from './chords.js';
+import { assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
 import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
+import { createTempoMap } from './tempo.js';
 
 const OVERLAP_TOLERANCE = 1e-9;
 
@@ -34,6 +35,41 @@ export function countIn(beatsPerBar) {
 const GRID_TOLERANCE = 1e-3;
 const GRID_DIVISIONS = [1 / SIXTEENTH, 3];
 
+// How loud each note is. A note, chord or drum event can have a velocity,
+// a part's volume can change in steps, and the mixer sets each part's
+// volume for the whole song, each from 0 to 1. A note's loudness is the
+// square of each, as MIDI's usual curve, multiplied together. With no velocity a note has DEFAULT_VELOCITY, and a part starts
+// at full volume, which is the level every note had before velocity was
+// added. So that level is a loudness of 1, and a velocity of 1 is a little
+// louder. See "MIDI conversion" in section 9 of docs/design.md.
+export const DEFAULT_VELOCITY = 0.8;
+
+export function loudness(velocity, volume = 1, mixVolume = 1) {
+  return (velocity / DEFAULT_VELOCITY) ** 2 * volume ** 2 * mixVolume ** 2;
+}
+
+// The mixer's settings for a part, fixed for the whole song: its volume
+// from 0 to 1, its stereo position from -1 (left) to 1 (right), and how
+// much of it goes to the shared reverb, from 0 to 1. Each is optional.
+export const DEFAULT_MIX = { volume: 1, pan: 0, reverb: 0 };
+
+function resolveMix(mix, label) {
+  if (mix === undefined) {
+    return { ...DEFAULT_MIX };
+  }
+  if (!isObject(mix) || Object.keys(mix).some((key) => !(key in DEFAULT_MIX))) {
+    fail(`${label}: the mix has only "volume", "pan" and "reverb".`);
+  }
+  const resolved = { ...DEFAULT_MIX, ...mix };
+  if (!isShare(resolved.volume) || !isShare(resolved.reverb)) {
+    fail(`${label}: the mix's volume and reverb must be from 0 to 1.`);
+  }
+  if (!(typeof resolved.pan === 'number' && resolved.pan >= -1 && resolved.pan <= 1)) {
+    fail(`${label}: the mix's pan must be from -1 to 1.`);
+  }
+  return resolved;
+}
+
 export class SongError extends Error {}
 
 function fail(message) {
@@ -46,6 +82,21 @@ function isObject(value) {
 
 function isPositiveNumber(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function isShare(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+// A note, chord or drum event's velocity, from 0 to 1.
+function readVelocity(event, where) {
+  if (event.velocity === undefined) {
+    return DEFAULT_VELOCITY;
+  }
+  if (!isShare(event.velocity)) {
+    fail(`${where}: the velocity must be from 0 to 1.`);
+  }
+  return event.velocity;
 }
 
 function isOptionalBoolean(value) {
@@ -78,14 +129,15 @@ export function resolveSong(data) {
   if (!isPositiveNumber(data.tempo)) {
     fail('The tempo must be a positive number.');
   }
-  if (!Number.isInteger(data.beatsPerBar) || data.beatsPerBar < 1) {
-    fail('beatsPerBar must be a positive whole number.');
+  if (!TIME_SIGNATURES.includes(data.beatsPerBar)) {
+    fail('beatsPerBar must be 2, 3 or 4.');
   }
   if (!Array.isArray(data.parts) || data.parts.length === 0) {
     fail('The song needs at least one part.');
   }
-  const secondsPerBeat = 60 / data.tempo;
-  const parts = data.parts.map((part, index) => resolvePart(part, index, secondsPerBeat));
+  const tempoChanges = resolveTempoChanges(data.tempoChanges, data.tempo);
+  const tempoMap = createTempoMap(data.tempo, tempoChanges);
+  const parts = data.parts.map((part, index) => resolvePart(part, index, tempoMap));
   const lastBeat = Math.max(...parts.map((part) => {
     const last = part.notes[part.notes.length - 1];
     return last.startBeat + last.lengthBeats;
@@ -102,16 +154,53 @@ export function resolveSong(data) {
     beatsPerBar: data.beatsPerBar,
     beatsPerGroup,
     countIn: countIn(data.beatsPerBar),
-    secondsPerBeat,
+    tempoChanges: tempoChanges.map((change) => ({ ...change, time: tempoMap.timeAt(change.beat) })),
+    tempoMap,
     lengthBeats,
-    length: lengthBeats * secondsPerBeat,
+    length: tempoMap.timeAt(lengthBeats),
     parts,
   };
 }
 
+// A beat is always a quarter note, so these are 2/4, 3/4 and 4/4.
+const TIME_SIGNATURES = [2, 3, 4];
+
+// Tempo changes are steps at sixteenth-note positions after the start, in
+// order. `tempo` is the tempo at the start.
+function resolveTempoChanges(changes, startTempo) {
+  if (changes === undefined) {
+    return [];
+  }
+  if (!Array.isArray(changes)) {
+    fail('tempoChanges must be a list.');
+  }
+  let previous = { beat: 0, tempo: startTempo };
+  return changes.map((change, order) => {
+    const where = `Tempo change ${order + 1}`;
+    if (!isObject(change)) {
+      fail(`${where} must be an object.`);
+    }
+    if (typeof change.at !== 'number' || !Number.isFinite(change.at)) {
+      fail(`${where} needs an "at".`);
+    }
+    const beat = snap(change.at, 1 / SIXTEENTH);
+    if (beat === null) {
+      fail(`${where}: "at" must be on the sixteenth-note grid.`);
+    }
+    if (beat <= previous.beat) {
+      fail(`${where}: changes must come after the start and in order, one at a time.`);
+    }
+    if (!isPositiveNumber(change.tempo)) {
+      fail(`${where}: the tempo must be a positive number.`);
+    }
+    previous = { beat, tempo: change.tempo };
+    return previous;
+  });
+}
+
 const PART_KINDS = ['scale', 'chords', 'drums'];
 
-function resolvePart(part, index, secondsPerBeat) {
+function resolvePart(part, index, tempoMap) {
   if (!isObject(part)) {
     fail(`Part ${index + 1} must be an object.`);
   }
@@ -142,21 +231,77 @@ function resolvePart(part, index, secondsPerBeat) {
     const at = GRID_DIVISIONS.map((division) => snap(event.at, division)).find((beat) => beat !== null) ?? event.at;
     return { event, at, order, isDo: 'do' in event };
   });
+  const mix = resolveMix(part.mix, label);
+  const volumes = resolveVolumes(events.filter(({ event }) => 'volume' in event), label);
+  const noteEvents = events.filter(({ event }) => !('volume' in event));
   // A scale position applies to notes starting on the same beat, whatever the
   // order in the file.
-  events.sort((a, b) => a.at - b.at || b.isDo - a.isDo || a.order - b.order);
+  noteEvents.sort((a, b) => a.at - b.at || b.isDo - a.isDo || a.order - b.order);
 
   const resolve = { scale: resolveScaleNotes, chords: resolveChordNotes, drums: resolveDrumNotes }[part.buttons];
-  const resolved = resolve(events, label, secondsPerBeat);
+  const resolved = resolve(noteEvents, label, tempoMap);
   if (resolved.notes.length === 0) {
     fail(`${label}: the part has no notes.`);
   }
-  return { name: part.name, buttons: part.buttons, sound: part.sound ?? 'drums', positions: [], ...resolved };
+  // A volume change during a held note does not change it.
+  for (const note of resolved.notes) {
+    note.loudness = loudness(note.velocity, volumeAt(volumes, note.startBeat), mix.volume);
+    if (part.buttons === 'drums') {
+      // One loudness for each sound, as a merged pair has two (see drums.js).
+      note.loudnesses = [note.loudness];
+    }
+  }
+  return { name: part.name, buttons: part.buttons, sound: part.sound ?? 'drums', positions: [], volumes, mix, ...resolved };
+}
+
+// A part's volume steps, in order of beat: { at, volume } events, each on
+// the sixteenth-note grid with only those two fields. The part starts at
+// full volume, which a step at beat 0 can change.
+function resolveVolumes(events, label) {
+  const steps = [{ beat: 0, volume: 1 }];
+  const sorted = [...events].sort((a, b) => a.event.at - b.event.at);
+  const seen = new Set();
+  for (const { event } of sorted) {
+    const where = `${label}, beat ${event.at}`;
+    if (Object.keys(event).some((key) => key !== 'at' && key !== 'volume')) {
+      fail(`${where}: a volume change has only "at" and "volume".`);
+    }
+    if (!isShare(event.volume)) {
+      fail(`${where}: the volume must be from 0 to 1.`);
+    }
+    const beat = snap(event.at, 1 / SIXTEENTH);
+    if (beat === null) {
+      fail(`${where}: a volume change must be on the sixteenth-note grid.`);
+    }
+    if (seen.has(beat)) {
+      fail(`${where}: the part has two volume changes at once.`);
+    }
+    seen.add(beat);
+    if (beat === 0) {
+      steps[0] = { beat, volume: event.volume };
+    } else {
+      steps.push({ beat, volume: event.volume });
+    }
+  }
+  return steps;
+}
+
+// The part's volume at `beat`.
+function volumeAt(steps, beat) {
+  let found = steps[0];
+  for (const step of steps) {
+    if (step.beat > beat) {
+      break;
+    }
+    found = step;
+  }
+  return found.volume;
 }
 
 // The start, end and grid of a note with a length. A note starts and ends on
-// one grid.
-function noteSpan(event, at, where, secondsPerBeat) {
+// one grid. Its start and end are each placed by the tempo map, so a note
+// across a tempo change has the right length in seconds.
+function noteSpan(event, at, where, tempoMap) {
   if (!isPositiveNumber(event.length)) {
     fail(`${where}: the note needs a positive length.`);
   }
@@ -174,8 +319,10 @@ function noteSpan(event, at, where, secondsPerBeat) {
     lengthBeats: length,
     // The spacing of the note's grid, in beats.
     gridBeats: 1 / division,
-    start: at * secondsPerBeat,
-    end: end * secondsPerBeat,
+    start: tempoMap.timeAt(at),
+    end: tempoMap.timeAt(end),
+    // The length of a beat at the note's start, for the duration rule.
+    beatLength: tempoMap.beatLength(at),
   };
 }
 
@@ -187,7 +334,7 @@ function checkOverlap(notes, at, where) {
   }
 }
 
-function resolveScaleNotes(events, label, secondsPerBeat) {
+function resolveScaleNotes(events, label, tempoMap) {
   const positions = [];
   const notes = [];
   let current = null;
@@ -208,14 +355,14 @@ function resolveScaleNotes(events, label, secondsPerBeat) {
       if (!position) {
         fail(`${where}: ${button1} is not in the major scale of ${event.do}.`);
       }
-      current = { beat: at, time: at * secondsPerBeat, ...position };
+      current = { beat: at, time: tempoMap.timeAt(at), ...position };
       positions.push(current);
       continue;
     }
     if ('button1' in event) {
       fail(`${where}: button1 belongs on an event that sets Do.`);
     }
-    const span = noteSpan(event, at, where, secondsPerBeat);
+    const span = noteSpan(event, at, where, tempoMap);
     if (!Number.isInteger(event.button) || event.button < 1 || event.button > 8) {
       fail(`${where}: the button must be 1 to 8.`);
     }
@@ -232,20 +379,20 @@ function resolveScaleNotes(events, label, secondsPerBeat) {
     if (midi < 0 || midi > 127) {
       fail(`${where}: the note is out of range.`);
     }
-    notes.push({ ...span, button: event.button, sharp, octave, midi, position: current });
+    notes.push({ ...span, button: event.button, sharp, octave, midi, position: current, velocity: readVelocity(event, where) });
   }
   return { notes, positions };
 }
 
 // A chord event lists its notes by name, and the game assigns the buttons.
-function resolveChordNotes(events, label, secondsPerBeat) {
+function resolveChordNotes(events, label, tempoMap) {
   const notes = [];
   for (const { event, at, isDo } of events) {
     const where = `${label}, beat ${event.at}`;
     if (isDo || 'button' in event || 'button1' in event || 'sharp' in event || 'octave' in event) {
-      fail(`${where}: a chord event has only "at", "length" and "notes".`);
+      fail(`${where}: a chord event has only "at", "length", "notes" and "velocity".`);
     }
-    const span = noteSpan(event, at, where, secondsPerBeat);
+    const span = noteSpan(event, at, where, tempoMap);
     if (!Array.isArray(event.notes) || event.notes.length === 0) {
       fail(`${where}: the chord needs a list of notes.`);
     }
@@ -263,32 +410,52 @@ function resolveChordNotes(events, label, secondsPerBeat) {
       fail(`${where}: the chord has the same pitch twice.`);
     }
     checkOverlap(notes, at, where);
-    notes.push({ ...span, midis: pitches.map((pitch) => pitch.midi), names: pitches.map((pitch) => pitch.name) });
+    notes.push({
+      ...span,
+      midis: pitches.map((pitch) => pitch.midi),
+      names: pitches.map((pitch) => pitch.name),
+      velocity: readVelocity(event, where),
+    });
   }
-  const chords = assignChords(notes);
-  if (chords.length > MAX_CHORDS) {
-    fail(`${label}: the part has ${chords.length} chords, more than ${MAX_CHORDS}.`);
-  }
-  const byKey = new Map(chords.map((chord) => [chord.key, chord]));
-  for (const note of notes) {
-    const chord = byKey.get(chordKey(note.midis));
-    Object.assign(note, { chord, button: chord.button, sharp: chord.sharp, octave: chord.octave });
-  }
-  // `chords` are the part's own chords, and `buttonChords` what every
-  // button plays, with dummy chords on the buttons left free.
-  return { notes, chords, buttonChords: withDummyChords(chords, (name) => parseNoteName(name).midi) };
+  // A part with more than MAX_CHORDS chords is split into sections, each
+  // assigned afresh by counting presses within it, with its own dummy
+  // chords. In each section, `chords` are the part's own chords, and
+  // `buttonChords` what every button plays, with dummy chords on the
+  // buttons left free. Each note keeps its section.
+  const sections = chordSections(notes).map((sectionNotes) => {
+    const chords = assignChords(sectionNotes);
+    const section = {
+      startBeat: sectionNotes[0].startBeat,
+      chords,
+      buttonChords: withDummyChords(chords, (name) => parseNoteName(name).midi),
+    };
+    const byKey = new Map(chords.map((chord) => [chord.key, chord]));
+    for (const note of sectionNotes) {
+      const chord = byKey.get(chordKey(note.midis));
+      Object.assign(note, { chord, button: chord.button, sharp: chord.sharp, octave: chord.octave, section });
+    }
+    return section;
+  });
+  // The part's own chords across its sections, and the first section's
+  // buttons, which are the whole part's when it has one section.
+  return {
+    notes,
+    sections,
+    chords: sections.flatMap((section) => section.chords),
+    buttonChords: sections[0]?.buttonChords ?? [],
+  };
 }
 
 // A drum event is one hit, with "at" and "button" (0 for the cymbal) and no
 // length. Each group has one note at a time, at least a sixteenth note
 // apart. The notes are sorted by time, with group A first in a pair.
-function resolveDrumNotes(events, label, secondsPerBeat) {
+function resolveDrumNotes(events, label, tempoMap) {
   const notes = [];
   const last = { A: null, B: null };
   for (const { event, at, isDo } of events) {
     const where = `${label}, beat ${event.at}`;
     if (isDo || 'length' in event || 'sharp' in event || 'octave' in event) {
-      fail(`${where}: a drum event has only "at" and "button".`);
+      fail(`${where}: a drum event has only "at", "button" and "velocity".`);
     }
     const division = GRID_DIVISIONS.find((steps) => snap(event.at, steps) !== null);
     if (division === undefined) {
@@ -309,11 +476,13 @@ function resolveDrumNotes(events, label, secondsPerBeat) {
       // A hit has no length. It is drawn a sixteenth note wide.
       lengthBeats: SIXTEENTH,
       gridBeats: 1 / division,
-      start: at * secondsPerBeat,
-      end: (at + SIXTEENTH) * secondsPerBeat,
+      start: tempoMap.timeAt(at),
+      end: tempoMap.timeAt(at + SIXTEENTH),
+      beatLength: tempoMap.beatLength(at),
       button: event.button,
       group,
       sounds: [event.button],
+      velocity: readVelocity(event, where),
     };
     last[group] = note;
     notes.push(note);
