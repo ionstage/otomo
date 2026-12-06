@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buttonMidi, scalePosition } from '../js/pitch.js';
 import { resolveSong } from '../js/song.js';
-import { WEIGHTS, arrangePart, cost, measure, planNotes, ways } from '../tools/arrange.js';
+import { WEIGHTS, arrangePart, cost, measure, planNotes, ways } from '../js/arrange.js';
 import { arrangeSong, formatSong } from '../tools/arrange-songs.js';
 
 const note = (button, sharp = false, octave = false) => ({ button, sharp, octave });

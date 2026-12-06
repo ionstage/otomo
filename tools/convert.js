@@ -4,7 +4,7 @@
 // the conversion changes or drops is reported, for the person reviewing the
 // song. Pure, so it can be tested.
 
-import { arrangePart } from './arrange.js';
+import { arrangeWithShifts } from '../js/arrange.js';
 
 export class ConvertError extends Error {}
 
@@ -288,69 +288,6 @@ function volumeChanges(curve, beatOf, peak) {
   return { changes: kept, dropped };
 }
 
-// Splits a scale part where it shifts scale position, with as few shifts
-// as possible, at rests where it can be, preferring the longest rests.
-// Returns each segment's first note index and its arrangement.
-function arrangeWithShifts(notes, doLetter) {
-  const midis = notes.map((note) => note.pitch);
-  const arrangeable = (from, to) => {
-    try {
-      return arrangePart(midis.slice(from, to), doLetter);
-    } catch {
-      return null;
-    }
-  };
-  const whole = arrangeable(0, notes.length);
-  if (whole) {
-    return [{ from: 0, arrangement: whole }];
-  }
-  const rest = (i) => (i === 0 ? 0 : notes[i].start - notes[i - 1].end);
-  // The furthest each segment can reach: a part of an arrangeable segment
-  // is arrangeable too.
-  const reach = notes.map((_, from) => {
-    let low = from + 1;
-    let high = notes.length;
-    if (!arrangeable(from, low)) {
-      fail(`The note at beat ${notes[from].start} cannot be played.`);
-    }
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if (arrangeable(from, middle)) {
-        low = middle;
-      } else {
-        high = middle - 1;
-      }
-    }
-    return low;
-  });
-  // Shifts without a rest before them, then shifts, then longer rests.
-  const better = (a, b) => a.midPhrase - b.midPhrase || a.shifts - b.shifts || b.rests - a.rests;
-  const best = [{ midPhrase: 0, shifts: -1, rests: 0, from: null }];
-  for (let to = 1; to <= notes.length; to++) {
-    let found = null;
-    for (let from = 0; from < to; from++) {
-      if (!best[from] || reach[from] < to) {
-        continue;
-      }
-      const candidate = {
-        midPhrase: best[from].midPhrase + (from > 0 && rest(from) <= EPSILON ? 1 : 0),
-        shifts: best[from].shifts + 1,
-        rests: best[from].rests + rest(from),
-        from,
-      };
-      if (!found || better(candidate, found) < 0) {
-        found = candidate;
-      }
-    }
-    best[to] = found;
-  }
-  const starts = [];
-  for (let to = notes.length; to > 0; to = best[to].from) {
-    starts.unshift(best[to].from);
-  }
-  return starts.map((from, i) => ({ from, arrangement: arrangeable(from, starts[i + 1] ?? notes.length) }));
-}
-
 function convertScalePart(notes, spec, doLetter, report) {
   const counts = { lengthened: 0, together: 0, cut: 0, merged: 0 };
   const bottom = spec.sound === 'bass';
@@ -376,7 +313,12 @@ function convertScalePart(notes, spec, doLetter, report) {
   }
   const line = cutOverlaps([...byStart.values()].sort((a, b) => a.start - b.start), counts);
   reportCounts(counts, bottom, report);
-  const segments = arrangeWithShifts(line, doLetter);
+  let segments;
+  try {
+    segments = arrangeWithShifts(line, doLetter);
+  } catch (error) {
+    fail(error.message);
+  }
   const events = [];
   segments.forEach(({ from, arrangement }, index) => {
     const at = index === 0 ? 0 : line[from].start;

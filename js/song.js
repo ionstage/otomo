@@ -200,6 +200,9 @@ function resolveTempoChanges(changes, startTempo) {
 
 const PART_KINDS = ['scale', 'chords', 'drums'];
 
+// The built-in sounds a scale or chord part can have, as in js/audio.js.
+export const SOUND_NAMES = ['lead', 'soft', 'bass'];
+
 function resolvePart(part, index, tempoMap) {
   if (!isObject(part)) {
     fail(`Part ${index + 1} must be an object.`);

@@ -1,7 +1,7 @@
 // Chooses a part's scale position and how each note is played, following
 // "Scale position" in section 2 of docs/design.md. Pure, so it can be tested.
 
-import { buttonMidi, buttonPitchName, parseNoteName, scalePosition } from '../js/pitch.js';
+import { buttonMidi, buttonPitchName, parseNoteName, scalePosition } from './pitch.js';
 
 export const WEIGHTS = { octaveHold: 2, sharp: 2, wideJump: 1, octaveNote: 0.4 };
 
@@ -69,13 +69,19 @@ function noteCost(previous, note, weights) {
 }
 
 // The cheapest way to play the pitches `midis` in order at `position`, or null
-// if one cannot be reached. Each note's cost depends only on the note before
-// it, so the cheapest plan ending in each way of playing the latest note is
-// enough to keep.
+// if one cannot be reached.
 export function planNotes(position, midis, weights = WEIGHTS) {
+  return planNotesAt(midis.map(() => position), midis, weights);
+}
+
+// The same with a scale position for each note, `positions[i]` for
+// `midis[i]`, for a part with shifts placed by hand. Each note's cost
+// depends only on the note before it, so the cheapest plan ending in each
+// way of playing the latest note is enough to keep.
+export function planNotesAt(positions, midis, weights = WEIGHTS) {
   let plans = [{ cost: 0, notes: [] }];
-  for (const midi of midis) {
-    const options = ways(position, midi);
+  for (const [index, midi] of midis.entries()) {
+    const options = ways(positions[index], midi);
     if (options.length === 0) {
       return null;
     }
@@ -150,4 +156,69 @@ export function arrangePart(midis, doLetter, weights = WEIGHTS) {
     cost: chosen.plan.cost,
     tied: tied.map((candidate) => candidate.button1),
   };
+}
+
+// Splits a scale part where it shifts scale position, with as few shifts
+// as possible, at rests where it can be, preferring the longest rests.
+// `notes` are { pitch, start, end } in order, with start and end in beats.
+// Returns each segment's first note index and its arrangement. Throws if a
+// note cannot be played at all.
+export function arrangeWithShifts(notes, doLetter) {
+  const midis = notes.map((note) => note.pitch);
+  const arrangeable = (from, to) => {
+    try {
+      return arrangePart(midis.slice(from, to), doLetter);
+    } catch {
+      return null;
+    }
+  };
+  const whole = arrangeable(0, notes.length);
+  if (whole) {
+    return [{ from: 0, arrangement: whole }];
+  }
+  const rest = (i) => (i === 0 ? 0 : notes[i].start - notes[i - 1].end);
+  // The furthest each segment can reach: a part of an arrangeable segment
+  // is arrangeable too.
+  const reach = notes.map((_, from) => {
+    let low = from + 1;
+    let high = notes.length;
+    if (!arrangeable(from, low)) {
+      throw new Error(`The note at beat ${notes[from].start} cannot be played.`);
+    }
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (arrangeable(from, middle)) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+    return low;
+  });
+  // Shifts without a rest before them, then shifts, then longer rests.
+  const better = (a, b) => a.midPhrase - b.midPhrase || a.shifts - b.shifts || b.rests - a.rests;
+  const best = [{ midPhrase: 0, shifts: -1, rests: 0, from: null }];
+  for (let to = 1; to <= notes.length; to++) {
+    let found = null;
+    for (let from = 0; from < to; from++) {
+      if (!best[from] || reach[from] < to) {
+        continue;
+      }
+      const candidate = {
+        midPhrase: best[from].midPhrase + (from > 0 && rest(from) <= EPSILON ? 1 : 0),
+        shifts: best[from].shifts + 1,
+        rests: best[from].rests + rest(from),
+        from,
+      };
+      if (!found || better(candidate, found) < 0) {
+        found = candidate;
+      }
+    }
+    best[to] = found;
+  }
+  const starts = [];
+  for (let to = notes.length; to > 0; to = best[to].from) {
+    starts.unshift(best[to].from);
+  }
+  return starts.map((from, i) => ({ from, arrangement: arrangeable(from, starts[i + 1] ?? notes.length) }));
 }

@@ -1295,6 +1295,26 @@ The song tools follow once the format has settled.
     The project's songs keep their tuned positions
     written out, so their text keeps giving the same JSON if the
     arrangement weights change.
+  - The first scale position applies from the start of the song, so it
+    may be written at `1` before a pickup, or at the first note. Each
+    later one is where a note starts. Do is written as a note letter
+    only in `D from A3`, and is the Do that lies on buttons 1 to 8.
+  - **Do for chosen positions.** The text has no key, so for the parts
+    that list no positions the tool chooses Do once: the key whose major
+    scale holds most of those parts' notes, counted by length. On a tie,
+    Do is the first such part's last note, or the La below it for a song
+    in the relative minor, or else the key with the fewest sharps or
+    flats. The positions are then chosen with Do fixed, shifting as few
+    times as possible and at rests where it can, as the converter does,
+    and the tool reports what it chose.
+  - **Words and lines.** Setting names and sound names are lowercase, as
+    in the JSON. Note, chord and drum names are written as above. A line
+    of music holds any number of whole bars, starting and ending with
+    `|`.
+  - **Settings left unwritten.** `title:`, `tempo:` and `time:` are
+    needed. `composer:` is optional, `sound:` is `lead` for a scale part
+    and `soft` for a chord part, as the converter does, and the mix and
+    velocity have the format's defaults.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
   - These were chosen as simple to write and easy to read, since any

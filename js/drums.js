@@ -2,19 +2,20 @@
 // what a press sounds. See "Percussion parts" in section 9 of
 // docs/design.md.
 
-// The ten sounds by button, 0 being the cymbal. `id` names the synthesised
-// sound and `label` is shown on the button.
+// The ten sounds by button, 0 being the cymbal. `code` is the sound's name
+// in a song's text (see js/notation.js), `id` names the synthesised sound
+// and `label` is shown on the button.
 export const DRUM_KIT = {
-  1: { id: 'tom-low', name: 'Low tom', label: 'Tom L' },
-  2: { id: 'tom-mid', name: 'Mid tom', label: 'Tom M' },
-  3: { id: 'tom-high', name: 'High tom', label: 'Tom H' },
-  4: { id: 'hihat', name: 'Closed hi-hat', label: 'HH' },
-  5: { id: 'kick', name: 'Bass drum', label: 'Kick' },
-  6: { id: 'snare', name: 'Snare', label: 'Snare' },
-  7: { id: 'rim', name: 'Rim', label: 'Rim' },
-  8: { id: 'tambourine', name: 'Tambourine', label: 'Tamb' },
-  9: { id: 'open-hihat', name: 'Open hi-hat', label: 'Open HH' },
-  0: { id: 'cymbal', name: 'Cymbal', label: 'Cym' },
+  1: { code: 'LT', id: 'tom-low', name: 'Low tom', label: 'Tom L' },
+  2: { code: 'MT', id: 'tom-mid', name: 'Mid tom', label: 'Tom M' },
+  3: { code: 'HT', id: 'tom-high', name: 'High tom', label: 'Tom H' },
+  4: { code: 'HH', id: 'hihat', name: 'Closed hi-hat', label: 'HH' },
+  5: { code: 'BD', id: 'kick', name: 'Bass drum', label: 'Kick' },
+  6: { code: 'SD', id: 'snare', name: 'Snare', label: 'Snare' },
+  7: { code: 'RS', id: 'rim', name: 'Rim', label: 'Rim' },
+  8: { code: 'TB', id: 'tambourine', name: 'Tambourine', label: 'Tamb' },
+  9: { code: 'OH', id: 'open-hihat', name: 'Open hi-hat', label: 'Open HH' },
+  0: { code: 'CY', id: 'cymbal', name: 'Cymbal', label: 'Cym' },
 };
 
 export function isDrumButton(button) {

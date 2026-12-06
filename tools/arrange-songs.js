@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolveSong } from '../js/song.js';
-import { arrangePart, measure } from './arrange.js';
+import { arrangePart, measure } from '../js/arrange.js';
 
 const songsDir = new URL('../songs/', import.meta.url);
 
