@@ -1210,7 +1210,121 @@ The song tools follow once the format has settled.
     changes during a song, pitch bend and the sustain pedal.
   - **The format** stays at version 1. Everything new is optional, so every
     existing song stays valid.
-- **Composition tool** for writing songs in the format.
+- **Composition tool** for writing songs in the format. It is built from
+  `docs/composition-plan.md`. Agreed:
+  - **Who it is for:** players as well as the project. Wanting more songs
+    to play is a natural need for players, whether they write a song from
+    scratch or adjust an existing one.
+  - **Not a composition program.** Many programs already create and edit
+    MIDI files, and those come in through MIDI. The tool meets the need to
+    add songs, not to compete with them.
+  - **Songs are written as text,** in a notation of the project's own,
+    which works on any device and in any editor, and suits generative AI
+    later. It takes advantage of the game's limits to be shorter and
+    simpler than general notations. Each element of the notation is chosen
+    by comparing candidates side by side, written in passages from the
+    songs, starting with pitch and rhythm.
+  - **Pitches** are written as full note names on every note, such as
+    `F#4` or `Bb3`, with every sharp and flat written out, not taken from a
+    key signature. Each note stands alone, so it can be copied, moved or
+    deleted without changing how the notes after it are read. Letters are
+    uppercase, so that the flat `b` is never taken for the note `B`. The
+    text never says which button plays a note: the buttons come from the
+    scale positions, a chord part's chords are assigned to buttons when
+    the song loads, and drums are written by sound.
+  - **Rhythm** is written in beat cells. Each item, separated by spaces,
+    is one beat. `[ ]` splits a beat evenly into 2, 3 or 4, so a beat is
+    either sixteenths or triplets, as the grid rule requires. `-` holds
+    the note before, also over a bar line, and `.` is a rest. `|`
+    separates bars, and the tool checks that each bar has as many beats as
+    the time signature. For example, the last bar of the first phrase of
+    "Ode to Joy" is `| F#4 [- E4] E4 - |`, and a triplet across two beats
+    is `[E5 - D5] [- C5 -]`.
+  - Both were chosen by comparing, side by side, the octave written only
+    when it changes, each note's octave taken as the nearest to the note
+    before, and an octave command as in MML, and for rhythm, note values
+    as in MML and one item per sixteenth.
+  - **Chords** are named in their part. Each chord is defined once, above
+    the part's music, such as `D = D3 F#3 A3`, and the music uses its
+    name: `| D - A/C# - |`. A name is any word without spaces, such as
+    `Open` for a chord with no standard name, so every pitch is still
+    written exactly, and a voicing changes everywhere with one edit.
+  - **Drums** are written on two lines of beat cells, one for each group,
+    `A` for buttons 1 to 4, 9 and 0 and `B` for 5 to 8. Each group plays
+    one sound at a time, so each line reads like a melody. Sounds have
+    two-letter names, as on drum machines: `LT`, `MT` and `HT` for the
+    toms, `HH` closed hi-hat, `OH` open hi-hat, `CY` cymbal, `BD` bass
+    drum, `SD` snare, `RS` rim and `TB` tambourine. A hit has no length,
+    so `-` is not used.
+  - **Parts** are written one after another, each part's whole music
+    under its own heading.
+  - **Headings** have a line for each setting, `name: value`. The song's
+    heading has `title:`, `composer:`, `tempo:` and `time:` (such as
+    `4/4`). A part starts with `part: Melody`, followed by its settings:
+    `sound:`, and the mix's `volume:`, `pan:` and `reverb:`. The kind of
+    part is not written, since the music shows it: a part with chord
+    definitions is a chord part, a part with `A` and `B` lines a drums
+    part, and any other a scale part.
+  - **Levels** in the text are from 0 to 100: velocity, the mix's
+    `volume:` and `reverb:`, and volume changes, with `pan:` from -100
+    (left) to 100 (right). The JSON keeps 0 to 1, and the tool converts.
+  - **Velocity** is a number after a note, chord or hit, following `@`,
+    such as `BD@100` or `HH@55`. A note without one has the default.
+  - **Tempo and volume changes** are listed in the headings, apart from
+    the music: `tempo changes:` in the song's heading and `volume
+    changes:` in a part's, separate from the mix's `volume:`. Each change
+    is on its own line, at a position, such as `17: 126`.
+  - **Positions** are written `bar.beat.sixteenth`, counted from 1, as
+    music programs show them, and the parts at the end are left out when
+    they are 1: `17` is the start of bar 17, `17.3` its third beat, and
+    `17.3.2` the second sixteenth of that beat. The tool's messages use
+    them too.
+  - **Pickups** are written as rests, as in the format. The first bar
+    written is bar 1, even when it holds only a pickup, so the numbers
+    always match the bars as written.
+  - **No repeats** for now: every bar is written out, so every bar is
+    where it is played and positions count the bars as written. The
+    songs are short, parts often change when a passage comes back, and
+    the tool can help copy bars. Repeat signs or named phrases could be
+    added later without changing anything else.
+  - **Scale positions** set by hand are listed under `positions:` in a
+    part's heading, each at a position where a note starts, as Do's note
+    and button 1's pitch: `1: D from A3`, or just `1: D3` where button 1
+    is Do. A part lists all its positions or none, and with none the tool
+    chooses them all, by the rules in [Scale position](#scale-position).
+    The project's songs keep their tuned positions
+    written out, so their text keeps giving the same JSON if the
+    arrangement weights change.
+  - **Comments** start with `//` and run to the end of the line, on a
+    line of their own or after anything else.
+  - These were chosen as simple to write and easy to read, since any
+    choice needs some help from the tool. The others compared were notes
+    joined by `+` and chord names voiced by a rule, drums on one line with
+    sounds joined by `+` and drum tabs, and parts with bar numbers or
+    written section by section like a score. For headings, one line for
+    each heading and Markdown headings; for velocity, marks from sheet
+    music and levels that last until changed; for changes, marks in the
+    music where they happen; for repeats, repeat signs as in sheet music
+    and named phrases; and for scale positions, the JSON's `do` and
+    `button1` and the eight buttons' pitches.
+  - **JSON stays the game's format.** The text is kept for writing and
+    editing, and turned into JSON. The project's songs keep a text file
+    beside each JSON file in `songs/`, with a test that the text still
+    gives the JSON.
+  - **MIDI files** can be imported, through the converter's rules, and
+    exported.
+  - **Players' own songs** can be played in the game, including when
+    playing together. This is a separate step of the work.
+  - **Recording a phrase** for a part: whistling, humming or a single-note
+    instrument, played live into the microphone or from a recording of a
+    single-note performance. Chords, such as a strummed guitar, are not
+    supported. The sound is analysed on the device into notes. The
+    beats come from taps: the recording is played back and the person
+    taps once per beat, which can be redone without recording again.
+    With no tap, the beat goes on at the last tempo, so the taps settle
+    whether a beat is at 60 or at 120 a minute, and follow a recording
+    whose tempo drifts. A new phrase can instead be recorded against a
+    click at a fixed tempo.
 - **Sounds.** Sampled instrument sounds. Later, each part's sound
   characteristics (envelope, modulation, effects and filters) could be
   changed, with presets defined in advance and switched during a song.
