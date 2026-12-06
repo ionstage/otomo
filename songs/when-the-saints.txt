@@ -1,0 +1,88 @@
+title: When the Saints Go Marching In
+composer: Traditional
+tempo: 110
+time: 4/4
+tempo changes:
+  17: 126
+
+part: Melody
+sound: lead
+reverb: 30
+volume changes:
+  1: 70
+  17: 100
+positions:
+  1: F4
+| . F4 A4 Bb4 | C5 - - - | . F4 A4 Bb4 | C5 - - - |
+| . F4 A4 Bb4 | C5 - A4 - | F4 - A4 - | G4 - - - |
+| . A4 A4 G4 | F4 - - F4 | A4 - C5 - | C5 - - Bb4 |
+| Bb4 - A4 Bb4 | C5 - A4 - | F4 - G4 - | F4 - - - |
+| . F4 A4 Bb4 | C5 - - - | . F4 A4 Bb4 | C5 - - - |
+| . F4 A4 Bb4 | C5 - A4 - | F4 - A4 - | G4 - - - |
+| . A4 A4 G4 | F4 - - F4 | A4 - C5 - | C5 - - Bb4 |
+| Bb4 - A4 Bb4 | C5 - A4 - | F4 - G4 - | F4 - - - |
+
+part: Chords
+sound: soft
+pan: -40
+reverb: 35
+volume changes:
+  1: 70
+  17: 100
+F = F3 A3 C4
+C7/E = E3 G3 Bb3 C4
+F7 = F3 A3 C4 Eb4
+Bb/F = F3 Bb3 D4
+Bbm/F = F3 Bb3 Db4
+| . . . . | F - F - | F - F - | F - F - |
+| F - F - | F - F - | F - F - | C7/E - C7/E - |
+| C7/E - C7/E - | F - F - | F - F7 - | Bb/F - Bb/F - |
+| Bbm/F - F - | F - F - | C7/E - C7/E - | F - F - |
+| F - F - | F F F F | F F F F | F F F F |
+| F F F F | F F F F | F F F F | C7/E C7/E C7/E C7/E |
+| C7/E C7/E C7/E C7/E | F F F F | F F F7 F7 | Bb/F Bb/F Bb/F Bb/F |
+| Bbm/F Bbm/F F F | F F F F | C7/E C7/E C7/E C7/E | F F F F |
+| F - - - |
+
+part: Bass
+sound: bass
+reverb: 10
+volume changes:
+  1: 70
+  17: 100
+positions:
+  1: F from A1
+| . . . . | F2 - C2 - | F2 - C2 - | F2 - C2 - |
+| F2 - C2 - | F2 - C2 - | F2 - C2 - | C2 - G2 - |
+| C2 - G2 - | F2 - C2 - | F2 - A2 - | Bb1 - F2 - |
+| Bb1 - F2 - | F2 - C2 - | C2 - G2 - | F2 - C2 - |
+| F2 - C2 - | F2 A2 C3 A2 | F2 A2 C3 A2 | F2 A2 C3 A2 |
+| F2 A2 C3 A2 | F2 A2 C3 A2 | F2 A2 C3 A2 | C2 E2 G2 E2 |
+| C2 E2 G2 E2 | F2 A2 C3 A2 | F2 A2 C3 D#3 | Bb1 D2 F2 D2 |
+| Bb1 C#2 F2 A2 | F2 A2 C3 A2 | C2 E2 G2 E2 | F2 A2 C3 A2 |
+| F2 - - - |
+
+part: Drums
+pan: 30
+reverb: 20
+volume changes:
+  1: 70
+  17: 100
+A | . . . . | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH OH@100] | [HH HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | . . . [SD SD] | BD@100 RS BD RS | BD@100 RS [BD BD] RS | BD@100 RS BD RS |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [. HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH OH@100] | [HH HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | BD@100 RS [BD BD] SD | BD@100 SD BD SD | BD@100 SD [BD BD] SD | BD@100 SD BD SD |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [HT HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH OH@100] | [HH HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | BD@100 SD [BD BD] . | BD@100 SD BD SD | BD@100 SD [BD BD] SD | BD@100 SD BD SD |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [. HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH OH@100] | [HH HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | BD@100 SD [BD BD] SD | BD@100 SD BD SD | BD@100 SD [BD BD] SD | BD@100 SD BD SD |
+A | [HH HH@55] [HH HH@55] . [HT MT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH . HT MT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | BD@100 SD [SD@55 SD@65 SD@75 SD@90] . | [BD@100 TB] [SD TB] [BD TB] [SD TB] | [BD@100 TB] [SD TB] [BD TB] SD | [BD@100 TB] [SD TB] [BD TB] [SD TB] |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [HT HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH . HT MT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | [BD@100 TB] [SD TB] [BD TB] . | [BD@100 TB] [SD TB] [BD TB] [SD TB] | [BD@100 TB] [SD TB] [BD TB] SD | [BD@100 TB] [SD TB] [BD TB] [SD TB] |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [. HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH . HT MT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] |
+B | [BD@100 TB] [SD TB] [BD TB] SD | [BD@100 TB] [SD TB] [BD TB] [SD TB] | [BD@100 TB] [SD TB] [BD TB] SD | [BD@100 TB] [SD TB] [BD TB] [SD TB] |
+A | [HH HH@55] [HH HH@55] [HH HH@55] [HT HT MT LT] | [CY@100 HH@55] [HH HH@55] [HH HH@55] [HH HH@55] | [HH HH@55] [HH HH@55] [HH HH@55] [HH . HT MT] | [CY@100 HH@55] [HH HH@55] . [HT MT MT LT] |
+B | [BD@100 TB] [SD TB] [BD TB] . | [BD@100 TB] [SD TB] [BD TB] [SD TB] | [BD@100 TB] [SD TB] [BD TB] SD | [BD@100 TB] [SD TB] [SD@55 SD@65 SD@75 SD@90] . |
+A | CY@100 . . . |
+B | BD@100 . . . |

@@ -1,0 +1,43 @@
+title: Minuet in G
+composer: Christian Petzold
+tempo: 112
+time: 3/4
+
+part: Melody
+sound: lead
+positions:
+  1: G from D4
+| D5 [G4 A4] [B4 C5] | D5 G4 G4 | E5 [C5 D5] [E5 F#5] | G5 G4 G4 |
+| C5 [D5 C5] [B4 A4] | B4 [C5 B4] [A4 G4] | F#4 [G4 A4] [B4 G4] | A4 - - |
+| D5 [G4 A4] [B4 C5] | D5 G4 G4 | E5 [C5 D5] [E5 F#5] | G5 G4 G4 |
+| C5 [D5 C5] [B4 A4] | B4 [C5 B4] [A4 G4] | A4 [B4 A4] [G4 F#4] | G4 - - |
+| B5 [G5 A5] [B5 G5] | A5 [D5 E5] [F#5 D5] | G5 [E5 F#5] [G5 D5] | C#5 [B4 C#5] A4 |
+| [A4 B4] [C#5 D5] [E5 F#5] | G5 F#5 E5 | F#5 A4 C#5 | D5 - - |
+| D5 [G4 F#4] G4 | E5 [G4 F#4] G4 | D5 C5 B4 | [A4 G4] [F#4 G4] A4 |
+| [D4 E4] [F#4 G4] [A4 B4] | C5 B4 A4 | [B4 D5] G4 F#4 | G4 - - |
+
+part: Harmony
+sound: soft
+positions:
+  1: G3
+| D4 - C4 | D4 - - | E4 - F#4 | G4 D4 - |
+| E4 - C4 | D4 - B3 | D4 - - | F#4 - - |
+| D4 - C4 | D4 - - | E4 - F#4 | G4 D4 - |
+| F#4 - D4 | D4 - - | E4 D4 C4 | B3 - - |
+| G4 - - | D4 - - | E4 - D4 | C#4 - E4 |
+| E4 - G4 | E4 F#4 G4 | F#4 D4 E4 | F#4 - - |
+| D4 - - | E4 - - | G4 E4 D4 | D4 - C4 |
+| B3 - C4 | E4 D4 - | D4 - C4 | B3 - - |
+
+part: Bass
+sound: bass
+positions:
+  1: G2
+| G3 - A3 | B3 - - | C4 - - | B3 - - |
+| A3 - - | G3 - - | D4 B3 G3 | D4 [D3 C4] [B3 A3] |
+| B3 - A3 | G3 B3 G3 | C4 - - | B3 [C4 B3] [A3 G3] |
+| A3 - F#3 | G3 - B3 | C4 D4 D3 | G3 - G2 |
+| G3 - - | F#3 - - | E3 G3 E3 | A3 - A2 |
+| A3 - - | B3 D4 C#4 | D4 F#3 A3 | D4 D3 C4 |
+| B3 - B3 | C4 - C4 | B3 A3 G3 | D4 - . |
+| D3 - - | E3 G3 F#3 | G3 B2 D3 | G3 D3 G2 |

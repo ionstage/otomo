@@ -1,0 +1,41 @@
+title: Ode to Joy
+composer: Ludwig van Beethoven
+tempo: 100
+time: 4/4
+
+part: Melody
+sound: lead
+positions:
+  1: D from A3
+| F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4 [- E4] E4 - |
+| F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4 [- D4] D4 - |
+| E4 E4 F#4 D4 | E4 [F#4 G4] F#4 D4 | E4 [F#4 G4] F#4 E4 | D4 E4 A3 - |
+| F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4 [- D4] D4 - |
+
+part: Harmony
+sound: soft
+positions:
+  1: D3
+| F#3 - A3 - | C#4 - A3 - | F#3 - A3 - | A3 - C#4 - |
+| F#3 - A3 - | C#4 - A3 - | F#3 - A3 - | A3 - F#3 - |
+| A3 - F#3 - | C#4 - F#3 - | C#4 - A3 - | F#3 - E3 - |
+| F#3 - A3 - | C#4 - A3 - | F#3 - A3 - | A3 - F#3 - |
+
+part: Chords
+sound: soft
+D = D3 F#3 A3
+A/C# = C#3 E3 A3
+A7/C# = C#3 E3 G3 A3
+| D - D - | A/C# - A/C# - | D - D - | D - A/C# - |
+| D - D - | A/C# - A/C# - | D - D - | A7/C# - D - |
+| A/C# - D - | A/C# - D - | A/C# - A7/C# - | D - A/C# - |
+| D - D - | A/C# - A/C# - | D - D - | A7/C# - D - |
+
+part: Bass
+sound: bass
+positions:
+  1: D2
+| D2 - - - | A2 - - - | D2 - - - | D2 - A2 - |
+| D2 - - - | A2 - - - | D2 - - - | A2 - D2 - |
+| A2 - D2 - | A2 - D2 - | A2 - - - | D2 - A2 - |
+| D2 - - - | A2 - - - | D2 - - - | A2 - D2 - |
