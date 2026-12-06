@@ -3,25 +3,25 @@
 // "Composition tool" in section 9 of docs/design.md. The reading and
 // writing are in js/notation.js and js/notation-write.js.
 //
-// The page edits one song: one of the player's songs, opened with Edit in
-// the game's list (compose/?song=<id>), or a new song, which the page is
-// without an id. Saving puts it in the player's songs. Changes not yet
-// saved belong to this tab: they are kept while it is open, also across a
-// reload or the browser unloading it, leaving asks first, and closing it
-// discards them.
+// The page edits one song: a new song, from "New song" in the game
+// (compose/?new), or a song opened from a file. It keeps the song only by
+// downloading it to a file. Changes not yet saved belong to this tab: they
+// are kept while it is open, also across a reload or the browser unloading
+// it, leaving asks first, and closing it discards them.
 
 import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
-import { listSongs, saveSong } from '../js/library.js';
+import { openMidiImport } from '../js/midi-import.js';
+import { writeMidi } from '../js/midi-write.js';
 import { describeMistake, readSong } from '../js/notation.js';
+import { checkSongFile } from '../js/own-songs.js';
 import { Roll } from '../js/roll.js';
 import { setupRecording } from './record.js';
 import { resolveSong } from '../js/song.js';
 
-// What this tab is editing, kept in its session storage: { id, text,
-// base, asked }, where `id` is the song's, or null before a new song's
-// first save, `base` the text as last opened or saved, and `asked`
-// whether saving over it has been asked.
+// What this tab is editing, kept in its session storage: { text, base,
+// name }, where `base` is the text as last opened or saved and `name` the
+// file it came from or was saved to, or null.
 const SESSION_KEY = 'otomo-compose';
 const READ_DELAY = 200;
 const KEEP_DELAY = 500;
@@ -42,8 +42,7 @@ const mistakesList = document.getElementById('mistakes');
 const mistakesTitle = document.getElementById('mistakes-title');
 const noticesList = document.getElementById('notices');
 const fileMessage = document.getElementById('file-message');
-const saveSongButton = document.getElementById('save-song-button');
-const lockNote = document.getElementById('lock-note');
+const saveMidiButton = document.getElementById('save-midi-button');
 const partSelect = document.getElementById('part-select');
 const difficultySelect = document.getElementById('difficulty-select');
 const previewMessage = document.getElementById('preview-message');
@@ -63,13 +62,16 @@ let current = null;
 const partModes = new Map();
 let audio = null;
 let playing = null;
-// The song being edited: its id, or null for a new song not yet saved,
-// and its text as last opened or saved here.
-let songId = null;
+// The song's text as last opened or saved here, and the name of the file
+// it came from or was saved to, which saving uses again.
 let base = NEW_SONG;
-// Saving over the song asks once in this tab, and not at every save
-// while working on it.
-let overwriteAsked = false;
+let fileName = null;
+// The song as JSON while its text reads without mistakes, for saving as
+// MIDI, or null.
+let readable = null;
+// Set once the person chose to leave, dropping the tab's changes, so that
+// leaving the page does not keep them again.
+let leaving = false;
 let readTimer = 0;
 let keepTimer = 0;
 
@@ -86,19 +88,15 @@ function changed() {
   return text.value !== base;
 }
 
-// Save is greyed out while there is nothing to save: the song is saved
-// as it is, or locked. A new song not yet saved can always be saved.
-let locked = false;
-function updateSaveButton() {
-  saveSongButton.disabled = locked || (songId !== null && !changed());
-}
-
 // Keeps the tab's text in its session storage, which lasts until the tab
 // is closed.
 function keepInTab() {
   clearTimeout(keepTimer);
+  if (leaving) {
+    return;
+  }
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: songId, text: text.value, base, asked: overwriteAsked }));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ text: text.value, base, name: fileName }));
   } catch {
     // Storage can be full or turned off. The text is still on the page.
   }
@@ -123,6 +121,8 @@ function readNow() {
   const mistakeLines = new Set(result.mistakes.map((mistake) => mistake.line).filter(Boolean));
   updateGutter(mistakeLines);
   showMistakes(result.mistakes);
+  readable = result.song;
+  saveMidiButton.disabled = !readable;
   noticesList.replaceChildren(...result.notices.map((notice) => {
     const item = document.createElement('li');
     item.textContent = `${notice.part}: ${notice.message}`;
@@ -175,7 +175,6 @@ function goToLine(line) {
 }
 
 text.addEventListener('input', () => {
-  updateSaveButton();
   updateGutter();
   clearTimeout(readTimer);
   readTimer = setTimeout(readNow, READ_DELAY);
@@ -210,8 +209,15 @@ document.getElementById('back-link').addEventListener('click', (event) => {
     event.preventDefault();
     return;
   }
-  // Answered here, so the browser does not ask again.
+  // Answered here, so the browser does not ask again, and the tab's
+  // changes are dropped.
   base = text.value;
+  leaving = true;
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Nothing kept.
+  }
 });
 
 // --- The guide ---------------------------------------------------------------
@@ -226,63 +232,21 @@ document.getElementById('copy-guide-button').addEventListener('click', async () 
   }
 });
 
-// --- Saving -----------------------------------------------------------------
+// --- Files -------------------------------------------------------------------
 
 function songTitleOf(value) {
   return /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(value)?.[1] ?? 'Untitled';
 }
 
-// Saves the text to the player's songs: a new song on its first save, and
-// over it after that. Saving over asks once in this tab, and says so if
-// another tab changed the song since. A song locked meanwhile is not
-// changed, and one deleted meanwhile is saved as a new song.
-saveSongButton.addEventListener('click', async () => {
-  say('');
-  let saved = null;
-  if (songId !== null) {
-    try {
-      saved = (await listSongs()).find((song) => song.id === songId) ?? null;
-    } catch {
-      say('Your songs could not be read from this browser\'s storage.');
-      return;
-    }
-    if (saved?.locked) {
-      say('This song was locked in the game, so it was not saved. Unlock it there to save your changes.');
-      return;
-    }
-    if (saved && saved.text !== text.value) {
-      if (saved.text !== base) {
-        if (!confirm('This song was changed in another tab since you opened it. Save over those changes?')) {
-          return;
-        }
-        overwriteAsked = true;
-      } else if (!overwriteAsked) {
-        if (!confirm(`Save over “${songTitleOf(saved.text)}” in your songs? The version saved before is replaced.`)) {
-          return;
-        }
-        overwriteAsked = true;
-      }
-    }
-  }
-  try {
-    const gone = songId !== null && !saved;
-    songId = await saveSong(text.value, saved ? songId : null);
-    base = text.value;
-    updateSaveButton();
-    history.replaceState(null, '', `?song=${encodeURIComponent(songId)}`);
-    keepInTab();
-    say(gone
-      ? `“${songTitleOf(text.value)}” had been deleted, so it was saved as a new song.`
-      : `Saved “${songTitleOf(text.value)}” to your songs.`, true);
-  } catch {
-    say('The song could not be saved in this browser\'s storage.');
-  }
-});
-
-// --- Files -------------------------------------------------------------------
-
 function slug(title) {
   return (title || 'song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song';
+}
+
+// The name to save under, with `extension`: the file's the song came from
+// or was saved to, or else the song's title.
+function saveName(extension) {
+  const stem = fileName ? fileName.replace(/\.[^.]*$/, '') : slug(songTitleOf(text.value));
+  return `${stem}${extension}`;
 }
 
 function download(name, content, type) {
@@ -296,10 +260,71 @@ function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Downloads the text, a new copy each time, which keeps the song.
 document.getElementById('save-text-button').addEventListener('click', () => {
+  const name = saveName('.otomo');
   // A generic type, so that browsers keep the name as it is rather than
   // adding .txt to it.
-  download(`${slug(songTitleOf(text.value))}.otomo`, text.value, 'application/octet-stream');
+  download(name, text.value, 'application/octet-stream');
+  fileName = name;
+  base = text.value;
+  keepInTab();
+  say(`Saved as ${name}.`, true);
+});
+
+// A Standard MIDI File, for other programs, of the song without mistakes.
+saveMidiButton.addEventListener('click', () => {
+  if (readable) {
+    download(saveName('.mid'), writeMidi(readable), 'audio/midi');
+  }
+});
+
+// Asks before replacing text with changes not saved.
+function confirmReplace() {
+  return !changed() || confirm('Replace the song you are writing? Its changes are not saved.');
+}
+
+// Opens a song file: the notation, song JSON, or a MIDI file, whose parts
+// are chosen first.
+document.getElementById('open-input').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) {
+    return;
+  }
+  if (file.size > 1024 * 1024) {
+    say(`${file.name} is too large to be a song.`);
+    return;
+  }
+  if (/\.midi?$/i.test(file.name)) {
+    say('');
+    const problem = await openMidiImport(file, (value, title, report) => {
+      if (confirmReplace()) {
+        openSong(value, `${file.name.replace(/\.midi?$/i, '')}.otomo`, null);
+        say([`Opened “${title}” from ${file.name}. Save it to keep it.`, ...report].join('\n'), true);
+      }
+    });
+    if (problem) {
+      say(problem);
+    }
+    return;
+  }
+  const content = await file.text();
+  let value = content;
+  if (/\.json$/i.test(file.name)) {
+    const checked = checkSongFile(file.name, content);
+    if (checked.error) {
+      say(`${file.name}: ${checked.error}`);
+      return;
+    }
+    value = checked.text;
+  }
+  if (value !== text.value && !confirmReplace()) {
+    return;
+  }
+  const asText = /\.json$/i.test(file.name) ? `${file.name.replace(/\.json$/i, '')}.otomo` : file.name;
+  openSong(value, asText);
+  say('');
 });
 
 // --- Preview -----------------------------------------------------------------
@@ -521,66 +546,37 @@ setupRecording({ startAudio, songInfo, insert: insertLines, beforeSound: stop })
 
 // --- Start -------------------------------------------------------------------
 
-// Shows `value` as the song `id`'s text, saved as `saved`.
-function openSong(id, value, saved = value) {
-  songId = id;
-  base = saved;
+// Shows `value` as the song's text, from the file `name`, or null, as saved
+// as `saved`, or not saved at all when null.
+function openSong(value, name, saved = value) {
+  fileName = name;
+  base = saved ?? '';
   text.value = value;
-  updateSaveButton();
+  text.scrollTop = 0;
+  text.setSelectionRange(0, 0);
   keepInTab();
   readNow();
 }
 
-// A tab keeps what it was editing across a reload. Otherwise the song
-// named in the address opens, or a new song.
-async function start() {
-  const wanted = new URLSearchParams(location.search).get('song');
+// A tab keeps what it was editing across a reload. "New song" in the game
+// (compose/?new) starts a new song, as does a tab with nothing kept.
+function start() {
+  const fresh = new URLSearchParams(location.search).has('new');
+  if (fresh) {
+    // A reload from here keeps the new song's changes.
+    history.replaceState(null, '', location.pathname);
+  }
   let session = null;
   try {
-    session = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+    session = fresh ? null : JSON.parse(sessionStorage.getItem(SESSION_KEY));
   } catch {
     // Nothing kept in this tab.
   }
-  if (session && typeof session.text === 'string' && session.id === wanted) {
-    openSong(session.id, session.text, session.base);
-    overwriteAsked = session.asked === true;
-    keepInTab();
+  if (session && typeof session.text === 'string') {
+    openSong(session.text, session.name ?? null, session.base ?? '');
     return;
   }
-  if (wanted === null) {
-    openSong(null, NEW_SONG);
-    return;
-  }
-  let song = null;
-  try {
-    song = (await listSongs()).find((each) => each.id === wanted) ?? null;
-  } catch {
-    // Read as a song that is not there.
-  }
-  if (!song) {
-    history.replaceState(null, '', location.pathname);
-    openSong(null, NEW_SONG);
-    say('That song is not in your songs any more, so this is a new song.');
-    return;
-  }
-  openSong(song.id, song.text);
-  if (song.locked) {
-    // The game offers no Edit for a locked song, but an old link can.
-    text.readOnly = true;
-    locked = true;
-    updateSaveButton();
-    lockNote.hidden = false;
-    lockNote.textContent = 'This song is locked. Unlock it in the game to change it.';
-  }
-}
-
-// The text and keys of the page before it edited one song at a time.
-for (const key of ['otomo-compose-text', 'otomo-compose-kept', 'otomo-compose-source']) {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Nothing to tidy.
-  }
+  openSong(NEW_SONG, null);
 }
 
 start();

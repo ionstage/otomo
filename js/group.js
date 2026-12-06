@@ -86,8 +86,7 @@ const $ = (id) => document.getElementById(id);
 export class Group {
   // show(name) switches to a screen: "setup" or "guest".
   // songs() lists { file, song } for Otomo's songs, which every device
-  // has. ownSongs() lists the player's own songs as { id, title, text },
-  // for adding to the group's list.
+  // has.
   // startAudio() creates or resumes the audio engine, during a tap, and
   // returns it. audio() returns it, or null before the first tap.
   // onStart({ file, partIndex, difficulty, takenParts, devices,
@@ -97,10 +96,9 @@ export class Group {
   // plays another player's note, a chord or a drum hit (see remote.js). onGroupScore({ average, count }) shows the group score after a
   // song. startPause() is any pause the host adds before the count-in, in
   // seconds.
-  constructor({ show, songs, ownSongs = () => [], startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore, startPause = () => 0 }) {
+  constructor({ show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore, startPause = () => 0 }) {
     this.show = show;
     this.songs = songs;
-    this.ownSongs = ownSongs;
     this.startAudio = startAudio;
     this.audio = audio;
     this.onStart = onStart;
@@ -160,12 +158,6 @@ export class Group {
       }
     });
 
-    $('group-add-button').addEventListener('click', () => {
-      const own = this.ownSongs().find(({ id }) => id === $('group-add-select').value);
-      if (own) {
-        this.addSong(own.text);
-      }
-    });
     $('group-add-file').addEventListener('change', async () => {
       const file = $('group-add-file').files[0];
       $('group-add-file').value = '';
@@ -175,7 +167,7 @@ export class Group {
       // A MIDI file needs its parts chosen, which is done among the
       // player's own songs, playing alone.
       const checked = /\.midi?$/i.test(file.name)
-        ? { error: 'A MIDI file is brought in under "Your songs", when not playing together. Add it there first, then add it here.' }
+        ? { error: 'A MIDI file is opened in "New song", where it becomes a song to save. Add the saved file here.' }
         : file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text());
       if (checked.error) {
         this.addMessage(`${file.name}: ${checked.error}`);
@@ -1005,23 +997,13 @@ export class Group {
     $('group-add-message').textContent = text;
   }
 
-  // The controls for adding a song, shown between songs.
+  // The control for adding a song from a file, shown between songs.
   renderAdd() {
     const shown = this.lobby.phase !== 'playing';
     $('group-add').hidden = !shown;
     if (!shown) {
       this.addMessage('');
-      return;
     }
-    const own = this.ownSongs();
-    const select = $('group-add-select');
-    const chosen = select.value;
-    select.replaceChildren(...own.map(({ id, title }) => new Option(title, id)));
-    if (own.some(({ id }) => id === chosen)) {
-      select.value = chosen;
-    }
-    select.hidden = own.length === 0;
-    $('group-add-button').hidden = own.length === 0;
   }
 
   // ---- The lobby, on either side

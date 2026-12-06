@@ -40,7 +40,7 @@ export function checkSongText(text) {
   if (!song) {
     const shown = mistakes.slice(0, SHOWN_MISTAKES).map(describeMistake);
     const more = mistakes.length > SHOWN_MISTAKES ? ` …and ${mistakes.length - SHOWN_MISTAKES} more.` : '';
-    return { error: `The song has mistakes. Open it in "Write a song" to fix them. ${shown.join(' ')}${more}` };
+    return { error: `The song has mistakes. Open it in "New song", with "Open a file…", to fix them. ${shown.join(' ')}${more}` };
   }
   const limit = checkLimits(song);
   if (limit) {

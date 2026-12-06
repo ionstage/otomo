@@ -1328,15 +1328,14 @@ The song tools follow once the format has settled.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
   - **The page** is `compose/`, published with the game. It edits one
-    song: "New song" in the game's list opens it with a new song, as
-    does opening the page directly, and Edit opens one of the player's
-    songs. Both open it in the same tab, and "← Otomo" goes back to the
-    game. Choosing another song is done in the game's list, not on the
-    page. The text is a plain text area with line numbers, with no
+    song: a new song, from "New song" in the game, or a song opened
+    with "Open a file…", which also takes song JSON and MIDI files.
+    "New song" opens it in the same tab, and "← Otomo" goes back to the
+    game. The text is a plain text area with line numbers, with no
     editor library, and lines with mistakes are marked in the numbers.
     The mistakes are listed by line and position as the text changes,
-    and choosing one selects its line. The song saves to the player's
-    songs, or as a text file. Players do not save JSON, which is the
+    and choosing one selects its line. The song saves as an `.otomo` file, or, without mistakes, as a
+    MIDI file. Players do not save JSON, which is the
     game's own data: for the project, `node tools/song-to-json.js`
     turns a text file into the JSON beside it, and Otomo's songs are
     edited as files in the repository. The preview draws one part's roll as
@@ -1346,7 +1345,8 @@ The song tools follow once the format has settled.
     mistakes, the preview keeps the last song without them.
   - **Unsaved changes belong to the tab.** They are kept in the tab's
     session storage, so a reload, or the browser unloading the tab,
-    keeps them, and closing the tab discards them. Leaving asks first:
+    keeps them, and closing the tab, or "← Otomo", discards them. A song
+    is saved when it is downloaded. Leaving asks first:
     "← Otomo" in the page's own words, and closing, reloading or going
     back with the browser's own warning, which some browsers, such as
     Safari on iPhone, do not show. Changes are not restored after the
@@ -1378,44 +1378,40 @@ The song tools follow once the format has settled.
     browser does not add `.txt`. A device that cannot open an `.otomo`
     file can still open it once it is renamed to `.txt`.
   - **MIDI files** can be imported, through the converter's rules, and
-    exported. "Add from a file…" in the player's songs also takes a MIDI
-    file: it lists the file's tracks and channels, the player chooses
-    each part's source, kind and name, as with the command, and the song
-    joins their songs with a report of what the conversion changed.
-    "Save as MIDI", under a song's "More…", saves a song without
-    mistakes as a Standard MIDI File for another program.
+    exported, both on the page. "Open a file…" also takes a MIDI file:
+    it lists the file's tracks and channels, the player chooses each
+    part's source, kind and name, as with the command, and the song
+    opens as text, with a report of what the conversion changed. "Save
+    as MIDI" saves the song, without mistakes, as a Standard MIDI File
+    for another program. The game plays only `.otomo` files and song
+    JSON.
   - **Players' own songs** can be played in the game, including when
     playing together. This is a separate step of the work.
-    - The game keeps a player's songs in the browser, listed after
-      Otomo's and marked as theirs. A song comes in from a file, as
-      `.otomo` text or song JSON, or from pasted text, and
-      is checked strictly, with limits on its size, before it is kept.
-      Each song can be saved to its own `.otomo` file, as a backup
-      against the browser clearing its storage, and deleted. The list
-      is on the setup screen for playing alone, and hidden while
-      hosting: players add songs in a group, but write them alone. Sharing a
-      song in a link was built and then dropped, as not needed: songs
-      are shared as files, or in a group.
-    - **The list of the player's songs** has "New song", and for each
-      song Edit, Duplicate, Lock or Unlock, "More…", which holds saving
-      to a file, and Delete at the row's right edge, the last two being
-      used least. The row fits on one line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
-    - **Saving.** The page saves the song to the player's songs: a new
-      song on its first save, and over it after that. Save is greyed
-      out while the song is saved as it is. Saving over a
-      song asks once in the tab, saying the saved version will be
-      replaced, and not again while working on it. If another tab
-      changed the song since, it says so. A song locked meanwhile is not
-      saved over, and one deleted meanwhile is saved as a new song. A
-      song with mistakes can be saved, and cannot be played until it is
-      fixed. The player chooses a saved song in the game themselves.
-    - **Locking.** A locked song has no Edit and cannot be deleted, so
-      it cannot be changed by accident. It can be duplicated, and the
-      copy edited, and it can still be played, saved to a file and added
-      to a group. This replaced, first, "Try in the
-      game", which sent the song as one draft kept by a separate step,
-      and then a page that opened, locked and duplicated songs itself,
-      both harder to follow than choosing the song in the game's list.
+    - **Songs are kept in files only.** Neither the game nor the page
+      stores a player's songs. A player keeps each song as a `.otomo`
+      file, and shares it as a file, or in a group. This replaced a list
+      of songs kept in the browser, with editing, locking, duplicating
+      and deleting, which was more to understand and could be lost when
+      the browser cleared its storage. Songs kept that way were dropped,
+      with no step to save them.
+    - **Playing a song from a file.** On the setup screen, "Your songs"
+      has "New song", which opens the page with a new song, and "Play a
+      song from a file…", which takes an `.otomo` file or song JSON,
+      checks it strictly, with limits on its size, and adds it to the
+      song list, after Otomo's and marked as from a file, and chooses
+      it. It stays in the list, in memory only, until the page is
+      reloaded. The section is hidden while hosting: players add songs
+      in a group, but write them alone. Pasting a song's text in the
+      game, and sharing a song in a link, were built and then dropped.
+    - **Saving.** The page opens a song only from a file, with "Open a
+      file…", and keeps it only by downloading it, with "Save to a
+      file", a new copy each time in every browser, under the name of
+      the file it was opened from, or of its title. Browsers that could
+      save over the opened file are not treated differently, so that it
+      works the same everywhere. There is no way from the game to open
+      a song in the page, or from the page to play it in the game: the
+      player saves it and opens the file in the game, until the
+      practice mode offers a way to try a song while writing it.
     - **Playing together.** The group's list starts with Otomo's songs
       only, since offering every player's songs would make choosing
       cumbersome. Any player, host or guest, can add one of their own

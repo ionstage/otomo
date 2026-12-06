@@ -7,11 +7,8 @@ import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
-import { copyText, deleteSong, listSongs, saveSong, setLocked } from './library.js';
 import { autoplayShare } from './mix.js';
-import { openMidiImport } from './midi-import.js';
-import { writeMidi } from './midi-write.js';
-import { checkSongFile, checkSongText } from './own-songs.js';
+import { checkSongFile } from './own-songs.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong } from './song.js';
@@ -76,11 +73,10 @@ const input = new Input({
 // Otomo's songs with their file names, by which devices in a group name
 // a song.
 let songEntries = [];
-// The player's own songs, kept in the browser, each { id, text, title,
-// song, locked }, or { id, text, title, locked, error } for one that does
-// not read.
-let ownEntries = [];
-// Every song that can be chosen alone: Otomo's, then the player's own.
+// Songs the player played from files, held in memory until the page is
+// reloaded, each { text, title, song }.
+let fileEntries = [];
+// Every song that can be chosen alone: Otomo's, then those from files.
 // Each option's value is its index here.
 let songs = [];
 let audio = null;
@@ -89,7 +85,6 @@ let lastSettings = null;
 const group = new Group({
   show,
   songs: () => songEntries,
-  ownSongs: () => ownEntries.filter((entry) => entry.song),
   startAudio,
   audio: () => audio,
   onStart: startGroupSong,
@@ -139,16 +134,14 @@ async function loadSongs() {
   listSongChoices();
 }
 
-// The song list: Otomo's songs, then the player's own, marked as theirs.
-// The song chosen stays chosen when the list changes.
+// The song list: Otomo's songs, then those from files, marked so. The
+// song chosen stays chosen when the list changes.
 function listSongChoices(select = null) {
   const chosen = select ?? songs[songSelect.value];
-  const own = ownEntries.filter((entry) => entry.song);
-  songs = [...songEntries.map((entry) => entry.song), ...own.map((entry) => entry.song)];
-  const ownLabel = (entry) => `${entry.title} (yours)`;
+  songs = [...songEntries.map((entry) => entry.song), ...fileEntries.map((entry) => entry.song)];
   songSelect.replaceChildren(
     ...songEntries.map((entry, index) => new Option(entry.song.title, index)),
-    ...own.map((entry, index) => new Option(ownLabel(entry), songEntries.length + index)),
+    ...fileEntries.map((entry, index) => new Option(`${entry.title} (from a file)`, songEntries.length + index)),
   );
   const index = songs.indexOf(chosen);
   if (index >= 0) {
@@ -157,9 +150,8 @@ function listSongChoices(select = null) {
   showParts();
 }
 
-// ---- The player's own songs
+// ---- Songs from files
 
-const ownList = document.getElementById('own-list');
 const ownMessage = document.getElementById('own-message');
 
 // The line below the player's songs: a problem in red, or, with `done`,
@@ -169,202 +161,9 @@ function sayOwn(message, done = false) {
   ownMessage.classList.toggle('done', done);
 }
 
-// Reads the kept songs again, as the composition page may have changed
-// them. Returns the entries.
-async function loadOwnSongs() {
-  let kept = [];
-  try {
-    kept = await listSongs();
-  } catch {
-    sayOwn('Your songs could not be read from this browser\'s storage.');
-  }
-  const previous = new Map(ownEntries.map((entry) => [entry.id, entry]));
-  ownEntries = kept.map(({ id, text, locked }) => {
-    const same = previous.get(id);
-    if (same?.text === text) {
-      return { ...same, locked };
-    }
-    const checked = checkSongText(text);
-    return checked.error
-      ? { id, text, locked, title: songTitle(text), error: checked.error }
-      : { id, text, locked, title: checked.title, json: checked.song, song: resolveSong(checked.song) };
-  });
-  renderOwnSongs();
-  listSongChoices();
-  group.render();
-  return ownEntries;
-}
-
-// A title for a song that does not read, from its text.
-function songTitle(text) {
-  return /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(text)?.[1] ?? 'Untitled';
-}
-
-function renderOwnSongs() {
-  ownList.replaceChildren(...ownEntries.map((entry) => {
-    const item = document.createElement('li');
-    const title = Object.assign(document.createElement('span'), { className: 'title', textContent: entry.title });
-    item.append(title);
-    if (entry.locked) {
-      item.append(' ', Object.assign(document.createElement('span'), { className: 'mark', textContent: 'locked' }));
-    }
-    if (entry.error) {
-      item.append(Object.assign(document.createElement('div'), { className: 'problem', textContent: entry.error }));
-    }
-    const buttons = Object.assign(document.createElement('div'), { className: 'buttons' });
-    const button = (label, action, className = '', into = buttons) => {
-      const element = Object.assign(document.createElement('button'), { type: 'button', textContent: label, className });
-      element.addEventListener('click', () => {
-        closeMoreMenus();
-        action(entry);
-      });
-      into.append(element);
-    };
-    // A locked song cannot be edited, but can be duplicated, and the copy
-    // edited. The editor opens in this tab.
-    if (!entry.locked) {
-      const link = Object.assign(document.createElement('a'), {
-        href: `compose/?song=${encodeURIComponent(entry.id)}`,
-        className: 'button',
-        textContent: 'Edit',
-      });
-      buttons.append(link);
-    }
-    button('Duplicate', duplicateSong);
-    // A locked song cannot be changed or deleted until it is unlocked.
-    button(entry.locked ? 'Unlock' : 'Lock', toggleLock);
-    // Sharing is used less often, so it waits behind More, which keeps
-    // the row on one line on a phone.
-    const more = Object.assign(document.createElement('details'), { className: 'more' });
-    more.append(Object.assign(document.createElement('summary'), { textContent: 'More…' }));
-    const menu = Object.assign(document.createElement('div'), { className: 'more-menu' });
-    button('Save to a file', saveSongFile, '', menu);
-    if (entry.song) {
-      button('Save as MIDI', saveMidiFile, '', menu);
-    }
-    more.append(menu);
-    more.addEventListener('toggle', () => {
-      if (more.open) {
-        closeMoreMenus(more);
-        // The menu opens leftwards from the button's right edge, or
-        // rightwards where that would leave the screen, as when a narrow
-        // screen wraps the button to the start of a line.
-        menu.classList.remove('from-left');
-        if (menu.getBoundingClientRect().left < 0) {
-          menu.classList.add('from-left');
-        }
-      }
-    });
-    buttons.append(more);
-    if (!entry.locked) {
-      // Red, as other actions that throw something away, and last, at
-      // the row's right edge, since it is used least.
-      button('Delete', removeSong, 'danger delete');
-    }
-    item.append(buttons);
-    return item;
-  }));
-}
-
-// Closes every song's More menu, except `keep`.
-function closeMoreMenus(keep = null) {
-  for (const more of ownList.querySelectorAll('details.more[open]')) {
-    if (more !== keep) {
-      more.open = false;
-    }
-  }
-}
-
-// A tap outside a More menu closes it, as Escape does.
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('details.more')) {
-    closeMoreMenus();
-  }
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeMoreMenus();
-  }
-});
-
-// Keeps a checked song as a new one of the player's songs and chooses it.
-async function addOwnSong(text, title) {
-  const same = ownEntries.find((entry) => entry.text === text && entry.song);
-  if (same) {
-    listSongChoices(same.song);
-    sayOwn(`“${title}” is already one of your songs.`, true);
-    return;
-  }
-  try {
-    const id = await saveSong(text);
-    const entries = await loadOwnSongs();
-    listSongChoices(entries.find((entry) => entry.id === id)?.song);
-    sayOwn(`Added “${title}” to your songs.`, true);
-  } catch {
-    sayOwn('The song could not be kept in this browser\'s storage.');
-  }
-}
-
-// Adds a copy, with " (copy)" after its title, to the player's songs.
-async function duplicateSong(entry) {
-  try {
-    await saveSong(copyText(entry.text));
-    await loadOwnSongs();
-    sayOwn(`Added a copy of “${entry.title}” to your songs.`, true);
-  } catch {
-    sayOwn('The copy could not be kept in this browser\'s storage.');
-  }
-}
-
-async function toggleLock(entry) {
-  await setLocked(entry.id, !entry.locked);
-  await loadOwnSongs();
-  sayOwn(entry.locked
-    ? `Unlocked “${entry.title}”. It can be changed and deleted.`
-    : `Locked “${entry.title}”. It can no longer be changed or deleted.`, true);
-}
-
-function fileName(title, extension) {
-  return (title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song') + extension;
-}
-
-function download(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function saveSongFile(entry) {
-  // A generic type, so that browsers keep the name as it is rather than
-  // adding .txt to it.
-  download(fileName(entry.title, '.otomo'), entry.text, 'application/octet-stream');
-}
-
-// A Standard MIDI File, for other programs.
-function saveMidiFile(entry) {
-  download(fileName(entry.title, '.mid'), writeMidi(entry.json), 'audio/midi');
-}
-
-async function removeSong(entry) {
-  if (!confirm(`Delete “${entry.title}” from your songs? Save it to a file first to keep a copy.`)) {
-    return;
-  }
-  await deleteSong(entry.id);
-  await loadOwnSongs();
-  sayOwn(`Deleted “${entry.title}”.`, true);
-}
-
-async function addChecked(checked, from) {
-  if (checked.error) {
-    sayOwn(`${from}: ${checked.error}`);
-    return;
-  }
-  await addOwnSong(checked.text, checked.title);
-}
-
+// A song file, an `.otomo` file or song JSON, is checked, added to the
+// song list until the page is reloaded, and chosen. The same song again
+// is chosen rather than added twice.
 document.getElementById('own-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   event.target.value = '';
@@ -375,40 +174,22 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
     sayOwn(`${file.name}: It is too large to be a song.`);
     return;
   }
-  // A MIDI file asks which of its tracks to bring in, and how.
   if (/\.midi?$/i.test(file.name)) {
-    sayOwn('');
-    const problem = await openMidiImport(file, async (text, title, report) => {
-      await addOwnSong(text, title);
-      if (report.length > 0) {
-        sayOwn(`${ownMessage.textContent}\n${report.join('\n')}`, true);
-      }
-    });
-    if (problem) {
-      sayOwn(problem);
-    }
+    sayOwn(`${file.name}: A MIDI file is opened in "New song", where its parts are chosen and it becomes a song to save.`);
     return;
   }
-  await addChecked(checkSongFile(file.name, await file.text()), file.name);
-});
-document.getElementById('own-paste-button').addEventListener('click', () => {
-  document.getElementById('own-paste').hidden = false;
-  document.getElementById('own-paste-input').focus();
-});
-document.getElementById('own-paste-add').addEventListener('click', async () => {
-  const input = document.getElementById('own-paste-input');
-  const checked = checkSongText(input.value);
-  await addChecked(checked, 'The pasted song');
-  if (!checked.error) {
-    input.value = '';
-    document.getElementById('own-paste').hidden = true;
+  const checked = checkSongFile(file.name, await file.text());
+  if (checked.error) {
+    sayOwn(`${file.name}: ${checked.error}`);
+    return;
   }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !game) {
-    loadOwnSongs();
+  let entry = fileEntries.find((each) => each.text === checked.text);
+  if (!entry) {
+    entry = { text: checked.text, title: checked.title, song: resolveSong(checked.song) };
+    fileEntries.push(entry);
   }
+  listSongChoices(entry.song);
+  sayOwn(`“${entry.title}” is ready to play.`, true);
 });
 
 function showParts() {
@@ -862,5 +643,5 @@ document.getElementById('again-button').addEventListener('click', () => {
 document.getElementById('change-button').addEventListener('click', () => show('setup'));
 document.getElementById('continue-button').addEventListener('click', () => show(group.homeScreen));
 
-loadSongs().then(loadOwnSongs);
+loadSongs();
 group.openJoinLink();

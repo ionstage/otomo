@@ -1,8 +1,7 @@
-// Bringing a MIDI file in as one of the player's songs, on the setup
-// screen. The file's tracks and channels are listed, the player chooses
-// each part's kind and name, as with tools/midi-to-song.js, and the
-// converter (js/convert.js) makes the song, with a report of what it
-// changed. See "MIDI files" under "Composition tool" in section 9 of
+// Opening a MIDI file as a song on the composition page. The file's
+// tracks and channels are listed, the player chooses each part's kind and
+// name, as with tools/midi-to-song.js, and the converter (js/convert.js)
+// makes the song's text, with a report of what it changed. See "MIDI files" under "Composition tool" in section 9 of
 // docs/design.md.
 
 import { ConvertError, convertMidi, likelyKind, midiSources, noteName } from './convert.js';
@@ -23,7 +22,7 @@ const $ = (id) => document.getElementById(id);
 let current = null;
 
 // Shows the import for `file`, a .mid file. `onAdd(text, title, report)`
-// keeps the song's text, with the conversion's report as lines.
+// takes the song's text, with the conversion's report as lines.
 export async function openMidiImport(file, onAdd) {
   let midi;
   try {

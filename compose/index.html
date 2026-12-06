@@ -16,10 +16,22 @@
     </header>
 
     <div class="buttons toolbar">
-      <button id="save-song-button" type="button" class="primary">Save to your songs</button>
-      <button id="save-text-button" type="button">Save to a file</button>
+      <label class="file-button">Open a file… <input id="open-input" type="file"></label>
+      <button id="save-text-button" type="button" class="primary">Save to a file</button>
+      <button id="save-midi-button" type="button" disabled>Save as MIDI</button>
     </div>
-    <p id="lock-note" class="hint" hidden></p>
+    <div id="midi-import" class="midi-import stack" hidden>
+      <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
+      <label>Title <input id="midi-title" type="text" maxlength="80"></label>
+      <label>Composer <input id="midi-composer" type="text" maxlength="80" placeholder="Optional"></label>
+      <p class="hint">Choose the kind of each part to bring in, and its name. Leave out the rest.</p>
+      <ul id="midi-sources" class="midi-sources"></ul>
+      <div class="buttons">
+        <button id="midi-add" type="button" class="primary">Open the song</button>
+        <button id="midi-cancel" type="button">Cancel</button>
+      </div>
+      <p id="midi-message" class="message" role="alert"></p>
+    </div>
     <p id="file-message" class="message" role="alert"></p>
 
     <div class="compose-columns">

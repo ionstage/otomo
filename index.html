@@ -28,8 +28,6 @@
       <div id="group-add" hidden>
         <h3>Add a song for everyone</h3>
         <div class="buttons">
-          <select id="group-add-select" aria-label="One of your songs"></select>
-          <button id="group-add-button" type="button">Add</button>
           <label class="file-button">From a file… <input id="group-add-file" type="file"></label>
         </div>
         <p id="group-add-message" class="hint" aria-live="polite"></p>
@@ -110,30 +108,10 @@
     </section>
     <section id="own-songs" class="own-songs" aria-labelledby="own-songs-title">
       <h2 id="own-songs-title">Your songs</h2>
-      <p class="hint">Write your own songs, or add them from files. They are kept in this browser, so
-        save them to files to keep them safe.</p>
-      <ul id="own-list" class="own-list"></ul>
+      <p class="hint">Write a song and save it to a file, then play it from the file.</p>
       <div class="buttons">
-        <a href="compose/" class="button primary">New song</a>
-        <label class="file-button">Add from a file… <input id="own-file" type="file"></label>
-        <button id="own-paste-button" type="button">Paste a song</button>
-      </div>
-      <div id="midi-import" class="midi-import stack" hidden>
-        <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
-        <label>Title <input id="midi-title" type="text" maxlength="80"></label>
-        <label>Composer <input id="midi-composer" type="text" maxlength="80" placeholder="Optional"></label>
-        <p class="hint">Choose the kind of each part to bring in, and its name. Leave out the rest.</p>
-        <ul id="midi-sources" class="midi-sources"></ul>
-        <div class="buttons">
-          <button id="midi-add" type="button" class="primary">Add the song</button>
-          <button id="midi-cancel" type="button">Cancel</button>
-        </div>
-        <p id="midi-message" class="message" role="alert"></p>
-      </div>
-      <div id="own-paste" class="stack" hidden>
-        <label>The song's text
-          <textarea id="own-paste-input" rows="6" spellcheck="false" autocapitalize="off"></textarea></label>
-        <div class="buttons"><button id="own-paste-add" type="button" class="primary">Add</button></div>
+        <a href="compose/?new" class="button primary">New song</a>
+        <label class="file-button">Play a song from a file… <input id="own-file" type="file"></label>
       </div>
       <p id="own-message" class="message" role="alert"></p>
     </section>

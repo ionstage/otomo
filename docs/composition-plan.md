@@ -128,8 +128,10 @@ workflow copies `compose/` as well, so the page is published with the game.
   anything the writer writes. Comments and spacing are not kept in JSON,
   so they survive only in the text file, which is why the project keeps
   both.
-- **The player's songs.** IndexedDB, with `navigator.storage.persist()`.
-  Songs in links were dropped (see the design).
+- **The player's songs.** First kept in IndexedDB, then changed to files
+  only: the game plays songs from files, held in memory until reload, and
+  the page opens and downloads files. Songs in links were dropped too (see
+  the design).
 - **Sending a song to the other players.** One message on the existing
   data channel, as text, when it is added to the group's list. A song can
   be larger than the lobby's other messages, so any message over 8,000
