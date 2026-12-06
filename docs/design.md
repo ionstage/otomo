@@ -1213,7 +1213,9 @@ The song tools follow once the format has settled.
 - **Composition tool** for writing songs in the format. It is built from
   `docs/composition-plan.md`. Reading and writing the notation, the
   project's songs as text, and the page are done, and the page was
-  checked on a computer and a phone. Agreed:
+  checked on a computer and a phone. Players' own songs are done, and
+  were checked alone and together on two devices where only the host
+  had the song. Agreed:
   - **Who it is for:** players as well as the project. Wanting more songs
     to play is a natural need for players, whether they write a song from
     scratch or adjust one of their own. Otomo's own songs are not
