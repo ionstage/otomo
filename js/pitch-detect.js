@@ -177,6 +177,15 @@ const GAP = 0.08;
 // this share of the note's loudest, rises by this factor, as when a note
 // is played twice. Swells in a held note are far smaller.
 const REATTACK = 4;
+// A note also starts again on the same pitch where the level rises
+// quickly by this factor over its quietest in the last ONSET_WINDOW
+// seconds, as a new bow stroke on strings, which rarely dips far between
+// repeated notes. The new note starts at that quietest point, at least
+// ONSET_GAP seconds after the note before began, so a note's own attack
+// does not count twice.
+const RISE = 1.25;
+const ONSET_WINDOW = 0.04;
+const ONSET_GAP = 0.1;
 // The pitch of each frame is the median of this many around it, which
 // takes out single wrong frames, such as a jump of an octave.
 const SMOOTHING = 5;
@@ -255,7 +264,7 @@ function segment(frames) {
   // the middle of a vibrato, and lags behind a slide so that the slide
   // moves on to new notes.
   const begin = (from) => {
-    current = { start: from.start, pitches: from.pitches, level: from.level, quietest: Infinity, last: from.last };
+    current = { start: from.start, pitches: from.pitches, level: from.level, quietest: Infinity, last: from.last, recent: [] };
   };
   for (const frame of frames) {
     if (frame.midi === null) {
@@ -264,6 +273,10 @@ function segment(frames) {
       // read, is passed over if short.
       if (current && (frame.level < SILENCE || frame.time - current.last > GAP)) {
         finish(current.last);
+      }
+      // A rise after a gap with no pitch is not a stroke: measure afresh.
+      if (current) {
+        current.recent = [];
       }
       candidate = null;
       continue;
@@ -274,6 +287,18 @@ function segment(frames) {
       if (current.quietest < current.level / REATTACK && frame.level > current.quietest * REATTACK) {
         finish(frame.time);
         begin({ start: frame.time, pitches: [frame.midi], level: frame.level, last: frame.time });
+        continue;
+      }
+      // Or it rose quickly from a shallow dip, as a new bow stroke: tested
+      // once a whole window of pitched frames has passed since any gap,
+      // so that sound coming back after a gap is not a stroke.
+      current.recent.push({ time: frame.time, level: frame.level });
+      const full = frame.time - current.recent[0].time >= ONSET_WINDOW;
+      current.recent = current.recent.filter((earlier) => frame.time - earlier.time <= ONSET_WINDOW);
+      const low = full ? current.recent.reduce((lowest, earlier) => (!lowest || earlier.level < lowest.level ? earlier : lowest), null) : null;
+      if (low && frame.level >= low.level * RISE && low.time - current.start >= ONSET_GAP) {
+        finish(low.time);
+        begin({ start: low.time, pitches: [frame.midi], level: frame.level, last: frame.time });
         continue;
       }
       current.pitches.push(frame.midi);

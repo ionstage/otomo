@@ -1450,7 +1450,9 @@ The song tools follow once the format has settled.
       as tuned by its notes' average, so that a voice out of tune
       throughout keeps its intervals. A gap of under 80 ms with sound but
       no clear pitch does not end a note, silence does, and a note
-      starts again on the same pitch only after a deep dip in loudness.
+      starts again on the same pitch after a deep dip in loudness, or
+      where the loudness rises by a quarter within 40 ms, as a new bow
+      stroke on strings, which rarely dips far between repeated notes.
       A recording is scaled to a normal level before it is analysed, so
       a quiet one, as speakers heard by a computer's microphone, is not
       taken for silence, and the detector accepts the less exact cycles
