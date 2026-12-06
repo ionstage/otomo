@@ -1,8 +1,6 @@
 // Players' own songs: the strict check of a song from outside the project,
-// with limits on its size, and songs in links. See "Players' own songs"
-// under "Composition tool" in section 9 of docs/design.md. Pure, so it can
-// be tested: compression uses the CompressionStream that browsers and Node
-// share.
+// with limits on its size. See "Players' own songs" under "Composition
+// tool" in section 9 of docs/design.md. Pure, so it can be tested.
 //
 // A song from outside comes as text in the notation, or as song JSON, which
 // is written as text first. Every song is kept and sent as text, and read
@@ -11,7 +9,6 @@
 
 import { describeMistake, readSong } from './notation.js';
 import { WriteError, writeSong } from './notation-write.js';
-import { fromBase64url, toBase64url } from './signal.js';
 import { SongError, resolveSong } from './song.js';
 
 // Far larger than any song a person plays: the project's longest is about
@@ -25,9 +22,6 @@ export const LIMITS = {
   titleLength: 80,
   nameLength: 40,
 };
-
-// The prefix of a song in a link's fragment, as #join= is of a host's.
-export const LINK_PREFIX = '#song=';
 
 // Mistakes shown when a song is turned away: the first few are enough to
 // know where to look.
@@ -115,58 +109,4 @@ export function checkSongFile(name, content) {
 // chosen cannot make devices disagree. Comments are not kept.
 export function sharedText(song) {
   return writeSong(song);
-}
-
-// `bytes` through a compression or decompression stream, or null if the
-// result grows past `limit` bytes, which it stops reading at.
-async function transform(bytes, stream, limit = Infinity) {
-  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
-  const chunks = [];
-  let length = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    length += value.length;
-    if (length > limit) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const result = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return result;
-}
-
-// A link to the game at `base`, such as "https://…/otomo/", that brings in
-// the song with the text `text`, compressed in the fragment as the
-// connection codes are.
-export async function songLink(base, text) {
-  const bytes = await transform(new TextEncoder().encode(text), new CompressionStream('deflate-raw'));
-  return `${base}${LINK_PREFIX}${toBase64url(bytes)}`;
-}
-
-// The song text in a link's fragment, such as location.hash, or null if it
-// has no song or the song cannot be read from it.
-export async function readSongLink(fragment) {
-  const match = /#song=([A-Za-z0-9_-]+)/.exec(fragment ?? '');
-  if (!match || match[1].length > LIMITS.textLength) {
-    return null;
-  }
-  try {
-    // A character takes at most four bytes.
-    const bytes = await transform(fromBase64url(match[1]), new DecompressionStream('deflate-raw'), LIMITS.textLength * 4);
-    if (!bytes) {
-      return null;
-    }
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return null;
-  }
 }

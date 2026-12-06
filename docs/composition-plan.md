@@ -49,7 +49,7 @@ ends with something that can be checked.
    songs.
 4. **Players' songs in the game.** The game keeps a player's own songs in
    the browser, beside the project's, and brings one in from the page,
-   from a text or JSON file, from pasted text, or from a link. When
+   from a text or JSON file, or from pasted text. When
    playing together, the group's list starts with Otomo's songs, and
    any player can add one of their own between songs, which the host
    checks and sends to every player (see the design). A song
@@ -124,8 +124,7 @@ workflow copies `compose/` as well, so the page is published with the game.
   so they survive only in the text file, which is why the project keeps
   both.
 - **The player's songs.** IndexedDB, with `navigator.storage.persist()`.
-  A song in a link is compressed with the browser's `CompressionStream`
-  and encoded as base64url in the fragment, as the connection codes are.
+  Songs in links were dropped (see the design).
 - **Sending a song to the other players.** One message on the existing
   data channel, as text, when it is added to the group's list. A song can
   be larger than the lobby's other messages, so any message over 8,000

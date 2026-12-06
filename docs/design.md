@@ -1376,14 +1376,16 @@ The song tools follow once the format has settled.
     playing together. This is a separate step of the work.
     - The game keeps a player's songs in the browser, listed after
       Otomo's and marked as theirs. A song comes in from a file, as
-      `.otomo` text or song JSON, from pasted text, or from a link, and
+      `.otomo` text or song JSON, or from pasted text, and
       is checked strictly, with limits on its size, before it is kept.
       Each song can be saved to its own `.otomo` file, as a backup
-      against the browser clearing its storage, and deleted.
+      against the browser clearing its storage, and deleted. Sharing a
+      song in a link was built and then dropped, as not needed: songs
+      are shared as files, or in a group.
     - **The list of the player's songs** has "New song", and for each
-      song Edit, Duplicate, Lock or Unlock and Delete, with copying a
-      link and saving to a file, used less often, behind "More…", so
-      that the row fits on one line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
+      song Edit, Duplicate, Lock or Unlock and Delete, with saving to a
+      file, used less often, behind "More…", so that the row fits on one
+      line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
     - **Saving.** The page saves the song to the player's songs: a new
       song on its first save, and over it after that. Save is greyed
       out while the song is saved as it is. Saving over a
@@ -1395,8 +1397,8 @@ The song tools follow once the format has settled.
       fixed. The player chooses a saved song in the game themselves.
     - **Locking.** A locked song has no Edit and cannot be deleted, so
       it cannot be changed by accident. It can be duplicated, and the
-      copy edited, and it can still be played, saved to a file, given as
-      a link and added to a group. This replaced, first, "Try in the
+      copy edited, and it can still be played, saved to a file and added
+      to a group. This replaced, first, "Try in the
       game", which sent the song as one draft kept by a separate step,
       and then a page that opened, locked and duplicated songs itself,
       both harder to follow than choosing the song in the game's list.

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CHUNK_SIZE, createAssembler, splitMessage } from '../js/chunks.js';
 import { readSong } from '../js/notation.js';
-import { LIMITS, checkSongFile, checkSongText, readSongLink, sharedText, songLink } from '../js/own-songs.js';
+import { LIMITS, checkSongFile, checkSongText, sharedText } from '../js/own-songs.js';
 import { resolveSong } from '../js/song.js';
 
 const songFile = (file) => readFileSync(new URL(`../songs/${file}`, import.meta.url), 'utf8');
@@ -54,22 +54,6 @@ test('the text sent to other players gives the same song', () => {
     const song = JSON.parse(songFile(file));
     assert.deepEqual(readSong(sharedText(song)).song, song);
   }
-});
-
-test('a song in a link comes back as it was written', async () => {
-  const text = songFile('when-the-saints.otomo');
-  const link = await songLink('https://example.com/otomo/', text);
-  assert.match(link, /^https:\/\/example\.com\/otomo\/#song=[A-Za-z0-9_-]+$/);
-  assert.ok(link.length < text.length, 'compressed');
-  assert.equal(await readSongLink(new URL(link).hash), text);
-  assert.equal(await readSongLink('#join=abc'), null);
-  assert.equal(await readSongLink('#song=not-compressed-data'), null);
-  assert.equal(await readSongLink(undefined), null);
-});
-
-test('a link that expands far beyond a song is turned away', async () => {
-  const link = await songLink('', 'x'.repeat(LIMITS.textLength * 5));
-  assert.equal(await readSongLink(link), null);
 });
 
 test('a large message is split into pieces and put back together', () => {

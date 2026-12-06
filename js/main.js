@@ -9,7 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { copyText, deleteSong, listSongs, saveSong, setLocked } from './library.js';
 import { autoplayShare } from './mix.js';
-import { LINK_PREFIX, checkSongFile, checkSongText, readSongLink, songLink } from './own-songs.js';
+import { checkSongFile, checkSongText } from './own-songs.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong } from './song.js';
@@ -240,9 +240,6 @@ function renderOwnSongs() {
     const more = Object.assign(document.createElement('details'), { className: 'more' });
     more.append(Object.assign(document.createElement('summary'), { textContent: 'More…' }));
     const menu = Object.assign(document.createElement('div'), { className: 'more-menu' });
-    if (entry.song) {
-      button('Copy a link', copySongLink, '', menu);
-    }
     button('Save to a file', saveSongFile, '', menu);
     more.append(menu);
     more.addEventListener('toggle', () => {
@@ -321,16 +318,6 @@ async function toggleLock(entry) {
     : `Locked “${entry.title}”. It can no longer be changed or deleted.`, true);
 }
 
-async function copySongLink(entry) {
-  const link = await songLink(`${location.origin}${location.pathname}`, entry.text);
-  try {
-    await navigator.clipboard.writeText(link);
-    sayOwn(`Copied a link to “${entry.title}”. Whoever opens it gets the song.`, true);
-  } catch {
-    sayOwn(`The link could not be copied. ${link}`);
-  }
-}
-
 function saveSongFile(entry) {
   const name = (entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song') + '.otomo';
   // A generic type, so that browsers keep the name as it is rather than
@@ -381,22 +368,6 @@ document.getElementById('own-paste-add').addEventListener('click', async () => {
   }
 });
 
-// A song arrives in a link (#song=…), and is chosen on the setup screen.
-async function openSongLink() {
-  const hash = location.hash;
-  if (!hash.startsWith(LINK_PREFIX)) {
-    return;
-  }
-  history.replaceState(null, '', location.pathname + location.search);
-  if (game || group.active) {
-    return;
-  }
-  show('setup');
-  const text = await readSongLink(hash);
-  await addChecked(text === null ? { error: 'The song could not be read from it.' } : checkSongText(text), 'The link');
-}
-
-window.addEventListener('hashchange', openSongLink);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !game) {
     loadOwnSongs();
@@ -854,5 +825,5 @@ document.getElementById('again-button').addEventListener('click', () => {
 document.getElementById('change-button').addEventListener('click', () => show('setup'));
 document.getElementById('continue-button').addEventListener('click', () => show(group.homeScreen));
 
-loadSongs().then(loadOwnSongs).then(openSongLink);
+loadSongs().then(loadOwnSongs);
 group.openJoinLink();
