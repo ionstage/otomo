@@ -1443,7 +1443,14 @@ The song tools follow once the format has settled.
     - The first tap, or the first click after the bar before, is the
       first beat of a bar, and a note before it goes in the bar before.
       A note lasts at least 60 ms, and a new pitch counts once it holds
-      for 50 ms, so a glide gives the notes at its ends. Notes snap to
+      for 50 ms, so a glide gives the notes at its ends. A new note
+      starts only where the pitch moves three quarters of a semitone
+      from the note's, so that vibrato or singing a little out of tune
+      does not flicker between notes, and the whole recording is taken
+      as tuned by its notes' average, so that a voice out of tune
+      throughout keeps its intervals. A gap of under 80 ms with sound but
+      no clear pitch does not end a note, silence does, and a note
+      starts again on the same pitch only after a deep dip in loudness. Notes snap to
       sixteenths or triplets as in MIDI conversion, and a phrase that
       would mix the two in one beat is put on sixteenths.
 - **Practice mode.** An idea for later, whose requirements and place in

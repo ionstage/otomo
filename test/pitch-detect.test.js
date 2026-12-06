@@ -6,28 +6,42 @@ const RATE = 44100;
 const midiFrequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 // Samples for `parts`, each { seconds, midi (or [from, to] for a glide),
-// level, harmonics }, one after another, with a short fade at each end so
-// that joins do not click.
+// level, harmonics, cents (out of tune), vibrato (depth in semitones, at
+// 5.5 Hz), tremolo (a share of the level, at 4 Hz), noise (noise instead of
+// a pitch) }, one after another, with a short fade at each end so that
+// joins do not click.
 function sound(parts) {
   const total = parts.reduce((sum, part) => sum + part.seconds, 0);
   const samples = new Float32Array(Math.round(total * RATE));
   let offset = 0;
   let phase = 0;
-  for (const { seconds, midi = null, level = 0.5, harmonics = [1], fade = 0.005 } of parts) {
+  let seed = 1;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647 - 0.5;
+  };
+  for (const { seconds, midi = null, level = 0.5, harmonics = [1], fade = 0.005, cents = 0, vibrato = 0, tremolo = 0, noise = false } of parts) {
     const length = Math.round(seconds * RATE);
     for (let i = 0; i < length; i++) {
-      if (midi === null) {
+      if (midi === null && !noise) {
+        continue;
+      }
+      const time = (offset + i) / RATE;
+      const edge = Math.min(1, i / (fade * RATE), (length - i) / (fade * RATE));
+      const swell = 1 + tremolo * Math.sin(2 * Math.PI * 4 * time);
+      if (noise) {
+        samples[offset + i] = level * edge * 2 * random();
         continue;
       }
       const progress = i / length;
-      const pitch = Array.isArray(midi) ? midi[0] + (midi[1] - midi[0]) * progress : midi;
+      const pitch = (Array.isArray(midi) ? midi[0] + (midi[1] - midi[0]) * progress : midi)
+        + cents / 100 + vibrato * Math.sin(2 * Math.PI * 5.5 * time);
       phase += (2 * Math.PI * midiFrequency(pitch)) / RATE;
-      const edge = Math.min(1, i / (fade * RATE), (length - i) / (fade * RATE));
       let value = 0;
       harmonics.forEach((amplitude, h) => {
         value += amplitude * Math.sin(phase * (h + 1));
       });
-      samples[offset + i] = level * edge * value;
+      samples[offset + i] = level * edge * swell * value;
     }
     offset += length;
   }
@@ -112,4 +126,66 @@ test('the same pitch played twice, with or without a gap, is two notes', () => {
 test('a slip shorter than a note is left out', () => {
   const notes = notesOf(sound([{ seconds: 0.3, midi: 60 }, { seconds: 0.03, midi: 72 }, { seconds: 0.3, midi: 60 }]));
   assert.ok(notes.every((note) => note.midi === 60));
+});
+
+// Sounds as people make them.
+
+test('high whistled notes are told apart by semitone', () => {
+  const pitches = [86, 88, 90, 91, 93, 95, 96, 98];
+  const notes = notesOf(sound(pitches.flatMap((midi) => [{ seconds: 0.25, midi }, { seconds: 0.05 }])));
+  assert.deepEqual(notes.map((note) => note.midi), pitches);
+});
+
+test('a melody sung out of tune throughout keeps its intervals', () => {
+  // 40 and 60 cents flat. Sung 60 cents flat, it is as much 40 cents sharp
+  // of the semitone below, so it may come out a semitone lower, but every
+  // note moves together.
+  const pitches = [60, 62, 64, 65, 67, 64, 60];
+  for (const cents of [-40, -60, 45]) {
+    const notes = notesOf(sound(pitches.flatMap((midi) => [{ seconds: 0.3, midi, cents }, { seconds: 0.05 }])));
+    const shift = notes[0].midi - pitches[0];
+    assert.ok(Math.abs(shift) <= 1, `${cents} cents`);
+    assert.deepEqual(notes.map((note) => note.midi - shift), pitches, `${cents} cents`);
+  }
+});
+
+test('vibrato does not break a note into others, also a little out of tune', () => {
+  // 30 cents sharp, so the vibrato crosses half way to the semitone above.
+  const notes = notesOf(sound([
+    { seconds: 0.8, midi: 64, vibrato: 0.4, cents: 30 },
+    { seconds: 0.8, midi: 67, vibrato: 0.4, cents: 30 },
+  ]));
+  assert.deepEqual(notes.map((note) => note.midi), [64, 67]);
+});
+
+test('a short stretch with no clear pitch inside a note does not end it', () => {
+  const notes = notesOf(sound([
+    { seconds: 0.4, midi: 62 },
+    { seconds: 0.04, noise: true, level: 0.2 },
+    { seconds: 0.4, midi: 62 },
+  ]));
+  assert.equal(notes.length, 1);
+  assert.ok(notes[0].end - notes[0].start > 0.75, JSON.stringify(notes));
+});
+
+test('a brief jump of an octave is passed over', () => {
+  const notes = notesOf(sound([
+    { seconds: 0.4, midi: 57 },
+    { seconds: 0.012, midi: 69 },
+    { seconds: 0.4, midi: 57 },
+  ]));
+  assert.deepEqual(notes.map((note) => note.midi), [57]);
+});
+
+test('a note swelling and fading in loudness stays one note', () => {
+  assert.deepEqual(notesOf(sound([{ seconds: 1, midi: 65, tremolo: 0.5 }])).map((note) => note.midi), [65]);
+});
+
+test('a hummed melody, rich in harmonics, with vibrato and a little out of tune', () => {
+  const pitches = [55, 57, 59, 60, 62, 60, 59];
+  const notes = notesOf(sound(pitches.flatMap((midi) => [
+    { seconds: 0.35, midi, cents: 25, vibrato: 0.25, harmonics: [1, 0.7, 0.5, 0.3, 0.2] },
+    { seconds: 0.04 },
+  ])));
+  assert.deepEqual(notes.map((note) => note.midi), pitches);
 });

@@ -16,9 +16,10 @@ export const FRAME = 2048;
 export const HOP = 256;
 const FRAME_SECONDS = FRAME / 44100;
 const HOP_SECONDS = HOP / 44100;
-// A recording is analysed at about this rate, enough for the highest
-// pitch looked for, which takes far less work than its own rate.
-const ANALYSIS_RATE = 11025;
+// A recording is analysed at about this rate, which takes less work than
+// its own rate. A whistle's period is then still a dozen samples or more,
+// so it is measured finely enough to tell its semitones apart.
+const ANALYSIS_RATE = 22050;
 
 // The pitches looked for, in Hz: below a bass voice's lowest notes, and
 // above a whistle's highest.
@@ -40,28 +41,31 @@ export function detectPitch(frame, sampleRate) {
   if (window <= 0) {
     return null;
   }
-  // The difference function, and its cumulative mean normalized form.
+  // The difference function, and its cumulative mean normalized form,
+  // lag by lag. The first dip below the threshold, followed to its lowest
+  // point, is the period, so lags beyond it are not needed.
   const normalized = new Float64Array(maxLag + 1);
   normalized[0] = 1;
   let sum = 0;
-  for (let lag = 1; lag <= maxLag; lag++) {
+  let lag = -1;
+  let computed = 0;
+  for (let candidate = 1; candidate <= maxLag; candidate++) {
     let difference = 0;
     for (let i = 0; i < window; i++) {
-      const delta = frame[i] - frame[i + lag];
+      const delta = frame[i] - frame[i + candidate];
       difference += delta * delta;
     }
     sum += difference;
-    normalized[lag] = sum > 0 ? (difference * lag) / sum : 1;
-  }
-  // The first dip below the threshold, followed to its lowest point.
-  let lag = -1;
-  for (let candidate = minLag; candidate <= maxLag; candidate++) {
-    if (normalized[candidate] < THRESHOLD) {
-      while (candidate + 1 <= maxLag && normalized[candidate + 1] < normalized[candidate]) {
-        candidate++;
-      }
+    normalized[candidate] = sum > 0 ? (difference * candidate) / sum : 1;
+    computed = candidate;
+    if (lag < 0 && candidate >= minLag && normalized[candidate] < THRESHOLD) {
       lag = candidate;
-      break;
+    } else if (lag > 0) {
+      if (normalized[candidate] < normalized[lag]) {
+        lag = candidate;
+      } else {
+        break;
+      }
     }
   }
   if (lag < 0) {
@@ -70,7 +74,7 @@ export function detectPitch(frame, sampleRate) {
   // Parabolic interpolation between neighbouring lags, for a pitch finer
   // than whole samples.
   let exact = lag;
-  if (lag > 1 && lag < maxLag) {
+  if (lag > 1 && lag < computed) {
     const [a, b, c] = [normalized[lag - 1], normalized[lag], normalized[lag + 1]];
     const denominator = a - 2 * b + c;
     if (denominator !== 0) {
@@ -131,62 +135,144 @@ export function analyse(samples, sampleRate) {
 // A note lasts at least this long, in seconds. Anything shorter is a slip
 // or a glide passing through.
 const MIN_NOTE = 0.06;
-// A pitch must hold a new semitone this long to start a note, so that a
-// glide between two notes gives the two notes, not every semitone between.
+// A pitch must hold a new note this long to start it, so that a glide
+// between two notes gives the two notes, not every semitone between.
 const SETTLE = 0.05;
-// A note starts again on the same pitch where the level rises by this
-// factor after falling, as when a note is played twice.
-const REATTACK = 2;
+// A pitch is a new note only this far, in semitones, from the note
+// sounding: past half way, so that a voice slightly out of tune, or with
+// vibrato, does not flicker between two notes.
+const CHANGE = 0.75;
+// A note goes on over a gap with no pitch this short, in seconds, as a
+// breath, a consonant or a frame the detector could not read.
+const GAP = 0.08;
+// A note starts again on the same pitch where the level, after falling to
+// this share of the note's loudest, rises by this factor, as when a note
+// is played twice. Swells in a held note are far smaller.
+const REATTACK = 4;
+// The pitch of each frame is the median of this many around it, which
+// takes out single wrong frames, such as a jump of an octave.
+const SMOOTHING = 5;
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// Each frame's pitch as the median of the frames with a pitch around it.
+function smooth(frames) {
+  const half = Math.floor(SMOOTHING / 2);
+  return frames.map((frame, i) => {
+    if (frame.midi === null) {
+      return frame;
+    }
+    const around = frames.slice(Math.max(0, i - half), i + half + 1).filter((other) => other.midi !== null);
+    return { ...frame, midi: median(around.map((other) => other.midi)) };
+  });
+}
+
+// The notes must agree this well on one tuning for it to be used: the
+// length of their average round the circle, from 0, spread evenly, to 1,
+// all alike.
+const AGREEMENT = 0.5;
+
+// How far, in semitones, `notes` sit from standard tuning, from -0.5 to
+// 0.5: the average of each note's pitch, `pitch`, from its nearest
+// semitone, weighted by its length and taken round the circle, so that
+// +0.45 and -0.45 average to 0.5, not 0. Notes that do not agree on a
+// tuning give 0. Each note's pitch is the median of its frames, which a
+// vibrato does not move.
+export function tuningOffset(notes) {
+  let x = 0;
+  let y = 0;
+  let weight = 0;
+  for (const note of notes) {
+    const length = note.end - note.start;
+    const angle = 2 * Math.PI * (note.pitch - Math.round(note.pitch));
+    x += length * Math.cos(angle);
+    y += length * Math.sin(angle);
+    weight += length;
+  }
+  if (weight === 0 || Math.hypot(x, y) / weight < AGREEMENT) {
+    return 0;
+  }
+  return Math.atan2(y, x) / (2 * Math.PI);
+}
 
 // The notes in `frames`, from analyse: each { start, end } in seconds and
-// its `midi` number, with a `level`, its loudest, in order.
+// its `midi` number, with a `level`, its loudest, in order. The notes are
+// found twice: the first time to learn how the whole recording is tuned
+// (see tuningOffset), and the second with that allowed for, so that a
+// voice slightly out of tune throughout keeps to the same notes.
 export function findNotes(frames) {
+  const smoothed = smooth(frames);
+  const offset = tuningOffset(segment(smoothed));
+  const tuned = offset === 0 ? smoothed : smoothed.map((frame) => (frame.midi === null ? frame : { ...frame, midi: frame.midi - offset }));
+  return segment(tuned).map(({ start, end, pitch, level }) => ({ start, end, midi: Math.round(pitch), level }));
+}
+
+// The notes in pitched frames, each { start, end, pitch, level }, where
+// `pitch` is the median of its frames, unrounded.
+function segment(frames) {
   const notes = [];
   let current = null;
   let candidate = null;
-  let quietest = Infinity;
   const finish = (end) => {
     if (current && end - current.start >= MIN_NOTE) {
-      notes.push({ ...current, end });
+      notes.push({ start: current.start, end, pitch: median(current.pitches), level: current.level });
     }
     current = null;
   };
+  // A note's pitch is the median of its frames so far, which settles in
+  // the middle of a vibrato, and lags behind a slide so that the slide
+  // moves on to new notes.
+  const begin = (from) => {
+    current = { start: from.start, pitches: from.pitches, level: from.level, quietest: Infinity, last: from.last };
+  };
   for (const frame of frames) {
     if (frame.midi === null) {
-      finish(frame.time);
+      // Silence ends the note where its pitch was last heard. Sound with no
+      // clear pitch, as a consonant or a frame the detector could not
+      // read, is passed over if short.
+      if (current && (frame.level < SILENCE || frame.time - current.last > GAP)) {
+        finish(current.last);
+      }
       candidate = null;
-      quietest = Infinity;
       continue;
     }
-    const semitone = Math.round(frame.midi);
-    if (current && semitone === current.midi) {
+    if (current && Math.abs(frame.midi - median(current.pitches)) < CHANGE) {
       candidate = null;
-      // Played again: the level dipped and rose again on the same pitch.
-      if (frame.level > quietest * REATTACK && quietest < current.level / REATTACK) {
+      // Played again: the level fell far and rose again on the same pitch.
+      if (current.quietest < current.level / REATTACK && frame.level > current.quietest * REATTACK) {
         finish(frame.time);
-        current = { start: frame.time, midi: semitone, level: frame.level };
-        quietest = Infinity;
+        begin({ start: frame.time, pitches: [frame.midi], level: frame.level, last: frame.time });
         continue;
       }
+      current.pitches.push(frame.midi);
       current.level = Math.max(current.level, frame.level);
-      quietest = Math.min(quietest, frame.level);
+      current.quietest = Math.min(current.quietest, frame.level);
+      current.last = frame.time;
       continue;
     }
-    // A new semitone counts once it has held long enough, and the note
-    // starts where it began. Until then the frames belong to the note
-    // before, if any.
-    if (!candidate || candidate.midi !== semitone) {
-      candidate = { start: frame.time, midi: semitone, level: frame.level };
+    // A new note counts once it has held long enough, and starts where it
+    // began. Until then the frames belong to the note before, if any.
+    if (!candidate || Math.abs(frame.midi - median(candidate.pitches)) >= CHANGE) {
+      candidate = { start: frame.time, pitches: [frame.midi], level: frame.level, last: frame.time };
     } else {
+      candidate.pitches.push(frame.midi);
       candidate.level = Math.max(candidate.level, frame.level);
+      candidate.last = frame.time;
     }
     if (frame.time - candidate.start >= SETTLE) {
-      finish(candidate.start);
-      current = candidate;
+      if (current) {
+        finish(candidate.start);
+      }
+      begin(candidate);
       candidate = null;
-      quietest = Infinity;
     }
   }
-  finish(frames.length > 0 ? frames[frames.length - 1].time : 0);
+  if (current) {
+    finish(current.last);
+  }
   return notes;
 }
