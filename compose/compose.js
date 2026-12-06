@@ -203,7 +203,7 @@ function textFromJson(source) {
 function openSource(name, source) {
   fileMessage.textContent = '';
   try {
-    setText(/\.json$/i.test(name) || /^\s*\{/.test(source) ? textFromJson(source) : source);
+    setText(/\.json$/i.test(name) ? textFromJson(source) : source);
   } catch (error) {
     fileMessage.textContent = `${name}: ${error.message}`;
   }
@@ -236,11 +236,12 @@ projectSelect.addEventListener('change', async () => {
     return;
   }
   try {
-    const response = await fetch(`../songs/${file.replace(/\.json$/, '.txt')}`);
+    const textFile = file.replace(/\.json$/, '.txt');
+    const response = await fetch(`../songs/${textFile}`);
     if (!response.ok) {
       throw new Error();
     }
-    openSource(file, await response.text());
+    openSource(textFile, await response.text());
   } catch {
     fileMessage.textContent = 'The song could not be loaded. Check the connection and try again.';
   }
