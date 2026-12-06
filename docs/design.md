@@ -1317,6 +1317,18 @@ The song tools follow once the format has settled.
     velocity have the format's defaults.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
+  - **The page** is `compose/`, published with the game and linked from
+    its setup screen. The text is a plain text area with line numbers,
+    with no editor library, and lines with mistakes are marked in the
+    numbers. The mistakes are listed by line and position as the text
+    changes, and choosing one selects its line. The text is kept in the
+    browser as it is written. A file opens as text or JSON, one of the
+    project's songs opens from its text file, and the song saves as text
+    or, without mistakes, as JSON. The preview draws one part's roll as
+    the game does, at a chosen difficulty, and plays the song from a
+    chosen bar, with no count-in, with parts muted or played alone.
+    While the text has mistakes, the preview keeps the last song without
+    them.
   - These were chosen as simple to write and easy to read, since any
     choice needs some help from the tool. The others compared were notes
     joined by `+` and chord names voiced by a rule, drums on one line with

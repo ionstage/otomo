@@ -1,0 +1,451 @@
+// The composition page: a song's text, its mistakes as they are typed, a
+// preview of one part's roll, and playback from a chosen bar. See
+// "Composition tool" in section 9 of docs/design.md. The reading and
+// writing are in js/notation.js and js/notation-write.js.
+
+import { AudioEngine } from '../js/audio.js';
+import { playedNotes } from '../js/judge.js';
+import { describeMistake, readSong } from '../js/notation.js';
+import { writeSong } from '../js/notation-write.js';
+import { Roll } from '../js/roll.js';
+import { formatSong } from '../js/song-json.js';
+import { SongError, resolveSong } from '../js/song.js';
+
+// The text is kept in the browser as it is written, so a reload loses
+// nothing.
+const STORAGE_KEY = 'otomo-compose-text';
+const READ_DELAY = 200;
+const SAVE_DELAY = 500;
+// Playback starts this long after Play, so its first notes are not cut.
+const START_DELAY = 0.2;
+
+const NEW_SONG = `title: My Song
+tempo: 100
+time: 4/4
+
+part: Melody
+| C4 D4 E4 F4 | G4 - - - | A4 G4 F4 E4 | D4 - C4 - |
+`;
+
+const text = document.getElementById('text');
+const gutter = document.getElementById('gutter');
+const mistakesList = document.getElementById('mistakes');
+const mistakesTitle = document.getElementById('mistakes-title');
+const noticesList = document.getElementById('notices');
+const fileMessage = document.getElementById('file-message');
+const openInput = document.getElementById('open-input');
+const projectSelect = document.getElementById('project-select');
+const saveJsonButton = document.getElementById('save-json-button');
+const partSelect = document.getElementById('part-select');
+const difficultySelect = document.getElementById('difficulty-select');
+const previewMessage = document.getElementById('preview-message');
+const fromBar = document.getElementById('from-bar');
+const playButton = document.getElementById('play-button');
+const stopButton = document.getElementById('stop-button');
+const mixer = document.getElementById('mixer');
+const rollSong = document.getElementById('roll-song');
+const rollPart = document.getElementById('roll-part');
+
+const roll = new Roll(document.getElementById('roll'), document.getElementById('roll-title'));
+
+// The last song read without mistakes, as JSON and resolved, which the
+// preview and playback use while the text has mistakes.
+let current = null;
+// Each part's mute and solo, by name, kept as the text changes.
+const partModes = new Map();
+let audio = null;
+let playing = null;
+let readTimer = 0;
+let saveTimer = 0;
+
+// --- The text ----------------------------------------------------------------
+
+function setText(value) {
+  text.value = value;
+  text.scrollTop = 0;
+  text.setSelectionRange(0, 0);
+  saveNow();
+  readNow();
+}
+
+function saveNow() {
+  clearTimeout(saveTimer);
+  try {
+    localStorage.setItem(STORAGE_KEY, text.value);
+  } catch {
+    // Storage can be full or turned off. The text is still on the page.
+  }
+}
+
+function updateGutter(mistakeLines = new Set()) {
+  const count = text.value.split('\n').length;
+  const lines = [];
+  for (let line = 1; line <= count; line++) {
+    lines.push(`<div${mistakeLines.has(line) ? ' class="bad"' : ''}>${line}</div>`);
+  }
+  // Room for the text area's scroll bar, so the last numbers can scroll
+  // level with their lines.
+  lines.push('<div></div>');
+  gutter.innerHTML = lines.join('');
+  gutter.scrollTop = text.scrollTop;
+}
+
+function readNow() {
+  clearTimeout(readTimer);
+  const result = readSong(text.value);
+  const mistakeLines = new Set(result.mistakes.map((mistake) => mistake.line).filter(Boolean));
+  updateGutter(mistakeLines);
+  showMistakes(result.mistakes);
+  noticesList.replaceChildren(...result.notices.map((notice) => {
+    const item = document.createElement('li');
+    item.textContent = `${notice.part}: ${notice.message}`;
+    return item;
+  }));
+  saveJsonButton.disabled = !result.song;
+  if (result.song) {
+    setSong(result.song);
+    previewMessage.textContent = '';
+  } else if (current) {
+    previewMessage.textContent = 'The preview shows the song as it was before the mistakes.';
+  } else {
+    previewMessage.textContent = 'The preview appears once the song has no mistakes.';
+  }
+}
+
+function showMistakes(mistakes) {
+  mistakesTitle.textContent = mistakes.length === 0 ? 'Mistakes' : `Mistakes (${mistakes.length})`;
+  if (mistakes.length === 0) {
+    const item = document.createElement('li');
+    item.className = 'none';
+    item.textContent = 'None. The song is ready to play.';
+    mistakesList.replaceChildren(item);
+    return;
+  }
+  mistakesList.replaceChildren(...mistakes.map((mistake) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const where = document.createElement('span');
+    where.className = 'where';
+    where.textContent = [mistake.line ? `Line ${mistake.line}` : '', mistake.at ?? ''].filter(Boolean).join(' · ') || 'Song';
+    button.append(where, mistake.message);
+    button.title = describeMistake(mistake);
+    if (mistake.line) {
+      button.addEventListener('click', () => goToLine(mistake.line));
+    }
+    item.append(button);
+    return item;
+  }));
+}
+
+// Selects line `line` of the text and scrolls it into view.
+function goToLine(line) {
+  const lines = text.value.split('\n');
+  const start = lines.slice(0, line - 1).reduce((sum, each) => sum + each.length + 1, 0);
+  text.focus();
+  text.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+  text.scrollTop = Math.max(0, (line - 3) * lineHeight);
+}
+
+text.addEventListener('input', () => {
+  updateGutter();
+  clearTimeout(readTimer);
+  readTimer = setTimeout(readNow, READ_DELAY);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, SAVE_DELAY);
+});
+text.addEventListener('scroll', () => {
+  gutter.scrollTop = text.scrollTop;
+});
+// Tab indents, as in a code editor, rather than leaving the text.
+text.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault();
+    document.execCommand('insertText', false, '  ');
+  }
+});
+window.addEventListener('pagehide', saveNow);
+
+// --- Files -------------------------------------------------------------------
+
+function slug(title) {
+  return (title || 'song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song';
+}
+
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// A song's JSON as text, or throws with what is wrong.
+function textFromJson(source) {
+  let data;
+  try {
+    data = JSON.parse(source);
+  } catch {
+    throw new Error('The file is not valid JSON.');
+  }
+  try {
+    resolveSong(data);
+  } catch (error) {
+    throw new Error(error instanceof SongError ? `The song is not valid: ${error.message}` : 'The song could not be read.');
+  }
+  return writeSong(data);
+}
+
+function openSource(name, source) {
+  fileMessage.textContent = '';
+  try {
+    setText(/\.json$/i.test(name) || /^\s*\{/.test(source) ? textFromJson(source) : source);
+  } catch (error) {
+    fileMessage.textContent = `${name}: ${error.message}`;
+  }
+}
+
+function confirmReplace() {
+  return text.value.trim() === '' || confirm('Replace the text you are writing? Save it first if you want to keep it.');
+}
+
+document.getElementById('new-button').addEventListener('click', () => {
+  if (confirmReplace()) {
+    fileMessage.textContent = '';
+    setText(NEW_SONG);
+  }
+});
+
+openInput.addEventListener('change', async () => {
+  const file = openInput.files[0];
+  openInput.value = '';
+  if (!file || !confirmReplace()) {
+    return;
+  }
+  openSource(file.name, await file.text());
+});
+
+projectSelect.addEventListener('change', async () => {
+  const file = projectSelect.value;
+  projectSelect.value = '';
+  if (!file || !confirmReplace()) {
+    return;
+  }
+  try {
+    const response = await fetch(`../songs/${file.replace(/\.json$/, '.txt')}`);
+    if (!response.ok) {
+      throw new Error();
+    }
+    openSource(file, await response.text());
+  } catch {
+    fileMessage.textContent = 'The song could not be loaded. Check the connection and try again.';
+  }
+});
+
+document.getElementById('save-text-button').addEventListener('click', () => {
+  const title = /^\s*title:\s*(.*)$/m.exec(text.value)?.[1].replace(/\/\/.*$/, '').trim();
+  download(`${slug(title)}.txt`, text.value, 'text/plain');
+});
+
+saveJsonButton.addEventListener('click', () => {
+  const result = readSong(text.value);
+  if (result.song) {
+    download(`${slug(result.song.title)}.json`, formatSong(result.song), 'application/json');
+  }
+});
+
+async function loadProjectSongs() {
+  try {
+    const files = await (await fetch('../songs/index.json')).json();
+    for (const file of files) {
+      const response = await fetch(`../songs/${file}`);
+      const option = document.createElement('option');
+      option.value = file;
+      option.textContent = response.ok ? (await response.json()).title : file;
+      projectSelect.append(option);
+    }
+  } catch {
+    projectSelect.hidden = true;
+  }
+}
+
+// --- Preview -----------------------------------------------------------------
+
+function setSong(json) {
+  const song = resolveSong(json);
+  // The part shown stays the same, by its name, as the text changes.
+  const shown = current?.song.parts[Number(partSelect.value)]?.name;
+  current = { json, song };
+  partSelect.replaceChildren(...song.parts.map((part, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = part.name;
+    return option;
+  }));
+  partSelect.value = String(Math.max(0, song.parts.findIndex((part) => part.name === shown)));
+  fromBar.max = String(Math.max(1, Math.ceil(song.lengthBeats / song.beatsPerBar)));
+  buildMixer();
+  showPart();
+  if (playing) {
+    // Carry on with the new song from where playback is.
+    restartPlayback();
+  }
+}
+
+function previewPart() {
+  const part = current.song.parts[Number(partSelect.value)] ?? current.song.parts[0];
+  return { ...part, notes: playedNotes(part, difficultySelect.value) };
+}
+
+function showPart() {
+  if (!current) {
+    return;
+  }
+  const part = previewPart();
+  rollSong.textContent = current.song.title;
+  rollPart.textContent = part.name;
+  roll.setPart(current.song, part, difficultySelect.value);
+  drawRoll();
+}
+
+function startBeat() {
+  const bar = Math.max(1, Math.floor(Number(fromBar.value) || 1));
+  return Math.min((bar - 1) * current.song.beatsPerBar, current.song.lengthBeats);
+}
+
+function drawRoll() {
+  if (!current) {
+    return;
+  }
+  const time = playing ? audio.songTime() : current.song.tempoMap.timeAt(startBeat());
+  const states = roll.part.notes.map(() => ({ result: null, pressTime: null, releaseTime: null, timing: 0, score: null }));
+  roll.draw(time, states);
+}
+
+partSelect.addEventListener('change', showPart);
+difficultySelect.addEventListener('change', showPart);
+fromBar.addEventListener('input', () => {
+  if (!playing) {
+    drawRoll();
+  }
+});
+new ResizeObserver(() => requestAnimationFrame(drawRoll)).observe(document.querySelector('.preview-roll'));
+
+// --- Mute and solo -----------------------------------------------------------
+
+function modeOf(name) {
+  if (!partModes.has(name)) {
+    partModes.set(name, { mute: false, solo: false });
+  }
+  return partModes.get(name);
+}
+
+function buildMixer() {
+  mixer.replaceChildren(...current.song.parts.map((part) => {
+    const mode = modeOf(part.name);
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = part.name;
+    const toggle = (label, key) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.setAttribute('aria-pressed', String(mode[key]));
+      button.setAttribute('aria-label', `${label} ${part.name}`);
+      button.addEventListener('click', () => {
+        mode[key] = !mode[key];
+        button.setAttribute('aria-pressed', String(mode[key]));
+        if (playing) {
+          restartPlayback();
+        }
+      });
+      return button;
+    };
+    item.append(name, toggle('Mute', 'mute'), toggle('Solo', 'solo'));
+    return item;
+  }));
+}
+
+// The parts heard: the soloed ones if any are, or else every part not
+// muted.
+function audibleParts() {
+  const parts = current.song.parts;
+  const soloed = parts.filter((part) => modeOf(part.name).solo);
+  return soloed.length > 0 ? soloed : parts.filter((part) => !modeOf(part.name).mute);
+}
+
+// --- Playback ----------------------------------------------------------------
+
+function startAudio() {
+  if (navigator.audioSession) {
+    navigator.audioSession.type = 'playback';
+  }
+  audio ??= new AudioEngine();
+  audio.resume();
+}
+
+// Plays the song from `beat`, with no count-in: the count-in is placed so
+// that the song reaches `beat` shortly after now, and everything before
+// it is left out.
+function play(beat) {
+  const song = current.song;
+  const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
+  const songStart = audio.now() + START_DELAY - song.tempoMap.timeAt(beat);
+  audio.startSong(song, audibleParts(), songStart - countInLength);
+  playing = { frame: requestAnimationFrame(frame) };
+  playButton.disabled = true;
+  stopButton.disabled = false;
+}
+
+function restartPlayback() {
+  const beat = Math.max(0, current.song.tempoMap.beatAt(audio.songTime()));
+  cancelAnimationFrame(playing.frame);
+  play(Math.min(beat, current.song.lengthBeats));
+}
+
+function stop() {
+  if (!playing) {
+    return;
+  }
+  cancelAnimationFrame(playing.frame);
+  playing = null;
+  audio.stopSong();
+  playButton.disabled = false;
+  stopButton.disabled = true;
+  drawRoll();
+}
+
+function frame() {
+  drawRoll();
+  if (audio.songTime() > current.song.length + 0.5) {
+    stop();
+    return;
+  }
+  playing.frame = requestAnimationFrame(frame);
+}
+
+playButton.addEventListener('click', () => {
+  if (!current) {
+    return;
+  }
+  startAudio();
+  play(startBeat());
+});
+stopButton.addEventListener('click', stop);
+
+// --- Start -------------------------------------------------------------------
+
+let saved = null;
+try {
+  saved = localStorage.getItem(STORAGE_KEY);
+} catch {
+  // No storage: start with a new song.
+}
+text.value = saved ?? NEW_SONG;
+readNow();
+loadProjectSongs();

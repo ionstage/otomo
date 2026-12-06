@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Write a song – Otomo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="compose.css">
+  <script type="module" src="compose.js"></script>
+</head>
+<body>
+  <main class="compose">
+    <header class="compose-header">
+      <a href="../" class="back-link">← Otomo</a>
+      <h1>Write a song</h1>
+    </header>
+
+    <div class="buttons toolbar">
+      <button id="new-button" type="button">New</button>
+      <label class="file-button">Open a file…
+        <input id="open-input" type="file" accept=".txt,.json,text/plain,application/json"></label>
+      <select id="project-select" aria-label="Open one of Otomo's songs">
+        <option value="">Open one of Otomo's songs…</option>
+      </select>
+      <button id="save-text-button" type="button">Save text</button>
+      <button id="save-json-button" type="button">Save JSON</button>
+    </div>
+    <p id="file-message" class="message" role="alert"></p>
+
+    <div class="compose-columns">
+      <section class="editor-column" aria-label="The song's text">
+        <div class="editor">
+          <div id="gutter" class="gutter" aria-hidden="true"></div>
+          <textarea id="text" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"
+            aria-label="The song's text"></textarea>
+        </div>
+        <div class="status">
+          <h2 id="mistakes-title">Mistakes</h2>
+          <ul id="mistakes" class="mistakes" aria-live="polite"></ul>
+          <ul id="notices" class="notices"></ul>
+        </div>
+        <details class="notation-help">
+          <summary>How to write a song</summary>
+          <pre>title: My Song            // the song's heading
+composer: Me              // optional
+tempo: 120                // beats a minute
+time: 4/4                 // 2/4, 3/4 or 4/4
+tempo changes:            // optional
+  17: 126                 // at bar 17
+
+part: Melody              // each part under its heading
+sound: lead               // lead, soft or bass
+volume: 80                // 0 to 100, also reverb:
+pan: -40                  // -100 (left) to 100 (right)
+| D4 E4 F#4 G4 | A4 - - . |
+                          // one item a beat: a note,
+                          // - to hold, . for a rest
+| [A4 B4] [A4 G4 F#4] [E4 D4 C#4 D4] E4@100 |
+                          // [ ] splits a beat into 2, 3, 4
+                          // @ sets velocity, 0 to 100
+
+part: Chords
+D = D3 F#3 A3             // define each chord once
+A/C# = C#3 E3 A3
+| D - A/C# - | D - - - |
+
+part: Drums
+A | HH HH HH OH |          // LT MT HT HH OH CY
+B | BD SD BD SD |          // BD SD RS TB
+
+Positions are bar.beat.sixteenth, such as 17.3.2.
+A part may list its scale positions:
+positions:
+  1: D from A3             // Do is D, button 1 is A3</pre>
+        </details>
+      </section>
+
+      <section class="preview-column" aria-label="Preview">
+        <div class="preview-controls">
+          <label>Part <select id="part-select"></select></label>
+          <label>Difficulty <select id="difficulty-select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced" selected>Advanced</option>
+          </select></label>
+        </div>
+        <p id="preview-message" class="hint"></p>
+        <div class="roll preview-roll">
+          <canvas id="roll"></canvas>
+          <div id="roll-title" class="roll-title">
+            <span id="roll-song" class="song"></span>
+            <span id="roll-part" class="part"></span>
+          </div>
+        </div>
+        <div class="buttons playback">
+          <label>From bar <input id="from-bar" type="number" min="1" value="1" inputmode="numeric"></label>
+          <button id="play-button" type="button" class="primary">Play</button>
+          <button id="stop-button" type="button" disabled>Stop</button>
+        </div>
+        <h2>Parts</h2>
+        <ul id="mixer" class="mixer"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
