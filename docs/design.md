@@ -1379,7 +1379,9 @@ The song tools follow once the format has settled.
       `.otomo` text or song JSON, or from pasted text, and
       is checked strictly, with limits on its size, before it is kept.
       Each song can be saved to its own `.otomo` file, as a backup
-      against the browser clearing its storage, and deleted. Sharing a
+      against the browser clearing its storage, and deleted. The list
+      is on the setup screen for playing alone, and hidden while
+      hosting: players add songs in a group, but write them alone. Sharing a
       song in a link was built and then dropped, as not needed: songs
       are shared as files, or in a group.
     - **The list of the player's songs** has "New song", and for each
