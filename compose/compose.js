@@ -85,6 +85,13 @@ function changed() {
   return text.value !== base;
 }
 
+// Save is greyed out while there is nothing to save: the song is saved
+// as it is, or locked. A new song not yet saved can always be saved.
+let locked = false;
+function updateSaveButton() {
+  saveSongButton.disabled = locked || (songId !== null && !changed());
+}
+
 // Keeps the tab's text in its session storage, which lasts until the tab
 // is closed.
 function keepInTab() {
@@ -167,6 +174,7 @@ function goToLine(line) {
 }
 
 text.addEventListener('input', () => {
+  updateSaveButton();
   updateGutter();
   clearTimeout(readTimer);
   readTimer = setTimeout(readNow, READ_DELAY);
@@ -259,6 +267,7 @@ saveSongButton.addEventListener('click', async () => {
     const gone = songId !== null && !saved;
     songId = await saveSong(text.value, saved ? songId : null);
     base = text.value;
+    updateSaveButton();
     history.replaceState(null, '', `?song=${encodeURIComponent(songId)}`);
     keepInTab();
     say(gone
@@ -483,6 +492,7 @@ function openSong(id, value, saved = value) {
   songId = id;
   base = saved;
   text.value = value;
+  updateSaveButton();
   keepInTab();
   readNow();
 }
@@ -523,7 +533,8 @@ async function start() {
   if (song.locked) {
     // The game offers no Edit for a locked song, but an old link can.
     text.readOnly = true;
-    saveSongButton.disabled = true;
+    locked = true;
+    updateSaveButton();
     lockNote.hidden = false;
     lockNote.textContent = 'This song is locked. Unlock it in the game to change it.';
   }

@@ -1384,7 +1384,8 @@ The song tools follow once the format has settled.
       song Edit, Duplicate, Lock or Unlock, a link, saving to a file and
       Delete. Duplicate adds a copy, with " (copy)" after its title.
     - **Saving.** The page saves the song to the player's songs: a new
-      song on its first save, and over it after that. Saving over a
+      song on its first save, and over it after that. Save is greyed
+      out while the song is saved as it is. Saving over a
       song asks once in the tab, saying the saved version will be
       replaced, and not again while working on it. If another tab
       changed the song since, it says so. A song locked meanwhile is not
