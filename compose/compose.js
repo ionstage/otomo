@@ -14,6 +14,9 @@ import { SongError, resolveSong } from '../js/song.js';
 // The text is kept in the browser as it is written, so a reload loses
 // nothing.
 const STORAGE_KEY = 'otomo-compose-text';
+// The text as it was last opened, started or saved as .otomo, so that
+// replacing it asks first only when it has changed since.
+const KEPT_KEY = 'otomo-compose-kept';
 const READ_DELAY = 200;
 const SAVE_DELAY = 500;
 // Playback starts this long after Play, so its first notes are not cut.
@@ -58,6 +61,7 @@ let current = null;
 const partModes = new Map();
 let audio = null;
 let playing = null;
+let kept = null;
 let readTimer = 0;
 let saveTimer = 0;
 
@@ -67,8 +71,19 @@ function setText(value) {
   text.value = value;
   text.scrollTop = 0;
   text.setSelectionRange(0, 0);
+  markKept();
   saveNow();
   readNow();
+}
+
+// Records the text as kept: opened, started or saved.
+function markKept() {
+  kept = text.value;
+  try {
+    localStorage.setItem(KEPT_KEY, kept);
+  } catch {
+    // Without storage, the record lasts until the page is closed.
+  }
 }
 
 function saveNow() {
@@ -170,6 +185,18 @@ text.addEventListener('keydown', (event) => {
 });
 window.addEventListener('pagehide', saveNow);
 
+// --- The guide ---------------------------------------------------------------
+
+document.getElementById('copy-guide-button').addEventListener('click', async () => {
+  const status = document.getElementById('copy-guide-status');
+  try {
+    await navigator.clipboard.writeText(document.getElementById('guide').textContent);
+    status.textContent = 'Copied.';
+  } catch {
+    status.textContent = 'Could not copy. Select the guide and copy it instead.';
+  }
+});
+
 // --- Files -------------------------------------------------------------------
 
 function slug(title) {
@@ -212,8 +239,11 @@ function openSource(name, source) {
   }
 }
 
+// Asks before replacing text that has changed since it was opened,
+// started or saved.
 function confirmReplace() {
-  return text.value.trim() === '' || confirm('Replace the text you are writing? Save it first if you want to keep it.');
+  return text.value.trim() === '' || text.value === kept
+    || confirm('Replace the text you are writing? Its changes are not saved.');
 }
 
 document.getElementById('new-button').addEventListener('click', () => {
@@ -263,6 +293,7 @@ document.getElementById('save-text-button').addEventListener('click', () => {
   // A generic type, so that browsers keep the name as it is rather than
   // adding .txt to it.
   download(`${slug(title)}.otomo`, text.value, 'application/octet-stream');
+  markKept();
 });
 
 saveJsonButton.addEventListener('click', () => {
@@ -335,7 +366,7 @@ function drawRoll() {
   if (!current) {
     return;
   }
-  const time = playing ? audio.songTime() : current.song.tempoMap.timeAt(startBeat());
+  const time = playing ? playbackTime() : current.song.tempoMap.timeAt(startBeat());
   const states = roll.part.notes.map(() => ({ result: null, pressTime: null, releaseTime: null, timing: 0, score: null }));
   roll.draw(time, states);
 }
@@ -411,13 +442,21 @@ function play(beat) {
   const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
   const songStart = audio.now() + START_DELAY - song.tempoMap.timeAt(beat);
   audio.startSong(song, audibleParts(), songStart - countInLength);
-  playing = { frame: requestAnimationFrame(frame) };
+  // The sound reaches `beat` a moment after now, and later still by the
+  // output latency, so the roll waits there rather than showing the beat
+  // before it.
+  playing = { frame: requestAnimationFrame(frame), from: song.tempoMap.timeAt(beat) };
   playButton.disabled = true;
   stopButton.disabled = false;
 }
 
+// The song time being heard, from where playback started.
+function playbackTime() {
+  return Math.max(audio.songTime(), playing.from);
+}
+
 function restartPlayback() {
-  const beat = Math.max(0, current.song.tempoMap.beatAt(audio.songTime()));
+  const beat = Math.max(0, current.song.tempoMap.beatAt(playbackTime()));
   cancelAnimationFrame(playing.frame);
   play(Math.min(beat, current.song.lengthBeats));
 }
@@ -461,5 +500,10 @@ try {
   // No storage: start with a new song.
 }
 text.value = saved ?? NEW_SONG;
+try {
+  kept = localStorage.getItem(KEPT_KEY) ?? (saved === null ? NEW_SONG : null);
+} catch {
+  kept = NEW_SONG;
+}
 readNow();
 loadProjectSongs();

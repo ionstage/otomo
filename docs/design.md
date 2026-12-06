@@ -1326,9 +1326,16 @@ The song tools follow once the format has settled.
     project's songs opens from its text file, and the song saves as text
     or, without mistakes, as JSON. The preview draws one part's roll as
     the game does, at a chosen difficulty, and plays the song from a
-    chosen bar, with no count-in, with parts muted or played alone.
-    While the text has mistakes, the preview keeps the last song without
-    them.
+    chosen bar, with no count-in, with parts muted or played alone. The
+    roll waits at that bar until its sound is heard. While the text has
+    mistakes, the preview keeps the last song without them. Replacing
+    the text asks first only when it has changed since it was opened,
+    started or saved as `.otomo`.
+  - **The guide** on the page describes the whole notation, with what
+    keeps a song playable and a complete example, so that it can be
+    given to a generative AI with a request for a song. A Copy button
+    copies it, and a test checks that its examples read without
+    mistakes.
   - These were chosen as simple to write and easy to read, since any
     choice needs some help from the tool. The others compared were notes
     joined by `+` and chord names voiced by a rule, drums on one line with
