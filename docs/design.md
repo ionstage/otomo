@@ -1336,7 +1336,8 @@ The song tools follow once the format has settled.
     roll waits at that bar until its sound is heard. While the text has
     mistakes, the preview keeps the last song without them. Replacing
     the text asks first only when it has changed since it was opened,
-    started or saved as `.otomo`.
+    started, saved as `.otomo` or sent with "Try in the game", and not
+    when the text opened is the same as the page's.
   - **The guide** on the page describes the whole notation, with what
     keeps a song playable and a complete example, so that it can be
     given to a generative AI with a request for a song. A Copy button

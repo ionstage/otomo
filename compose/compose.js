@@ -212,6 +212,8 @@ tryButton.addEventListener('click', async () => {
   const game = window.open('', 'otomo-game');
   try {
     await saveSong(text.value, DRAFT_ID);
+    // The text is now kept as the draft, which the menu opens again.
+    markKept();
   } catch {
     game?.close();
     fileMessage.textContent = 'The song could not be kept in this browser\'s storage.';
@@ -269,8 +271,11 @@ function openSource(name, source) {
 
 // Asks before replacing text that has changed since it was opened,
 // started or saved.
-function confirmReplace() {
-  return text.value.trim() === '' || text.value === kept
+// Asks before replacing text that has changed since it was opened,
+// started, saved or sent to the game. Opening the very text already on
+// the page replaces nothing, so it does not ask.
+function confirmReplace(replacement = null) {
+  return text.value.trim() === '' || text.value === kept || text.value === replacement
     || confirm('Replace the text you are writing? Its changes are not saved.');
 }
 
@@ -293,8 +298,9 @@ openInput.addEventListener('change', async () => {
     fileMessage.textContent = `${file.name} is too large to be a song.`;
     return;
   }
-  if (confirmReplace()) {
-    openSource(file.name, await file.text());
+  const source = await file.text();
+  if (confirmReplace(source)) {
+    openSource(file.name, source);
   }
 });
 
@@ -303,27 +309,31 @@ openInput.addEventListener('change', async () => {
 songMenu.addEventListener('change', async () => {
   const value = songMenu.value;
   songMenu.value = '';
-  if (!value || !confirmReplace()) {
+  if (!value) {
     return;
   }
   if (value.startsWith('own:')) {
     const own = ownSongs.get(value.slice('own:'.length));
-    if (own) {
+    if (own && confirmReplace(own.text)) {
       fileMessage.textContent = '';
       setText(own.text);
     }
     return;
   }
-  const file = value.slice('otomo:'.length);
+  const textFile = value.slice('otomo:'.length).replace(/\.json$/, '.otomo');
+  let source;
   try {
-    const textFile = file.replace(/\.json$/, '.otomo');
     const response = await fetch(`../songs/${textFile}`);
     if (!response.ok) {
       throw new Error();
     }
-    openSource(textFile, await response.text());
+    source = await response.text();
   } catch {
     fileMessage.textContent = 'The song could not be loaded. Check the connection and try again.';
+    return;
+  }
+  if (confirmReplace(source)) {
+    openSource(textFile, source);
   }
 });
 
