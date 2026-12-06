@@ -57,6 +57,13 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
 
   // ---- Recording
 
+  // Safari's audio session type, where the browser has one.
+  function setAudioSession(type) {
+    if (navigator.audioSession) {
+      navigator.audioSession.type = type;
+    }
+  }
+
   // The microphone's sound, raw if the browser allows: processing meant
   // for calls changes its pitch and loudness. A browser that refuses
   // those settings is asked again for its ordinary sound.
@@ -101,10 +108,15 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       return;
     }
     const audio = startAudio();
+    // Safari's audio session is set to playback, so that sound plays with
+    // the ring switch silent, which does not allow the microphone. While
+    // recording it plays and records, and afterwards it plays again.
+    setAudioSession('play-and-record');
     let stream;
     try {
       stream = await openMicrophone();
     } catch (error) {
+      setAudioSession('playback');
       status(microphoneProblem(error));
       return;
     }
@@ -177,6 +189,7 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     for (const track of stream.getTracks()) {
       track.stop();
     }
+    setAudioSession('playback');
     $('record-button').hidden = false;
     $('record-stop').hidden = true;
     const samples = join(chunks);
