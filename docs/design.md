@@ -1462,6 +1462,17 @@ The song tools follow once the format has settled.
       of Beethoven's Fifth Symphony. Notes snap to
       sixteenths or triplets as in MIDI conversion, and a phrase that
       would mix the two in one beat is put on sixteenths.
+    - **Basic Pitch** finds the notes: Spotify's open-source model,
+      trained on recordings of voices and instruments, run in the
+      browser with TensorFlow.js, both under the Apache 2.0 licence and
+      agreed for the project. On that recording it kept notes whole
+      through the beating of the strings, where the rules above split
+      them, and found the repeated notes. Of the notes it hears at once,
+      the strongest are kept as one line. It loads, about 2 MB, when the
+      recording panel is first opened, and prepares itself then, which
+      takes some seconds the first time on a page. The rules above stay
+      as a fallback where it cannot load. Its speed on a phone is still
+      to be checked.
 - **Practice mode.** An idea for later, whose requirements and place in
   this order are still to be discussed: for example starting from the
   middle of a song, slowing the tempo and listening to it played
@@ -1503,7 +1514,9 @@ The song tools follow once the format has settled.
    headphones play best.
 3. **Licence.** The project uses the MIT License (see `LICENSE`). jsQR's
    Apache-2.0 licence is compatible with it and only needs its licence text
-   to be kept with the file. The project's licence may change if a library
+   to be kept with the file, as do those of Basic Pitch and TensorFlow.js,
+   used to find the notes of a recorded phrase, whose changed files also
+   say what was changed. The project's licence may change if a library
    it comes to depend on requires it.
 4. **Multiple devices.** Done (see section 9). Android phones and phone
    hotspots were not tested, and are looked at if problems arise.

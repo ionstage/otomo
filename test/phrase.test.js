@@ -101,3 +101,19 @@ test('a beat mixing sixteenths and triplets is put on sixteenths', () => {
 test('no notes, no lines', () => {
   assert.deepEqual(phraseText([], [0, 1, 2]).lines, []);
 });
+
+test('one line from notes heard at once: the stronger note is kept', async () => {
+  const { singleLine } = await import('../js/phrase.js');
+  const notes = [
+    { start: 0, end: 1, midi: 72, level: 0.7 },
+    // A faint copy an octave up, under the note.
+    { start: 0.4, end: 0.5, midi: 84, level: 0.35 },
+    { start: 1, end: 2, midi: 67, level: 0.6 },
+    // A note ringing on briefly into the next, mostly on its own.
+    { start: 1.9, end: 3, midi: 65, level: 0.5 },
+    // A weaker note mostly under a stronger one.
+    { start: 2.2, end: 2.9, midi: 53, level: 0.3 },
+  ];
+  assert.deepEqual(singleLine(notes).map((note) => note.midi), [72, 67, 65]);
+  assert.deepEqual(singleLine([]), []);
+});

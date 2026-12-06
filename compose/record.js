@@ -7,7 +7,7 @@
 
 import { beatsAtTempo, beatsFromTaps } from '../js/beats.js';
 import { phraseText } from '../js/phrase.js';
-import { analyse, findNotes } from '../js/pitch-detect.js';
+import { analyse, findNotes as findNotesSimply } from '../js/pitch-detect.js';
 
 // The longest recording, in seconds.
 const MAX_SECONDS = 120;
@@ -24,6 +24,10 @@ const $ = (id) => document.getElementById(id);
 // the preview's playback.
 export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
   let recording = null;
+  // Basic Pitch (js/note-model.js), loaded and warmed up when the panel is
+  // first opened, as it is large and takes a moment to prepare. Null if it
+  // could not be loaded, and the simpler detector is used.
+  let model = null;
   // The phrase: its samples and rate, its notes, and how its beats are
   // found, from taps or a click.
   let phrase = null;
@@ -34,6 +38,9 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
   };
 
   function show() {
+    model ??= import('../js/note-model.js')
+      .then((module) => module.warmUp().then(() => module))
+      .catch(() => null);
     $('record-panel').hidden = !$('record-panel').hidden;
     $('record-toggle').setAttribute('aria-expanded', String(!$('record-panel').hidden));
     if (!$('record-panel').hidden) {
@@ -215,21 +222,34 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
 
   // ---- The phrase
 
-  function setPhrase(samples, rate, click) {
+  async function setPhrase(samples, rate, click) {
     status('Finding the notes…');
-    // The analysis runs once the message is on screen.
-    setTimeout(() => {
-      const notes = findNotes(analyse(samples, rate));
-      phrase = { samples, rate, notes, click, taps: [] };
-      $('record-beats').hidden = false;
-      $('tap-area').hidden = Boolean(click);
-      update();
-    }, 30);
+    // The message is on screen before the work starts.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    let notes = null;
+    let simple = false;
+    const module = await model;
+    if (module) {
+      try {
+        notes = await module.findNotes(samples, rate);
+      } catch {
+        notes = null;
+      }
+    }
+    if (!notes) {
+      notes = findNotesSimply(analyse(samples, rate));
+      simple = true;
+    }
+    phrase = { samples, rate, notes, click, taps: [], simple };
+    $('record-beats').hidden = false;
+    $('tap-area').hidden = Boolean(click);
+    update();
   }
 
   function update() {
     const seconds = Math.round((phrase.samples.length / phrase.rate) * 10) / 10;
-    const found = `${seconds} s recorded, ${phrase.notes.length} ${phrase.notes.length === 1 ? 'note' : 'notes'} found.`;
+    const simply = phrase.simple ? ' The note finder could not be loaded, so a simpler one was used.' : '';
+    const found = `${seconds} s recorded, ${phrase.notes.length} ${phrase.notes.length === 1 ? 'note' : 'notes'} found.${simply}`;
     const { bpb, flats } = songInfo();
     let beats = null;
     let origin = 0;

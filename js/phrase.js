@@ -67,3 +67,20 @@ function onSixteenths(start, end) {
   const snappedEnd = Math.max(snappedStart + 0.25, Math.round(end * 4) / 4);
   return { start: snappedStart, end: snappedEnd, steps: 4, lengthened: false };
 }
+
+// The notes `notes`, each { start, end, midi, level } in seconds, as one
+// line, a note at a time, for a model that hears several notes at once,
+// such as an instrument's octave or a note ringing on. A note is dropped
+// where more than half of it lies under stronger notes, which are taken
+// first. The notes kept are in order of start.
+export function singleLine(notes) {
+  const kept = [];
+  for (const note of [...notes].sort((a, b) => b.level - a.level)) {
+    const length = note.end - note.start;
+    const covered = kept.reduce((sum, other) => sum + Math.max(0, Math.min(note.end, other.end) - Math.max(note.start, other.start)), 0);
+    if (length > 0 && covered <= length / 2) {
+      kept.push(note);
+    }
+  }
+  return kept.sort((a, b) => a.start - b.start);
+}
