@@ -119,7 +119,7 @@ export function velocityOf(midiVelocity) {
 // cut end that is off the note's grid moves back onto it, or the note
 // takes the other grid if its start is on that too. A note left with no
 // length is merged into the next: it is dropped. Counts go into `counts`.
-function cutOverlaps(notes, counts) {
+export function cutOverlaps(notes, counts) {
   const kept = [];
   notes.forEach((note, i) => {
     const next = notes[i + 1];

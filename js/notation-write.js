@@ -180,6 +180,13 @@ function barCount(ends, bpb) {
   return Math.max(1, Math.ceil(Math.max(...ends) / (bpb * TICKS)));
 }
 
+// Lines of music for single notes, each { start, end, text } with start
+// and end in ticks, twelve to a beat, for a part named `name`. Throws a
+// WriteError for a beat mixing sixteenth notes and triplets.
+export function writeMusic(name, items, bpb) {
+  return musicLines(name, items, bpb, '');
+}
+
 // Lines of music for `items`, each { start, end, text } in ticks, in
 // order, with `end` equal to `start` for a drum hit. Each beat is split as
 // simply as its notes allow.
