@@ -1112,9 +1112,9 @@ The song tools follow once the format has settled.
   - **The converter** is a tool for adding songs to the project: a Node
     command in `tools/` that writes a song file for a person to review,
     edit and play before it goes into `songs/`. It reports everything it
-    could not convert or had to change. Loading MIDI files in the game is
-    not planned for now. The MIDI file reader is a pure module, so that the
-    composition tool can reuse it.
+    could not convert or had to change. The reader and the converter
+    are pure modules in `js/`, which the game also uses to bring a MIDI
+    file in as one of a player's songs (see "Composition tool").
   - **Order of work:** the game's new features come first, each usable in
     hand-written songs: tempo changes, then velocity and volume changes,
     then the mixer. The converter comes last and writes all of them.
@@ -1174,7 +1174,8 @@ The song tools follow once the format has settled.
     sounds, for example every tom to the nearest of the three, ride and
     crash to the cymbal, clap to the snare and side stick to the rim, and
     others are dropped. Do comes from the file's key signature, or is
-    given, and the scale positions are chosen by the rules in
+    given, or else is chosen from the notes as for a song written with no
+    scale positions, and the scale positions are chosen by the rules in
     [Scale position](#scale-position). Each kind of part gets a default
     sound unless one is given.
   - **Thinning dense changes.** MIDI writes a slowdown or crescendo as many
@@ -1373,7 +1374,12 @@ The song tools follow once the format has settled.
     browser does not add `.txt`. A device that cannot open an `.otomo`
     file can still open it once it is renamed to `.txt`.
   - **MIDI files** can be imported, through the converter's rules, and
-    exported.
+    exported. "Add from a file…" in the player's songs also takes a MIDI
+    file: it lists the file's tracks and channels, the player chooses
+    each part's source, kind and name, as with the command, and the song
+    joins their songs with a report of what the conversion changed.
+    "Save as MIDI", under a song's "More…", saves a song without
+    mistakes as a Standard MIDI File for another program.
   - **Players' own songs** can be played in the game, including when
     playing together. This is a separate step of the work.
     - The game keeps a player's songs in the browser, listed after

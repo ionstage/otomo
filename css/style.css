@@ -1088,3 +1088,62 @@ legend {
 .more-menu button {
   text-align: left;
 }
+
+/* Bringing in a MIDI file: each track and channel with its kind and
+   name. */
+.midi-import {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.midi-import h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.midi-import label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.midi-import input,
+.midi-import select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4em 0.6em;
+}
+
+.midi-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.midi-sources li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.midi-sources .source {
+  font-size: 0.9rem;
+}
+
+.midi-sources .buttons {
+  margin: 0.4rem 0 0;
+  flex-wrap: nowrap;
+}
+
+.midi-sources .name {
+  flex: 1;
+  min-width: 0;
+}
+
+.own-songs .message {
+  white-space: pre-line;
+}

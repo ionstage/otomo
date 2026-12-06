@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveSong } from '../js/song.js';
-import { ConvertError, convertMidi, snapNote, soundForProgram, velocityOf } from '../tools/convert.js';
+import { ConvertError, convertMidi, snapNote, soundForProgram, velocityOf } from '../js/convert.js';
 import { parsePart } from '../tools/midi-to-song.js';
 
 const DIVISION = 480;
@@ -67,7 +67,10 @@ test('a minor key takes its relative major as Do, and Do can be given', () => {
   assert.match(minor.song.parts[0].events[0].do, /^C/);
   const given = convert(midiWith({ keys: [], tracks: [{ notes }] }), [melody()], { do: 'F' });
   assert.match(given.song.parts[0].events[0].do, /^F/);
-  assert.throws(() => convertMidi(midiWith({ keys: [], tracks: [{ notes }] }), { title: 'T', parts: [melody()] }), /--do/);
+  // With neither, Do is chosen from the notes: A and C, ending on C.
+  const chosen = convert(midiWith({ keys: [], tracks: [{ notes }] }), [melody()]);
+  assert.match(chosen.song.parts[0].events[0].do, /^C/);
+  assert.match(chosen.report.song.join(' '), /no key signature, so Do is C, chosen from the notes/);
 });
 
 test('short notes are lengthened, or merged where they collide', () => {

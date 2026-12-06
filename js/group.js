@@ -172,7 +172,11 @@ export class Group {
       if (!file) {
         return;
       }
-      const checked = file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text());
+      // A MIDI file needs its parts chosen, which is done among the
+      // player's own songs, playing alone.
+      const checked = /\.midi?$/i.test(file.name)
+        ? { error: 'A MIDI file is brought in under "Your songs", when not playing together. Add it there first, then add it here.' }
+        : file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text());
       if (checked.error) {
         this.addMessage(`${file.name}: ${checked.error}`);
       } else {

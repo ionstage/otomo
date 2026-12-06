@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { MidiError, readMidi } from '../js/midi.js';
 import { SongError, resolveSong } from '../js/song.js';
 import { formatSong } from './arrange-songs.js';
-import { ConvertError, convertMidi, noteName, soundForProgram } from './convert.js';
+import { ConvertError, convertMidi, midiSources, noteName } from '../js/convert.js';
 
 // Parses "Name=source:kind[:sound]", with track and channel counted from 1,
 // into a part for convertMidi, counted from 0.
@@ -90,33 +90,21 @@ export function listMidi(midi) {
   const keys = midi.keySignatures.map((k) => `${k.sharps >= 0 ? `${k.sharps} sharps` : `${-k.sharps} flats`}${k.minor ? ' minor' : ''}`);
   lines.push(`Key signature: ${keys.join(', ') || 'none'}.`);
   const flats = (midi.keySignatures[0]?.sharps ?? 0) < 0;
+  const sources = midiSources(midi);
   for (const track of midi.tracks) {
     lines.push('', `Track ${track.index + 1}${track.name ? `: ${track.name}` : ''}`);
-    if (track.notes.length === 0) {
+    const own = sources.filter((source) => source.track === track.index);
+    if (own.length === 0) {
       lines.push('  no notes');
     }
-    for (const channel of track.channels) {
-      const notes = track.notes.filter((note) => note.channel === channel);
-      const pitches = notes.map((note) => note.pitch);
-      const program = track.programs.find((change) => change.channel === channel);
-      const instrument = channel === 9
+    for (const source of own) {
+      const instrument = source.drums
         ? 'drums (channel 10)'
-        : program ? `program ${program.program}, plays as "${soundForProgram(program.program)}"` : 'no program';
-      lines.push(`  ${track.index + 1}/${channel + 1}: ${notes.length} notes, ${noteName(Math.min(...pitches), flats)} to ${noteName(Math.max(...pitches), flats)}, up to ${mostAtOnce(notes)} at once, ${instrument}`);
+        : source.program !== null ? `program ${source.program}, plays as "${source.sound}"` : 'no program';
+      lines.push(`  ${source.track + 1}/${source.channel + 1}: ${source.notes} notes, ${noteName(source.lowest, flats)} to ${noteName(source.highest, flats)}, up to ${source.atOnce} at once, ${instrument}`);
     }
   }
   return lines.join('\n');
-}
-
-function mostAtOnce(notes) {
-  const edges = notes.flatMap((note) => [[note.start, 1], [note.end, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  let count = 0;
-  let most = 0;
-  for (const [, step] of edges) {
-    count += step;
-    most = Math.max(most, count);
-  }
-  return most;
 }
 
 function main(args) {

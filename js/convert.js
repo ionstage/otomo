@@ -4,7 +4,8 @@
 // the conversion changes or drops is reported, for the person reviewing the
 // song. Pure, so it can be tested.
 
-import { arrangeWithShifts } from '../js/arrange.js';
+import { arrangeWithShifts } from './arrange.js';
+import { chooseDo } from './notation.js';
 
 export class ConvertError extends Error {}
 
@@ -483,6 +484,20 @@ export function convertMidi(midi, options) {
   if (midi.keySignatures.length > 1 && !options.do) {
     songReport.push(`The key signature changes ${midi.keySignatures.length - 1} times. Do stays ${doLetter}: shifts may need placing by hand.`);
   }
+  // With no key signature and none given, Do is chosen from the notes of
+  // the scale parts, as for a song written with no scale positions.
+  const scaleSpecs = options.parts.filter((spec) => spec.kind === 'scale');
+  if (!doLetter && scaleSpecs.length > 0) {
+    const parts = scaleSpecs.map((spec) => ({
+      notes: sourceEvents(midi, spec.source).notes.map((note) => ({
+        midi: note.pitch,
+        ticks: beatOf(note.start) * 12,
+        end: beatOf(note.end) * 12,
+      })),
+    }));
+    doLetter = chooseDo(parts);
+    songReport.push(`The file has no key signature, so Do is ${doLetter}, chosen from the notes.`);
+  }
   const flats = doLetter ? doLetter.includes('b') || doLetter === 'F' : (key?.sharps ?? 0) < 0;
 
   const sources = options.parts.map((spec) => {
@@ -534,9 +549,6 @@ export function convertMidi(midi, options) {
     }
     let events;
     if (spec.kind === 'scale') {
-      if (!doLetter) {
-        fail('The file has no key signature: give Do with --do.');
-      }
       events = convertScalePart(notes, { ...spec, sound: part.sound }, doLetter, partReport);
     } else if (spec.kind === 'chords') {
       events = convertChordPart(notes, flats, partReport);
@@ -564,4 +576,57 @@ export function convertMidi(midi, options) {
   song.beatsPerBar = beatsPerBar;
   song.parts = parts;
   return { song, report };
+}
+
+// What a person needs to choose the parts, for each channel of each track
+// with notes: { track, channel } counted from 0, the track's name, the
+// number of notes, the lowest and highest, the most sounding at once, the
+// first program, the sound it plays as, and whether it is the drums
+// channel. Used by the command and the game's import alike.
+export function midiSources(midi) {
+  const sources = [];
+  for (const track of midi.tracks) {
+    for (const channel of track.channels) {
+      const notes = track.notes.filter((note) => note.channel === channel);
+      if (notes.length === 0) {
+        continue;
+      }
+      const pitches = notes.map((note) => note.pitch);
+      const program = track.programs.find((change) => change.channel === channel)?.program ?? null;
+      sources.push({
+        track: track.index,
+        channel,
+        trackName: track.name ?? '',
+        notes: notes.length,
+        lowest: Math.min(...pitches),
+        highest: Math.max(...pitches),
+        atOnce: mostAtOnce(notes),
+        program,
+        sound: program === null ? null : soundForProgram(program),
+        drums: channel === DRUM_CHANNEL,
+      });
+    }
+  }
+  return sources;
+}
+
+// The kind a source most likely is: drums on the drums channel, chords
+// where three or more notes often sound together, and single notes
+// otherwise. A suggestion for the person choosing.
+export function likelyKind(source) {
+  if (source.drums) {
+    return 'drums';
+  }
+  return source.atOnce >= 3 ? 'chords' : 'scale';
+}
+
+function mostAtOnce(notes) {
+  const edges = notes.flatMap((note) => [[note.start, 1], [note.end, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let count = 0;
+  let most = 0;
+  for (const [, step] of edges) {
+    count += step;
+    most = Math.max(most, count);
+  }
+  return most;
 }

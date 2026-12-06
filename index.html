@@ -118,6 +118,18 @@
         <label class="file-button">Add from a file… <input id="own-file" type="file"></label>
         <button id="own-paste-button" type="button">Paste a song</button>
       </div>
+      <div id="midi-import" class="midi-import stack" hidden>
+        <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
+        <label>Title <input id="midi-title" type="text" maxlength="80"></label>
+        <label>Composer <input id="midi-composer" type="text" maxlength="80" placeholder="Optional"></label>
+        <p class="hint">Choose the kind of each part to bring in, and its name. Leave out the rest.</p>
+        <ul id="midi-sources" class="midi-sources"></ul>
+        <div class="buttons">
+          <button id="midi-add" type="button" class="primary">Add the song</button>
+          <button id="midi-cancel" type="button">Cancel</button>
+        </div>
+        <p id="midi-message" class="message" role="alert"></p>
+      </div>
       <div id="own-paste" class="stack" hidden>
         <label>The song's text
           <textarea id="own-paste-input" rows="6" spellcheck="false" autocapitalize="off"></textarea></label>

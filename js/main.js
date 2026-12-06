@@ -9,6 +9,8 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { copyText, deleteSong, listSongs, saveSong, setLocked } from './library.js';
 import { autoplayShare } from './mix.js';
+import { openMidiImport } from './midi-import.js';
+import { writeMidi } from './midi-write.js';
 import { checkSongFile, checkSongText } from './own-songs.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
@@ -185,7 +187,7 @@ async function loadOwnSongs() {
     const checked = checkSongText(text);
     return checked.error
       ? { id, text, locked, title: songTitle(text), error: checked.error }
-      : { id, text, locked, title: checked.title, song: resolveSong(checked.song) };
+      : { id, text, locked, title: checked.title, json: checked.song, song: resolveSong(checked.song) };
   });
   renderOwnSongs();
   listSongChoices();
@@ -237,6 +239,9 @@ function renderOwnSongs() {
     more.append(Object.assign(document.createElement('summary'), { textContent: 'More…' }));
     const menu = Object.assign(document.createElement('div'), { className: 'more-menu' });
     button('Save to a file', saveSongFile, '', menu);
+    if (entry.song) {
+      button('Save as MIDI', saveMidiFile, '', menu);
+    }
     more.append(menu);
     more.addEventListener('toggle', () => {
       if (more.open) {
@@ -319,16 +324,28 @@ async function toggleLock(entry) {
     : `Locked “${entry.title}”. It can no longer be changed or deleted.`, true);
 }
 
-function saveSongFile(entry) {
-  const name = (entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song') + '.otomo';
-  // A generic type, so that browsers keep the name as it is rather than
-  // adding .txt to it.
-  const url = URL.createObjectURL(new Blob([entry.text], { type: 'application/octet-stream' }));
+function fileName(title, extension) {
+  return (title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song') + extension;
+}
+
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function saveSongFile(entry) {
+  // A generic type, so that browsers keep the name as it is rather than
+  // adding .txt to it.
+  download(fileName(entry.title, '.otomo'), entry.text, 'application/octet-stream');
+}
+
+// A Standard MIDI File, for other programs.
+function saveMidiFile(entry) {
+  download(fileName(entry.title, '.mid'), writeMidi(entry.json), 'audio/midi');
 }
 
 async function removeSong(entry) {
@@ -351,9 +368,28 @@ async function addChecked(checked, from) {
 document.getElementById('own-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (file) {
-    await addChecked(file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text()), file.name);
+  if (!file) {
+    return;
   }
+  if (file.size > 1024 * 1024) {
+    sayOwn(`${file.name}: It is too large to be a song.`);
+    return;
+  }
+  // A MIDI file asks which of its tracks to bring in, and how.
+  if (/\.midi?$/i.test(file.name)) {
+    sayOwn('');
+    const problem = await openMidiImport(file, async (text, title, report) => {
+      await addOwnSong(text, title);
+      if (report.length > 0) {
+        sayOwn(`${ownMessage.textContent}\n${report.join('\n')}`, true);
+      }
+    });
+    if (problem) {
+      sayOwn(problem);
+    }
+    return;
+  }
+  await addChecked(checkSongFile(file.name, await file.text()), file.name);
 });
 document.getElementById('own-paste-button').addEventListener('click', () => {
   document.getElementById('own-paste').hidden = false;

@@ -61,8 +61,9 @@ ends with something that can be checked.
    written on the page is played alone, and together on two devices where
    only the host has it.
 5. **MIDI in and out.** The converter's pure part moves into `js/`, so the
-   page can open a MIDI file, choose its parts as the command does, and
-   get the song as text with the converter's report. A pure MIDI writer
+   game can bring in a MIDI file as one of the player's songs, with its
+   parts chosen as the command does and the converter's report shown
+   (see the design for where). A pure MIDI writer
    saves a song as a Standard MIDI File: notes with velocity, tempo
    changes, volume changes, the mix as the usual controllers, a program
    for each sound, and drums on channel 10. The command
