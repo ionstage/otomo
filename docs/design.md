@@ -1450,7 +1450,14 @@ The song tools follow once the format has settled.
       as tuned by its notes' average, so that a voice out of tune
       throughout keeps its intervals. A gap of under 80 ms with sound but
       no clear pitch does not end a note, silence does, and a note
-      starts again on the same pitch only after a deep dip in loudness. Notes snap to
+      starts again on the same pitch only after a deep dip in loudness.
+      A recording is scaled to a normal level before it is analysed, so
+      a quiet one, as speakers heard by a computer's microphone, is not
+      taken for silence, and the detector accepts the less exact cycles
+      of several voices a little out of tune together, as electronic
+      strings, which a stricter test misses or reads an octave low. These
+      were tuned on a recording of electronic strings playing a passage
+      of Beethoven's Fifth Symphony. Notes snap to
       sixteenths or triplets as in MIDI conversion, and a phrase that
       would mix the two in one beat is put on sixteenths.
 - **Practice mode.** An idea for later, whose requirements and place in

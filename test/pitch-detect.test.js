@@ -189,3 +189,26 @@ test('a hummed melody, rich in harmonics, with vibrato and a little out of tune'
   ])));
   assert.deepEqual(notes.map((note) => note.midi), pitches);
 });
+
+test('strings of several voices a little out of tune with each other keep their octave', () => {
+  // Three voices 8 cents apart, rich in harmonics, as electronic strings.
+  const pitches = [75, 72, 77, 74, 79, 77, 75, 74];
+  const voice = (cents) => pitches.flatMap((midi) => [
+    { seconds: 0.4, midi, cents, harmonics: [1, 0.6, 0.45, 0.35, 0.3, 0.25, 0.2], level: 0.15 },
+    { seconds: 0.05 },
+  ]);
+  const [a, b, c] = [voice(-8), voice(0), voice(8)].map(sound);
+  const strings = a.map((value, i) => value + b[i] + c[i]);
+  const frames = analyse(strings, RATE);
+  const notes = findNotes(frames);
+  assert.deepEqual(notes.map((note) => note.midi), pitches);
+});
+
+test('a quiet recording, as speakers heard from across a room, gives its notes', () => {
+  const pitches = [67, 69, 71, 72];
+  const loud = sound(pitches.flatMap((midi) => [{ seconds: 0.3, midi, harmonics: [1, 0.5, 0.3] }, { seconds: 0.05 }]));
+  const quiet = loud.map((value) => value * 0.02);
+  assert.deepEqual(notesOf(quiet).map((note) => note.midi), pitches);
+  // Near silence stays silence.
+  assert.deepEqual(notesOf(loud.map((value) => value * 0.001)), []);
+});

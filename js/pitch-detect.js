@@ -26,15 +26,27 @@ const ANALYSIS_RATE = 22050;
 const LOWEST = 55;
 const HIGHEST = 3000;
 // YIN's threshold: a lag whose normalized difference is below this is a
-// period. Lower is stricter.
-const THRESHOLD = 0.15;
+// period. Lower is stricter. A sound of several voices a little out of
+// tune with each other, as strings or a chorus, never repeats exactly, so
+// a strict threshold misses its period, or finds twice it and an octave
+// too low.
+const THRESHOLD = 0.25;
 // A frame quieter than this, as RMS on a scale where full scale is 1, is
-// silence.
+// silence, once the recording is at a normal level (see LEVEL).
 const SILENCE = 0.01;
+// A recording is scaled so that its loud samples reach this level, as a
+// quiet one, such as speakers heard by a computer's microphone, would
+// otherwise be taken for silence. The 99.5th percentile is taken as loud,
+// so that one knock on the microphone does not set the scale.
+const LEVEL = 0.5;
+const LOUD_PERCENTILE = 0.995;
+// A recording whose loud samples are quieter than this is silence, and is
+// not scaled up.
+const QUIETEST = 0.002;
 
 // The frequency of `frame`, a run of samples, at `sampleRate`, or null if
 // it has no clear pitch, as in silence or noise. `clarity` is from 0 to 1.
-export function detectPitch(frame, sampleRate) {
+export function detectPitch(frame, sampleRate, { threshold = THRESHOLD } = {}) {
   const maxLag = Math.min(Math.floor(sampleRate / LOWEST), Math.floor(frame.length / 2));
   const minLag = Math.max(2, Math.floor(sampleRate / HIGHEST));
   const window = frame.length - maxLag;
@@ -58,7 +70,7 @@ export function detectPitch(frame, sampleRate) {
     sum += difference;
     normalized[candidate] = sum > 0 ? (difference * candidate) / sum : 1;
     computed = candidate;
-    if (lag < 0 && candidate >= minLag && normalized[candidate] < THRESHOLD) {
+    if (lag < 0 && candidate >= minLag && normalized[candidate] < threshold) {
       lag = candidate;
     } else if (lag > 0) {
       if (normalized[candidate] < normalized[lag]) {
@@ -111,18 +123,34 @@ function downsample(samples, factor) {
   return result;
 }
 
+// `samples` scaled so that its loud samples reach LEVEL, in place.
+function normalize(samples) {
+  if (samples.length === 0) {
+    return samples;
+  }
+  const sizes = Float32Array.from(samples, Math.abs).sort();
+  const loud = sizes[Math.min(sizes.length - 1, Math.floor(sizes.length * LOUD_PERCENTILE))];
+  if (loud >= QUIETEST) {
+    const scale = LEVEL / loud;
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] *= scale;
+    }
+  }
+  return samples;
+}
+
 // Each frame of `samples`: { time } of its middle in seconds, its `level`
 // as RMS, and its pitch as a fractional MIDI number, or null.
-export function analyse(samples, sampleRate) {
+export function analyse(samples, sampleRate, options = {}) {
   const factor = Math.max(1, Math.floor(sampleRate / ANALYSIS_RATE));
-  const data = factor > 1 ? downsample(samples, factor) : samples;
+  const data = normalize(factor > 1 ? downsample(samples, factor) : Float32Array.from(samples));
   const rate = sampleRate / factor;
   const frame = Math.round(FRAME_SECONDS * rate);
   const hop = Math.max(1, Math.round(HOP_SECONDS * rate));
   const frames = [];
   for (let start = 0; start + frame <= data.length; start += hop) {
     const level = rms(data, start, frame);
-    const pitch = level < SILENCE ? null : detectPitch(data.subarray(start, start + frame), rate);
+    const pitch = level < SILENCE ? null : detectPitch(data.subarray(start, start + frame), rate, options);
     frames.push({
       time: (start + frame / 2) / rate,
       level,
