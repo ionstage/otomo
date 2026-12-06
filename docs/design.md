@@ -1218,7 +1218,9 @@ The song tools follow once the format has settled.
   were checked alone and together on two devices where only the host
   had the song. MIDI in and out are done, and tested by writing each of
   Otomo's songs as MIDI and reading it back. Opening an exported file
-  in another program waits until one is at hand. Agreed:
+  in another program waits until one is at hand. Recording a phrase is
+  done, and was checked on a computer with whistling, humming and an
+  instrument. Checking it on a phone waits until the work is published. Agreed:
   - **Who it is for:** players as well as the project. Wanting more songs
     to play is a natural need for players, whether they write a song from
     scratch or adjust one of their own. Otomo's own songs are not
