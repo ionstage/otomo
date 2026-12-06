@@ -31,27 +31,6 @@
   align-items: center;
 }
 
-/* A file input looks like the other buttons. */
-.file-button {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.5em 1em;
-  cursor: pointer;
-}
-
-.file-button input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.file-button:focus-within {
-  outline: 2px solid var(--accent);
-}
-
 .compose-columns {
   display: grid;
   /* A column is no wider than the page, so the guide's long lines

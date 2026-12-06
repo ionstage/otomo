@@ -1365,6 +1365,25 @@ The song tools follow once the format has settled.
     exported.
   - **Players' own songs** can be played in the game, including when
     playing together. This is a separate step of the work.
+    - The game keeps a player's songs in the browser, listed after
+      Otomo's and marked as theirs. A song comes in from a file, as
+      `.otomo` text or song JSON, from pasted text, or from a link, and
+      is checked strictly, with limits on its size, before it is kept.
+      Each song can be saved to its own `.otomo` file, as a backup
+      against the browser clearing its storage, and deleted.
+    - **Try in the game** on the page puts the song being written into
+      the game as one draft, marked as being written, which each press
+      replaces, so that edits do not pile up copies. Keeping it among
+      the player's songs is a separate step.
+    - **Playing together.** The group's list starts with Otomo's songs
+      only, since offering every player's songs would make choosing
+      cumbersome. Any player, host or guest, can add one of their own
+      songs, or a file, to the group's list between songs, whether or
+      not it is their turn to choose, and adding does not choose it. A
+      guest's song goes to the host, which checks it and sends it to
+      every player, and to players who join later. An added song stays
+      in the list until the group ends, and is not kept on the other
+      players' devices.
   - **Recording a phrase** for a part: whistling, humming or a single-note
     instrument, played live into the microphone or from a recording of a
     single-note performance. Chords, such as a strummed guitar, are not

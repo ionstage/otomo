@@ -7,7 +7,9 @@ import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
+import { DRAFT_ID, deleteSong, listSongs, saveSong } from './library.js';
 import { autoplayShare } from './mix.js';
+import { LINK_PREFIX, checkSongFile, checkSongText, readSongLink, songLink } from './own-songs.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong } from './song.js';
@@ -69,16 +71,22 @@ const input = new Input({
   onChange: showLit,
 });
 
-let songs = [];
-// The loaded songs with their file names, by which devices in a group
-// name a song.
+// Otomo's songs with their file names, by which devices in a group name
+// a song.
 let songEntries = [];
+// The player's own songs, kept in the browser, each { id, text, title,
+// song, draft }, or { id, text, error } for one that no longer reads.
+let ownEntries = [];
+// Every song that can be chosen alone: Otomo's, then the player's own.
+// Each option's value is its index here.
+let songs = [];
 let audio = null;
 let game = null;
 let lastSettings = null;
 const group = new Group({
   show,
   songs: () => songEntries,
+  ownSongs: () => ownEntries.filter((entry) => entry.song),
   startAudio,
   audio: () => audio,
   onStart: startGroupSong,
@@ -123,12 +131,215 @@ async function loadSongs() {
     }
   }));
   songEntries = loaded.filter((entry) => entry.song);
-  songs = songEntries.map((entry) => entry.song);
   const errors = loaded.filter((entry) => entry.error);
   setupMessage.textContent = errors.map((entry) => `${entry.file}: ${entry.error.message}`).join('\n');
-  songSelect.replaceChildren(...songs.map((song, index) => new Option(song.title, index)));
+  listSongChoices();
+}
+
+// The song list: Otomo's songs, then the player's own, marked as theirs.
+// The song chosen stays chosen when the list changes.
+function listSongChoices(select = null) {
+  const chosen = select ?? songs[songSelect.value];
+  const own = ownEntries.filter((entry) => entry.song);
+  songs = [...songEntries.map((entry) => entry.song), ...own.map((entry) => entry.song)];
+  const ownLabel = (entry) => `${entry.title} (${entry.draft ? 'being written' : 'yours'})`;
+  songSelect.replaceChildren(
+    ...songEntries.map((entry, index) => new Option(entry.song.title, index)),
+    ...own.map((entry, index) => new Option(ownLabel(entry), songEntries.length + index)),
+  );
+  const index = songs.indexOf(chosen);
+  if (index >= 0) {
+    songSelect.value = String(index);
+  }
   showParts();
 }
+
+// ---- The player's own songs
+
+const ownList = document.getElementById('own-list');
+const ownMessage = document.getElementById('own-message');
+
+// Reads the kept songs again, as the composition page may have changed
+// them. Returns the entries.
+async function loadOwnSongs() {
+  let kept = [];
+  try {
+    kept = await listSongs();
+  } catch {
+    ownMessage.textContent = 'Your songs could not be read from this browser\'s storage.';
+  }
+  const previous = new Map(ownEntries.map((entry) => [entry.id, entry]));
+  ownEntries = kept.map(({ id, text }) => {
+    const same = previous.get(id);
+    if (same?.text === text) {
+      return same;
+    }
+    const checked = checkSongText(text);
+    const draft = id === DRAFT_ID;
+    return checked.error
+      ? { id, text, draft, title: songTitle(text), error: checked.error }
+      : { id, text, draft, title: checked.title, song: resolveSong(checked.song) };
+  });
+  renderOwnSongs();
+  listSongChoices();
+  group.render();
+  return ownEntries;
+}
+
+// A title for a song that does not read, from its text.
+function songTitle(text) {
+  return /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(text)?.[1] ?? 'Untitled';
+}
+
+function renderOwnSongs() {
+  ownList.replaceChildren(...ownEntries.map((entry) => {
+    const item = document.createElement('li');
+    const title = Object.assign(document.createElement('span'), { className: 'title', textContent: entry.title });
+    item.append(title);
+    if (entry.draft) {
+      item.append(' ', Object.assign(document.createElement('span'), { className: 'mark', textContent: 'being written' }));
+    }
+    if (entry.error) {
+      item.append(Object.assign(document.createElement('div'), { className: 'problem', textContent: entry.error }));
+    }
+    const buttons = Object.assign(document.createElement('div'), { className: 'buttons' });
+    const button = (label, action) => {
+      const element = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+      element.addEventListener('click', () => action(entry));
+      buttons.append(element);
+    };
+    if (entry.draft && entry.song) {
+      button('Keep', keepDraft);
+    }
+    if (entry.song) {
+      button('Copy a link', copySongLink);
+    }
+    button('Save to a file', saveSongFile);
+    button('Delete', removeSong);
+    item.append(buttons);
+    return item;
+  }));
+}
+
+// Keeps a checked song as a new one of the player's songs and chooses it.
+async function addOwnSong(text, title) {
+  const same = ownEntries.find((entry) => !entry.draft && entry.text === text && entry.song);
+  if (same) {
+    listSongChoices(same.song);
+    ownMessage.textContent = `“${title}” is already one of your songs.`;
+    return;
+  }
+  try {
+    const id = await saveSong(text);
+    const entries = await loadOwnSongs();
+    listSongChoices(entries.find((entry) => entry.id === id)?.song);
+    ownMessage.textContent = `Added “${title}” to your songs.`;
+  } catch {
+    ownMessage.textContent = 'The song could not be kept in this browser\'s storage.';
+  }
+}
+
+// The draft becomes one of the player's songs, and the page's next "Try
+// in the game" starts a new draft.
+async function keepDraft(entry) {
+  const id = await saveSong(entry.text);
+  await deleteSong(entry.id);
+  const entries = await loadOwnSongs();
+  listSongChoices(entries.find((kept) => kept.id === id)?.song);
+  ownMessage.textContent = `“${entry.title}” is now one of your songs.`;
+}
+
+async function copySongLink(entry) {
+  const link = await songLink(`${location.origin}${location.pathname}`, entry.text);
+  try {
+    await navigator.clipboard.writeText(link);
+    ownMessage.textContent = `Copied a link to “${entry.title}”. Whoever opens it gets the song.`;
+  } catch {
+    ownMessage.textContent = `The link could not be copied. ${link}`;
+  }
+}
+
+function saveSongFile(entry) {
+  const name = (entry.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song') + '.otomo';
+  // A generic type, so that browsers keep the name as it is rather than
+  // adding .txt to it.
+  const url = URL.createObjectURL(new Blob([entry.text], { type: 'application/octet-stream' }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function removeSong(entry) {
+  if (!confirm(`Delete “${entry.title}” from your songs? Save it to a file first to keep a copy.`)) {
+    return;
+  }
+  await deleteSong(entry.id);
+  await loadOwnSongs();
+  ownMessage.textContent = `Deleted “${entry.title}”.`;
+}
+
+async function addChecked(checked, from) {
+  if (checked.error) {
+    ownMessage.textContent = `${from}: ${checked.error}`;
+    return;
+  }
+  await addOwnSong(checked.text, checked.title);
+}
+
+document.getElementById('own-file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (file) {
+    await addChecked(file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text()), file.name);
+  }
+});
+document.getElementById('own-paste-button').addEventListener('click', () => {
+  document.getElementById('own-paste').hidden = false;
+  document.getElementById('own-paste-input').focus();
+});
+document.getElementById('own-paste-add').addEventListener('click', async () => {
+  const input = document.getElementById('own-paste-input');
+  const checked = checkSongText(input.value);
+  await addChecked(checked, 'The pasted song');
+  if (!checked.error) {
+    input.value = '';
+    document.getElementById('own-paste').hidden = true;
+  }
+});
+
+// A song arrives in a link (#song=…), or the composition page sends its
+// draft (#try). Either is chosen on the setup screen.
+async function openSongLink() {
+  const hash = location.hash;
+  if (hash !== '#try' && !hash.startsWith(LINK_PREFIX)) {
+    return;
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+  if (game || group.active) {
+    return;
+  }
+  show('setup');
+  if (hash === '#try') {
+    const entries = await loadOwnSongs();
+    const draft = entries.find((entry) => entry.draft);
+    if (draft?.song) {
+      listSongChoices(draft.song);
+      ownMessage.textContent = `“${draft.title}” is ready to play.`;
+    }
+    return;
+  }
+  const text = await readSongLink(hash);
+  await addChecked(text === null ? { error: 'The song could not be read from it.' } : checkSongText(text), 'The link');
+}
+
+window.addEventListener('hashchange', openSongLink);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !game) {
+    loadOwnSongs();
+  }
+});
 
 function showParts() {
   const song = songs[songSelect.value];
@@ -313,7 +524,7 @@ async function resumeGame() {
 }
 
 function startGroupSong({ file, partIndex, difficulty, takenParts, devices, countInStart }) {
-  const song = songEntries.find((entry) => entry.file === file)?.song;
+  const song = group.songFor(file)?.song;
   if (!song) {
     return;
   }
@@ -581,5 +792,5 @@ document.getElementById('again-button').addEventListener('click', () => {
 document.getElementById('change-button').addEventListener('click', () => show('setup'));
 document.getElementById('continue-button').addEventListener('click', () => show(group.homeScreen));
 
-loadSongs();
+loadSongs().then(loadOwnSongs).then(openSongLink);
 group.openJoinLink();

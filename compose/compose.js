@@ -5,6 +5,7 @@
 
 import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
+import { DRAFT_ID, saveSong } from '../js/library.js';
 import { describeMistake, readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
 import { Roll } from '../js/roll.js';
@@ -38,6 +39,7 @@ const mistakesList = document.getElementById('mistakes');
 const mistakesTitle = document.getElementById('mistakes-title');
 const noticesList = document.getElementById('notices');
 const fileMessage = document.getElementById('file-message');
+const tryButton = document.getElementById('try-button');
 const openInput = document.getElementById('open-input');
 const projectSelect = document.getElementById('project-select');
 const partSelect = document.getElementById('part-select');
@@ -112,6 +114,7 @@ function readNow() {
   const mistakeLines = new Set(result.mistakes.map((mistake) => mistake.line).filter(Boolean));
   updateGutter(mistakeLines);
   showMistakes(result.mistakes);
+  tryButton.disabled = !result.song;
   noticesList.replaceChildren(...result.notices.map((notice) => {
     const item = document.createElement('li');
     item.textContent = `${notice.part}: ${notice.message}`;
@@ -191,6 +194,30 @@ document.getElementById('copy-guide-button').addEventListener('click', async () 
     status.textContent = 'Copied.';
   } catch {
     status.textContent = 'Could not copy. Select the guide and copy it instead.';
+  }
+});
+
+// --- Trying the song in the game ------------------------------------------
+
+// The game keeps the song being written as one draft among the player's
+// songs, which each press replaces, and chooses it. The game opens in a
+// tab of its own, which later presses use again.
+tryButton.addEventListener('click', async () => {
+  fileMessage.textContent = '';
+  // The tab is opened now, during the click, as browsers allow.
+  const game = window.open('', 'otomo-game');
+  try {
+    await saveSong(text.value, DRAFT_ID);
+  } catch {
+    game?.close();
+    fileMessage.textContent = 'The song could not be kept in this browser\'s storage.';
+    return;
+  }
+  if (game) {
+    game.location.href = new URL('../#try', location.href).href;
+    game.focus();
+  } else {
+    location.href = '../#try';
   }
 });
 

@@ -2,7 +2,10 @@
 // single ordered, reliable data channel carrying JSON messages. The session
 // descriptions are exchanged in the packed form from signal.js, so there is
 // no trickle ICE: each side waits for gathering to finish before packing.
+// A message too large for one channel message, such as a song, is sent in
+// pieces and put back together (see chunks.js).
 
+import { createAssembler, splitMessage } from './chunks.js';
 import { packDescription, unpackDescription } from './signal.js';
 
 // No STUN or TURN servers: the devices are on the same network.
@@ -33,6 +36,8 @@ export class Peer {
   constructor() {
     this.connection = new RTCPeerConnection(CONFIGURATION);
     this.channel = null;
+    this.assembler = createAssembler();
+    this.nextId = 0;
     this.onmessage = null;
     this.onstatechange = null;
     this.connection.addEventListener('connectionstatechange', () => this.changed());
@@ -76,7 +81,10 @@ export class Peer {
       } catch {
         return;
       }
-      this.onmessage?.(message);
+      message = this.assembler.receive(message);
+      if (message !== null) {
+        this.onmessage?.(message);
+      }
     });
   }
 
@@ -95,7 +103,9 @@ export class Peer {
 
   send(message) {
     if (this.channel?.readyState === 'open') {
-      this.channel.send(JSON.stringify(message));
+      for (const piece of splitMessage(message, this.nextId++)) {
+        this.channel.send(JSON.stringify(piece));
+      }
     }
   }
 

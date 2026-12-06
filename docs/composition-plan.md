@@ -50,7 +50,9 @@ ends with something that can be checked.
 4. **Players' songs in the game.** The game keeps a player's own songs in
    the browser, beside the project's, and brings one in from the page,
    from a text or JSON file, from pasted text, or from a link. When
-   playing together, the host sends the chosen song to the guests. A song
+   playing together, the group's list starts with Otomo's songs, and
+   any player can add one of their own between songs, which the host
+   checks and sends to every player (see the design). A song
    from outside is checked strictly, with limits on its size. Because
    Safari may clear a site's storage after seven days without a visit, the
    game asks for its storage to be kept, and a player can save their songs
@@ -123,9 +125,11 @@ workflow copies `compose/` as well, so the page is published with the game.
 - **The player's songs.** IndexedDB, with `navigator.storage.persist()`.
   A song in a link is compressed with the browser's `CompressionStream`
   and encoded as base64url in the fragment, as the connection codes are.
-- **Sending a song to the guests.** One message on the existing data
-  channel before the start. A song can be larger than the lobby's other
-  messages, so check the channel's message size and split it if needed.
+- **Sending a song to the other players.** One message on the existing
+  data channel, as text, when it is added to the group's list. A song can
+  be larger than the lobby's other messages, so any message over 8,000
+  characters is split into pieces (`js/chunks.js`), well under the
+  64 KiB every browser sends.
 - **Microphone.** `getUserMedia` needs HTTPS, as the camera does, so test
   on GitHub Pages. Sound is analysed on the device and never sent.
 
