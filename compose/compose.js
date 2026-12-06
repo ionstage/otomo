@@ -8,7 +8,6 @@ import { playedNotes } from '../js/judge.js';
 import { describeMistake, readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
 import { Roll } from '../js/roll.js';
-import { formatSong } from '../js/song-json.js';
 import { SongError, resolveSong } from '../js/song.js';
 
 // The text is kept in the browser as it is written, so a reload loses
@@ -41,7 +40,6 @@ const noticesList = document.getElementById('notices');
 const fileMessage = document.getElementById('file-message');
 const openInput = document.getElementById('open-input');
 const projectSelect = document.getElementById('project-select');
-const saveJsonButton = document.getElementById('save-json-button');
 const partSelect = document.getElementById('part-select');
 const difficultySelect = document.getElementById('difficulty-select');
 const previewMessage = document.getElementById('preview-message');
@@ -119,7 +117,6 @@ function readNow() {
     item.textContent = `${notice.part}: ${notice.message}`;
     return item;
   }));
-  saveJsonButton.disabled = !result.song;
   if (result.song) {
     setSong(result.song);
     previewMessage.textContent = '';
@@ -294,13 +291,6 @@ document.getElementById('save-text-button').addEventListener('click', () => {
   // adding .txt to it.
   download(`${slug(title)}.otomo`, text.value, 'application/octet-stream');
   markKept();
-});
-
-saveJsonButton.addEventListener('click', () => {
-  const result = readSong(text.value);
-  if (result.song) {
-    download(`${slug(result.song.title)}.json`, formatSong(result.song), 'application/json');
-  }
 });
 
 async function loadProjectSongs() {

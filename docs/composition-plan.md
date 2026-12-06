@@ -41,8 +41,9 @@ ends with something that can be checked.
 3. **The page.** A page for writing a song: the text, a list of mistakes
    by position that updates as the text changes, a preview of one part's
    roll as the game draws it, playback of the song from a chosen bar with
-   parts muted or played alone, opening and saving a text file, and
-   saving the JSON. The text being written is kept in the browser, so a
+   parts muted or played alone, and opening and saving a text file. JSON
+   is the game's own data, so players do not save it: a command turns a
+   text file into JSON for the project's songs. The text being written is kept in the browser, so a
    reload loses nothing. Check, by the user: write a short song from
    scratch on a computer and on a phone, and change one of the project's
    songs.

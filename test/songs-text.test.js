@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { describeMistake, readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
+import { convertText } from '../tools/song-to-json.js';
 
 function songFile(file) {
   return readFileSync(new URL(`../songs/${file}`, import.meta.url), 'utf8');
@@ -18,6 +19,12 @@ for (const file of JSON.parse(songFile('index.json'))) {
     const result = readSong(songFile(textFile));
     assert.deepEqual(result.mistakes.map(describeMistake), []);
     assert.deepEqual(result.song, JSON.parse(songFile(file)));
+  });
+
+  test(`tools/song-to-json.js turns ${textFile} into ${file} as written`, () => {
+    const { json, messages } = convertText(songFile(textFile));
+    assert.deepEqual(messages, []);
+    assert.equal(json, songFile(file));
   });
 
   test(`writing ${file} and reading it back gives the same song`, () => {
