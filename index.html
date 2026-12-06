@@ -64,7 +64,7 @@
         <p class="hint">Each player uses their own device, on the same Wi-Fi.
           One hosts, and the others scan the host's code with their camera app.</p>
         <div class="buttons">
-          <button id="host-button" type="button">Host</button>
+          <button id="host-button" type="button" class="primary">Host</button>
           <button id="join-button" type="button">Join with a link</button>
         </div>
         <div id="join-paste" class="stack" hidden>
@@ -76,7 +76,7 @@
       <div id="group" hidden>
         <div id="group-buttons" class="buttons">
           <button id="add-player-button" type="button" class="primary">Add a player</button>
-          <button id="end-group-button" type="button">End the group</button>
+          <button id="end-group-button" type="button" class="danger">End the group</button>
         </div>
         <div id="invite" class="invite stack" hidden>
           <p class="hint">The new player scans this with their camera app, or opens the link.</p>
@@ -142,7 +142,7 @@
     <p id="guest-status" class="status" aria-live="polite"></p>
     <div id="guest-lobby"></div>
     <p id="guest-message" class="message" role="alert"></p>
-    <div class="buttons"><button id="leave-button" type="button">Leave</button></div>
+    <div class="buttons"><button id="leave-button" type="button" class="danger">Leave</button></div>
   </main>
 
   <section id="play" class="screen play" hidden>

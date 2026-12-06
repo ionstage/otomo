@@ -726,6 +726,8 @@ export class Group {
     $('guest-reply').hidden = true;
     $('guest-message').textContent = '';
     $('leave-button').textContent = 'Leave';
+    // Red, as other actions that leave or end something.
+    $('leave-button').className = 'danger';
     this.placeLobby($('guest-lobby'), null);
     $('lobby').hidden = true;
     this.status('Getting ready…');
@@ -901,6 +903,8 @@ export class Group {
     this.status('');
     this.message(text);
     $('leave-button').textContent = 'Back';
+    // Nothing is left by going back, so it is not red.
+    $('leave-button').className = '';
     // A group score will not come, so the result shows only this player's.
     $('group-score').hidden = true;
     this.releaseWake();
