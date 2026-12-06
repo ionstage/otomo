@@ -442,6 +442,7 @@ function play(beat) {
   const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
   const songStart = audio.now() + START_DELAY - song.tempoMap.timeAt(beat);
   audio.startSong(song, audibleParts(), songStart - countInLength);
+  audio.fadeInBy(audio.now() + START_DELAY);
   // The sound reaches `beat` a moment after now, and later still by the
   // output latency, so the roll waits there rather than showing the beat
   // before it.
@@ -455,22 +456,32 @@ function playbackTime() {
   return Math.max(audio.songTime(), playing.from);
 }
 
-function restartPlayback() {
+// Carries on from where playback is, after a short fade, with the parts
+// as they now are. Only the latest of quick changes restarts it.
+let restarts = 0;
+async function restartPlayback() {
   const beat = Math.max(0, current.song.tempoMap.beatAt(playbackTime()));
-  cancelAnimationFrame(playing.frame);
-  play(Math.min(beat, current.song.lengthBeats));
+  const restart = ++restarts;
+  await audio.fadeOutSong();
+  if (restart === restarts && playing) {
+    cancelAnimationFrame(playing.frame);
+    play(Math.min(beat, current.song.lengthBeats));
+  }
 }
 
-function stop() {
+// Stops after a short fade, so that the sound does not click. Play waits
+// for the fade.
+async function stop() {
   if (!playing) {
     return;
   }
   cancelAnimationFrame(playing.frame);
   playing = null;
-  audio.stopSong();
-  playButton.disabled = false;
+  restarts++;
   stopButton.disabled = true;
   drawRoll();
+  await audio.fadeOutSong();
+  playButton.disabled = false;
 }
 
 function frame() {

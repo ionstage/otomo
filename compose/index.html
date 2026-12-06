@@ -47,11 +47,7 @@
             <span id="copy-guide-status" class="hint" aria-live="polite"></span></div>
           <pre id="guide">HOW TO WRITE AN OTOMO SONG
 
-Otomo is a music game for the web browser. Players perform a song
-together, each playing one part on eight note buttons and two modifier
-buttons, so every part must be playable by a person. A song is plain
-text in the notation below, saved as a .otomo file. To have an AI write
-a song, give it this whole guide and ask for the song text only.
+Otomo is a music game for the web browser. Players perform a song together, each playing one part on eight note buttons and two modifier buttons, so every part must be playable by a person. A song is plain text in the notation below, saved as a .otomo file. To have an AI write a song, give it this whole guide and ask for the song text only.
 
 1. THE SONG'S HEADING
 
@@ -64,15 +60,11 @@ The song starts with its settings, one per line as "name: value":
   tempo changes:           optional: a list, one change a line
     17: 96                 at bar 17 the tempo becomes 96
 
-A tempo change is a sudden step, at a position after the start (see 6).
-Other time signatures, such as 6/8, are not supported.
+A tempo change is a sudden step, at a position after the start (see 6). Other time signatures, such as 6/8, are not supported.
 
 2. PARTS
 
-Each part starts with "part: Name" and has its own settings, then its
-music. Parts come one after another, each with its whole music. Every
-part starts at bar 1. A song has at least one part; songs usually have
-two to four, such as Melody, Chords, Bass and Drums.
+Each part starts with "part: Name" and has its own settings, then its music. Parts come one after another, each with its whole music. Every part starts at bar 1. A song has at least one part; songs usually have two to four, such as Melody, Chords, Bass and Drums.
 
   part: Melody
   sound: lead              lead, soft or bass (not for drums)
@@ -83,8 +75,7 @@ two to four, such as Melody, Chords, Bass and Drums.
     1: 70                  0 to 100; a part starts at 100
     17: 100
 
-The sound is "lead" for a part of single notes and "soft" for a chord
-part when not given. Setting names and sound names are lowercase.
+The sound is "lead" for a part of single notes and "soft" for a chord part when not given. Setting names and sound names are lowercase.
 
 There are three kinds of part, told apart by their music:
 - a part of single notes, such as a melody or bass line (section 4);
@@ -93,14 +84,11 @@ There are three kinds of part, told apart by their music:
 
 3. BARS AND BEATS
 
-Music is written in bars between | signs. A line of music starts and ends
-with |, and holds any number of whole bars:
+Music is written in bars between | signs. A line of music starts and ends with |, and holds any number of whole bars:
 
   | D4 E4 F#4 G4 | A4 - - . |
 
-Each bar must have exactly as many beats as the time signature: 4 in
-4/4, 3 in 3/4, 2 in 2/4. Bars are counted from 1 through all of a part's
-lines. Every bar is written out: there are no repeat signs.
+Each bar must have exactly as many beats as the time signature: 4 in 4/4, 3 in 3/4, 2 in 2/4. Bars are counted from 1 through all of a part's lines. Every bar is written out: there are no repeat signs.
 
 Each item separated by spaces is one beat:
   a note, such as D4     the note starts on this beat
@@ -114,8 +102,7 @@ Each item separated by spaces is one beat:
   [D4 . E4 -]            sixteenths with a rest and a hold
 Brackets are not nested. The shortest note is a sixteenth.
 
-A note lasts from where it is written through every - after it, also
-across bar lines and line breaks:
+A note lasts from where it is written through every - after it, also across bar lines and line breaks:
   C4                     a quarter note
   C4 -                   a half note
   C4 - - -               a whole note in 4/4
@@ -123,38 +110,24 @@ across bar lines and line breaks:
   [C4 - - D4]            a dotted eighth, then a sixteenth
   | G4 - - - | - - . . | a note held over the bar line
 
-The grid rule: a note starts and ends on the sixteenth-note grid, or
-starts and ends on the triplet grid. A note may not start inside a
-[ ] of 2 or 4 and end inside a [ ] of 3, or the other way round. Whole
-beats belong to both grids, so a triplet note can be held to the next
-beat: [E5 - D5] [- C5 -] is a triplet across two beats.
+The grid rule: a note starts and ends on the sixteenth-note grid, or starts and ends on the triplet grid. A note may not start inside a [ ] of 2 or 4 and end inside a [ ] of 3, or the other way round. Whole beats belong to both grids, so a triplet note can be held to the next beat: [E5 - D5] [- C5 -] is a triplet across two beats.
 
 A song that starts with a pickup writes it as rests in bar 1:
   | . . . C4 | F4 - - - |
 
 4. NOTES
 
-A note is its letter (uppercase A to G), an optional # (sharp) or b
-(flat), and its octave number: C4 is middle C, A4 is 440 Hz, B3 is just
-below C4. Every note is written in full, such as F#4 or Bb3; there is no
-key signature.
+A note is its letter (uppercase A to G), an optional # (sharp) or b (flat), and its octave number: C4 is middle C, A4 is 440 Hz, B3 is just below C4. Every note is written in full, such as F#4 or Bb3; there is no key signature.
 
-A part of single notes plays one note at a time: notes never overlap.
-Keep each such part within two octaves, from its lowest note up, and
-preferably within an octave and a half, with large leaps rare: it is
-played on eight buttons, with a modifier for the octave above. A part
-wider than that is still accepted, but its buttons then change at rests.
+A part of single notes plays one note at a time: notes never overlap. Keep each such part within two octaves, from its lowest note up, and preferably within an octave and a half, with large leaps rare: it is played on eight buttons, with a modifier for the octave above. A part wider than that is still accepted, but its buttons then change at rests.
 
 5. VELOCITY
 
-A note, chord or drum hit may be followed by @ and how hard it is
-played, from 0 to 100, such as D4@100 or HH@55. Without one it is 80.
-A held note keeps the velocity written where it starts.
+A note, chord or drum hit may be followed by @ and how hard it is played, from 0 to 100, such as D4@100 or HH@55. Without one it is 80. A held note keeps the velocity written where it starts.
 
 6. POSITIONS
 
-Positions in the headings are bar.beat.sixteenth, counted from 1, with
-the parts at the end left out when they are 1:
+Positions in the headings are bar.beat.sixteenth, counted from 1, with the parts at the end left out when they are 1:
   17         the start of bar 17
   17.3       beat 3 of bar 17
   17.3.2     the second sixteenth of beat 3 of bar 17
@@ -162,20 +135,14 @@ Tempo and volume changes are always on a sixteenth.
 
 7. CHORD PARTS
 
-A chord part defines each chord once, above its music, as a name and its
-notes, then uses the names in the music like notes:
+A chord part defines each chord once, above its music, as a name and its notes, then uses the names in the music like notes:
 
   part: Chords
   D = D3 F#3 A3
   A/C# = C#3 E3 A3
   | D - A/C# - | D - - - |
 
-A name is any word without spaces, [ ], |, @ or =, such as D, Gm7, A/C#
-or Open. A chord sounds exactly the notes written, octaves included, with
-at most 8 different notes. One chord plays at a time, and - holds it.
-Each different set of notes is a different chord for the player, so use
-the same voicing each time a chord comes back, and keep to 32 different
-chords or fewer.
+A name is any word without spaces, [ ], |, @ or =, such as D, Gm7, A/C# or Open. A chord sounds exactly the notes written, octaves included, with at most 8 different notes. One chord plays at a time, and - holds it. Each different set of notes is a different chord for the player, so use the same voicing each time a chord comes back, and keep to 32 different chords or fewer.
 
 8. DRUMS PARTS
 
@@ -188,30 +155,19 @@ A drums part is written on two kinds of line: A lines and B lines.
   A | HH HH HH HH | [HH HH] [HH HH] [HH HH] OH |
   B | BD SD BD SD | BD SD [BD BD] SD |
 
-Each line plays one sound at a time, so at any moment there is at most
-one A sound and one B sound, which then play together. A hit has no
-length, so - is not used: write . where nothing is hit. Each group's
-lines are read in order and must cover the same bars, so write an A line
-and a B line for the same bars, one after the other. A drums part may
-have only A lines or only B lines. It has no sound setting.
+Each line plays one sound at a time, so at any moment there is at most one A sound and one B sound, which then play together. A hit has no length, so - is not used: write . where nothing is hit. Each group's lines are read in order and must cover the same bars, so write an A line and a B line for the same bars, one after the other. A drums part may have only A lines or only B lines. It has no sound setting.
 
 9. SCALE POSITIONS (usually left out)
 
-Otomo chooses which notes go on the eight buttons, so a song does not
-need this. A part of single notes may list them under "positions:", as
-Do's letter and the note on button 1, or just the note on button 1 when
-it is Do:
+Otomo chooses which notes go on the eight buttons, so a song does not need this. A part of single notes may list them under "positions:", as Do's letter and the note on button 1, or just the note on button 1 when it is Do:
   positions:
     1: D from A3
     9.3: G3
-A part lists all its positions or none. The first applies from the
-start; each later one is placed where a note starts, and every note must
-be playable from its position: from button 1 up to two octaves above it.
+A part lists all its positions or none. The first applies from the start; each later one is placed where a note starts, and every note must be playable from its position: from button 1 up to two octaves above it.
 
 10. COMMENTS
 
-// starts a comment, which runs to the end of the line, on a line of its
-own or after anything else.
+// starts a comment, which runs to the end of the line, on a line of its own or after anything else.
 
 11. A COMPLETE EXAMPLE
 

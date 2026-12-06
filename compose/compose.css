@@ -54,6 +54,9 @@
 
 .compose-columns {
   display: grid;
+  /* A column is no wider than the page, so the guide's long lines
+     scroll in their box rather than widen it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
@@ -176,7 +179,10 @@
 }
 
 .notation-help pre {
-  overflow-x: auto;
+  /* Paragraphs are one line each in the guide, and wrap to the box.
+     Examples keep their layout, and wrap only where they are too wide. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.85rem;
 }
 

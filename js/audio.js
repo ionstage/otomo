@@ -89,6 +89,7 @@ export class AudioEngine {
     this.buses = new Map();
     this.playerBus = null;
     this.pausing = null;
+    this.stopping = null;
     this.voices = new Set();
     this.timer = null;
     this.queue = [];
@@ -169,7 +170,36 @@ export class AudioEngine {
     gain.linearRampToValueAtTime(level, now + PAUSE_FADE);
   }
 
+  // Stops the song after the output fades out, since cutting sounding
+  // voices at once clicks. No more notes are scheduled meanwhile. The
+  // output stays silent until fadeInBy or resume. A song started during
+  // the fade is not stopped by it.
+  fadeOutSong() {
+    const stopping = {};
+    this.stopping = stopping;
+    clearInterval(this.timer);
+    this.timer = null;
+    this.fadeMaster(0);
+    return new Promise((resolve) => setTimeout(resolve, (PAUSE_FADE + 0.01) * 1000)).then(() => {
+      if (this.stopping === stopping) {
+        this.stopSong();
+      }
+    });
+  }
+
+  // Brings the output back to full by `time` on the context's clock, such
+  // as when a song's first notes sound after fadeOutSong. The shared
+  // reverb's tail of the song before comes back with it, gently.
+  fadeInBy(time) {
+    const now = this.context.currentTime;
+    const gain = this.master.gain;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(1, Math.max(time, now + PAUSE_FADE));
+  }
+
   stopSong() {
+    this.stopping = null;
     clearInterval(this.timer);
     this.timer = null;
     for (const voice of this.voices) {
