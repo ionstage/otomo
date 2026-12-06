@@ -1325,7 +1325,8 @@ The song tools follow once the format has settled.
     numbers. The mistakes are listed by line and position as the text
     changes, and choosing one selects its line. The text is kept in the
     browser as it is written. A file opens as text or JSON, and a menu
-    opens the player's songs kept in the game, with mistakes or not, or
+    opens the draft and the player's songs kept in the game, with
+    mistakes or not, or
     one of the project's songs from its text file, and the song saves as
     text. Players do not save JSON, which is the game's own data: for
     the project, `node tools/song-to-json.js` turns a text file into the
@@ -1375,7 +1376,12 @@ The song tools follow once the format has settled.
     - **Try in the game** on the page puts the song being written into
       the game as one draft, marked as being written, which each press
       replaces, so that edits do not pile up copies. Keeping it among
-      the player's songs is a separate step.
+      the player's songs is a separate step. The page's menu opens the
+      draft and the kept songs, but never changes a kept song: one
+      opened, edited and sent becomes the draft, and keeping it makes a
+      copy beside the original. Sending another song replaces the
+      draft, after the page has asked before its changed text was
+      replaced.
     - **Playing together.** The group's list starts with Otomo's songs
       only, since offering every player's songs would make choosing
       cumbersome. Any player, host or guest, can add one of their own

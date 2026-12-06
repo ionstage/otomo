@@ -348,21 +348,24 @@ async function loadProjectSongs() {
   }
 }
 
-// The player's songs kept in the game, read again whenever the page is
-// shown, since the game may have added or deleted some. The draft is left
-// out: it is a copy of what this page sent. A song with mistakes is
-// listed too, so that it can be opened and fixed.
+// The player's songs in the game, read again whenever the page is shown,
+// since the game may have added or deleted some. The draft, the song last
+// sent with "Try in the game", comes first. A song with mistakes is listed
+// too, so that it can be opened and fixed. The page never changes a kept
+// song: one opened here and sent becomes the draft, and keeping it in the
+// game makes a copy.
 async function loadOwnSongs() {
   let kept = [];
   try {
-    kept = (await listSongs()).filter((song) => song.id !== DRAFT_ID);
+    kept = await listSongs();
   } catch {
     // Without storage there are no songs of the player's to list.
   }
+  kept.sort((a, b) => (b.id === DRAFT_ID) - (a.id === DRAFT_ID));
   ownSongs = new Map(kept.map((song) => [song.id, song]));
   ownGroup.replaceChildren(...kept.map((song) => {
     const title = /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(song.text)?.[1] ?? 'Untitled';
-    return new Option(title, `own:${song.id}`);
+    return new Option(song.id === DRAFT_ID ? `${title} (being written)` : title, `own:${song.id}`);
   }));
   // An empty group is taken out, since not every browser hides it.
   if (kept.length === 0) {
