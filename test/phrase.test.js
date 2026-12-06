@@ -102,3 +102,15 @@ test('one line from notes heard at once: the stronger note is kept', async () =>
   assert.deepEqual(singleLine(notes).map((note) => note.midi), [72, 67, 65]);
   assert.deepEqual(singleLine([]), []);
 });
+
+test('the phrase moves by sixteenth notes, to set where it falls in the bar', () => {
+  const { notes, length } = melody([[60, 1], [62, 1], [64, 1], [65, 1]], 120);
+  const beats = beatsAtTempo(120, 0, length);
+  assert.deepEqual(phraseText(notes, beats).lines, ['| C4 D4 E4 F4 |']);
+  // A sixteenth later: the last note runs into the next bar.
+  assert.deepEqual(phraseText(notes, beats, { offset: 1 }).lines, ['| [. C4 - -] [- D4 - -] [- E4 - -] [- F4 - -] | [- . . .] . . . |']);
+  // A beat later: a pickup.
+  assert.deepEqual(phraseText(notes, beats, { offset: 4 }).lines, ['| . C4 D4 E4 | F4 . . . |']);
+  // Three beats earlier: the first notes go in the bar before.
+  assert.deepEqual(phraseText(notes, beats, { offset: -12 }).lines, ['| . C4 D4 E4 | F4 . . . |']);
+});

@@ -244,7 +244,7 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       status('The note finder could not be loaded. Check the connection, and open the recording again.');
       return;
     }
-    phrase = { samples, rate, notes, click, taps: [] };
+    phrase = { samples, rate, notes, click, taps: [], offset: 0 };
     $('record-beats').hidden = false;
     $('tap-area').hidden = Boolean(click);
     update();
@@ -269,9 +269,15 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       status(`${found} Play it back and tap each beat, starting on the first beat of a bar.`);
       $('record-result').textContent = '';
       $('record-insert').disabled = true;
+      $('record-move').hidden = true;
       return;
     }
-    const result = phraseText(phrase.notes, beats, { bpb, origin, flats });
+    const result = phraseText(phrase.notes, beats, { bpb, origin, flats, offset: phrase.offset });
+    $('record-move').hidden = false;
+    const steps = Math.abs(phrase.offset);
+    $('move-amount').textContent = phrase.offset === 0
+      ? 'Not moved'
+      : `Moved ${steps} ${steps === 1 ? 'sixteenth' : 'sixteenths'} ${phrase.offset > 0 ? 'later' : 'earlier'}`;
     const tempo = phrase.click ? '' : ` The taps give about ${Math.round(result.tempo)} beats a minute.`;
     const snapped = result.snapped ? ' Some beats mixed sixteenths and triplets, so every note is on sixteenths.' : '';
     status(`${found}${tempo}${snapped}`);
@@ -355,6 +361,15 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     event.preventDefault();
     tap(event);
   });
+  // Moving the phrase by sixteenths, to set where it falls in the bar.
+  for (const [id, step] of [['move-earlier', -1], ['move-later', 1]]) {
+    $(id).addEventListener('click', () => {
+      if (phrase) {
+        phrase.offset += step;
+        update();
+      }
+    });
+  }
   $('clear-taps').addEventListener('click', () => {
     if (phrase) {
       phrase.taps = [];

@@ -17,15 +17,22 @@ const JOIN_GAP = 0.15;
 // beat times, as lines of music in `bpb` beats to a bar. The beat at index
 // `origin` is the first beat of a bar, as the first tap is. The phrase
 // starts at the bar holding its first note, which is bar 1. Notes are
-// spelled with sharps, or flats when `flats`.
+// spelled with sharps, or flats when `flats`. `offset` moves every note by
+// that many sixteenth notes, later or, below 0, earlier, to set where the
+// phrase falls in the bar.
 //
 // Returns { lines, tempo, changes, snapped }: the tempo the beats give,
 // with its changes, as tempoOf, and whether every note had to be put on
 // sixteenth notes, as when one beat mixed sixteenths and triplets, which
 // the notation cannot write.
-export function phraseText(notes, beats, { bpb = 4, origin = 0, flats = false } = {}) {
+export function phraseText(notes, beats, { bpb = 4, origin = 0, flats = false, offset = 0 } = {}) {
+  const moved = offset / 4;
   const placed = notes
-    .map((note) => ({ start: beatAt(beats, note.start, origin), end: beatAt(beats, note.end, origin), midi: note.midi }))
+    .map((note) => ({
+      start: beatAt(beats, note.start, origin) + moved,
+      end: beatAt(beats, note.end, origin) + moved,
+      midi: note.midi,
+    }))
     .sort((a, b) => a.start - b.start);
   const { tempo, changes } = tempoOf(beats, origin);
   if (placed.length === 0) {

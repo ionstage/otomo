@@ -1444,7 +1444,10 @@ The song tools follow once the format has settled.
       first beat of a bar. A note before it goes in the bar before, and
       a note just before a bar's start, within half a sixteenth, in that
       bar. A note ending just before the next begins, within 0.15 of a
-      beat, lasts until it, and a longer gap is a rest. Notes snap to
+      beat, lasts until it, and a longer gap is a rest. The phrase can
+      be moved a sixteenth earlier or later at a time, to set where it
+      falls in the bar, as when the first tap was not on the phrase's
+      first beat. Notes snap to
       sixteenths or triplets as in MIDI conversion, and a phrase that
       would mix the two in one beat is put on sixteenths.
     - **Basic Pitch** finds the notes: Spotify's open-source model,
