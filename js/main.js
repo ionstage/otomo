@@ -154,8 +154,8 @@ function listSongChoices(select = null) {
 
 const ownMessage = document.getElementById('own-message');
 
-// The line below the player's songs: a problem in red, or, with `done`,
-// what worked, in the quiet style of a hint.
+// The line under the song choice, for songs from files: a problem in red,
+// or, with `done`, what worked, in the quiet style of a hint.
 function sayOwn(message, done = false) {
   ownMessage.textContent = message;
   ownMessage.classList.toggle('done', done);

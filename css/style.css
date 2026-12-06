@@ -216,6 +216,27 @@ h1 {
   gap: 1rem;
 }
 
+/* The song, with a song from a file just under Otomo's. */
+.song-choice {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.song-choice > label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.song-choice .buttons,
+.song-choice .message {
+  margin: 0;
+}
+
+.song-choice .message:empty {
+  display: none;
+}
+
 .setup-form > label {
   display: grid;
   gap: 0.25rem;

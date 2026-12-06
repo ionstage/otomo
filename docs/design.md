@@ -1394,9 +1394,11 @@ The song tools follow once the format has settled.
       and deleting, which was more to understand and could be lost when
       the browser cleared its storage. Songs kept that way were dropped,
       with no step to save them.
-    - **Playing a song from a file.** On the setup screen, "Your songs"
-      has "New song", which opens the page with a new song, and "Play a
-      song from a file…", which takes an `.otomo` file or song JSON,
+    - **Playing a song from a file.** On the setup screen, "Play a song
+      from a file…" sits just under the song choice, as in a group's
+      lobby, and a section below, "Write a song", has "New song", which
+      opens the page with a new song. The file button takes an `.otomo`
+      file or song JSON,
       checks it strictly, with limits on its size, and adds it to the
       song list, after Otomo's and marked as from a file, and chooses
       it. It stays in the list, in memory only, until the page is
