@@ -1211,7 +1211,9 @@ The song tools follow once the format has settled.
   - **The format** stays at version 1. Everything new is optional, so every
     existing song stays valid.
 - **Composition tool** for writing songs in the format. It is built from
-  `docs/composition-plan.md`. Agreed:
+  `docs/composition-plan.md`. Reading and writing the notation, the
+  project's songs as text, and the page are done, and the page was
+  checked on a computer and a phone. Agreed:
   - **Who it is for:** players as well as the project. Wanting more songs
     to play is a natural need for players, whether they write a song from
     scratch or adjust an existing one.
