@@ -188,6 +188,9 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   const reveal = revealLength({ difficulty, modifierRow: rowShown, reducedMotion: reducedMotion.matches });
   const start = countInStart ?? audio.context.currentTime + reveal + INTRO_PAUSE;
   audio.startSong(song, autoplay ?? song.parts.filter((other) => other !== part), start, autoplayShare(devices), part);
+  // The output is back by the count-in, also after a song that faded out
+  // just before, as when a group's next song starts at once.
+  audio.fadeInBy(start);
   startIntro();
   game.frame = requestAnimationFrame(frame);
 }
@@ -246,7 +249,9 @@ function stopGame() {
   endIntro();
   input.disable();
   game.voice?.release();
-  audio.stopSong();
+  // A short fade, since cutting the sounding notes at once clicks. A song
+  // paused alone is already silent.
+  audio.fadeOutSong();
   game = null;
 }
 
