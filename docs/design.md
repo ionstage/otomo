@@ -1324,8 +1324,9 @@ The song tools follow once the format has settled.
     with no editor library, and lines with mistakes are marked in the
     numbers. The mistakes are listed by line and position as the text
     changes, and choosing one selects its line. The text is kept in the
-    browser as it is written. A file opens as text or JSON, one of the
-    project's songs opens from its text file, and the song saves as
+    browser as it is written. A file opens as text or JSON, and a menu
+    opens the player's songs kept in the game, with mistakes or not, or
+    one of the project's songs from its text file, and the song saves as
     text. Players do not save JSON, which is the game's own data: for
     the project, `node tools/song-to-json.js` turns a text file into the
     JSON beside it. The preview draws one part's roll as

@@ -19,8 +19,10 @@
       <button id="new-button" type="button">New</button>
       <label class="file-button">Open a file…
         <input id="open-input" type="file"></label>
-      <select id="project-select" aria-label="Open one of Otomo's songs">
-        <option value="">Open one of Otomo's songs…</option>
+      <select id="song-menu" aria-label="Open a song">
+        <option value="">Open a song…</option>
+        <optgroup id="own-group" label="Your songs"></optgroup>
+        <optgroup id="otomo-group" label="Otomo's songs"></optgroup>
       </select>
       <button id="save-text-button" type="button">Save to a file</button>
       <button id="try-button" type="button" class="primary">Try in the game</button>

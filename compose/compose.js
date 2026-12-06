@@ -5,7 +5,7 @@
 
 import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
-import { DRAFT_ID, saveSong } from '../js/library.js';
+import { DRAFT_ID, listSongs, saveSong } from '../js/library.js';
 import { describeMistake, readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
 import { Roll } from '../js/roll.js';
@@ -41,7 +41,11 @@ const noticesList = document.getElementById('notices');
 const fileMessage = document.getElementById('file-message');
 const tryButton = document.getElementById('try-button');
 const openInput = document.getElementById('open-input');
-const projectSelect = document.getElementById('project-select');
+const songMenu = document.getElementById('song-menu');
+const ownGroup = document.getElementById('own-group');
+const otomoGroup = document.getElementById('otomo-group');
+// The player's songs kept in the game, by id, for the menu.
+let ownSongs = new Map();
 const partSelect = document.getElementById('part-select');
 const difficultySelect = document.getElementById('difficulty-select');
 const previewMessage = document.getElementById('preview-message');
@@ -294,12 +298,23 @@ openInput.addEventListener('change', async () => {
   }
 });
 
-projectSelect.addEventListener('change', async () => {
-  const file = projectSelect.value;
-  projectSelect.value = '';
-  if (!file || !confirmReplace()) {
+// The menu's values are "own:" and an id for the player's songs, and
+// "otomo:" and a file name for Otomo's.
+songMenu.addEventListener('change', async () => {
+  const value = songMenu.value;
+  songMenu.value = '';
+  if (!value || !confirmReplace()) {
     return;
   }
+  if (value.startsWith('own:')) {
+    const own = ownSongs.get(value.slice('own:'.length));
+    if (own) {
+      fileMessage.textContent = '';
+      setText(own.text);
+    }
+    return;
+  }
+  const file = value.slice('otomo:'.length);
   try {
     const textFile = file.replace(/\.json$/, '.otomo');
     const response = await fetch(`../songs/${textFile}`);
@@ -325,15 +340,43 @@ async function loadProjectSongs() {
     const files = await (await fetch('../songs/index.json')).json();
     for (const file of files) {
       const response = await fetch(`../songs/${file}`);
-      const option = document.createElement('option');
-      option.value = file;
-      option.textContent = response.ok ? (await response.json()).title : file;
-      projectSelect.append(option);
+      const option = new Option(response.ok ? (await response.json()).title : file, `otomo:${file}`);
+      otomoGroup.append(option);
     }
   } catch {
-    projectSelect.hidden = true;
+    otomoGroup.remove();
   }
 }
+
+// The player's songs kept in the game, read again whenever the page is
+// shown, since the game may have added or deleted some. The draft is left
+// out: it is a copy of what this page sent. A song with mistakes is
+// listed too, so that it can be opened and fixed.
+async function loadOwnSongs() {
+  let kept = [];
+  try {
+    kept = (await listSongs()).filter((song) => song.id !== DRAFT_ID);
+  } catch {
+    // Without storage there are no songs of the player's to list.
+  }
+  ownSongs = new Map(kept.map((song) => [song.id, song]));
+  ownGroup.replaceChildren(...kept.map((song) => {
+    const title = /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(song.text)?.[1] ?? 'Untitled';
+    return new Option(title, `own:${song.id}`);
+  }));
+  // An empty group is taken out, since not every browser hides it.
+  if (kept.length === 0) {
+    ownGroup.remove();
+  } else if (!ownGroup.isConnected) {
+    songMenu.insertBefore(ownGroup, otomoGroup);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    loadOwnSongs();
+  }
+});
 
 // --- Preview -----------------------------------------------------------------
 
@@ -535,3 +578,4 @@ try {
 }
 readNow();
 loadProjectSongs();
+loadOwnSongs();
