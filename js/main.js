@@ -231,10 +231,6 @@ function renderOwnSongs() {
     button('Duplicate', duplicateSong);
     // A locked song cannot be changed or deleted until it is unlocked.
     button(entry.locked ? 'Unlock' : 'Lock', toggleLock);
-    if (!entry.locked) {
-      // Red, as other actions that throw something away.
-      button('Delete', removeSong, 'danger');
-    }
     // Sharing is used less often, so it waits behind More, which keeps
     // the row on one line on a phone.
     const more = Object.assign(document.createElement('details'), { className: 'more' });
@@ -255,6 +251,11 @@ function renderOwnSongs() {
       }
     });
     buttons.append(more);
+    if (!entry.locked) {
+      // Red, as other actions that throw something away, and last, at
+      // the row's right edge, since it is used least.
+      button('Delete', removeSong, 'danger delete');
+    }
     item.append(buttons);
     return item;
   }));

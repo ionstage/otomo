@@ -1385,9 +1385,9 @@ The song tools follow once the format has settled.
       song in a link was built and then dropped, as not needed: songs
       are shared as files, or in a group.
     - **The list of the player's songs** has "New song", and for each
-      song Edit, Duplicate, Lock or Unlock and Delete, with saving to a
-      file, used less often, behind "More…", so that the row fits on one
-      line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
+      song Edit, Duplicate, Lock or Unlock, "More…", which holds saving
+      to a file, and Delete at the row's right edge, the last two being
+      used least. The row fits on one line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
     - **Saving.** The page saves the song to the player's songs: a new
       song on its first save, and over it after that. Save is greyed
       out while the song is saved as it is. Saving over a

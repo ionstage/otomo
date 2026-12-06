@@ -1076,6 +1076,10 @@ legend {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
+.own-list .delete {
+  margin-left: auto;
+}
+
 .more-menu.from-left {
   left: 0;
   right: auto;
