@@ -1024,15 +1024,63 @@ legend {
 
 .own-list .buttons {
   margin: 0.4rem 0 0;
-  gap: 0.5rem;
+  /* Tight enough for a row of five on a 360 px phone. */
+  gap: 0.3rem;
+  align-items: center;
 }
 
 .own-list button,
-.own-list a.button {
-  padding: 0.3em 0.8em;
+.own-list a.button,
+.own-list .more summary {
+  padding: 0.3em 0.55em;
   font-size: 0.9rem;
 }
 
 #group-add .buttons {
   align-items: center;
+}
+
+/* A song's less used actions, behind a button. */
+.more {
+  position: relative;
+}
+
+.more summary {
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] summary {
+  border-color: var(--accent);
+}
+
+.more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1;
+  display: grid;
+  gap: 0.25rem;
+  min-width: max-content;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.more-menu.from-left {
+  left: 0;
+  right: auto;
+}
+
+.more-menu button {
+  text-align: left;
 }

@@ -210,10 +210,13 @@ function renderOwnSongs() {
       item.append(Object.assign(document.createElement('div'), { className: 'problem', textContent: entry.error }));
     }
     const buttons = Object.assign(document.createElement('div'), { className: 'buttons' });
-    const button = (label, action, className = '') => {
+    const button = (label, action, className = '', into = buttons) => {
       const element = Object.assign(document.createElement('button'), { type: 'button', textContent: label, className });
-      element.addEventListener('click', () => action(entry));
-      buttons.append(element);
+      element.addEventListener('click', () => {
+        closeMoreMenus();
+        action(entry);
+      });
+      into.append(element);
     };
     // A locked song cannot be edited, but can be duplicated, and the copy
     // edited. The editor opens in this tab.
@@ -226,20 +229,60 @@ function renderOwnSongs() {
       buttons.append(link);
     }
     button('Duplicate', duplicateSong);
-    if (entry.song) {
-      button('Copy a link', copySongLink);
-    }
-    button('Save to a file', saveSongFile);
     // A locked song cannot be changed or deleted until it is unlocked.
     button(entry.locked ? 'Unlock' : 'Lock', toggleLock);
     if (!entry.locked) {
       // Red, as other actions that throw something away.
       button('Delete', removeSong, 'danger');
     }
+    // Sharing is used less often, so it waits behind More, which keeps
+    // the row on one line on a phone.
+    const more = Object.assign(document.createElement('details'), { className: 'more' });
+    more.append(Object.assign(document.createElement('summary'), { textContent: 'More…' }));
+    const menu = Object.assign(document.createElement('div'), { className: 'more-menu' });
+    if (entry.song) {
+      button('Copy a link', copySongLink, '', menu);
+    }
+    button('Save to a file', saveSongFile, '', menu);
+    more.append(menu);
+    more.addEventListener('toggle', () => {
+      if (more.open) {
+        closeMoreMenus(more);
+        // The menu opens leftwards from the button's right edge, or
+        // rightwards where that would leave the screen, as when a narrow
+        // screen wraps the button to the start of a line.
+        menu.classList.remove('from-left');
+        if (menu.getBoundingClientRect().left < 0) {
+          menu.classList.add('from-left');
+        }
+      }
+    });
+    buttons.append(more);
     item.append(buttons);
     return item;
   }));
 }
+
+// Closes every song's More menu, except `keep`.
+function closeMoreMenus(keep = null) {
+  for (const more of ownList.querySelectorAll('details.more[open]')) {
+    if (more !== keep) {
+      more.open = false;
+    }
+  }
+}
+
+// A tap outside a More menu closes it, as Escape does.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('details.more')) {
+    closeMoreMenus();
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeMoreMenus();
+  }
+});
 
 // Keeps a checked song as a new one of the player's songs and chooses it.
 async function addOwnSong(text, title) {

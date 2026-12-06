@@ -1381,8 +1381,9 @@ The song tools follow once the format has settled.
       Each song can be saved to its own `.otomo` file, as a backup
       against the browser clearing its storage, and deleted.
     - **The list of the player's songs** has "New song", and for each
-      song Edit, Duplicate, Lock or Unlock, a link, saving to a file and
-      Delete. Duplicate adds a copy, with " (copy)" after its title.
+      song Edit, Duplicate, Lock or Unlock and Delete, with copying a
+      link and saving to a file, used less often, behind "More…", so
+      that the row fits on one line on a phone 360 px wide. Duplicate adds a copy, with " (copy)" after its title.
     - **Saving.** The page saves the song to the player's songs: a new
       song on its first save, and over it after that. Save is greyed
       out while the song is saved as it is. Saving over a
