@@ -139,7 +139,7 @@ out to need more than that. Ask the user before anything larger.
 | Where the page lives | `compose/`, published with the game, and linked from the game's setup screen. |
 | Defaults left unwritten | `sound:` is `lead` for a scale part and `soft` for a chord part, as the converter does, `composer:` is optional, and the mix and velocity have the format's defaults. |
 | Words in the text | Setting names and sound names are lowercase, as in the JSON. Note names, chord names and drum names are as the design gives them. |
-| Lines of music | A line holds whole bars, starting and ending with `|`. Any number of bars on a line. |
+| Lines of music | A line holds whole bars, starting and ending with `\|`. Any number of bars on a line. |
 | How the page shows the text | A plain text area with line numbers and mistakes marked by line. No editor library. |
 | How songs are listed in the game | The project's songs first, then the player's own, marked as theirs. |
 | The MIDI programs for the sounds | `lead` Lead 1 (square), `soft` Pad 2 (warm), `bass` Electric Bass (finger). |
