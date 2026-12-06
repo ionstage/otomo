@@ -1433,6 +1433,19 @@ The song tools follow once the format has settled.
     whether a beat is at 60 or at 120 a minute, and follow a recording
     whose tempo drifts. A new phrase can instead be recorded against a
     click at a fixed tempo.
+    - On the page, "Record a phrase" opens a panel: record from the
+      microphone, or open a recording, then play it back and tap the
+      beats on a large Tap button or the space bar, which can be cleared
+      and tapped again. Against a click, the tempo starts at the song's,
+      can be changed for the recording, and one bar of clicks comes
+      first. The phrase, as lines of music, is inserted at the cursor
+      for the person to correct.
+    - The first tap, or the first click after the bar before, is the
+      first beat of a bar, and a note before it goes in the bar before.
+      A note lasts at least 60 ms, and a new pitch counts once it holds
+      for 50 ms, so a glide gives the notes at its ends. Notes snap to
+      sixteenths or triplets as in MIDI conversion, and a phrase that
+      would mix the two in one beat is put on sixteenths.
 - **Practice mode.** An idea for later, whose requirements and place in
   this order are still to be discussed: for example starting from the
   middle of a song, slowing the tempo and listening to it played

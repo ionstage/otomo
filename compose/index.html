@@ -221,6 +221,34 @@ B | BD SD BD SD | BD SD BD SD | BD SD BD SD | BD . . . |</pre>
         </div>
         <h2>Parts</h2>
         <ul id="mixer" class="mixer"></ul>
+
+        <button id="record-toggle" type="button" aria-expanded="false" aria-controls="record-panel">Record a phrase</button>
+        <section id="record-panel" class="record-panel stack" hidden aria-label="Record a phrase">
+          <p class="hint">Whistle, hum or play one note at a time. The notes are found here on this
+            device, and the sound is never sent anywhere. With a click, headphones keep it out of
+            the recording.</p>
+          <label class="check"><input id="record-click" type="checkbox"> Against a click at
+            <input id="click-tempo" type="number" min="30" max="300" inputmode="numeric"> beats a minute</label>
+          <div class="buttons">
+            <button id="record-button" type="button" class="primary">Record</button>
+            <button id="record-stop" type="button" class="danger" hidden>Stop</button>
+            <label class="file-button">Open a recording… <input id="record-file" type="file" accept="audio/*"></label>
+          </div>
+          <div id="record-beats" class="stack" hidden>
+            <div id="tap-area" class="stack">
+              <div class="buttons">
+                <button id="play-phrase" type="button">Play and tap</button>
+                <button id="stop-phrase" type="button" hidden>Stop</button>
+                <button id="clear-taps" type="button">Clear taps</button>
+                <span id="tap-count" class="hint"></span>
+              </div>
+              <button id="tap-button" type="button" class="tap-button" disabled>Tap each beat</button>
+            </div>
+          </div>
+          <p id="record-status" class="hint" aria-live="polite"></p>
+          <pre id="record-result" class="record-result"></pre>
+          <div class="buttons"><button id="record-insert" type="button" class="primary" disabled>Insert at the cursor</button></div>
+        </section>
       </section>
     </div>
   </main>

@@ -10,9 +10,15 @@
 // settles on a new semitone, or where the sound grows loud again after
 // dying away, as when one pitch is played twice.
 
-// Frames are this many samples long, and start this many apart.
+// Frames are this many samples long, and start this many apart, at
+// 44.1 kHz: about 46 ms and 6 ms. Other sample rates take the same times.
 export const FRAME = 2048;
 export const HOP = 256;
+const FRAME_SECONDS = FRAME / 44100;
+const HOP_SECONDS = HOP / 44100;
+// A recording is analysed at about this rate, enough for the highest
+// pitch looked for, which takes far less work than its own rate.
+const ANALYSIS_RATE = 11025;
 
 // The pitches looked for, in Hz: below a bass voice's lowest notes, and
 // above a whistle's highest.
@@ -86,15 +92,35 @@ function rms(samples, start, length) {
   return Math.sqrt(sum / length);
 }
 
+// `samples` at a rate `factor` times lower, each the average of the
+// samples it stands for, which also filters out what the lower rate
+// cannot hold.
+function downsample(samples, factor) {
+  const result = new Float32Array(Math.floor(samples.length / factor));
+  for (let i = 0; i < result.length; i++) {
+    let sum = 0;
+    for (let j = 0; j < factor; j++) {
+      sum += samples[i * factor + j];
+    }
+    result[i] = sum / factor;
+  }
+  return result;
+}
+
 // Each frame of `samples`: { time } of its middle in seconds, its `level`
 // as RMS, and its pitch as a fractional MIDI number, or null.
 export function analyse(samples, sampleRate) {
+  const factor = Math.max(1, Math.floor(sampleRate / ANALYSIS_RATE));
+  const data = factor > 1 ? downsample(samples, factor) : samples;
+  const rate = sampleRate / factor;
+  const frame = Math.round(FRAME_SECONDS * rate);
+  const hop = Math.max(1, Math.round(HOP_SECONDS * rate));
   const frames = [];
-  for (let start = 0; start + FRAME <= samples.length; start += HOP) {
-    const level = rms(samples, start, FRAME);
-    const pitch = level < SILENCE ? null : detectPitch(samples.subarray(start, start + FRAME), sampleRate);
+  for (let start = 0; start + frame <= data.length; start += hop) {
+    const level = rms(data, start, frame);
+    const pitch = level < SILENCE ? null : detectPitch(data.subarray(start, start + frame), rate);
     frames.push({
-      time: (start + FRAME / 2) / sampleRate,
+      time: (start + frame / 2) / rate,
       level,
       midi: pitch ? frequencyToMidi(pitch.frequency) : null,
     });

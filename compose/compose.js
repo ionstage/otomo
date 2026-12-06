@@ -15,6 +15,7 @@ import { playedNotes } from '../js/judge.js';
 import { listSongs, saveSong } from '../js/library.js';
 import { describeMistake, readSong } from '../js/notation.js';
 import { Roll } from '../js/roll.js';
+import { setupRecording } from './record.js';
 import { resolveSong } from '../js/song.js';
 
 // What this tab is editing, kept in its session storage: { id, text,
@@ -415,6 +416,7 @@ function startAudio() {
   }
   audio ??= new AudioEngine();
   audio.resume();
+  return audio;
 }
 
 // Plays the song from `beat`, with no count-in: the count-in is placed so
@@ -484,6 +486,38 @@ playButton.addEventListener('click', () => {
   play(startBeat());
 });
 stopButton.addEventListener('click', stop);
+
+// --- Recording a phrase -------------------------------------------------------
+
+// What a recording needs of the song being written: its beats to a bar,
+// its tempo for a click, and whether its key is written with flats, as
+// when the first scale part's Do is a flat, or F.
+function songInfo() {
+  const json = current?.json;
+  const firstDo = json?.parts.find((part) => part.buttons === 'scale')?.events.find((event) => 'do' in event)?.do ?? '';
+  const letter = firstDo.replace(/-?\d+$/, '');
+  return {
+    bpb: json?.beatsPerBar ?? 4,
+    tempo: json?.tempo ?? 100,
+    flats: letter.includes('b') || letter === 'F',
+  };
+}
+
+// Puts lines of music at the cursor, or in place of the selection, on
+// lines of their own.
+function insertLines(lines) {
+  const start = text.selectionStart;
+  const end = text.selectionEnd;
+  let insert = `${lines.join('\n')}\n`;
+  if (start > 0 && text.value[start - 1] !== '\n') {
+    insert = `\n${insert}`;
+  }
+  text.focus();
+  text.setRangeText(insert, start, end, 'end');
+  text.dispatchEvent(new Event('input'));
+}
+
+setupRecording({ startAudio, songInfo, insert: insertLines, beforeSound: stop });
 
 // --- Start -------------------------------------------------------------------
 

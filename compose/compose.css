@@ -210,3 +210,57 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* Recording a phrase. */
+#record-toggle {
+  margin-top: 1rem;
+}
+
+.record-panel {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.record-panel .check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.record-panel input[type="number"] {
+  width: 5em;
+  font: inherit;
+  padding: 0.3em;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+}
+
+/* A large target, easy to hit in time on a phone. */
+.tap-button {
+  width: 100%;
+  padding: 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tap-button:active:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.record-result {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+.record-result:empty {
+  display: none;
+}
