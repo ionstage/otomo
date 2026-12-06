@@ -88,7 +88,7 @@ js/pitch-detect.js      the pitch of one sound, and note starts (pure)
 js/beats.js             beats from taps (pure)
 compose/index.html      the composition page
 compose/compose.js
-songs/*.txt             each song's text, beside its JSON
+songs/*.otomo           each song's text, beside its JSON
 test/notation.test.js
 test/notation-write.test.js
 test/songs-text.test.js
@@ -135,7 +135,7 @@ out to need more than that. Ask the user before anything larger.
 
 | Topic | Suggested default |
 |---|---|
-| The text files' name | `.txt`, such as `songs/ode-to-joy.txt`, which every device and editor opens. |
+| The text files' name | Decided: `.otomo`, such as `songs/ode-to-joy.otomo` (see the design). |
 | Where the page lives | `compose/`, published with the game, and linked from the game's setup screen. |
 | Defaults left unwritten | `sound:` is `lead` for a scale part and `soft` for a chord part, as the converter does, `composer:` is optional, and the mix and velocity have the format's defaults. |
 | Words in the text | Setting names and sound names are lowercase, as in the JSON. Note names, chord names and drum names are as the design gives them. |

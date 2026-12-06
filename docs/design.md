@@ -1343,6 +1343,13 @@ The song tools follow once the format has settled.
     editing, and turned into JSON. The project's songs keep a text file
     beside each JSON file in `songs/`, with a test that the text still
     gives the JSON.
+  - **Text files** are named `.otomo`, such as `songs/ode-to-joy.otomo`,
+    so that a file says it is an Otomo song. The page opens any file,
+    since a phone's file picker may not offer an extension it does not
+    know, reads a `.json` file as song JSON and anything else as text,
+    and saves text as `.otomo` with a generic file type, so that the
+    browser does not add `.txt`. A device that cannot open an `.otomo`
+    file can still open it once it is renamed to `.txt`.
   - **MIDI files** can be imported, through the converter's rules, and
     exported.
   - **Players' own songs** can be played in the game, including when

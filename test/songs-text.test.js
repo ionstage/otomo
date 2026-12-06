@@ -12,7 +12,7 @@ function songFile(file) {
 }
 
 for (const file of JSON.parse(songFile('index.json'))) {
-  const textFile = file.replace(/\.json$/, '.txt');
+  const textFile = file.replace(/\.json$/, '.otomo');
 
   test(`${textFile} gives the song in ${file}`, () => {
     const result = readSong(songFile(textFile));

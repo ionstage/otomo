@@ -18,6 +18,9 @@ const READ_DELAY = 200;
 const SAVE_DELAY = 500;
 // Playback starts this long after Play, so its first notes are not cut.
 const START_DELAY = 0.2;
+// The largest file opened, in bytes. The project's longest song is about
+// 4 kB as text.
+const MAX_FILE_SIZE = 1024 * 1024;
 
 const NEW_SONG = `title: My Song
 tempo: 100
@@ -223,10 +226,18 @@ document.getElementById('new-button').addEventListener('click', () => {
 openInput.addEventListener('change', async () => {
   const file = openInput.files[0];
   openInput.value = '';
-  if (!file || !confirmReplace()) {
+  if (!file) {
     return;
   }
-  openSource(file.name, await file.text());
+  // Any file can be chosen, since phones may not offer an .otomo file
+  // otherwise, so one far larger than a song is turned away.
+  if (file.size > MAX_FILE_SIZE) {
+    fileMessage.textContent = `${file.name} is too large to be a song.`;
+    return;
+  }
+  if (confirmReplace()) {
+    openSource(file.name, await file.text());
+  }
 });
 
 projectSelect.addEventListener('change', async () => {
@@ -236,7 +247,7 @@ projectSelect.addEventListener('change', async () => {
     return;
   }
   try {
-    const textFile = file.replace(/\.json$/, '.txt');
+    const textFile = file.replace(/\.json$/, '.otomo');
     const response = await fetch(`../songs/${textFile}`);
     if (!response.ok) {
       throw new Error();
@@ -249,7 +260,9 @@ projectSelect.addEventListener('change', async () => {
 
 document.getElementById('save-text-button').addEventListener('click', () => {
   const title = /^\s*title:\s*(.*)$/m.exec(text.value)?.[1].replace(/\/\/.*$/, '').trim();
-  download(`${slug(title)}.txt`, text.value, 'text/plain');
+  // A generic type, so that browsers keep the name as it is rather than
+  // adding .txt to it.
+  download(`${slug(title)}.otomo`, text.value, 'application/octet-stream');
 });
 
 saveJsonButton.addEventListener('click', () => {
