@@ -121,3 +121,68 @@ export function tempoOf(beats, origin = 0) {
   }
   return { tempo, changes };
 }
+
+// Estimating the beats from the notes alone, before any tap: the tempo and
+// the placing of the beats on which the notes' starts fall best on the
+// grid. A start on a beat counts most, then on an eighth note, then on a
+// sixteenth or a triplet. The same music fits a tempo and its double
+// alike, so tempos far from `around`, such as the song's, count less, by
+// a gentle preference, and the person can double or halve the result.
+
+const SLOWEST = 40;
+const FASTEST = 240;
+// How far, in seconds, a start may be from a grid point and still count,
+// as a person plays a little off the beat.
+const SPREAD = 0.035;
+// What a start counts for at each place in the beat.
+const PLACES = [
+  { at: 0, weight: 1 },
+  { at: 1 / 2, weight: 0.6 },
+  { at: 1 / 4, weight: 0.3 },
+  { at: 3 / 4, weight: 0.3 },
+  { at: 1 / 3, weight: 0.3 },
+  { at: 2 / 3, weight: 0.3 },
+];
+// How quickly the preference falls off away from `around`, in octaves.
+const PREFERENCE_WIDTH = 1.2;
+// Placings of the beat tried within one beat.
+const PHASES = 48;
+
+// What `starts`, in seconds, count for with beats `period` seconds long,
+// one of them at `phase`.
+function fit(starts, period, phase) {
+  let sum = 0;
+  for (const start of starts) {
+    const place = (((start - phase) / period) % 1 + 1) % 1;
+    let best = 0;
+    for (const { at, weight } of PLACES) {
+      // The distance round the beat, in seconds.
+      const distance = Math.min(Math.abs(place - at), 1 - Math.abs(place - at)) * period;
+      best = Math.max(best, weight * Math.exp(-((distance / SPREAD) ** 2)));
+    }
+    sum += best;
+  }
+  return sum;
+}
+
+// The tempo and one beat's time, { tempo, phase }, that `starts`, the
+// notes' start times in seconds, fit best, preferring tempos near
+// `around`. Needs three starts or more, or returns null.
+export function estimateTempo(starts, { around = 100 } = {}) {
+  if (starts.length < 3) {
+    return null;
+  }
+  let best = null;
+  for (let tempo = SLOWEST; tempo <= FASTEST; tempo += 0.5) {
+    const period = 60 / tempo;
+    const preference = Math.exp(-((Math.log2(tempo / around) / PREFERENCE_WIDTH) ** 2));
+    for (let step = 0; step < PHASES; step++) {
+      const phase = (step / PHASES) * period;
+      const score = fit(starts, period, phase) * preference;
+      if (!best || score > best.score) {
+        best = { score, tempo, phase };
+      }
+    }
+  }
+  return { tempo: best.tempo, phase: best.phase };
+}

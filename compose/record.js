@@ -5,7 +5,7 @@
 // a phrase" under "Composition tool" in section 9 of docs/design.md. The
 // sound is analysed on the device and never sent anywhere.
 
-import { beatsAtTempo, beatsFromTaps } from '../js/beats.js';
+import { beatsAtTempo, beatsFromTaps, estimateTempo } from '../js/beats.js';
 import { phraseText } from '../js/phrase.js';
 
 // The longest recording, in seconds.
@@ -244,7 +244,10 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       status('The note finder could not be loaded. Check the connection, and open the recording again.');
       return;
     }
-    phrase = { samples, rate, notes, click, taps: [], offset: 0 };
+    // Without a click, the beats are estimated from the notes until taps
+    // set them, at the speed the person chooses: 1, or twice or half.
+    const estimate = click ? null : estimateTempo(notes.map((note) => note.start), { around: songInfo().tempo });
+    phrase = { samples, rate, notes, click, taps: [], offset: 0, estimate, speed: 1 };
     $('record-beats').hidden = false;
     $('tap-area').hidden = Boolean(click);
     update();
@@ -263,7 +266,16 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       beats = beatsFromTaps(phrase.taps, phrase.samples.length / phrase.rate);
       const first = Math.min(...phrase.taps);
       origin = beats ? beats.findIndex((time) => Math.abs(time - first) < 1e-9) : 0;
+    } else if (phrase.estimate) {
+      // The bar starts on the beat at the first note, within half a
+      // sixteenth, which the sixteenth buttons can move.
+      const tempo = phrase.estimate.tempo * phrase.speed;
+      beats = beatsAtTempo(tempo, phrase.estimate.phase, phrase.samples.length / phrase.rate);
+      const first = phrase.notes[0].start - 60 / tempo / 8;
+      origin = Math.max(0, beats.findIndex((time) => time >= first));
     }
+    const estimated = !phrase.click && phrase.taps.length < 2 && Boolean(phrase.estimate);
+    $('record-speed').hidden = !estimated;
     $('tap-count').textContent = phrase.click ? '' : `${phrase.taps.length} ${phrase.taps.length === 1 ? 'tap' : 'taps'}`;
     if (!beats) {
       status(`${found} Play it back and tap each beat, starting on the first beat of a bar.`);
@@ -278,7 +290,10 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     $('move-amount').textContent = phrase.offset === 0
       ? 'Not moved'
       : `Moved ${steps} ${steps === 1 ? 'sixteenth' : 'sixteenths'} ${phrase.offset > 0 ? 'later' : 'earlier'}`;
-    const tempo = phrase.click ? '' : ` The taps give about ${Math.round(result.tempo)} beats a minute.`;
+    const tempo = phrase.click ? ''
+      : estimated
+        ? ` Estimated at about ${Math.round(result.tempo)} beats a minute. Tap the beats to set them exactly, or try twice or half as fast.`
+        : ` The taps give about ${Math.round(result.tempo)} beats a minute.`;
     const snapped = result.snapped ? ' Some beats mixed sixteenths and triplets, so every note is on sixteenths.' : '';
     status(`${found}${tempo}${snapped}`);
     $('record-result').textContent = result.lines.join('\n');
@@ -361,6 +376,16 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     event.preventDefault();
     tap(event);
   });
+  // Trying the estimate twice or half as fast.
+  for (const [id, factor] of [['speed-double', 2], ['speed-half', 0.5]]) {
+    $(id).addEventListener('click', () => {
+      if (phrase) {
+        phrase.speed *= factor;
+        update();
+      }
+    });
+  }
+
   // Moving the phrase by sixteenths, to set where it falls in the bar.
   for (const [id, step] of [['move-earlier', -1], ['move-later', 1]]) {
     $(id).addEventListener('click', () => {

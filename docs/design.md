@@ -1440,6 +1440,16 @@ The song tools follow once the format has settled.
       can be changed for the recording, and one bar of clicks comes
       first. The phrase, as lines of music, is inserted at the cursor
       for the person to correct.
+    - **An estimate before tapping.** As soon as the notes are found,
+      the beats are estimated from them alone, so the phrase shows
+      before any tap: the tempo and placing of the beats on which the
+      notes' starts fall best on beats, eighths, sixteenths and
+      triplets, with a gentle preference for tempos near the song's.
+      The same notes fit a tempo and its double or half alike, and
+      triplets fit straight notes a third faster, so the estimate is a
+      starting point: "Twice as fast" and "Half as fast" try the others,
+      and taps replace it. The bar starts on the beat at the first note,
+      which the sixteenth buttons can move.
     - The first tap, or the first click after the bar before, is the
       first beat of a bar. A note before it goes in the bar before, and
       a note just before a bar's start, within half a sixteenth, in that

@@ -79,3 +79,64 @@ test('too few taps give no beats', () => {
   assert.equal(beatsFromTaps([1], 4), null);
   assert.equal(beatsFromTaps([], 4), null);
 });
+
+// Note starts for a rhythm of [beats] at `tempo`, after `lead` seconds,
+// each a little off, as a person plays.
+function starts(rhythm, tempo, lead = 0.4) {
+  const result = [];
+  let beat = 0;
+  rhythm.forEach((length, i) => {
+    result.push(lead + (beat * 60) / tempo + ((i % 3) - 1) * 0.012);
+    beat += length;
+  });
+  return result;
+}
+
+test('the tempo of a phrase is estimated from its notes alone', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  const rhythm = [1, 1, 0.5, 0.5, 1, 2, 1, 1, 0.5, 0.5, 0.5, 0.5, 2];
+  for (const tempo of [72, 96, 120, 144]) {
+    const estimate = estimateTempo(starts(rhythm, tempo), { around: tempo });
+    assert.ok(Math.abs(estimate.tempo / tempo - 1) < 0.02, `${tempo}: ${estimate.tempo}`);
+  }
+});
+
+test('the estimate places the beats on the notes', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  const notes = starts([1, 1, 1, 1, 2, 2], 100, 0.73);
+  const { tempo, phase } = estimateTempo(notes, { around: 100 });
+  const period = 60 / tempo;
+  // The first note falls on a beat.
+  const place = (((notes[0] - phase) / period) % 1 + 1) % 1;
+  assert.ok(Math.min(place, 1 - place) * period < 0.03, String(place));
+});
+
+test('double or half speed is settled by the tempo preferred', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  const notes = starts([1, 1, 1, 1, 1, 1, 1, 1], 120);
+  assert.ok(Math.abs(estimateTempo(notes, { around: 110 }).tempo - 120) < 2);
+  assert.ok(Math.abs(estimateTempo(notes, { around: 60 }).tempo - 60) < 1);
+});
+
+test('triplets are found as triplets of a slower beat', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  const third = 1 / 3;
+  const notes = starts([third, third, third, 1, third, third, third, 1, 2], 90);
+  assert.ok(Math.abs(estimateTempo(notes, { around: 90 }).tempo - 90) < 2);
+});
+
+test('too few notes give no estimate', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  assert.equal(estimateTempo([0.5, 1]), null);
+});
+
+test('with no tempo preferred, the estimate is right, or twice or half as fast', async () => {
+  const { estimateTempo } = await import('../js/beats.js');
+  const rhythms = [[1, 1, 0.5, 0.5, 1, 2, 1, 1, 0.5, 0.5, 0.5, 0.5, 2], [1.5, 0.5, 1, 1, 1.5, 0.5, 2], [1, 1, 1, 1, 1, 1, 1, 1]];
+  for (const rhythm of rhythms) {
+    for (const tempo of [60, 84, 96, 108, 120, 144]) {
+      const ratio = estimateTempo(starts(rhythm, tempo)).tempo / tempo;
+      assert.ok([0.5, 1, 2].some((k) => Math.abs(ratio / k - 1) < 0.03), `${tempo}: ${ratio}`);
+    }
+  }
+});
