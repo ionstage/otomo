@@ -7,7 +7,7 @@ import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
-import { deleteSong, listSongs, saveSong, setLocked } from './library.js';
+import { copyText, deleteSong, listSongs, saveSong, setLocked } from './library.js';
 import { autoplayShare } from './mix.js';
 import { LINK_PREFIX, checkSongFile, checkSongText, readSongLink, songLink } from './own-songs.js';
 import { readNote } from './remote.js';
@@ -215,6 +215,17 @@ function renderOwnSongs() {
       element.addEventListener('click', () => action(entry));
       buttons.append(element);
     };
+    // A locked song cannot be edited, but can be duplicated, and the copy
+    // edited. The editor opens in this tab.
+    if (!entry.locked) {
+      const link = Object.assign(document.createElement('a'), {
+        href: `compose/?song=${encodeURIComponent(entry.id)}`,
+        className: 'button',
+        textContent: 'Edit',
+      });
+      buttons.append(link);
+    }
+    button('Duplicate', duplicateSong);
     if (entry.song) {
       button('Copy a link', copySongLink);
     }
@@ -245,6 +256,17 @@ async function addOwnSong(text, title) {
     sayOwn(`Added “${title}” to your songs.`, true);
   } catch {
     sayOwn('The song could not be kept in this browser\'s storage.');
+  }
+}
+
+// Adds a copy, with " (copy)" after its title, to the player's songs.
+async function duplicateSong(entry) {
+  try {
+    await saveSong(copyText(entry.text));
+    await loadOwnSongs();
+    sayOwn(`Added a copy of “${entry.title}” to your songs.`, true);
+  } catch {
+    sayOwn('The copy could not be kept in this browser\'s storage.');
   }
 }
 
@@ -316,12 +338,10 @@ document.getElementById('own-paste-add').addEventListener('click', async () => {
   }
 });
 
-// A song arrives in a link (#song=…), or the composition page names one
-// of the player's songs to play (#play=…). Either is chosen on the setup
-// screen.
+// A song arrives in a link (#song=…), and is chosen on the setup screen.
 async function openSongLink() {
   const hash = location.hash;
-  if (!hash.startsWith('#play=') && !hash.startsWith(LINK_PREFIX)) {
+  if (!hash.startsWith(LINK_PREFIX)) {
     return;
   }
   history.replaceState(null, '', location.pathname + location.search);
@@ -329,16 +349,6 @@ async function openSongLink() {
     return;
   }
   show('setup');
-  if (hash.startsWith('#play=')) {
-    const id = decodeURIComponent(hash.slice('#play='.length));
-    const entries = await loadOwnSongs();
-    const chosen = entries.find((entry) => entry.id === id);
-    if (chosen?.song) {
-      listSongChoices(chosen.song);
-      sayOwn(`“${chosen.title}” is ready to play.`, true);
-    }
-    return;
-  }
   const text = await readSongLink(hash);
   await addChecked(text === null ? { error: 'The song could not be read from it.' } : checkSongText(text), 'The link');
 }

@@ -56,8 +56,8 @@ ends with something that can be checked.
    from outside is checked strictly, with limits on its size. Because
    Safari may clear a site's storage after seven days without a visit, the
    game asks for its storage to be kept, and a player can save their songs
-   to a file. The page saves to the player's songs, which can be locked (see the
-   design). Check, by the user: a song
+   to a file. The page edits one of the player's songs, opened from their
+   list in the game, and saves to it (see the design). Check, by the user: a song
    written on the page is played alone, and together on two devices where
    only the host has it.
 5. **MIDI in and out.** The converter's pure part moves into `js/`, so the
