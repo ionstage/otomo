@@ -71,8 +71,7 @@ ends with something that can be checked.
    and a song written to MIDI and read back gives the same notes, tempo
    and dynamics. The user opens an exported file in another program.
 6. **Recording a phrase.** A pure pitch detector for one sound at a time
-   (such as YIN; Basic Pitch was adopted in its place, with the detector
-   as a fallback, see the design), note starts from changes of pitch and loudness, and the
+   (such as YIN; Basic Pitch was adopted in its place, see the design), note starts from changes of pitch and loudness, and the
    beats from taps on playback, as the design describes, turn a recording
    into a part's text, which the page inserts for the person to correct.
    A click at a fixed tempo is the other way to record. Check: tests run
@@ -90,7 +89,7 @@ js/notation-write.js    write song JSON as text (pure)
 js/arrange.js           moved from tools/: choosing scale positions (pure)
 js/convert.js           moved from tools/: MIDI data into a song (pure)
 js/midi-write.js        write a Standard MIDI File (pure)
-js/pitch-detect.js      the pitch of one sound, and note starts (pure)
+js/note-model.js        the notes of a recording, by Basic Pitch
 js/beats.js             beats from taps (pure)
 compose/index.html      the composition page
 compose/compose.js
@@ -99,7 +98,6 @@ test/notation.test.js
 test/notation-write.test.js
 test/songs-text.test.js
 test/midi-write.test.js
-test/pitch-detect.test.js
 test/beats.test.js
 ```
 

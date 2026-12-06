@@ -7,7 +7,6 @@
 
 import { beatsAtTempo, beatsFromTaps } from '../js/beats.js';
 import { phraseText } from '../js/phrase.js';
-import { analyse, findNotes as findNotesSimply } from '../js/pitch-detect.js';
 
 // The longest recording, in seconds.
 const MAX_SECONDS = 120;
@@ -25,8 +24,7 @@ const $ = (id) => document.getElementById(id);
 export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
   let recording = null;
   // Basic Pitch (js/note-model.js), loaded and warmed up when the panel is
-  // first opened, as it is large and takes a moment to prepare. Null if it
-  // could not be loaded, and the simpler detector is used.
+  // first opened, as it is large and takes a moment to prepare.
   let model = null;
   // The phrase: its samples and rate, its notes, and how its beats are
   // found, from taps or a click.
@@ -37,10 +35,19 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     $('record-status').textContent = message;
   };
 
-  function show() {
+  // Loads the note finder, or again after it failed, as when offline.
+  function loadModel() {
     model ??= import('../js/note-model.js')
       .then((module) => module.warmUp().then(() => module))
-      .catch(() => null);
+      .catch(() => {
+        model = null;
+        return null;
+      });
+    return model;
+  }
+
+  function show() {
+    loadModel();
     $('record-panel').hidden = !$('record-panel').hidden;
     $('record-toggle').setAttribute('aria-expanded', String(!$('record-panel').hidden));
     if (!$('record-panel').hidden) {
@@ -227,20 +234,17 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     // The message is on screen before the work starts.
     await new Promise((resolve) => setTimeout(resolve, 30));
     let notes = null;
-    let simple = false;
-    const module = await model;
-    if (module) {
-      try {
-        notes = await module.findNotes(samples, rate);
-      } catch {
-        notes = null;
-      }
+    const module = await loadModel();
+    try {
+      notes = module ? await module.findNotes(samples, rate) : null;
+    } catch {
+      notes = null;
     }
     if (!notes) {
-      notes = findNotesSimply(analyse(samples, rate));
-      simple = true;
+      status('The note finder could not be loaded. Check the connection, and open the recording again.');
+      return;
     }
-    phrase = { samples, rate, notes, click, taps: [], simple };
+    phrase = { samples, rate, notes, click, taps: [] };
     $('record-beats').hidden = false;
     $('tap-area').hidden = Boolean(click);
     update();
@@ -248,8 +252,7 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
 
   function update() {
     const seconds = Math.round((phrase.samples.length / phrase.rate) * 10) / 10;
-    const simply = phrase.simple ? ' The note finder could not be loaded, so a simpler one was used.' : '';
-    const found = `${seconds} s recorded, ${phrase.notes.length} ${phrase.notes.length === 1 ? 'note' : 'notes'} found.${simply}`;
+    const found = `${seconds} s recorded, ${phrase.notes.length} ${phrase.notes.length === 1 ? 'note' : 'notes'} found.`;
     const { bpb, flats } = songInfo();
     let beats = null;
     let origin = 0;

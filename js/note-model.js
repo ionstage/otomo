@@ -4,7 +4,7 @@
 // section 9 of docs/design.md. It runs in the browser, on the graphics chip
 // where it can, so the sound never leaves the device. Not pure: it needs
 // the browser's audio and TensorFlow.js, so it is loaded only when a
-// phrase is recorded, and js/pitch-detect.js is used where it cannot run.
+// phrase is recorded.
 
 import { BasicPitch } from './vendor/basic-pitch/inference.js';
 import { noteFramesToTime, outputToNotesPoly } from './vendor/basic-pitch/toMidi.js';
@@ -44,7 +44,7 @@ async function resample(samples, rate) {
 
 // The notes of `samples`, a recording at `rate`, one at a time: each
 // { start, end } in seconds, its `midi` number and its `level`, as
-// js/pitch-detect.js gives them.
+// js/phrase.js takes them.
 export async function findNotes(samples, rate) {
   const audio = await resample(samples, rate);
   const frames = [];

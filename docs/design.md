@@ -1441,38 +1441,26 @@ The song tools follow once the format has settled.
       first. The phrase, as lines of music, is inserted at the cursor
       for the person to correct.
     - The first tap, or the first click after the bar before, is the
-      first beat of a bar, and a note before it goes in the bar before.
-      A note lasts at least 60 ms, and a new pitch counts once it holds
-      for 50 ms, so a glide gives the notes at its ends. A new note
-      starts only where the pitch moves three quarters of a semitone
-      from the note's, so that vibrato or singing a little out of tune
-      does not flicker between notes, and the whole recording is taken
-      as tuned by its notes' average, so that a voice out of tune
-      throughout keeps its intervals. A gap of under 80 ms with sound but
-      no clear pitch does not end a note, silence does, and a note
-      starts again on the same pitch after a deep dip in loudness, or
-      where the loudness rises by a quarter within 40 ms, as a new bow
-      stroke on strings, which rarely dips far between repeated notes.
-      A recording is scaled to a normal level before it is analysed, so
-      a quiet one, as speakers heard by a computer's microphone, is not
-      taken for silence, and the detector accepts the less exact cycles
-      of several voices a little out of tune together, as electronic
-      strings, which a stricter test misses or reads an octave low. These
-      were tuned on a recording of electronic strings playing a passage
-      of Beethoven's Fifth Symphony. Notes snap to
+      first beat of a bar. A note before it goes in the bar before, and
+      a note just before a bar's start, within half a sixteenth, in that
+      bar. A note ending just before the next begins, within 0.15 of a
+      beat, lasts until it, and a longer gap is a rest. Notes snap to
       sixteenths or triplets as in MIDI conversion, and a phrase that
       would mix the two in one beat is put on sixteenths.
     - **Basic Pitch** finds the notes: Spotify's open-source model,
       trained on recordings of voices and instruments, run in the
       browser with TensorFlow.js, both under the Apache 2.0 licence and
-      agreed for the project. On that recording it kept notes whole
-      through the beating of the strings, where the rules above split
-      them, and found the repeated notes. Of the notes it hears at once,
-      the strongest are kept as one line. It loads, about 2 MB, when the
+      agreed for the project. Of the notes it hears at once, the
+      strongest are kept as one line. It loads, about 2 MB, when the
       recording panel is first opened, and prepares itself then, which
-      takes some seconds the first time on a page. The rules above stay
-      as a fallback where it cannot load. Its speed on a phone is still
-      to be checked.
+      takes some seconds the first time on a page. If it cannot load,
+      the panel says so. Its speed on a phone is still to be checked.
+    - It replaced a pitch detector of the project's own (YIN, with rules
+      for vibrato, tuning, dropouts and repeated notes), tuned on a
+      recording of electronic strings playing a passage of Beethoven's
+      Fifth Symphony. On that recording Basic Pitch kept notes whole
+      through the beating of the strings, which the detector's rules
+      could not tell from repeated notes, and the detector was removed.
 - **Practice mode.** An idea for later, whose requirements and place in
   this order are still to be discussed: for example starting from the
   middle of a song, slowing the tempo and listening to it played

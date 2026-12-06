@@ -9,6 +9,9 @@ import { cutOverlaps, noteName, snapNote } from './convert.js';
 import { WriteError, writeMusic } from './notation-write.js';
 
 const TICKS = 12;
+// A gap shorter than this, in beats, between a note and the next is no
+// rest.
+const JOIN_GAP = 0.15;
 
 // The notes `notes`, each { start, end, midi } in seconds, on `beats`, the
 // beat times, as lines of music in `bpb` beats to a bar. The beat at index
@@ -29,12 +32,23 @@ export function phraseText(notes, beats, { bpb = 4, origin = 0, flats = false } 
     return { lines: [], tempo, changes, snapped: false };
   }
   // Whole bars before the phrase's first note are left out, and a note
-  // before the first tap moves the phrase a bar on.
-  const shift = Math.floor(placed[0].start / bpb) * bpb;
+  // before the first tap moves the phrase a bar on. A note just before a
+  // bar's start, within half a sixteenth, as a person often plays the
+  // first note a little early, is in that bar.
+  const shift = Math.floor((placed[0].start + 0.125) / bpb) * bpb;
   for (const note of placed) {
     note.start -= shift;
     note.end -= shift;
   }
+  // A note found ending just before the next begins lasts until it, as
+  // notes played one after another do. Its early end would otherwise pull
+  // short notes onto the wrong grid. A longer gap is a rest.
+  placed.forEach((note, i) => {
+    const next = placed[i + 1];
+    if (next && next.start > note.end && next.start - note.end < JOIN_GAP) {
+      note.end = next.start;
+    }
+  });
   const write = (sixteenthsOnly) => {
     const snapped = placed.map((note) => {
       const span = sixteenthsOnly
