@@ -203,8 +203,8 @@ function renderOwnSongs() {
       item.append(Object.assign(document.createElement('div'), { className: 'problem', textContent: entry.error }));
     }
     const buttons = Object.assign(document.createElement('div'), { className: 'buttons' });
-    const button = (label, action) => {
-      const element = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+    const button = (label, action, className = '') => {
+      const element = Object.assign(document.createElement('button'), { type: 'button', textContent: label, className });
       element.addEventListener('click', () => action(entry));
       buttons.append(element);
     };
@@ -215,7 +215,8 @@ function renderOwnSongs() {
       button('Copy a link', copySongLink);
     }
     button('Save to a file', saveSongFile);
-    button('Delete', removeSong);
+    // Red, as other actions that throw something away.
+    button('Delete', removeSong, 'danger');
     item.append(buttons);
     return item;
   }));
