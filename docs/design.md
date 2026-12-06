@@ -1412,15 +1412,16 @@ The song tools follow once the format has settled.
       a song in the page, or from the page to play it in the game: the
       player saves it and opens the file in the game, until the
       practice mode offers a way to try a song while writing it.
-    - **Playing together.** The group's list starts with Otomo's songs
-      only, since offering every player's songs would make choosing
-      cumbersome. Any player, host or guest, can add one of their own
-      songs, or a file, to the group's list between songs, whether or
-      not it is their turn to choose, and adding does not choose it. A
-      guest's song goes to the host, which checks it and sends it to
-      every player, and to players who join later. An added song stays
-      in the list until the group ends, and is not kept on the other
-      players' devices.
+    - **Playing together.** The player whose turn it is chooses one of
+      Otomo's songs, or a song from a file at that moment, which chooses
+      it at once. A guest's file goes to the host, which checks it and
+      sends it to every player, and to players who join before the song.
+      It is forgotten when the turn passes on, so no player can choose a
+      song another player brought, and each brings their own file again
+      on each turn. Pressing "From a file…" starts the device's audio,
+      as choosing one of Otomo's songs does. This replaced a list that
+      any player could add songs to between songs, shared by the whole
+      group until it ended.
   - **Recording a phrase** for a part: whistling, humming or a single-note
     instrument, played live into the microphone or from a recording of a
     single-note performance. Chords, such as a strummed guitar, are not

@@ -8,16 +8,17 @@
 //
 // From the host: welcome (the guest's number), lobby, pong, start, stop
 // (the host quit the song), note (another player's note, with whose it is),
-// group-score, added-song (a song a player added to the group's list),
-// add-failed (why a guest's song was not added) and end. From a guest:
+// group-score, file-song (the song the chooser chose from a file),
+// file-failed (why a guest's file was not chosen) and end. From a guest:
 // song, choose, ping, synced, unsynced (its clock must be set again), note,
-// score (its song score), quit-song (it left the song), add-song (one of
-// its own songs, as text) and leave. The host passes each guest's notes on
-// to the other guests.
+// score (its song score), quit-song (it left the song), choose-file (the
+// song of a file it chose, as text) and leave. The host passes each
+// guest's notes on to the other guests.
 //
-// The group's list of songs starts with Otomo's. Any player can add one of
-// their own songs between songs: the host checks it and sends it to every
-// player, also to those who join later, and it stays until the group ends.
+// The player whose turn it is chooses one of Otomo's songs, or a song from
+// a file at that moment: the host checks it, sends it to every player,
+// also to those who join before the song, and chooses it. It is forgotten
+// when the turn passes on, so no player can choose another's song.
 
 import { clockSample, estimateOffset, recentSamples, toLocalTime } from './clock.js';
 import { checkSongFile, checkSongText, sharedText } from './own-songs.js';
@@ -78,8 +79,6 @@ const CONNECT_HELP = 'Both devices need to be on the same Wi-Fi. Some guest and 
 
 const HOST = 1;
 
-// At most this many songs can be added to a group's list.
-const MAX_ADDED = 50;
 
 const $ = (id) => document.getElementById(id);
 
@@ -158,6 +157,10 @@ export class Group {
       }
     });
 
+    // Pressing "From a file…" is a tap, which starts the audio, as
+    // choosing one of Otomo's songs does, since a chooser who then sits
+    // the song out taps nothing else.
+    $('group-add-file').addEventListener('click', () => this.tap());
     $('group-add-file').addEventListener('change', async () => {
       const file = $('group-add-file').files[0];
       $('group-add-file').value = '';
@@ -172,7 +175,7 @@ export class Group {
       if (checked.error) {
         this.addMessage(`${file.name}: ${checked.error}`);
       } else {
-        this.addSong(checked.text);
+        this.chooseFile(checked.text);
       }
     });
 
@@ -195,8 +198,9 @@ export class Group {
     this.stopRetiming();
     this.roster = null;
     this.lobby = null;
-    // The songs players added to the group's list, by id, each { file,
-    // song, title, text, by }, where `by` is who added it.
+    // The song chosen from a file for the coming song, by id, as { file,
+    // song, title, text, by }, where `by` is who chose it. Empty between
+    // turns.
     this.added = new Map();
     this.addedCount = 0;
     // Host: the scores of the song being played, and when each guest was
@@ -448,7 +452,9 @@ export class Group {
   // The host applies a player's tap to the lobby.
   apply(number, action) {
     if (action.type === 'song') {
-      const entry = this.songFor(action.song);
+      // Only Otomo's songs are chosen by name: a file is chosen with its
+      // song (see hostChooseFile).
+      const entry = this.songs().find(({ file }) => file === action.song);
       if (entry) {
         this.setLobby(chooseSong(this.lobby, number, entry.file, entry.song.parts.length));
       }
@@ -469,6 +475,10 @@ export class Group {
       return;
     }
     this.lobby = lobby;
+    // A song chosen from a file is forgotten when the turn passes on.
+    if (lobby.phase === 'song') {
+      this.added.clear();
+    }
     this.sendAll({ type: 'lobby', lobby });
     this.render();
     this.maybeStart();
@@ -622,7 +632,7 @@ export class Group {
         this.guests.set(number, peer);
         peer.send({ type: 'welcome', number });
         for (const [id, added] of this.added) {
-          peer.send({ type: 'added-song', id, text: added.text, by: added.by });
+          peer.send({ type: 'file-song', id, text: added.text, by: added.by });
         }
         this.setLobby(addLobbyPlayer(this.lobby, number));
         peer.send({ type: 'lobby', lobby: this.lobby });
@@ -669,10 +679,10 @@ export class Group {
         this.noScoreFrom(number);
       } else if (message.type === 'leave') {
         this.removeGuest(number);
-      } else if (message.type === 'add-song') {
-        const failed = this.hostAdd(number, message.text);
+      } else if (message.type === 'choose-file') {
+        const failed = this.hostChooseFile(number, message.text);
         if (failed) {
-          peer.send({ type: 'add-failed', message: failed });
+          peer.send({ type: 'file-failed', message: failed });
         }
       } else {
         this.apply(number, message);
@@ -780,6 +790,10 @@ export class Group {
       this.render();
     } else if (message.type === 'lobby') {
       this.lobby = message.lobby;
+      // A song chosen from a file is forgotten when the turn passes on.
+      if (this.lobby?.phase === 'song') {
+        this.added.clear();
+      }
       this.render();
     } else if (message.type === 'pong') {
       this.pong(message);
@@ -798,10 +812,10 @@ export class Group {
     } else if (message.type === 'stop') {
       this.stopRetiming();
       this.onStop();
-    } else if (message.type === 'added-song') {
+    } else if (message.type === 'file-song') {
       this.receiveAdded(message);
-    } else if (message.type === 'add-failed') {
-      this.addMessage(typeof message.message === 'string' ? message.message : 'The song could not be added.');
+    } else if (message.type === 'file-failed') {
+      this.addMessage(typeof message.message === 'string' ? message.message : 'The song could not be chosen.');
     } else if (message.type === 'end') {
       this.lost('The host ended the group.');
     }
@@ -924,9 +938,9 @@ export class Group {
     this.show('setup');
   }
 
-  // ---- Songs added to the group's list
+  // ---- A song chosen from a file
 
-  // Otomo's songs, then those players added.
+  // Otomo's songs, then the song chosen from a file, if any.
   allSongs() {
     return [...this.songs(), ...this.added.values()];
   }
@@ -936,39 +950,34 @@ export class Group {
     return this.allSongs().find((entry) => entry.file === file);
   }
 
-  // Adds a song, as text, to the group's list. A guest sends it to the
-  // host, which checks it and sends it on.
-  addSong(text) {
+  // Chooses the song of a file, as text, when it is this player's turn. A
+  // guest sends it to the host, which checks it and sends it on.
+  chooseFile(text) {
     if (this.role === 'host') {
-      this.addMessage(this.hostAdd(HOST, text) ?? 'Added. Everyone can choose it now.');
+      this.addMessage(this.hostChooseFile(HOST, text) ?? '');
     } else if (this.peer) {
-      this.peer.send({ type: 'add-song', text });
-      this.addMessage('Adding…');
+      this.peer.send({ type: 'choose-file', text });
+      this.addMessage('Sending the song…');
     }
   }
 
-  // The host checks a song a player added and sends it to everyone, as
-  // the text every device reads alike. Returns why it was not added, or
-  // null.
-  hostAdd(number, text) {
-    if (!this.lobby || this.lobby.phase === 'playing') {
-      return 'Songs are added between songs.';
-    }
-    if (this.added.size >= MAX_ADDED) {
-      return `The group's list is full, at ${MAX_ADDED} added songs.`;
+  // The host checks the song of a file the chooser chose, sends it to
+  // everyone as the text every device reads alike, and chooses it.
+  // Returns why it was not chosen, or null.
+  hostChooseFile(number, text) {
+    if (!this.lobby || this.lobby.phase !== 'song' || this.lobby.chooser !== number) {
+      return 'A song from a file is chosen on your turn to choose.';
     }
     const checked = checkSongText(text);
     if (checked.error) {
       return checked.error;
     }
     const shared = sharedText(checked.song);
-    if ([...this.added.values()].some((added) => added.text === shared)) {
-      return 'That song is already in the list.';
-    }
     const id = `added-${++this.addedCount}`;
+    this.added.clear();
     this.storeAdded({ id, text: shared, by: number }, checked.song);
-    this.sendAll({ type: 'added-song', id, text: shared, by: number });
-    this.render();
+    this.sendAll({ type: 'file-song', id, text: shared, by: number });
+    this.setLobby(chooseSong(this.lobby, number, id, checked.song.parts.length));
     return null;
   }
 
@@ -981,9 +990,10 @@ export class Group {
     if (checked.error) {
       return;
     }
+    this.added.clear();
     this.storeAdded({ id, text, by }, checked.song);
     if (by === this.number) {
-      this.addMessage('Added. Everyone can choose it now.');
+      this.addMessage('');
     }
     this.render();
   }
@@ -997,9 +1007,9 @@ export class Group {
     $('group-add-message').textContent = text;
   }
 
-  // The control for adding a song from a file, shown between songs.
+  // Choosing a song from a file, shown to the player choosing.
   renderAdd() {
-    const shown = this.lobby.phase !== 'playing';
+    const shown = this.lobby.phase === 'song' && this.lobby.chooser === this.me;
     $('group-add').hidden = !shown;
     if (!shown) {
       this.addMessage('');
@@ -1030,16 +1040,11 @@ export class Group {
     if (lobby.phase === 'song') {
       if (lobby.chooser === me) {
         $('lobby-title').textContent = 'Your turn to choose the song';
-        $('song-buttons').replaceChildren(...this.allSongs().map(({ file, song, by }) => {
+        $('song-buttons').replaceChildren(...this.songs().map(({ file, song }) => {
           const button = document.createElement('button');
           button.type = 'button';
           button.dataset.file = file;
-          if (by) {
-            const adder = by === me ? 'you' : playerName(by);
-            button.append(Object.assign(document.createElement('strong'), { textContent: song.title }), `Added by ${adder}`);
-          } else {
-            button.textContent = song.title;
-          }
+          button.textContent = song.title;
           return button;
         }));
       } else {
