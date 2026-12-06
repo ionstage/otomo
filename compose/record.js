@@ -43,6 +43,42 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
 
   // ---- Recording
 
+  // The microphone's sound, raw if the browser allows: processing meant
+  // for calls changes its pitch and loudness. A browser that refuses
+  // those settings is asked again for its ordinary sound.
+  async function openMicrophone() {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (error) {
+      if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+        throw error;
+      }
+      return navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+  }
+
+  // What went wrong with the microphone, and what to do about it.
+  function microphoneProblem(error) {
+    switch (error?.name) {
+      case 'NotAllowedError':
+        return 'The microphone was not allowed. Allow it for this page in the browser, from the icon in the '
+          + 'address bar or the site settings, and try again. On a Mac, the browser also needs the microphone '
+          + 'in System Settings › Privacy & Security › Microphone.';
+      case 'NotFoundError':
+        return 'No microphone was found. Connect one, or open a recording instead.';
+      case 'NotReadableError':
+        return 'The microphone could not be started. Another app may be using it, or the system may not allow '
+          + 'the browser to use it.';
+      case 'SecurityError':
+        return 'This page is not allowed to use the microphone here. Recording needs a secure address, such as '
+          + 'the game on GitHub Pages.';
+      default:
+        return `The microphone could not be used (${error?.name || 'unknown error'}${error?.message ? `: ${error.message}` : ''}).`;
+    }
+  }
+
   async function startRecording() {
     beforeSound();
     stopPlayback();
@@ -53,13 +89,9 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
     const audio = startAudio();
     let stream;
     try {
-      // The raw sound: processing meant for calls would change its pitch
-      // and loudness.
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
-    } catch {
-      status('The microphone could not be used. Allow the page to use it, and try again.');
+      stream = await openMicrophone();
+    } catch (error) {
+      status(microphoneProblem(error));
       return;
     }
     const context = audio.context;
