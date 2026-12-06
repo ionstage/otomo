@@ -1325,10 +1325,9 @@ The song tools follow once the format has settled.
     numbers. The mistakes are listed by line and position as the text
     changes, and choosing one selects its line. The text is kept in the
     browser as it is written. A file opens as text or JSON, and a menu
-    opens the draft and the player's songs kept in the game, with
-    mistakes or not, or
-    one of the project's songs from its text file, and the song saves as
-    text. Players do not save JSON, which is the game's own data: for
+    opens one of the player's songs, with mistakes or not, or one of the
+    project's songs from its text file. The song saves to the player's
+    songs, or as a text file. Players do not save JSON, which is the game's own data: for
     the project, `node tools/song-to-json.js` turns a text file into the
     JSON beside it. The preview draws one part's roll as
     the game does, at a chosen difficulty, and plays the song from a
@@ -1336,8 +1335,8 @@ The song tools follow once the format has settled.
     roll waits at that bar until its sound is heard. While the text has
     mistakes, the preview keeps the last song without them. Replacing
     the text asks first only when it has changed since it was opened,
-    started, saved as `.otomo` or sent with "Try in the game", and not
-    when the text opened is the same as the page's.
+    started or saved, and not when the text opened is the same as the
+    page's.
   - **The guide** on the page describes the whole notation, with what
     keeps a song playable and a complete example, so that it can be
     given to a generative AI with a request for a song. A Copy button
@@ -1374,15 +1373,24 @@ The song tools follow once the format has settled.
       is checked strictly, with limits on its size, before it is kept.
       Each song can be saved to its own `.otomo` file, as a backup
       against the browser clearing its storage, and deleted.
-    - **Try in the game** on the page puts the song being written into
-      the game as one draft, marked as being written, which each press
-      replaces, so that edits do not pile up copies. Keeping it among
-      the player's songs is a separate step. The page's menu opens the
-      draft and the kept songs, but never changes a kept song: one
-      opened, edited and sent becomes the draft, and keeping it makes a
-      copy beside the original. Sending another song replaces the
-      draft, after the page has asked before its changed text was
-      replaced.
+    - **Saving and locking.** The page saves the song being written to
+      the player's songs: a new song on its first save, and over the
+      song it came from after that. Saving over a song asks once after
+      it is opened, saying the saved version will be replaced, and not
+      again while working on it. A song with mistakes can be saved, and
+      cannot be played until it is fixed. "Play in the game" opens the
+      game with the song chosen, once it is saved without mistakes.
+    - A song can be locked, in the game's list or on the page. A locked
+      song cannot be deleted, and on the page it cannot be edited or
+      saved over: it can be duplicated instead, which adds a copy, with
+      " (copy)" after its title, to the player's songs and opens it.
+      Otomo's songs are treated as locked, so changing one starts from
+      a copy. A locked song can still be played, saved to a file, given
+      as a link and added to a group. It is locked and unlocked as
+      saved, so a song with unsaved changes is saved before it is
+      locked. This replaced a first design, in which "Try in the game"
+      sent the song as one draft, replaced at each press, and kept by a
+      separate step, which was hard to follow from the buttons.
     - **Playing together.** The group's list starts with Otomo's songs
       only, since offering every player's songs would make choosing
       cumbersome. Any player, host or guest, can add one of their own

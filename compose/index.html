@@ -25,8 +25,14 @@
         <optgroup id="otomo-group" label="Otomo's songs"></optgroup>
       </select>
       <button id="save-text-button" type="button">Save to a file</button>
-      <button id="try-button" type="button" class="primary">Try in the game</button>
     </div>
+    <div class="buttons toolbar">
+      <button id="save-song-button" type="button" class="primary">Save to your songs</button>
+      <button id="duplicate-button" type="button" class="primary" hidden>Duplicate to your songs</button>
+      <button id="lock-button" type="button" hidden>Lock</button>
+      <button id="play-game-button" type="button" hidden>Play in the game</button>
+    </div>
+    <p id="lock-note" class="hint" hidden></p>
     <p id="file-message" class="message" role="alert"></p>
 
     <div class="compose-columns">

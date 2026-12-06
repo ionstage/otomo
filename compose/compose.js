@@ -5,7 +5,7 @@
 
 import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
-import { DRAFT_ID, listSongs, saveSong } from '../js/library.js';
+import { copyText, listSongs, saveSong, setLocked } from '../js/library.js';
 import { describeMistake, readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
 import { Roll } from '../js/roll.js';
@@ -17,6 +17,8 @@ const STORAGE_KEY = 'otomo-compose-text';
 // The text as it was last opened, started or saved as .otomo, so that
 // replacing it asks first only when it has changed since.
 const KEPT_KEY = 'otomo-compose-kept';
+// The song the text came from, kept with it (see `source`).
+const SOURCE_KEY = 'otomo-compose-source';
 const READ_DELAY = 200;
 const SAVE_DELAY = 500;
 // Playback starts this long after Play, so its first notes are not cut.
@@ -39,7 +41,11 @@ const mistakesList = document.getElementById('mistakes');
 const mistakesTitle = document.getElementById('mistakes-title');
 const noticesList = document.getElementById('notices');
 const fileMessage = document.getElementById('file-message');
-const tryButton = document.getElementById('try-button');
+const saveSongButton = document.getElementById('save-song-button');
+const duplicateButton = document.getElementById('duplicate-button');
+const lockButton = document.getElementById('lock-button');
+const playGameButton = document.getElementById('play-game-button');
+const lockNote = document.getElementById('lock-note');
 const openInput = document.getElementById('open-input');
 const songMenu = document.getElementById('song-menu');
 const ownGroup = document.getElementById('own-group');
@@ -66,18 +72,47 @@ const partModes = new Map();
 let audio = null;
 let playing = null;
 let kept = null;
+// The song the text came from: { kind: 'own', id } for one of the
+// player's songs, { kind: 'otomo', file } for one of Otomo's, which are
+// locked, or null for a new song or a file.
+let source = null;
+// Saving over the player's song asks once after it is opened, and not at
+// every save while working on it.
+let overwriteAsked = false;
+// Whether the text reads without mistakes, so it can be played.
+let playable = false;
 let readTimer = 0;
 let saveTimer = 0;
 
 // --- The text ----------------------------------------------------------------
 
-function setText(value) {
+// The line below the toolbar: a problem in red, or, with `done`, what
+// worked, in the quiet style of a hint.
+function say(message, done = false) {
+  fileMessage.textContent = message;
+  fileMessage.classList.toggle('done', done);
+}
+
+// Replaces the text with `value`, which came from `from` (see `source`).
+function setText(value, from = null) {
   text.value = value;
   text.scrollTop = 0;
   text.setSelectionRange(0, 0);
+  setSource(from);
   markKept();
   saveNow();
   readNow();
+}
+
+function setSource(from) {
+  source = from;
+  overwriteAsked = false;
+  try {
+    localStorage.setItem(SOURCE_KEY, JSON.stringify(source));
+  } catch {
+    // Without storage, the page forgets it on reload.
+  }
+  updateSongControls();
 }
 
 // Records the text as kept: opened, started or saved.
@@ -118,7 +153,8 @@ function readNow() {
   const mistakeLines = new Set(result.mistakes.map((mistake) => mistake.line).filter(Boolean));
   updateGutter(mistakeLines);
   showMistakes(result.mistakes);
-  tryButton.disabled = !result.song;
+  playable = Boolean(result.song);
+  updateSongControls();
   noticesList.replaceChildren(...result.notices.map((notice) => {
     const item = document.createElement('li');
     item.textContent = `${notice.part}: ${notice.message}`;
@@ -201,29 +237,100 @@ document.getElementById('copy-guide-button').addEventListener('click', async () 
   }
 });
 
-// --- Trying the song in the game ------------------------------------------
+// --- Your songs ---------------------------------------------------------------
 
-// The game keeps the song being written as one draft among the player's
-// songs, which each press replaces, and chooses it. The game opens in a
-// tab of its own, which later presses use again.
-tryButton.addEventListener('click', async () => {
-  fileMessage.textContent = '';
-  // The tab is opened now, during the click, as browsers allow.
-  const game = window.open('', 'otomo-game');
+
+// The player's song the text came from, as kept, or null.
+function openOwnSong() {
+  return source?.kind === 'own' ? ownSongs.get(source.id) ?? null : null;
+}
+
+function songTitleOf(value) {
+  return /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(value)?.[1] ?? 'Untitled';
+}
+
+// Shows what can be done with the song the text came from. A locked song,
+// and every one of Otomo's, cannot be edited or saved over: it can be
+// duplicated, and the copy changed. A song is locked and unlocked only as
+// saved, and played in the game once saved without mistakes.
+function updateSongControls() {
+  const own = openOwnSong();
+  const locked = source?.kind === 'otomo' || own?.locked === true;
+  const saved = own !== null && own.text === text.value;
+  text.readOnly = locked;
+  saveSongButton.hidden = locked;
+  duplicateButton.hidden = !locked;
+  lockButton.hidden = own === null;
+  lockButton.textContent = own?.locked ? 'Unlock' : 'Lock';
+  lockButton.disabled = !own?.locked && !saved;
+  lockButton.title = lockButton.disabled ? 'Save the song to lock it.' : '';
+  playGameButton.hidden = !(saved && playable);
+  lockNote.hidden = !locked;
+  lockNote.textContent = source?.kind === 'otomo'
+    ? 'This is one of Otomo\'s songs, so it is locked. Duplicate it to change a copy of your own.'
+    : 'This song is locked. Unlock it to change it, or duplicate it to change a copy.';
+}
+
+// Saves the text to the player's songs: over the song it came from, after
+// asking once, or as a new song.
+saveSongButton.addEventListener('click', async () => {
+  say('');
+  const own = openOwnSong();
+  if (own && own.text !== text.value && !overwriteAsked) {
+    if (!confirm(`Save over “${songTitleOf(own.text)}” in your songs? The version saved before is replaced.`)) {
+      return;
+    }
+    overwriteAsked = true;
+  }
   try {
-    await saveSong(text.value, DRAFT_ID);
-    // The text is now kept as the draft, which the menu opens again.
+    const id = await saveSong(text.value, own?.id ?? null);
+    if (!own) {
+      setSource({ kind: 'own', id });
+    }
     markKept();
+    await loadOwnSongs();
+    say(`Saved “${songTitleOf(text.value)}” to your songs.`, true);
   } catch {
-    game?.close();
-    fileMessage.textContent = 'The song could not be kept in this browser\'s storage.';
+    say('The song could not be saved in this browser\'s storage.');
+  }
+});
+
+// Adds a copy of a locked song to the player's songs, and opens it.
+duplicateButton.addEventListener('click', async () => {
+  const copy = copyText(text.value);
+  try {
+    const id = await saveSong(copy);
+    await loadOwnSongs();
+    setText(copy, { kind: 'own', id });
+    say(`Added “${songTitleOf(copy)}” to your songs. You can change it now.`, true);
+  } catch {
+    say('The copy could not be saved in this browser\'s storage.');
+  }
+});
+
+lockButton.addEventListener('click', async () => {
+  const own = openOwnSong();
+  if (!own) {
     return;
   }
+  await setLocked(own.id, !own.locked);
+  await loadOwnSongs();
+  say(own.locked ? 'Unlocked. The song can be changed and deleted.' : 'Locked. The song can no longer be changed or deleted.', true);
+});
+
+// Opens the game with the song chosen, in a tab of its own, which later
+// presses use again.
+playGameButton.addEventListener('click', () => {
+  const own = openOwnSong();
+  if (!own) {
+    return;
+  }
+  const url = new URL(`../#play=${encodeURIComponent(own.id)}`, location.href).href;
+  const game = window.open(url, 'otomo-game');
   if (game) {
-    game.location.href = new URL('../#try', location.href).href;
     game.focus();
   } else {
-    location.href = '../#try';
+    location.href = url;
   }
 });
 
@@ -260,17 +367,15 @@ function textFromJson(source) {
   return writeSong(data);
 }
 
-function openSource(name, source) {
-  fileMessage.textContent = '';
+function openSource(name, content, from) {
+  say('');
   try {
-    setText(/\.json$/i.test(name) ? textFromJson(source) : source);
+    setText(/\.json$/i.test(name) ? textFromJson(content) : content, from);
   } catch (error) {
-    fileMessage.textContent = `${name}: ${error.message}`;
+    say(`${name}: ${error.message}`);
   }
 }
 
-// Asks before replacing text that has changed since it was opened,
-// started or saved.
 // Asks before replacing text that has changed since it was opened,
 // started, saved or sent to the game. Opening the very text already on
 // the page replaces nothing, so it does not ask.
@@ -281,8 +386,8 @@ function confirmReplace(replacement = null) {
 
 document.getElementById('new-button').addEventListener('click', () => {
   if (confirmReplace()) {
-    fileMessage.textContent = '';
-    setText(NEW_SONG);
+    say('');
+    setText(NEW_SONG, null);
   }
 });
 
@@ -295,12 +400,12 @@ openInput.addEventListener('change', async () => {
   // Any file can be chosen, since phones may not offer an .otomo file
   // otherwise, so one far larger than a song is turned away.
   if (file.size > MAX_FILE_SIZE) {
-    fileMessage.textContent = `${file.name} is too large to be a song.`;
+    say(`${file.name} is too large to be a song.`);
     return;
   }
-  const source = await file.text();
-  if (confirmReplace(source)) {
-    openSource(file.name, source);
+  const fileText = await file.text();
+  if (confirmReplace(fileText)) {
+    openSource(file.name, fileText, null);
   }
 });
 
@@ -315,25 +420,25 @@ songMenu.addEventListener('change', async () => {
   if (value.startsWith('own:')) {
     const own = ownSongs.get(value.slice('own:'.length));
     if (own && confirmReplace(own.text)) {
-      fileMessage.textContent = '';
-      setText(own.text);
+      say('');
+      setText(own.text, { kind: 'own', id: own.id });
     }
     return;
   }
   const textFile = value.slice('otomo:'.length).replace(/\.json$/, '.otomo');
-  let source;
+  let songText;
   try {
     const response = await fetch(`../songs/${textFile}`);
     if (!response.ok) {
       throw new Error();
     }
-    source = await response.text();
+    songText = await response.text();
   } catch {
-    fileMessage.textContent = 'The song could not be loaded. Check the connection and try again.';
+    say('The song could not be loaded. Check the connection and try again.');
     return;
   }
-  if (confirmReplace(source)) {
-    openSource(textFile, source);
+  if (confirmReplace(songText)) {
+    openSource(textFile, songText, { kind: 'otomo', file: textFile });
   }
 });
 
@@ -358,31 +463,32 @@ async function loadProjectSongs() {
   }
 }
 
-// The player's songs in the game, read again whenever the page is shown,
-// since the game may have added or deleted some. The draft, the song last
-// sent with "Try in the game", comes first. A song with mistakes is listed
-// too, so that it can be opened and fixed. The page never changes a kept
-// song: one opened here and sent becomes the draft, and keeping it in the
-// game makes a copy.
+// The player's songs, read again whenever the page is shown, since the
+// game may have added, locked or deleted some. A song with mistakes is
+// listed too, so that it can be opened and fixed.
 async function loadOwnSongs() {
-  let kept = [];
+  let songs = [];
   try {
-    kept = await listSongs();
+    songs = await listSongs();
   } catch {
     // Without storage there are no songs of the player's to list.
   }
-  kept.sort((a, b) => (b.id === DRAFT_ID) - (a.id === DRAFT_ID));
-  ownSongs = new Map(kept.map((song) => [song.id, song]));
-  ownGroup.replaceChildren(...kept.map((song) => {
-    const title = /^\s*title:\s*(.+?)\s*(\/\/.*)?$/m.exec(song.text)?.[1] ?? 'Untitled';
-    return new Option(song.id === DRAFT_ID ? `${title} (being written)` : title, `own:${song.id}`);
+  ownSongs = new Map(songs.map((song) => [song.id, song]));
+  ownGroup.replaceChildren(...songs.map((song) => {
+    const title = songTitleOf(song.text);
+    return new Option(song.locked ? `${title} (locked)` : title, `own:${song.id}`);
   }));
   // An empty group is taken out, since not every browser hides it.
-  if (kept.length === 0) {
+  if (songs.length === 0) {
     ownGroup.remove();
   } else if (!ownGroup.isConnected) {
     songMenu.insertBefore(ownGroup, otomoGroup);
   }
+  // A song deleted in the game leaves the text as a new song.
+  if (source?.kind === 'own' && !ownSongs.has(source.id)) {
+    setSource(null);
+  }
+  updateSongControls();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -588,6 +694,11 @@ try {
   kept = localStorage.getItem(KEPT_KEY) ?? (saved === null ? NEW_SONG : null);
 } catch {
   kept = NEW_SONG;
+}
+try {
+  source = JSON.parse(localStorage.getItem(SOURCE_KEY)) ?? null;
+} catch {
+  source = null;
 }
 readNow();
 loadProjectSongs();

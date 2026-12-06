@@ -240,6 +240,11 @@ legend {
   color: #c0392b;
 }
 
+/* A message saying that something worked. */
+.message.done {
+  color: var(--muted);
+}
+
 .help {
   margin-top: 2rem;
   color: var(--muted);

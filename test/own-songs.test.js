@@ -99,3 +99,12 @@ test('a small message is sent whole, and broken pieces are dropped', () => {
   assert.equal(createAssembler(CHUNK_SIZE * 2).receive({ ...pieces[0], count: 3 }), null);
   assert.equal(assembler.receive({ type: 'chunk', id: 3, index: 0, count: 2, text: 5 }), null);
 });
+
+test("a copy's title has (copy) after it, keeping the line's comment", async () => {
+  const { copyText } = await import('../js/library.js');
+  assert.equal(copyText('// mine\ntitle: Ode to Joy\ntempo: 100\n'), '// mine\ntitle: Ode to Joy (copy)\ntempo: 100\n');
+  assert.equal(copyText('title: Ode  // a comment\n'), 'title: Ode (copy)  // a comment\n');
+  assert.equal(copyText('title:\n'), 'title: Untitled (copy)\n');
+  // A song with no title line is left as it is, and reported as a mistake.
+  assert.equal(copyText('tempo: 100\n'), 'tempo: 100\n');
+});

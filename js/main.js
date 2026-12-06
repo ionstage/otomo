@@ -7,7 +7,7 @@ import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
-import { DRAFT_ID, deleteSong, listSongs, saveSong } from './library.js';
+import { deleteSong, listSongs, saveSong, setLocked } from './library.js';
 import { autoplayShare } from './mix.js';
 import { LINK_PREFIX, checkSongFile, checkSongText, readSongLink, songLink } from './own-songs.js';
 import { readNote } from './remote.js';
@@ -75,7 +75,8 @@ const input = new Input({
 // a song.
 let songEntries = [];
 // The player's own songs, kept in the browser, each { id, text, title,
-// song, draft }, or { id, text, error } for one that no longer reads.
+// song, locked }, or { id, text, title, locked, error } for one that does
+// not read.
 let ownEntries = [];
 // Every song that can be chosen alone: Otomo's, then the player's own.
 // Each option's value is its index here.
@@ -142,7 +143,7 @@ function listSongChoices(select = null) {
   const chosen = select ?? songs[songSelect.value];
   const own = ownEntries.filter((entry) => entry.song);
   songs = [...songEntries.map((entry) => entry.song), ...own.map((entry) => entry.song)];
-  const ownLabel = (entry) => `${entry.title} (${entry.draft ? 'being written' : 'yours'})`;
+  const ownLabel = (entry) => `${entry.title} (yours)`;
   songSelect.replaceChildren(
     ...songEntries.map((entry, index) => new Option(entry.song.title, index)),
     ...own.map((entry, index) => new Option(ownLabel(entry), songEntries.length + index)),
@@ -159,6 +160,13 @@ function listSongChoices(select = null) {
 const ownList = document.getElementById('own-list');
 const ownMessage = document.getElementById('own-message');
 
+// The line below the player's songs: a problem in red, or, with `done`,
+// what worked, in the quiet style of a hint.
+function sayOwn(message, done = false) {
+  ownMessage.textContent = message;
+  ownMessage.classList.toggle('done', done);
+}
+
 // Reads the kept songs again, as the composition page may have changed
 // them. Returns the entries.
 async function loadOwnSongs() {
@@ -166,19 +174,18 @@ async function loadOwnSongs() {
   try {
     kept = await listSongs();
   } catch {
-    ownMessage.textContent = 'Your songs could not be read from this browser\'s storage.';
+    sayOwn('Your songs could not be read from this browser\'s storage.');
   }
   const previous = new Map(ownEntries.map((entry) => [entry.id, entry]));
-  ownEntries = kept.map(({ id, text }) => {
+  ownEntries = kept.map(({ id, text, locked }) => {
     const same = previous.get(id);
     if (same?.text === text) {
-      return same;
+      return { ...same, locked };
     }
     const checked = checkSongText(text);
-    const draft = id === DRAFT_ID;
     return checked.error
-      ? { id, text, draft, title: songTitle(text), error: checked.error }
-      : { id, text, draft, title: checked.title, song: resolveSong(checked.song) };
+      ? { id, text, locked, title: songTitle(text), error: checked.error }
+      : { id, text, locked, title: checked.title, song: resolveSong(checked.song) };
   });
   renderOwnSongs();
   listSongChoices();
@@ -196,8 +203,8 @@ function renderOwnSongs() {
     const item = document.createElement('li');
     const title = Object.assign(document.createElement('span'), { className: 'title', textContent: entry.title });
     item.append(title);
-    if (entry.draft) {
-      item.append(' ', Object.assign(document.createElement('span'), { className: 'mark', textContent: 'being written' }));
+    if (entry.locked) {
+      item.append(' ', Object.assign(document.createElement('span'), { className: 'mark', textContent: 'locked' }));
     }
     if (entry.error) {
       item.append(Object.assign(document.createElement('div'), { className: 'problem', textContent: entry.error }));
@@ -208,15 +215,16 @@ function renderOwnSongs() {
       element.addEventListener('click', () => action(entry));
       buttons.append(element);
     };
-    if (entry.draft && entry.song) {
-      button('Keep', keepDraft);
-    }
     if (entry.song) {
       button('Copy a link', copySongLink);
     }
     button('Save to a file', saveSongFile);
-    // Red, as other actions that throw something away.
-    button('Delete', removeSong, 'danger');
+    // A locked song cannot be changed or deleted until it is unlocked.
+    button(entry.locked ? 'Unlock' : 'Lock', toggleLock);
+    if (!entry.locked) {
+      // Red, as other actions that throw something away.
+      button('Delete', removeSong, 'danger');
+    }
     item.append(buttons);
     return item;
   }));
@@ -224,39 +232,37 @@ function renderOwnSongs() {
 
 // Keeps a checked song as a new one of the player's songs and chooses it.
 async function addOwnSong(text, title) {
-  const same = ownEntries.find((entry) => !entry.draft && entry.text === text && entry.song);
+  const same = ownEntries.find((entry) => entry.text === text && entry.song);
   if (same) {
     listSongChoices(same.song);
-    ownMessage.textContent = `“${title}” is already one of your songs.`;
+    sayOwn(`“${title}” is already one of your songs.`, true);
     return;
   }
   try {
     const id = await saveSong(text);
     const entries = await loadOwnSongs();
     listSongChoices(entries.find((entry) => entry.id === id)?.song);
-    ownMessage.textContent = `Added “${title}” to your songs.`;
+    sayOwn(`Added “${title}” to your songs.`, true);
   } catch {
-    ownMessage.textContent = 'The song could not be kept in this browser\'s storage.';
+    sayOwn('The song could not be kept in this browser\'s storage.');
   }
 }
 
-// The draft becomes one of the player's songs, and the page's next "Try
-// in the game" starts a new draft.
-async function keepDraft(entry) {
-  const id = await saveSong(entry.text);
-  await deleteSong(entry.id);
-  const entries = await loadOwnSongs();
-  listSongChoices(entries.find((kept) => kept.id === id)?.song);
-  ownMessage.textContent = `“${entry.title}” is now one of your songs.`;
+async function toggleLock(entry) {
+  await setLocked(entry.id, !entry.locked);
+  await loadOwnSongs();
+  sayOwn(entry.locked
+    ? `Unlocked “${entry.title}”. It can be changed and deleted.`
+    : `Locked “${entry.title}”. It can no longer be changed or deleted.`, true);
 }
 
 async function copySongLink(entry) {
   const link = await songLink(`${location.origin}${location.pathname}`, entry.text);
   try {
     await navigator.clipboard.writeText(link);
-    ownMessage.textContent = `Copied a link to “${entry.title}”. Whoever opens it gets the song.`;
+    sayOwn(`Copied a link to “${entry.title}”. Whoever opens it gets the song.`, true);
   } catch {
-    ownMessage.textContent = `The link could not be copied. ${link}`;
+    sayOwn(`The link could not be copied. ${link}`);
   }
 }
 
@@ -278,12 +284,12 @@ async function removeSong(entry) {
   }
   await deleteSong(entry.id);
   await loadOwnSongs();
-  ownMessage.textContent = `Deleted “${entry.title}”.`;
+  sayOwn(`Deleted “${entry.title}”.`, true);
 }
 
 async function addChecked(checked, from) {
   if (checked.error) {
-    ownMessage.textContent = `${from}: ${checked.error}`;
+    sayOwn(`${from}: ${checked.error}`);
     return;
   }
   await addOwnSong(checked.text, checked.title);
@@ -310,11 +316,12 @@ document.getElementById('own-paste-add').addEventListener('click', async () => {
   }
 });
 
-// A song arrives in a link (#song=…), or the composition page sends its
-// draft (#try). Either is chosen on the setup screen.
+// A song arrives in a link (#song=…), or the composition page names one
+// of the player's songs to play (#play=…). Either is chosen on the setup
+// screen.
 async function openSongLink() {
   const hash = location.hash;
-  if (hash !== '#try' && !hash.startsWith(LINK_PREFIX)) {
+  if (!hash.startsWith('#play=') && !hash.startsWith(LINK_PREFIX)) {
     return;
   }
   history.replaceState(null, '', location.pathname + location.search);
@@ -322,12 +329,13 @@ async function openSongLink() {
     return;
   }
   show('setup');
-  if (hash === '#try') {
+  if (hash.startsWith('#play=')) {
+    const id = decodeURIComponent(hash.slice('#play='.length));
     const entries = await loadOwnSongs();
-    const draft = entries.find((entry) => entry.draft);
-    if (draft?.song) {
-      listSongChoices(draft.song);
-      ownMessage.textContent = `“${draft.title}” is ready to play.`;
+    const chosen = entries.find((entry) => entry.id === id);
+    if (chosen?.song) {
+      listSongChoices(chosen.song);
+      sayOwn(`“${chosen.title}” is ready to play.`, true);
     }
     return;
   }
