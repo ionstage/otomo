@@ -124,9 +124,13 @@ Each step ends with something that can be checked.
    starts when all are. An instrument that is not ready in time plays with
    the fallback. Check, by the user: the first song on a phone with an
    empty cache, and two devices where one loads slowly.
-   Done, waiting for the user's check: the lobby keeps `loaded`, the
-   players whose devices have the chosen song's instruments, and alone
-   Start waits for them too, ten seconds at most, as the host does.
+   Done: the lobby keeps `loaded`, the players whose devices have the
+   chosen song's instruments, and alone Start waits for them too, ten
+   seconds at most, as the host does. Checked by the user: the
+   instruments play correctly on a phone, and two devices played
+   together as before, with the instruments on both. A device loading
+   slowly could not be made to happen; in Chrome, sounds held back on
+   purpose started the song after ten seconds.
 7. **Levels.** The player's level, autoplay's, the default velocity, the
    chord scaling and the reverb are set again for the samples. Check, by
    the user: every song alone and together, on a computer and a phone,
