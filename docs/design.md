@@ -1518,10 +1518,12 @@ The song tools follow once the format has settled.
   - **A fallback.** A simple synthesised voice stays inside the engine,
     never chosen or shown, and plays any instrument that is not ready, so
     a slow or failed download never stops a song.
-  - **The first instruments:** piano, strings, a lead (flute or
-    trumpet), a bass (electric bass, or a plucked double bass) and a drum
-    kit with the ten drum sounds. Which lead and which bass is decided by
-    listening.
+  - **The first instruments:** piano, strings, flute, trumpet, electric
+    bass, a plucked double bass and a drum kit with the ten drum sounds,
+    all seven from MuseScore General. A lead and a bass were to be chosen
+    by listening, but MuseScore General's instruments are small (about
+    4.5 MB for all seven, 2.5 MB of it the piano), so both of each are
+    kept and songs can name either.
   - **More instruments later.** Each instrument is a folder of recordings
     with a small description: which note each recording is, its loop,
     how it fades on release, whether a slide bends it or starts it
@@ -1535,9 +1537,17 @@ The song tools follow once the format has settled.
     usable only instrument by instrument, where an instrument is CC0.
   - **Choosing by ear.** Candidates from VSCO 2 CE and VCSL (CC0), the
     SFZ Instruments collection (mostly CC0), MuseScore General and
-    FluidR3_GM (MIT) are compared on a listening page, playing the same
-    passages from the project's songs through the game's own playback,
-    switched while playing, with a blind mode.
+    FluidR3_GM (MIT) were compared on a listening page (`trial/sounds/`),
+    playing the same passages from the project's songs through the
+    game's own playback, switched while playing, with a blind mode. They
+    differed, but every candidate was of good quality, so MuseScore
+    General was chosen for every instrument, which keeps the setup
+    simple: one source, one licence and one attribution.
+  - **MuseScore General first.** An instrument added later is taken from
+    MuseScore General to begin with. Any one instrument can still be
+    replaced by another source on its own, by preparing a different
+    candidate into its folder: songs name the instrument, not the
+    library, so no song changes.
   - **Instrument names** are common instrument names, not the library's,
     so a recording can be replaced without changing any song. They follow
     General MIDI's names, shortened to plain lowercase words with hyphens,

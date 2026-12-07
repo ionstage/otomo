@@ -87,6 +87,10 @@ Each step ends with something that can be checked.
    licence and range. Check, by the user: on a computer and a phone, one
    candidate is chosen for each instrument, and between flute and trumpet
    and between the basses. Record the choices in the design.
+   Done: MuseScore General was chosen for every instrument, and both
+   leads and both basses are kept (see "Sounds" in the design). The
+   other candidates stay in `tools/sound-candidates.js`, so any one
+   instrument can be prepared from another source later.
 4. **The chosen instruments.** The chosen candidates are prepared into
    `sounds/`, one folder each, with their licences and one attribution list
    gathered from the descriptions. The Pages workflow publishes `sounds/`.

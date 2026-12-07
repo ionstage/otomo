@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Otomo sounds trial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../trial.css">
+  <link rel="stylesheet" href="sounds.css">
+  <script type="module" src="sounds.js"></script>
+</head>
+<body>
+  <main class="trial">
+    <h1>Otomo sounds trial</h1>
+    <p class="note">A listening page for choosing the sampled instruments. It is not part of the game.
+      See step 3 of <code>docs/sounds-plan.md</code>. Prepare the candidates first with
+      <code>node tools/prepare-sounds.js</code>.</p>
+
+    <section class="card">
+      <h2>Instrument</h2>
+      <div class="actions" id="groups" role="tablist"></div>
+      <p class="small" id="status">Loading the list of candidates…</p>
+    </section>
+
+    <section class="card">
+      <h2>Candidates</h2>
+      <p class="small">Tap a candidate to hear it. It changes while a passage plays.
+        Mark the one you choose for each instrument.</p>
+      <label class="check"><input type="checkbox" id="blind"> Blind: shuffle them as A, B, C and hide what they are</label>
+      <div id="candidates"></div>
+      <div class="actions">
+        <button type="button" id="reveal" hidden>Reveal</button>
+        <button type="button" id="reshuffle" hidden>Shuffle again</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Passages</h2>
+      <div class="actions" id="passages"></div>
+      <div class="actions">
+        <button type="button" id="stop" class="danger" disabled>Stop</button>
+      </div>
+      <p class="small" id="playing"></p>
+    </section>
+
+    <section class="card">
+      <h2>Chosen</h2>
+      <p class="small">Kept in this browser. Copy it into the conversation when done.</p>
+      <pre id="summary"></pre>
+    </section>
+  </main>
+</body>
+</html>
