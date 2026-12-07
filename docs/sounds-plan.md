@@ -135,6 +135,17 @@ Each step ends with something that can be checked.
    chord scaling and the reverb are set again for the samples. Check, by
    the user: every song alone and together, on a computer and a phone,
    including the phone's memory over several songs.
+   Done: measured with a page that renders every song through the
+   engine with the samples and through the engine as it was with the
+   synthesised sounds. The samples play at 3 times a note's level and
+   the drums at 2.1, which brings each song within about 2 dB of its
+   loudness before, and each recording's loudness is matched over its
+   first second. The other levels stay as they were. Each
+   `instrument.json` is fetched with `cache: 'no-cache'`, as its
+   recordings' names change when they do. Checked by the user by ear:
+   nothing sounded wrong.
+
+The plan is complete.
 
 ## Suggested file layout
 

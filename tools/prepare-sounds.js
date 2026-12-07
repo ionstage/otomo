@@ -47,6 +47,8 @@ const BITRATE = '128k';
 // Each pitched recording is brought to this loudness, in LUFS, and no peak
 // is let past PEAK_LIMIT.
 const LOUDNESS = -20;
+// The loudness is measured over this many seconds from a note's start.
+const LOUDNESS_SPAN = 1;
 const PEAK_LIMIT = dbToGain(-1);
 
 // The drum sounds keep the balance of the synthesised kit in js/audio.js:
@@ -436,8 +438,10 @@ async function preparePitched(candidate, recording, folder) {
   } else if (Math.abs(measured - expected) > PITCH_TOLERANCE) {
     warnings.push(`${noteFileName(recording.note)}: sounds at ${measured.toFixed(2)}, not ${expected.toFixed(2)}`);
   }
-  // A plucked or struck note is measured over its first two seconds.
-  const measuredPart = loop ? samples : samples.subarray(0, Math.round(RATE * 2));
+  // Every note is measured over its first second, as a song's notes are
+  // mostly short: a held note that swells slowly would otherwise sound
+  // quieter in a song than one that starts at once.
+  const measuredPart = samples.subarray(0, Math.round(RATE * LOUDNESS_SPAN));
   const level = await loudness(measuredPart);
   let gain = level === null ? 1 : dbToGain(LOUDNESS - level);
   gain = Math.min(gain, PEAK_LIMIT / peak(samples));

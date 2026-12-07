@@ -46,10 +46,12 @@ const STAMP_LEAD_LIMIT = 1;
 
 // Sampled instruments are played at these levels times a note's level.
 // The recordings are prepared at a matched loudness, and a kit's sounds
-// peak where the synthesised kit's do relative to each other. Set again
-// by ear for the samples (step 7 of docs/sounds-plan.md).
-const SAMPLE_LEVEL = 1;
-const DRUM_SAMPLE_LEVEL = 1.6;
+// peak where the synthesised kit's do relative to each other. Measured so
+// that the project's songs are about as loud as with the synthesised
+// sounds they were mixed with (step 7 of docs/sounds-plan.md, with
+// trial/levels/), then checked by ear.
+const SAMPLE_LEVEL = 3;
+const DRUM_SAMPLE_LEVEL = 2.1;
 
 // A sampled note starts with this fade in, in seconds, so that starting
 // mid-wave never clicks.
@@ -145,7 +147,11 @@ export class AudioEngine {
     }
     const base = new URL(folder.endsWith('/') ? folder : `${folder}/`, globalThis.location?.href);
     const loading = (async () => {
-      const response = await fetch(new URL('instrument.json', base));
+      // The description is checked with the server each time, as its
+      // recordings' names change when they do: a description from the
+      // cache could name recordings that are gone. The recordings
+      // themselves are cached as long as the browser keeps them.
+      const response = await fetch(new URL('instrument.json', base), { cache: 'no-cache' });
       if (!response.ok) {
         throw new Error(`Instrument ${name}: its description could not be fetched (${response.status}).`);
       }

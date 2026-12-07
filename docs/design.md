@@ -1607,7 +1607,14 @@ The song tools follow once the format has settled.
   - **The project's songs will sound different.** Levels set for the
     synthesised sounds (the player's, autoplay's, the default velocity,
     the chord scaling) are adjusted for the samples, and the user checks
-    them by ear.
+    them by ear. Done: each recording is matched in loudness over its
+    first second, as a song's notes are mostly short, and the samples
+    play at a level, and the drums at their own, measured so that the
+    project's songs are about as loud as with the synthesised sounds
+    they were mixed with. The player's and autoplay's levels, the
+    default velocity, the chord scaling and the reverb stay as they
+    were. The user listened and found nothing wrong, so instruments have
+    no level of their own.
   - **Sound settings and presets** come after the samples.
 - **Online play.** Deferred because of network latency.
 
