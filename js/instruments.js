@@ -12,6 +12,7 @@
 // names in js/drums.js, each with its tuning.
 
 import { DRUM_KIT } from './drums.js';
+import { INSTRUMENTS } from './instrument-list.js';
 
 const SLIDES = ['bend', 'afresh'];
 
@@ -179,4 +180,79 @@ export function chooseHit(kit, sound, round = 0) {
   }
   const hit = hits[round % hits.length];
   return { hit, rate: 2 ** (hit.tune / 1200) };
+}
+
+// --- Instrument names in songs ---
+
+// The instrument a part plays when it names none, or names one the game
+// does not have for its kind.
+export const DEFAULT_INSTRUMENTS = { scale: 'piano', chords: 'strings', drums: 'pop-kit' };
+
+// The instruments a kind of part can name: drum kits for a drums part,
+// and the others for scale and chord parts.
+export function instrumentsFor(kind) {
+  return INSTRUMENTS.filter((instrument) => (instrument.kind === 'drums') === (kind === 'drums'));
+}
+
+// The instrument a part of `kind` plays for the name it gives: that
+// instrument, or the default for its kind with `unknown` set when the
+// name is not one of them. A part that gives no name plays the default.
+export function partInstrument(name, kind) {
+  if (name === undefined || name === null) {
+    return { name: DEFAULT_INSTRUMENTS[kind], unknown: false };
+  }
+  if (instrumentsFor(kind).some((instrument) => instrument.name === name)) {
+    return { name, unknown: false };
+  }
+  return { name: DEFAULT_INSTRUMENTS[kind], unknown: true };
+}
+
+// An instrument's General MIDI program, or null for a name not in the
+// list.
+export function instrumentProgram(name) {
+  return INSTRUMENTS.find((instrument) => instrument.name === name)?.program ?? null;
+}
+
+// Whether an instrument is a bass: General MIDI's programs 32 to 39.
+export function isBass(name) {
+  const program = instrumentProgram(name);
+  return program !== null && program >= 32 && program <= 39;
+}
+
+// General MIDI's programs gathered by how they are played, for a program
+// no instrument has: keyboards and plucked strings; organs, bowed strings,
+// ensembles, choirs and pads; basses; brass; reeds, pipes and synth
+// leads. The rest, such as sound effects, have no group.
+const PROGRAM_GROUPS = [
+  [[0, 15], [24, 31]],
+  [[16, 23], [40, 55], [88, 95]],
+  [[32, 39]],
+  [[56, 63]],
+  [[64, 87]],
+];
+
+function inGroup(group, program) {
+  return group.some(([low, high]) => program >= low && program <= high);
+}
+
+// The instrument a General MIDI program plays as: the one with that
+// program, or else the one with the nearest program in its group, or null
+// when its group has none, so that the part plays its kind's default.
+export function instrumentForProgram(program) {
+  const pitched = INSTRUMENTS.filter((instrument) => instrument.kind === 'pitched');
+  const exact = pitched.find((instrument) => instrument.program === program);
+  if (exact) {
+    return exact.name;
+  }
+  const group = PROGRAM_GROUPS.find((each) => inGroup(each, program));
+  if (!group) {
+    return null;
+  }
+  let best = null;
+  for (const instrument of pitched.filter((each) => inGroup(group, each.program))) {
+    if (!best || Math.abs(instrument.program - program) < Math.abs(best.program - program)) {
+      best = instrument;
+    }
+  }
+  return best?.name ?? null;
 }

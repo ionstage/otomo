@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { DEFAULT_VELOCITY, SongError, countIn, loudness, positionAt, resolveSong } from '../js/song.js';
+import { DEFAULT_VELOCITY, SongError, countIn, loudness, positionAt, resolveSong, soundMessages } from '../js/song.js';
 
 function songWith(events, overrides = {}) {
   return {
@@ -9,7 +9,7 @@ function songWith(events, overrides = {}) {
     title: 'Test',
     tempo: 120,
     beatsPerBar: 4,
-    parts: [{ name: 'Melody', buttons: 'scale', sound: 'lead', events }],
+    parts: [{ name: 'Melody', buttons: 'scale', sound: 'piano', events }],
     ...overrides,
   };
 }
@@ -160,7 +160,7 @@ test('resolveSong rejects invalid songs', () => {
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 6 }),
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 1 }),
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }], { beatsPerBar: 5 }),
-    { ...songWith([]), parts: [{ name: 'Drums', buttons: 'percussion', sound: 'lead', events: [] }] },
+    { ...songWith([]), parts: [{ name: 'Drums', buttons: 'percussion', sound: 'piano', events: [] }] },
   ];
   for (const data of invalid) {
     assert.throws(() => resolveSong(data), SongError);
@@ -342,7 +342,7 @@ test('every note, chord and drum hit carries its velocity and the volume at its 
   const song = resolveSong({
     format: 1, title: 'Test', tempo: 60, beatsPerBar: 4,
     parts: [
-      { name: 'Melody', buttons: 'scale', sound: 'lead', events: [
+      { name: 'Melody', buttons: 'scale', sound: 'piano', events: [
         { at: 0, do: 'C4' },
         { at: 0, length: 2, button: 1 },
         // A change during a held note does not change it.
@@ -351,7 +351,7 @@ test('every note, chord and drum hit carries its velocity and the volume at its 
         { at: 3, length: 1, button: 3 },
         { at: 3, volume: 1 },
       ] },
-      { name: 'Chords', buttons: 'chords', sound: 'soft', events: [
+      { name: 'Chords', buttons: 'chords', sound: 'strings', events: [
         { at: 0, volume: 0.5 },
         { at: 0, length: 1, notes: ['C3', 'E3', 'G3'], velocity: 1 },
       ] },
@@ -404,7 +404,7 @@ test('a part’s mix has its volume, pan and reverb, each optional', () => {
   const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
   const plain = resolveSong(songWith(events)).parts[0];
   assert.deepEqual(plain.mix, { volume: 1, pan: 0, reverb: 0 });
-  const mixed = resolveSong({ ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'lead', mix: { pan: -0.5, volume: 0.5 }, events }] }).parts[0];
+  const mixed = resolveSong({ ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'piano', mix: { pan: -0.5, volume: 0.5 }, events }] }).parts[0];
   assert.deepEqual(mixed.mix, { volume: 0.5, pan: -0.5, reverb: 0 });
   // The mix's volume multiplies the loudness, squared like the others.
   assert.equal(mixed.notes[0].loudness, 0.25);
@@ -418,7 +418,57 @@ test('the mix must be in range, with only its own settings', () => {
     { echo: 0.5 }, [], 'loud', null,
   ];
   for (const mix of invalid) {
-    const data = { ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'lead', mix, events }] };
+    const data = { ...songWith(events), parts: [{ name: 'M', buttons: 'scale', sound: 'piano', mix, events }] };
     assert.throws(() => resolveSong(data), SongError, JSON.stringify(mix));
+  }
+});
+
+test('a part plays the instrument it names', () => {
+  const part = resolveSong(songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }])).parts[0];
+  assert.equal(part.sound, 'piano');
+  assert.equal(part.unknownSound, null);
+});
+
+test('a part that names no instrument plays its kind\'s default, silently', () => {
+  const song = resolveSong({
+    ...songWith([]),
+    parts: [
+      { name: 'Tune', buttons: 'scale', events: [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }] },
+      { name: 'Chords', buttons: 'chords', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] },
+      { name: 'Drums', buttons: 'drums', events: [{ at: 0, button: 5 }] },
+    ],
+  });
+  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
+  assert.deepEqual(soundMessages(song), []);
+});
+
+test('an unknown instrument plays the default for its kind, and says which name it did not know', () => {
+  const song = resolveSong({
+    ...songWith([]),
+    parts: [
+      { name: 'Tune', buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }] },
+      { name: 'Chords', buttons: 'chords', sound: 'pop-kit', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] },
+      { name: 'Drums', buttons: 'drums', sound: 'piano', events: [{ at: 0, button: 5 }] },
+    ],
+  });
+  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
+  assert.deepEqual(soundMessages(song), [
+    'Part "Tune": the game has no instrument "lead", so it plays piano.',
+    'Part "Chords": the game has no instrument "pop-kit", so it plays strings.',
+    'Part "Drums": the game has no drum kit "piano", so it plays pop-kit.',
+  ]);
+});
+
+test('a sound that is not a string is a mistake', () => {
+  assert.throws(() => resolveSong({ ...songWith([]), parts: [{ name: 'M', buttons: 'scale', sound: 3, events: [] }] }), /the sound must be a string/);
+});
+
+test('every project song names an instrument the game has for each part', () => {
+  for (const file of JSON.parse(readFileSync(new URL('../songs/index.json', import.meta.url), 'utf8'))) {
+    const data = readSong(file);
+    for (const part of data.parts) {
+      assert.equal(typeof part.sound, 'string', `${file}, ${part.name}`);
+    }
+    assert.deepEqual(soundMessages(resolveSong(data)), [], file);
   }
 });

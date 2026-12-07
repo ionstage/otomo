@@ -3,7 +3,7 @@
 // See step 3 of docs/sounds-plan.md. It is not part of the game.
 
 import { AudioEngine } from '../../js/audio.js';
-import { DRUM_KIT } from '../../js/drums.js';
+import { isBass } from '../../js/instruments.js';
 import { resolveSong } from '../../js/song.js';
 
 const CANDIDATES = 'candidates/';
@@ -159,7 +159,14 @@ async function loadGroup(g) {
 
 async function loadSong(file) {
   if (!songCache.has(file)) {
-    songCache.set(file, fetch(SONGS + file).then((r) => r.json()).then(resolveSong));
+    // Each part keeps the instrument its song names, as `named`, since
+    // the page changes `sound` to the candidates it plays.
+    songCache.set(file, fetch(SONGS + file).then((r) => r.json()).then(resolveSong).then((song) => {
+      for (const part of song.parts) {
+        part.named = part.sound;
+      }
+      return song;
+    }));
   }
   return songCache.get(file);
 }
@@ -308,7 +315,7 @@ function wholeSongPicks() {
   };
 }
 
-function soundForPart(part, song) {
+function soundForPart(part) {
   const defaults = wholeSongPicks();
   if (part.buttons === 'drums') {
     return defaults.drums;
@@ -316,7 +323,7 @@ function soundForPart(part, song) {
   if (part.buttons === 'chords') {
     return defaults.chords;
   }
-  return part.sound === 'bass' ? defaults.bass : defaults.melody;
+  return isBass(part.named) ? defaults.bass : defaults.melody;
 }
 
 function startAudio() {
@@ -377,14 +384,14 @@ async function playWholeSong(id) {
   stopButton.disabled = false;
   showPassages();
   const song = await loadSong(passage.song);
-  const others = song.parts.filter((p) => p.name !== passage.part).map((p) => soundForPart(p, song));
+  const others = song.parts.filter((p) => p.name !== passage.part).map((p) => soundForPart(p));
   playingLine.textContent = `Loading the other parts' instruments…`;
   await Promise.allSettled(others.filter(Boolean).map(load));
   if (playing !== mine) {
     return;
   }
   for (const part of song.parts) {
-    part.sound = part.name === passage.part ? id : soundForPart(part, song);
+    part.sound = part.name === passage.part ? id : soundForPart(part);
   }
   const own = song.parts.find((p) => p.name === passage.part);
   playingLine.textContent = `Playing the whole of ${passage.song.replace('.json', '')}, ${passage.part.toLowerCase()} on ${label(id)}`;

@@ -11,22 +11,16 @@
 //   send (91);
 // - the part's volume changes as expression (11), so that they multiply
 //   with the mix volume as in the game;
-// - a General MIDI program for its sound.
+// - the General MIDI program of its instrument.
 // js/convert.js reads such a file back into the same notes, tempo and
 // dynamics.
 
+import { DEFAULT_INSTRUMENTS, instrumentProgram } from './instruments.js';
 import { resolveSong } from './song.js';
 
 // Ticks to a beat. Divisible by 3 and by 4, so sixteenth notes and
 // triplets fall on whole ticks.
 export const DIVISION = 480;
-
-// General MIDI programs, counted from 0, for the built-in sounds.
-export const PROGRAMS = {
-  lead: 80, // Lead 1 (square)
-  soft: 89, // Pad 2 (warm)
-  bass: 33, // Electric Bass (finger)
-};
 
 // General MIDI drum notes for the drum buttons, which the converter maps
 // back to the same buttons.
@@ -122,7 +116,9 @@ function partTrack(part, channel) {
   const status = (high) => high | channel;
   const events = [{ tick: 0, order: SETTING, data: text(0x03, part.name) }];
   if (part.buttons !== 'drums') {
-    events.push({ tick: 0, order: SETTING, data: [status(0xc0), PROGRAMS[part.sound] ?? PROGRAMS.lead] });
+    // The instrument's General MIDI program, from its description.
+    const program = instrumentProgram(part.sound) ?? instrumentProgram(DEFAULT_INSTRUMENTS[part.buttons]);
+    events.push({ tick: 0, order: SETTING, data: [status(0xc0), program] });
   }
   events.push(
     { tick: 0, order: SETTING, data: [status(0xb0), 7, controller(part.mix.volume)] },

@@ -11,7 +11,7 @@ import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
-import { resolveSong } from './song.js';
+import { resolveSong, soundMessages } from './song.js';
 
 // Time after the last bar before the result screen, so the last notes can
 // finish sounding.
@@ -130,7 +130,12 @@ async function loadSongs() {
   }));
   songEntries = loaded.filter((entry) => entry.song);
   const errors = loaded.filter((entry) => entry.error);
-  setupMessage.textContent = errors.map((entry) => `${entry.file}: ${entry.error.message}`).join('\n');
+  // A part naming an instrument the game does not have plays its kind's
+  // default, and says so.
+  setupMessage.textContent = [
+    ...errors.map((entry) => `${entry.file}: ${entry.error.message}`),
+    ...songEntries.flatMap((entry) => soundMessages(entry.song).map((message) => `${entry.file}: ${message}`)),
+  ].join('\n');
   listSongChoices();
 }
 
@@ -189,7 +194,12 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
     fileEntries.push(entry);
   }
   listSongChoices(entry.song);
-  sayOwn(`“${entry.title}” is ready to play.`, true);
+  const messages = soundMessages(entry.song);
+  if (messages.length > 0) {
+    sayOwn(`“${entry.title}” is ready to play, but: ${messages.join(' ')}`);
+  } else {
+    sayOwn(`“${entry.title}” is ready to play.`, true);
+  }
 });
 
 function showParts() {

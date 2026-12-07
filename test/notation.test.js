@@ -121,7 +121,7 @@ test('velocity is a level after @, from 0 to 100, and a held note keeps its own'
 
 test("a part's sound and mix, with levels from 0 to 100 and pan from -100 to 100", () => {
   const song = read(`${HEAD}part: Melody
-sound: bass
+sound: acoustic-bass
 volume: 80
 pan: -40
 reverb: 35
@@ -129,11 +129,11 @@ reverb: 35
 part: Second
 | C4 - - - |
 `);
-  assert.equal(song.parts[0].sound, 'bass');
+  assert.equal(song.parts[0].sound, 'acoustic-bass');
   assert.deepEqual(song.parts[0].mix, { volume: 0.8, pan: -0.4, reverb: 0.35 });
   assert.deepEqual(Object.keys(song.parts[0]), ['name', 'buttons', 'sound', 'mix', 'events']);
-  // Without them, a scale part is lead and has no mix.
-  assert.equal(song.parts[1].sound, 'lead');
+  // Without them, a scale part is a piano and has no mix.
+  assert.equal(song.parts[1].sound, 'piano');
   assert.equal(song.parts[1].mix, undefined);
 });
 
@@ -159,13 +159,13 @@ tempo: 120 // fast
 time: 4/4
   // A part
 part: Melody // the tune
-sound: soft // gentle
+sound: strings // gentle
 | C4 D4 E4 F4 | // first bar
 `);
   assert.equal(song.title, 'Test');
   assert.equal(song.tempo, 120);
   assert.equal(song.parts[0].name, 'Melody');
-  assert.equal(song.parts[0].sound, 'soft');
+  assert.equal(song.parts[0].sound, 'strings');
 });
 
 test('a chord part: chords defined once, the music using their names', () => {
@@ -178,7 +178,7 @@ Open = D3 A3 E4 // no standard name
 `);
   const part = song.parts[0];
   assert.equal(part.buttons, 'chords');
-  assert.equal(part.sound, 'soft');
+  assert.equal(part.sound, 'strings');
   assert.deepEqual(part.events, [
     { at: 0, length: 2, notes: ['D3', 'F#3', 'A3'] },
     { at: 2, length: 2, notes: ['C#3', 'E3', 'A3'] },
@@ -196,6 +196,7 @@ B | BD . [RS RS RS] . |
 `);
   const part = song.parts[0];
   assert.equal(part.buttons, 'drums');
+  // A drums part with no kit leaves it unwritten, for the default kit.
   assert.equal('sound' in part, false);
   assert.deepEqual(part.mix, { pan: 0.3 });
   assert.deepEqual(part.events, [
@@ -331,10 +332,22 @@ test('an unknown chord name', () => {
   hasMistake(`${HEAD}part: C\nD = D3 F#3 A3\n| D - Gm7 - |\n`, 6, '1.3', /Gm7 is not one of this part's chords/);
 });
 
-test('an unknown sound', () => {
-  hasMistake(`${HEAD}part: P\nsound: piano\n| C4 D4 E4 F4 |\n`, 5, null, /"piano" is not a sound. The sounds are lead, soft and bass/);
-  hasMistake(`${HEAD}part: P\nsound: Lead\n| C4 D4 E4 F4 |\n`, 5, null, /lowercase: "lead"/);
-  hasMistake(`${HEAD}part: D\nsound: lead\nB | BD SD BD SD |\n`, 5, null, /drums part .* has no "sound:"/);
+test('an unknown instrument is a mistake', () => {
+  hasMistake(`${HEAD}part: P\nsound: lead\n| C4 D4 E4 F4 |\n`, 5, null, /"lead" is not an instrument. The instruments are piano, strings, flute, trumpet, electric-bass and acoustic-bass/);
+  hasMistake(`${HEAD}part: P\nsound: Piano\n| C4 D4 E4 F4 |\n`, 5, null, /lowercase: "piano"/);
+  hasMistake(`${HEAD}part: P\nsound: pop-kit\n| C4 D4 E4 F4 |\n`, 5, null, /"pop-kit" is not an instrument/);
+  hasMistake(`${HEAD}part: D\nsound: piano\nB | BD SD BD SD |\n`, 5, null, /"piano" is not a drum kit. The kit is pop-kit\./);
+});
+
+test('a drums part may name its kit', () => {
+  const song = read(`${HEAD}part: D\nsound: pop-kit\nB | BD SD BD SD |\n`);
+  assert.equal(song.parts[0].sound, 'pop-kit');
+});
+
+test('read as the game reads, an unknown instrument is kept as written', () => {
+  const result = readSong(`${HEAD}part: P\nsound: lead\n| C4 D4 E4 F4 |\n`, { unknownInstruments: true });
+  assert.deepEqual(result.mistakes, []);
+  assert.equal(result.song.parts[0].sound, 'lead');
 });
 
 test("a hit on the wrong group's line, and unknown drum sounds", () => {

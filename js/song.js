@@ -3,6 +3,7 @@
 
 import { assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
+import { partInstrument } from './instruments.js';
 import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
 import { createTempoMap } from './tempo.js';
 
@@ -200,8 +201,6 @@ function resolveTempoChanges(changes, startTempo) {
 
 const PART_KINDS = ['scale', 'chords', 'drums'];
 
-// The built-in sounds a scale or chord part can have, as in js/audio.js.
-export const SOUND_NAMES = ['lead', 'soft', 'bass'];
 
 function resolvePart(part, index, tempoMap) {
   if (!isObject(part)) {
@@ -214,10 +213,13 @@ function resolvePart(part, index, tempoMap) {
   if (!PART_KINDS.includes(part.buttons)) {
     fail(`${label}: unsupported buttons "${part.buttons}".`);
   }
-  // A drums part has its own kit of sounds.
-  if (part.buttons !== 'drums' && typeof part.sound !== 'string') {
+  // A part names its instrument as its sound, or plays its kind's
+  // default. An unknown name plays the default too, and is reported (see
+  // soundMessages) rather than stopping the song.
+  if (part.sound !== undefined && typeof part.sound !== 'string') {
     fail(`${label}: the sound must be a string.`);
   }
+  const instrument = partInstrument(part.sound, part.buttons);
   if (!Array.isArray(part.events)) {
     fail(`${label}: events must be a list.`);
   }
@@ -254,7 +256,16 @@ function resolvePart(part, index, tempoMap) {
       note.loudnesses = [note.loudness];
     }
   }
-  return { name: part.name, buttons: part.buttons, sound: part.sound ?? 'drums', positions: [], volumes, mix, ...resolved };
+  return {
+    name: part.name,
+    buttons: part.buttons,
+    sound: instrument.name,
+    unknownSound: instrument.unknown ? part.sound : null,
+    positions: [],
+    volumes,
+    mix,
+    ...resolved,
+  };
 }
 
 // A part's volume steps, in order of beat: { at, volume } events, each on
@@ -505,4 +516,12 @@ export function positionAt(part, time) {
     found = change;
   }
   return found;
+}
+
+// What the game says about a song's parts that name an instrument it
+// does not have: each plays its kind's default instead.
+export function soundMessages(song) {
+  return song.parts
+    .filter((part) => part.unknownSound !== null)
+    .map((part) => `Part "${part.name}": the game has no ${part.buttons === 'drums' ? 'drum kit' : 'instrument'} "${part.unknownSound}", so it plays ${part.sound}.`);
 }

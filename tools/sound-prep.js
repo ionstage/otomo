@@ -360,3 +360,24 @@ export function attributionList(descriptions) {
   }
   return `${lines.join('\n')}\n`;
 }
+
+// js/instrument-list.js: each instrument's name, kind, General MIDI
+// program and description in everyday words, for code that must know
+// the instruments without fetching their folders.
+export function instrumentList(descriptions) {
+  const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  const entries = descriptions.map((d) => {
+    const kind = d.kind === 'drums' ? 'drums' : 'pitched';
+    return `  { name: ${quote(d.name)}, kind: '${kind}', program: ${d.program}, description: ${quote(d.description)} },`;
+  });
+  return [
+    '// The instruments in sounds/, from their descriptions. Written by',
+    '// node tools/prepare-sounds.js --chosen: change the instruments there,',
+    '// not here. See "Sounds" in section 9 of docs/design.md.',
+    '',
+    'export const INSTRUMENTS = [',
+    ...entries,
+    '];',
+    '',
+  ].join('\n');
+}

@@ -110,6 +110,14 @@ Each step ends with something that can be checked.
    MIDI export follow. The user chooses the instrument for each part of the
    project's songs. Check: tests cover the names, the defaults and the
    message, and every song names its instruments.
+   Done: the instruments are listed in `js/instrument-list.js`, written by
+   `node tools/prepare-sounds.js --chosen`. The game reads a song with an
+   unknown name and says so, and the composition page reports it as a
+   mistake. The converter maps a program to the instrument with it, or the
+   nearest played alike, and MIDI export writes the instrument's program.
+   The fallback is now one simple voice, and drums not loaded play the
+   synthesised kit. Until step 6 loads them, every part plays the
+   fallback.
 6. **Loading.** The game loads the chosen song's instruments when the song
    is chosen, before the count-in, and shows its progress. When playing
    together, each device says when its instruments are ready, and the host

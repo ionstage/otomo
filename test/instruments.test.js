@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bendRecording, chooseHit, chooseRecording, instrumentFiles, playbackRate, readInstrument, takeOverOffset,
+  DEFAULT_INSTRUMENTS, bendRecording, chooseHit, chooseRecording, instrumentFiles, instrumentForProgram, instrumentProgram,
+  instrumentsFor, isBass, partInstrument, playbackRate, readInstrument, takeOverOffset,
 } from '../js/instruments.js';
+import { INSTRUMENTS } from '../js/instrument-list.js';
 
 const PIANO = {
   name: 'piano',
@@ -154,4 +156,52 @@ test('every instrument in sounds/ reads, has its files and is in the attribution
     }
     assert.ok(attributions.includes(`\`${name}\``), `${name} is in ATTRIBUTION.md`);
   }
+});
+
+test('the instrument list matches the instruments in sounds/', async () => {
+  const fs = await import('node:fs/promises');
+  const folder = new URL('../sounds/', import.meta.url);
+  const names = (await fs.readdir(folder, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  assert.deepEqual(INSTRUMENTS.map((i) => i.name).sort(), names);
+  for (const instrument of INSTRUMENTS) {
+    const json = JSON.parse(await fs.readFile(new URL(`${instrument.name}/instrument.json`, folder), 'utf8'));
+    assert.equal(instrument.program, json.program, instrument.name);
+    assert.equal(instrument.description, json.description, instrument.name);
+    assert.equal(instrument.kind, json.kind === 'drums' ? 'drums' : 'pitched', instrument.name);
+  }
+});
+
+test('each kind of part names its own instruments, and has a default among them', () => {
+  assert.deepEqual(instrumentsFor('drums').map((i) => i.name), ['pop-kit']);
+  assert.ok(instrumentsFor('scale').some((i) => i.name === 'piano'));
+  assert.ok(!instrumentsFor('chords').some((i) => i.name === 'pop-kit'));
+  for (const [kind, name] of Object.entries(DEFAULT_INSTRUMENTS)) {
+    assert.ok(instrumentsFor(kind).some((i) => i.name === name), kind);
+  }
+});
+
+test('a part plays the instrument it names, or its kind\'s default for an unknown or missing name', () => {
+  assert.deepEqual(partInstrument('flute', 'scale'), { name: 'flute', unknown: false });
+  assert.deepEqual(partInstrument('lead', 'scale'), { name: 'piano', unknown: true });
+  assert.deepEqual(partInstrument('piano', 'drums'), { name: 'pop-kit', unknown: true });
+  assert.deepEqual(partInstrument(undefined, 'chords'), { name: 'strings', unknown: false });
+});
+
+test('MIDI programs map to the instrument with that program, or the nearest in its group', () => {
+  assert.equal(instrumentProgram('acoustic-bass'), 32);
+  assert.equal(instrumentProgram('lead'), null);
+  assert.equal(instrumentForProgram(56), 'trumpet');
+  // A bright piano, a guitar, an organ, a violin, a pad, a picked bass, a
+  // horn, a saxophone and a square lead.
+  assert.deepEqual([1, 25, 19, 40, 89, 34, 60, 65, 80].map(instrumentForProgram),
+    ['piano', 'piano', 'strings', 'strings', 'strings', 'electric-bass', 'trumpet', 'flute', 'flute']);
+  // Sound effects are like none of them.
+  assert.equal(instrumentForProgram(122), null);
+});
+
+test('the basses are the instruments with General MIDI\'s bass programs', () => {
+  assert.ok(isBass('electric-bass'));
+  assert.ok(isBass('acoustic-bass'));
+  assert.ok(!isBass('piano'));
+  assert.ok(!isBass('lead'));
 });

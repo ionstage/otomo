@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { INSTRUMENTS } from '../js/instrument-list.js';
 import { describeMistake, readSong } from '../js/notation.js';
 
 const page = readFileSync(new URL('../compose/index.html', import.meta.url), 'utf8');
@@ -31,5 +32,11 @@ test("each line of music in the guide's sections reads without mistakes", () => 
     }
     const result = readSong(`${head}${part}${line}\n`);
     assert.deepEqual(result.mistakes.map(describeMistake), [], line);
+  }
+});
+
+test('the guide lists every instrument with its description', () => {
+  for (const instrument of INSTRUMENTS) {
+    assert.match(guide, new RegExp(`^  ${instrument.name} +${instrument.description}$`, 'm'), instrument.name);
   }
 });

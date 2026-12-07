@@ -44,7 +44,7 @@ import { readNote } from './remote.js';
 import { addPlayer, createRoster, playerName, removePlayer } from './roster.js';
 import { addScore, createTally, groupScore, leaveTally, tallyComplete } from './scores.js';
 import { findPackedText } from './signal.js';
-import { resolveSong } from './song.js';
+import { resolveSong, soundMessages } from './song.js';
 
 // How long the host waits, after reading a player's code, for the
 // connection to open.
@@ -993,7 +993,9 @@ export class Group {
     this.added.clear();
     this.storeAdded({ id, text, by }, checked.song);
     if (by === this.number) {
-      this.addMessage('');
+      // A part naming an instrument the game does not have plays its
+      // kind's default, and says so.
+      this.addMessage(soundMessages(this.added.get(id).song).join(' '));
     }
     this.render();
   }

@@ -15,7 +15,8 @@
 // ignored by git. The chosen instruments (CHOSEN in
 // tools/sound-candidates.js) go to sounds/, one folder each by the
 // instrument's name, with sounds/ATTRIBUTION.md gathered from their
-// descriptions. ffmpeg must be installed.
+// descriptions, and js/instrument-list.js lists them for the song check,
+// the notation, the converter and MIDI export. ffmpeg must be installed.
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -27,7 +28,7 @@ import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
   attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, estimatePitch,
-  hashedName, mixLayers, noteFileName, noteFromName, peak, soundBounds, steadyPart, unrollLoop,
+  hashedName, instrumentList, mixLayers, noteFileName, noteFromName, peak, soundBounds, steadyPart, unrollLoop,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -640,6 +641,7 @@ async function prepareChosen() {
     total += result.bytes;
   }
   await fs.writeFile(path.join(SOUNDS, 'ATTRIBUTION.md'), attributionList(descriptions));
+  await fs.writeFile(path.join(ROOT, 'js', 'instrument-list.js'), instrumentList(descriptions));
   console.log(`sounds/: ${descriptions.length} instruments, ${(total / 1024 / 1024).toFixed(2)} MB in all`);
 }
 

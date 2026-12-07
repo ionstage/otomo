@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveSong } from '../js/song.js';
-import { ConvertError, convertMidi, snapNote, soundForProgram, velocityOf } from '../js/convert.js';
+import { ConvertError, convertMidi, snapNote, velocityOf } from '../js/convert.js';
 import { parsePart } from '../tools/midi-to-song.js';
 
 const DIVISION = 480;
@@ -106,7 +106,7 @@ test('from notes played together, the top one is kept, or the bottom one for a b
   const top = convert(midiWith({ tracks: [{ notes }] }), [melody()]);
   assert.deepEqual(resolveSong(top.song).parts[0].notes.map((note) => note.midi), [64, 65]);
   const bass = convert(midiWith({ tracks: [{ notes, programs: [[0, 33]] }] }), [melody({ name: 'Bass' })]);
-  assert.equal(bass.song.parts[0].sound, 'bass');
+  assert.equal(bass.song.parts[0].sound, 'electric-bass');
   assert.deepEqual(resolveSong(bass.song).parts[0].notes.map((note) => note.midi), [48, 50]);
 });
 
@@ -131,7 +131,7 @@ test('notes starting together become a chord, and chords cut each other', () => 
     { at: 0, length: 1.5, notes: ['C3', 'E3', 'G3'] },
     { at: 1.5, length: 1.5, notes: ['F3', 'A3', 'C4'] },
   ]);
-  assert.equal(song.parts[0].sound, 'soft');
+  assert.equal(song.parts[0].sound, 'strings');
   assert.match(report.Chords.join(' '), /1 notes were cut/);
 });
 
@@ -236,22 +236,28 @@ test('volume sets the mix between parts and the changes within each', () => {
   assert.match(report.Melody.join(' '), /1 volume changes were dropped/);
 });
 
-test('instruments map to the nearest built-in sound', () => {
-  assert.equal(soundForProgram(0), 'lead');
-  assert.equal(soundForProgram(33), 'bass');
-  assert.equal(soundForProgram(19), 'soft');
-  assert.equal(soundForProgram(48), 'soft');
-  assert.equal(soundForProgram(52), 'soft');
-  assert.equal(soundForProgram(89), 'soft');
-  assert.equal(soundForProgram(73), 'lead');
-  const given = convert(midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, 0]] }] }), [melody({ sound: 'soft' })]);
-  assert.equal(given.song.parts[0].sound, 'soft');
+test('a part plays the instrument of its program, or the nearest in its group', () => {
+  const programmed = (program) => convert(midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, program]] }] }), [melody()]);
+  assert.equal(programmed(73).song.parts[0].sound, 'flute');
+  assert.match(programmed(73).report.Melody.join(' '), /Program 73 plays as "flute"\./);
+  assert.equal(programmed(40).song.parts[0].sound, 'strings');
+  // A program like none of the instruments plays the default for its kind.
+  assert.equal(programmed(118).song.parts[0].sound, 'piano');
+  assert.match(programmed(118).report.Melody.join(' '), /Program 118 is like none of the instruments, so the part plays "piano"\./);
+});
+
+test('an instrument given is kept, and must be one for the part\'s kind', () => {
+  const midi = midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, 0]] }] });
+  assert.equal(convert(midi, [melody({ sound: 'trumpet' })]).song.parts[0].sound, 'trumpet');
+  assert.throws(() => convert(midi, [melody({ sound: 'lead' })]), /"lead" is not an instrument\. The instruments are piano, /);
+  assert.throws(() => convert(midi, [melody({ sound: 'pop-kit' })]), /not an instrument/);
 });
 
 test('a part is named by its track and channel', () => {
   assert.deepEqual(parsePart('Melody=2:scale'), { name: 'Melody', kind: 'scale', source: { track: 1, channel: null } });
   assert.deepEqual(parsePart('Drums=1/10:drums'), { name: 'Drums', kind: 'drums', source: { track: 0, channel: 9 } });
-  assert.deepEqual(parsePart('Pad=3:chords:soft'), { name: 'Pad', kind: 'chords', source: { track: 2, channel: null }, sound: 'soft' });
+  assert.deepEqual(parsePart('Pad=3:chords:strings'), { name: 'Pad', kind: 'chords', source: { track: 2, channel: null }, sound: 'strings' });
+  assert.deepEqual(parsePart('Bass=2:scale:acoustic-bass').sound, 'acoustic-bass');
   for (const text of ['Melody', 'Melody=x:scale', 'Melody=2:tune', 'Drums=1/17:drums']) {
     assert.throws(() => parsePart(text), ConvertError, text);
   }

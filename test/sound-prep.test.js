@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, estimatePitch, mixLayers,
-  hashedName, noteFileName, noteFromName, soundBounds, steadyPart, unrollLoop,
+  hashedName, instrumentList, noteFileName, noteFromName, soundBounds, steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
 
 const RATE = 44100;
@@ -199,4 +199,14 @@ test('the attribution list names each source once, with the instruments using it
 test('an instrument whose recordings have their own credit is credited with it', () => {
   const credited = { ...piano, source: { ...piano.source, recordings: 'Grand samples, public domain' } };
   assert.match(attributionList([describeInstrument(credited, [], RATE)]), /- Used for: `piano` \(A piano, recordings: Grand samples, public domain\)/);
+});
+
+test('the instrument list gives each instrument\'s name, kind, program and description', async () => {
+  const kit = { name: 'pop-kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
+  const text = instrumentList([piano, kit].map((x) => describeInstrument(x, [], RATE)));
+  const { INSTRUMENTS } = await import(`data:text/javascript,${encodeURIComponent(text)}`);
+  assert.deepEqual(INSTRUMENTS, [
+    { name: 'piano', kind: 'pitched', program: 0, description: 'an acoustic grand piano' },
+    { name: 'pop-kit', kind: 'drums', program: 0, description: 'a drum kit for pop' },
+  ]);
 });

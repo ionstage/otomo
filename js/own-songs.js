@@ -36,7 +36,8 @@ export function checkSongText(text) {
   if (text.length > LIMITS.textLength) {
     return { error: 'It is too long to be a song.' };
   }
-  const { song, mistakes } = readSong(text);
+  // An unknown instrument name does not stop a song in the game.
+  const { song, mistakes } = readSong(text, { unknownInstruments: true });
   if (!song) {
     const shown = mistakes.slice(0, SHOWN_MISTAKES).map(describeMistake);
     const more = mistakes.length > SHOWN_MISTAKES ? ` …and ${mistakes.length - SHOWN_MISTAKES} more.` : '';

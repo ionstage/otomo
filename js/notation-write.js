@@ -6,6 +6,7 @@
 
 import { chordName } from './chords.js';
 import { DRUM_KIT, drumGroup } from './drums.js';
+import { DEFAULT_INSTRUMENTS } from './instruments.js';
 import { positionName, positionText } from './notation.js';
 import { buttonMidi, buttonPitchName, scalePosition } from './pitch.js';
 
@@ -14,7 +15,6 @@ const BARS_PER_LINE = 4;
 // The ways a beat can be split, simplest first: the size of each item in
 // ticks, for 1, 2, 4 and 3 items.
 const SPLITS = [12, 6, 3, 4];
-const DEFAULT_SOUNDS = { scale: 'lead', chords: 'soft' };
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
@@ -55,8 +55,11 @@ export function writeSong(song) {
 
 function writePart(part, bpb) {
   const lines = [`part: ${part.name}`];
+  // A drums part's kit is written only when it names one.
   if (part.buttons !== 'drums') {
-    lines.push(`sound: ${part.sound ?? DEFAULT_SOUNDS[part.buttons]}`);
+    lines.push(`sound: ${part.sound ?? DEFAULT_INSTRUMENTS[part.buttons]}`);
+  } else if (part.sound) {
+    lines.push(`sound: ${part.sound}`);
   }
   for (const name of ['volume', 'pan', 'reverb']) {
     if (part.mix?.[name] !== undefined) {

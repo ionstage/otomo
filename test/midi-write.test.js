@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { convertMidi } from '../js/convert.js';
 import { readMidi } from '../js/midi.js';
-import { DIVISION, DRUM_NOTES, PROGRAMS, writeMidi } from '../js/midi-write.js';
+import { DIVISION, DRUM_NOTES, writeMidi } from '../js/midi-write.js';
 import { readSong } from '../js/notation.js';
 import { resolveSong } from '../js/song.js';
 
@@ -48,7 +48,7 @@ time: 3/4
 tempo changes:
   2: 80
 part: Melody
-sound: bass
+sound: acoustic-bass
 volume: 50
 pan: -100
 reverb: 40
@@ -72,8 +72,10 @@ B | BD SD . |
   // G major: one sharp.
   assert.deepEqual(midi.keySignatures.map((k) => k.sharps), [1]);
   const [, melody, chords, drums] = midi.tracks;
-  assert.deepEqual(melody.programs.map((p) => p.program), [PROGRAMS.bass]);
-  assert.deepEqual(chords.programs.map((p) => p.program), [PROGRAMS.soft]);
+  // Each instrument's General MIDI program, and the chord part's default,
+  // strings.
+  assert.deepEqual(melody.programs.map((p) => p.program), [32]);
+  assert.deepEqual(chords.programs.map((p) => p.program), [48]);
   assert.deepEqual(drums.programs, []);
   // Channels in order, the drums on channel 10.
   assert.deepEqual([melody, chords, drums].map((track) => track.channels), [[0], [1], [9]]);

@@ -8,7 +8,7 @@
     {
       "name": "Melody",
       "buttons": "scale",
-      "sound": "lead",
+      "sound": "flute",
       "events": [
         {"at": 0, "do": "D4", "button1": "A3"},
         {"at": 0, "length": 1, "button": 6},
@@ -78,7 +78,7 @@
     {
       "name": "Harmony",
       "buttons": "scale",
-      "sound": "soft",
+      "sound": "piano",
       "events": [
         {"at": 0, "do": "D3"},
         {"at": 0, "length": 2, "button": 3},
@@ -118,7 +118,7 @@
     {
       "name": "Chords",
       "buttons": "chords",
-      "sound": "soft",
+      "sound": "strings",
       "events": [
         {"at": 0, "length": 2, "notes": ["D3","F#3","A3"]},
         {"at": 2, "length": 2, "notes": ["D3","F#3","A3"]},
@@ -157,7 +157,7 @@
     {
       "name": "Bass",
       "buttons": "scale",
-      "sound": "bass",
+      "sound": "acoustic-bass",
       "events": [
         {"at": 0, "do": "D2"},
         {"at": 0, "length": 4, "button": 1},

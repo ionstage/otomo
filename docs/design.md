@@ -149,7 +149,9 @@ pitches can be played more than one way. What counts as the right note:
 - The player hears the pitch they actually pressed, even when it is wrong.
 - A note that is not pressed is silent. Autoplay never covers for a player.
 - A note sounds for as long as its button is held.
-- Sounds are synthesised with the Web Audio API. There are no audio files.
+- Each part plays a sampled instrument, which its song names (see "Sounds"
+  in section 9). A simple synthesised voice plays any instrument that is not
+  ready.
 - The player's own part is slightly louder than the autoplay parts.
 
 What "the pitch they pressed" means in each mode:
@@ -642,7 +644,7 @@ later composition tool and MIDI converter will address.
     {
       "name": "Melody",
       "buttons": "scale",
-      "sound": "lead",
+      "sound": "flute",
       "events": [
         { "at": 0, "do": "D4" },
         { "at": 0, "length": 1, "button": 3 },
@@ -683,8 +685,11 @@ later composition tool and MIDI converter will address.
   `["D3", "F#3", "A3"]` in any order, and no button or modifiers. A chord
   part has no `do` events. Its notes must not overlap.
 - A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
-  has no `sound` or `do` events.
-- `sound` names one of the built-in synthesised sounds.
+  has no `do` events.
+- `sound` names the part's instrument, such as `piano` or `acoustic-bass`,
+  or for a drums part its drum kit, such as `pop-kit` (see "Sounds" in
+  section 9). It is optional: a scale part plays `piano`, a chord part
+  `strings` and a drums part `pop-kit`.
 - `tempo` is the tempo at the start, in beats per minute. `tempoChanges`,
   which is optional, changes it in steps, such as
   `"tempoChanges": [{ "at": 64, "tempo": 96 }]`. Each change is at a
@@ -1192,11 +1197,17 @@ The song tools follow once the format has settled.
     Adding `--part "Melody=2:scale"` for each part, where the source is a
     track or a track's channel such as `1/10`, converts, with `--title`,
     `--composer` and `--do` where the file does not say, and writes the
-    song named by `--out` with a report. A part's sound comes from its
-    first instrument unless one is given: bass instruments are `bass`,
-    organs, strings, choirs and pads `soft`, and the rest `lead`. With no
-    instrument, a scale part is `lead` and a chord part `soft`. A part
-    whose sound is `bass` keeps the bottom note of notes played together.
+    song named by `--out` with a report. A part's instrument comes from
+    its first program unless one is given, as in `--part
+    "Bass=2:scale:acoustic-bass"`: the instrument with that General MIDI
+    program, or else the one with the nearest program among programs
+    played alike (keyboards and plucked strings; organs, bowed strings,
+    ensembles, choirs and pads; basses; brass; reeds, pipes and synth
+    leads). A program like none of them, such as a sound effect, and a
+    part with no program, play the default for the part's kind. A part
+    whose instrument is a bass, General MIDI's programs 32 to 39, keeps the
+    bottom note of notes played together. MIDI export writes each part's
+    instrument's program.
     Velocity is written in steps of 0.05 and left out at 0.8. Channel
     volume and expression multiply into one volume. The mix volume sets
     each part's loudest moment against the loudest part's, which is at 1,
@@ -1321,14 +1332,15 @@ The song tools follow once the format has settled.
     flats. The positions are then chosen with Do fixed, shifting as few
     times as possible and at rests where it can, as the converter does,
     and the tool reports what it chose.
-  - **Words and lines.** Setting names and sound names are lowercase, as
+  - **Words and lines.** Setting names and instrument names are lowercase, as
     in the JSON. Note, chord and drum names are written as above. A line
     of music holds any number of whole bars, starting and ending with
     `|`.
   - **Settings left unwritten.** `title:`, `tempo:` and `time:` are
-    needed. `composer:` is optional, `sound:` is `lead` for a scale part
-    and `soft` for a chord part, as the converter does, and the mix and
-    velocity have the format's defaults.
+    needed. `composer:` is optional, `sound:` is `piano` for a scale part,
+    `strings` for a chord part and `pop-kit` for a drums part, and the
+    mix and velocity have the format's defaults. A drums part may name
+    its kit with `sound:`.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
   - **The page** is `compose/`, published with the game. It edits one
@@ -1517,7 +1529,8 @@ The song tools follow once the format has settled.
     sounds and the ten drum sounds. The count-in click stays synthesised.
   - **A fallback.** A simple synthesised voice stays inside the engine,
     never chosen or shown, and plays any instrument that is not ready, so
-    a slow or failed download never stops a song.
+    a slow or failed download never stops a song. A drum kit that is not
+    ready plays the synthesised drums the game had before.
   - **The first instruments:** piano, strings, flute, trumpet, electric
     bass, a plucked double bass and a drum kit with the ten drum sounds,
     all seven from MuseScore General. A lead and a bass were to be chosen
@@ -1567,10 +1580,21 @@ The song tools follow once the format has settled.
     than one instrument, and more kits in other styles may come later.
   - **Sound names.** `lead`, `soft` and `bass` are dropped, and every
     song names its instruments, chosen for each part of the project's
-    songs by the user. An unknown name does not stop a song: the game
-    plays the part with a default instrument for its kind and says which
-    name it did not know, and the composition page reports it as a
-    mistake. The format stays at version 1.
+    songs by the user: "Ode to Joy" has a flute melody, piano harmony,
+    strings for its chords and an acoustic bass; "Rondo alla Turca" and
+    "Minuet in G" are piano throughout; and "When the Saints" has a
+    trumpet melody, piano chords, an acoustic bass and `pop-kit`. An
+    unknown name does not stop a song: the game plays the part with a
+    default instrument for its kind, `piano` for a scale part, `strings`
+    for a chord part and `pop-kit` for a drums part, also when a part
+    names none, and says which name it did not know, under the song list,
+    under a song opened from a file, or to the player adding it in a
+    group. The composition page reports it as a mistake. The format
+    stays at version 1, and the setting is still `sound`, in the JSON and
+    the text. The instruments the code knows are listed in
+    `js/instrument-list.js`, which `node tools/prepare-sounds.js
+    --chosen` writes from the instruments' descriptions, so adding an
+    instrument is still adding its folder.
   - **The project's songs will sound different.** Levels set for the
     synthesised sounds (the player's, autoplay's, the default velocity,
     the chord scaling) are adjusted for the samples, and the user checks

@@ -14,7 +14,7 @@
 // A part is "Name=source:kind" or "Name=source:kind:sound". The source is a
 // track number as listed, such as 2, or one channel of a track, such as
 // 1/10. The kind is scale, chords or drums, and the sound one of the
-// built-in sounds. --composer gives the composer, and --do gives Do, such
+// instruments in js/instrument-list.js, or a drum kit for a drums part. --composer gives the composer, and --do gives Do, such
 // as Bb, where the file has no key signature or should not use it.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ import { ConvertError, convertMidi, midiSources, noteName } from '../js/convert.
 // Parses "Name=source:kind[:sound]", with track and channel counted from 1,
 // into a part for convertMidi, counted from 0.
 export function parsePart(text) {
-  const match = /^(.+?)=(\d+)(?:\/(\d+))?:(scale|chords|drums)(?::(\w+))?$/.exec(text);
+  const match = /^(.+?)=(\d+)(?:\/(\d+))?:(scale|chords|drums)(?::([\w-]+))?$/.exec(text);
   if (!match) {
     throw new ConvertError(`"${text}" is not a part: use "Name=track:kind" or "Name=track/channel:kind".`);
   }

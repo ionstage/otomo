@@ -11,7 +11,7 @@
     {
       "name": "Melody",
       "buttons": "scale",
-      "sound": "lead",
+      "sound": "trumpet",
       "mix": {"reverb": 0.3},
       "events": [
         {"at": 0, "do": "F4"},
@@ -88,7 +88,7 @@
     {
       "name": "Chords",
       "buttons": "chords",
-      "sound": "soft",
+      "sound": "piano",
       "mix": {"pan": -0.4, "reverb": 0.35},
       "events": [
         {"at": 0, "volume": 0.7},
@@ -191,7 +191,7 @@
     {
       "name": "Bass",
       "buttons": "scale",
-      "sound": "bass",
+      "sound": "acoustic-bass",
       "mix": {"reverb": 0.1},
       "events": [
         {"at": 0, "do": "F2", "button1": "A1"},
@@ -295,6 +295,7 @@
     {
       "name": "Drums",
       "buttons": "drums",
+      "sound": "pop-kit",
       "mix": {"pan": 0.3, "reverb": 0.2},
       "events": [
         {"at": 0, "volume": 0.7},

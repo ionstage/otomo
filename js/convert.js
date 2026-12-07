@@ -5,6 +5,7 @@
 // song. Pure, so it can be tested.
 
 import { arrangeWithShifts } from './arrange.js';
+import { DEFAULT_INSTRUMENTS, instrumentForProgram, instrumentsFor, isBass } from './instruments.js';
 import { chooseDo } from './notation.js';
 
 export class ConvertError extends Error {}
@@ -47,21 +48,6 @@ const GM_DRUMS = {
 // When two sounds of one group fall at the same moment, the one first in
 // this order is kept (see "Percussion parts" in section 9 of the design).
 const DRUM_PRIORITY = [6, 5, 7, 8, 0, 3, 2, 1, 9, 4];
-
-// The built-in sound for a General MIDI program: bass instruments to
-// `bass`, organs, strings, choirs and pads to `soft`, and the rest to
-// `lead`.
-export function soundForProgram(program) {
-  if (program >= 32 && program <= 39) {
-    return 'bass';
-  }
-  if ((program >= 16 && program <= 23) || (program >= 40 && program <= 54) || (program >= 88 && program <= 95)) {
-    return 'soft';
-  }
-  return 'lead';
-}
-
-const KIND_SOUNDS = { scale: 'lead', chords: 'soft' };
 
 const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -291,7 +277,7 @@ function volumeChanges(curve, beatOf, peak) {
 
 function convertScalePart(notes, spec, doLetter, report) {
   const counts = { lengthened: 0, together: 0, cut: 0, merged: 0 };
-  const bottom = spec.sound === 'bass';
+  const bottom = isBass(spec.sound);
   const snapped = notes.map((note) => {
     const span = snapNote(note.start, note.end);
     counts.lengthened += span.lengthened ? 1 : 0;
@@ -526,15 +512,27 @@ export function convertMidi(midi, options) {
       velocity: note.velocity,
     }));
     const part = { name: spec.name, buttons: spec.kind };
+    // An instrument given must be one for the part's kind: a drum kit for
+    // a drums part.
+    if (spec.sound) {
+      const names = instrumentsFor(spec.kind).map((instrument) => instrument.name);
+      if (!names.includes(spec.sound)) {
+        fail(`Part "${spec.name}": "${spec.sound}" is not ${spec.kind === 'drums' ? 'a drum kit' : 'an instrument'}. ${spec.kind === 'drums' ? 'The kits are' : 'The instruments are'} ${names.join(', ')}.`);
+      }
+      part.sound = spec.sound;
+    }
     if (spec.kind !== 'drums') {
       const program = source.programs.find((change) => change.tick <= source.notes[0].start) ?? source.programs[0];
       if (spec.sound) {
-        part.sound = spec.sound;
+        // Given above.
       } else if (program) {
-        part.sound = soundForProgram(program.program);
-        partReport.push(`Program ${program.program} plays as "${part.sound}".`);
+        const instrument = instrumentForProgram(program.program);
+        part.sound = instrument ?? DEFAULT_INSTRUMENTS[spec.kind];
+        partReport.push(instrument
+          ? `Program ${program.program} plays as "${part.sound}".`
+          : `Program ${program.program} is like none of the instruments, so the part plays "${part.sound}".`);
       } else {
-        part.sound = KIND_SOUNDS[spec.kind];
+        part.sound = DEFAULT_INSTRUMENTS[spec.kind];
       }
       if (source.programs.length > 1) {
         partReport.push('Instrument changes during the song are ignored.');
@@ -581,7 +579,8 @@ export function convertMidi(midi, options) {
 // What a person needs to choose the parts, for each channel of each track
 // with notes: { track, channel } counted from 0, the track's name, the
 // number of notes, the lowest and highest, the most sounding at once, the
-// first program, the sound it plays as, and whether it is the drums
+// first program, the instrument it plays as (null for a program like none
+// of them, which plays its kind's default), and whether it is the drums
 // channel. Used by the command and the game's import alike.
 export function midiSources(midi) {
   const sources = [];
@@ -602,7 +601,7 @@ export function midiSources(midi) {
         highest: Math.max(...pitches),
         atOnce: mostAtOnce(notes),
         program,
-        sound: program === null ? null : soundForProgram(program),
+        sound: program === null ? null : instrumentForProgram(program),
         drums: channel === DRUM_CHANNEL,
       });
     }

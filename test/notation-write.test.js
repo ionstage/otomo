@@ -27,7 +27,7 @@ tempo changes:
   5: 96.5
 
 part: Melody
-sound: lead
+sound: flute
 volume: 90
 reverb: 30
 volume changes:
@@ -40,7 +40,7 @@ positions:
 | - - . . |
 
 part: Chords
-sound: soft
+sound: strings
 pan: -40
 F = F3 A3 C4
 C7/E = E3 G3 Bb3 C4
@@ -74,7 +74,7 @@ test('a song from JSON with its parts in any form gives the same song back', () 
       {
         name: 'Melody',
         buttons: 'scale',
-        sound: 'soft',
+        sound: 'strings',
         mix: { volume: 0.55, pan: 0.25, reverb: 0.1 },
         events: [
           { at: 0, do: 'D4', button1: 'A3' },
@@ -90,7 +90,7 @@ test('a song from JSON with its parts in any form gives the same song back', () 
       {
         name: 'Bass',
         buttons: 'scale',
-        sound: 'bass',
+        sound: 'acoustic-bass',
         events: [
           { at: 0, do: 'Bb2' },
           { at: 0, length: 4, button: 1 },
@@ -114,7 +114,7 @@ test('a sharp note is spelled from its button in the key', () => {
     parts: [{
       name: 'P',
       buttons: 'scale',
-      sound: 'lead',
+      sound: 'piano',
       events: [
         { at: 0, do: 'F4' },
         // Bb raised is B, and E raised is E#, not F.
@@ -140,7 +140,7 @@ test('a beat mixing sixteenth notes and triplets cannot be written', () => {
     parts: [{
       name: 'P',
       buttons: 'scale',
-      sound: 'lead',
+      sound: 'piano',
       events: [
         { at: 0, do: 'C4' },
         { at: 0, length: 0.3333, button: 1 },
@@ -149,4 +149,17 @@ test('a beat mixing sixteenth notes and triplets cannot be written', () => {
     }],
   };
   assert.throws(() => writeSong(song), (error) => error instanceof WriteError && /"P" at 1 mixes/.test(error.message));
+});
+
+test('a drums part\'s kit is written when it names one, and an unknown name is written as it is', () => {
+  const song = {
+    format: 1, title: 'T', tempo: 100, beatsPerBar: 4,
+    parts: [
+      { name: 'M', buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }] },
+      { name: 'D', buttons: 'drums', sound: 'pop-kit', events: [{ at: 0, button: 5 }] },
+    ],
+  };
+  const text = writeSong(song);
+  assert.match(text, /part: M\nsound: lead\n/);
+  assert.match(text, /part: D\nsound: pop-kit\n/);
 });

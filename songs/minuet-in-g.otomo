@@ -4,7 +4,7 @@ tempo: 112
 time: 3/4
 
 part: Melody
-sound: lead
+sound: piano
 positions:
   1: G from D4
 | D5 [G4 A4] [B4 C5] | D5 G4 G4 | E5 [C5 D5] [E5 F#5] | G5 G4 G4 |
@@ -17,7 +17,7 @@ positions:
 | [D4 E4] [F#4 G4] [A4 B4] | C5 B4 A4 | [B4 D5] G4 F#4 | G4 - - |
 
 part: Harmony
-sound: soft
+sound: piano
 positions:
   1: G3
 | D4 - C4 | D4 - - | E4 - F#4 | G4 D4 - |
@@ -30,7 +30,7 @@ positions:
 | B3 - C4 | E4 D4 - | D4 - C4 | B3 - - |
 
 part: Bass
-sound: bass
+sound: piano
 positions:
   1: G2
 | G3 - A3 | B3 - - | C4 - - | B3 - - |

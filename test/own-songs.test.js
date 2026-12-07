@@ -83,3 +83,12 @@ test('a small message is sent whole, and broken pieces are dropped', () => {
   assert.equal(createAssembler(CHUNK_SIZE * 2).receive({ ...pieces[0], count: 3 }), null);
   assert.equal(assembler.receive({ type: 'chunk', id: 3, index: 0, count: 2, text: 5 }), null);
 });
+
+test('a song naming an instrument the game does not have still opens, in text or JSON', () => {
+  const text = 'title: Old\ntempo: 100\ntime: 4/4\npart: Melody\nsound: lead\n| C4 D4 E4 F4 |\n';
+  const fromText = checkSongFile('old.otomo', text);
+  assert.equal(fromText.error, undefined);
+  assert.equal(fromText.song.parts[0].sound, 'lead');
+  const json = JSON.stringify(fromText.song);
+  assert.equal(checkSongFile('old.json', json).error, undefined);
+});

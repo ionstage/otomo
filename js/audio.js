@@ -63,21 +63,12 @@ const CROSSFADE = 0.03;
 // A choked open hi-hat fades with this time constant, in seconds.
 const CHOKE = 0.01;
 
-// The synthesised fallback. Until songs name their instruments (step 5 of
-// docs/sounds-plan.md), each part's sound name still picks one of these.
-const SOUNDS = {
-  lead: {
-    oscillators: [{ type: 'triangle', gain: 0.8 }, { type: 'square', gain: 0.1 }],
-    attack: 0.01, decay: 0.15, sustain: 0.7, release: 0.08,
-  },
-  soft: {
-    oscillators: [{ type: 'sine', gain: 0.8 }, { type: 'triangle', gain: 0.3, detune: 4 }],
-    attack: 0.04, decay: 0.3, sustain: 0.8, release: 0.2,
-  },
-  bass: {
-    oscillators: [{ type: 'sawtooth', gain: 0.5 }, { type: 'sine', gain: 0.6 }],
-    filter: 900, attack: 0.01, decay: 0.2, sustain: 0.8, release: 0.08,
-  },
+// The synthesised fallback: one simple voice for any pitched instrument
+// that is not loaded, never chosen by name. Drums that are not loaded play
+// the synthesised kit below.
+const FALLBACK = {
+  oscillators: [{ type: 'triangle', gain: 0.8 }, { type: 'sine', gain: 0.3 }],
+  attack: 0.01, decay: 0.2, sustain: 0.7, release: 0.1,
 };
 
 // The frequencies of the six square waves that make the metallic sound of
@@ -413,7 +404,7 @@ export class AudioEngine {
 
   // Plays a player's drum sound now, at `loudness`, on `kit`. It rings
   // out on its own.
-  drumOn(button, loudness = 1, kit = 'drums') {
+  drumOn(button, loudness = 1, kit = 'pop-kit') {
     this.drumHit(button, this.context.currentTime, PLAYER_LEVEL * loudness, 'player', this.playerInput(), kit);
   }
 
@@ -498,7 +489,7 @@ export class AudioEngine {
     if (loaded?.instrument.kind === 'pitched') {
       return this.startSampledVoice(loaded, midi, time, level * SAMPLE_LEVEL, destination);
     }
-    return this.startSynthVoice(soundName, midi, time, level, destination);
+    return this.startSynthVoice(midi, time, level, destination);
   }
 
   // A note of a sampled instrument: the nearest recording, tuned by its
@@ -629,9 +620,9 @@ export class AudioEngine {
   }
 
   // A voice of the synthesised fallback.
-  startSynthVoice(soundName, midi, time, level, destination) {
+  startSynthVoice(midi, time, level, destination) {
     const context = this.context;
-    const sound = SOUNDS[soundName] ?? SOUNDS.lead;
+    const sound = FALLBACK;
     const frequency = midiToFrequency(midi);
     const envelope = context.createGain();
     const gain = envelope.gain;
@@ -640,13 +631,7 @@ export class AudioEngine {
     gain.setTargetAtTime(level * sound.sustain, time + sound.attack, sound.decay / 3);
     envelope.connect(destination);
 
-    let input = envelope;
-    if (sound.filter) {
-      input = context.createBiquadFilter();
-      input.type = 'lowpass';
-      input.frequency.value = sound.filter;
-      input.connect(envelope);
-    }
+    const input = envelope;
     const oscillators = sound.oscillators.map(({ type, gain: oscillatorGain, detune = 0 }) => {
       const oscillator = context.createOscillator();
       oscillator.type = type;
@@ -709,7 +694,7 @@ export class AudioEngine {
   // A drum sound at `time`, from the kit loaded as `kitName` or else the
   // synthesised kit. `source` is who plays it, the player or an autoplay
   // part, so that a closed hi-hat cuts off only that source's open hi-hat.
-  drumHit(button, time, level, source, destination = this.output, kitName = 'drums') {
+  drumHit(button, time, level, source, destination = this.output, kitName = 'pop-kit') {
     const id = DRUM_KIT[button]?.id;
     if (!DRUMS[id]) {
       return;

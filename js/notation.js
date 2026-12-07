@@ -13,8 +13,9 @@
 
 import { arrangeWithShifts, planNotesAt, ways } from './arrange.js';
 import { DRUM_KIT, drumGroup } from './drums.js';
+import { DEFAULT_INSTRUMENTS, instrumentsFor } from './instruments.js';
 import { parseNoteName, scalePosition } from './pitch.js';
-import { SOUND_NAMES, SongError, resolveSong } from './song.js';
+import { SongError, resolveSong } from './song.js';
 
 // Positions are counted in ticks, twelve to a beat, so that sixteenth
 // notes (3 ticks) and triplets (4 ticks) are whole numbers.
@@ -25,7 +26,6 @@ const TRIPLET_TICKS = 4;
 // A beat cell splits a beat evenly into this many.
 const SPLITS = [2, 3, 4];
 
-const DEFAULT_SOUNDS = { scale: 'lead', chords: 'soft' };
 
 // Each drum sound by its two-letter name, with its button and group.
 const DRUMS = new Map(Object.entries(DRUM_KIT).map(([button, sound]) => [sound.code, { button: Number(button), group: drumGroup(Number(button)) }]));
@@ -45,7 +45,12 @@ const PART_LISTS = ['volume changes', 'positions'];
 // `line` counts from 1 (null for the whole text) and `at` is the position
 // in the music, such as "17.3.2", or null; and notices of what the reader
 // chose, such as scale positions, as { part, message }.
-export function readSong(text) {
+//
+// An instrument name the game does not have is a mistake, which the
+// composition page shows. With `unknownInstruments`, as the game reads
+// songs, it is kept as written instead, and the game plays the part with
+// its kind's default and says so (see soundMessages in js/song.js).
+export function readSong(text, { unknownInstruments = false } = {}) {
   const mistakes = [];
   const notices = [];
   const mistake = (line, at, message) => mistakes.push({ line, at, message });
@@ -55,7 +60,7 @@ export function readSong(text) {
   const bpb = time ?? 4;
   const head = readSongHeading(song, bpb, mistake);
 
-  const partData = parts.map((part) => readPart(part, bpb, mistake));
+  const partData = parts.map((part) => readPart(part, bpb, mistake, unknownInstruments));
   if (parts.length === 0) {
     mistake(null, null, 'The song needs at least one part. Start one with a line such as "part: Melody".');
   }
@@ -207,6 +212,9 @@ function readLines(text, mistake) {
 }
 
 function listWords(words) {
+  if (words.length === 1) {
+    return words[0];
+  }
   return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
 }
 
@@ -340,7 +348,7 @@ function readChanges(entries, bpb, mistake, readValue, what) {
 
 // --- Parts -------------------------------------------------------------------
 
-function readPart(part, bpb, mistake) {
+function readPart(part, bpb, mistake, unknownInstruments) {
   const hasDrums = part.drums.A.length + part.drums.B.length > 0;
   const kind = hasDrums ? 'drums' : part.chords.length > 0 ? 'chords' : 'scale';
   const data = { name: part.name, kind, line: part.line, events: [], notes: [], positions: [], clean: true };
@@ -350,19 +358,24 @@ function readPart(part, bpb, mistake) {
   };
 
   // Settings.
+  // The sound is the part's instrument, or its drum kit, and when not
+  // given the default for its kind, which a drums part leaves unwritten.
   const sound = part.settings.get('sound');
-  if (kind === 'drums') {
-    if (sound) {
-      partMistake(sound.line, null, 'A drums part has its own kit of sounds, so it has no "sound:".');
+  const names = instrumentsFor(kind).map((instrument) => instrument.name);
+  if (!sound) {
+    if (kind !== 'drums') {
+      data.sound = DEFAULT_INSTRUMENTS[kind];
     }
-  } else if (!sound) {
-    data.sound = DEFAULT_SOUNDS[kind];
-  } else if (SOUND_NAMES.includes(sound.value)) {
+  } else if (names.includes(sound.value)) {
     data.sound = sound.value;
-  } else if (SOUND_NAMES.includes(sound.value.toLowerCase())) {
-    partMistake(sound.line, null, `Sound names are written in lowercase: "${sound.value.toLowerCase()}".`);
+  } else if (unknownInstruments) {
+    data.sound = sound.value;
+  } else if (names.includes(sound.value.toLowerCase())) {
+    partMistake(sound.line, null, `Instrument names are written in lowercase: "${sound.value.toLowerCase()}".`);
+  } else if (kind === 'drums') {
+    partMistake(sound.line, null, `"${sound.value}" is not a drum kit. ${names.length === 1 ? 'The kit is' : 'The kits are'} ${listWords(names)}.`);
   } else {
-    partMistake(sound.line, null, `"${sound.value}" is not a sound. The sounds are ${listWords(SOUND_NAMES)}.`);
+    partMistake(sound.line, null, `"${sound.value}" is not an instrument. The instruments are ${listWords(names)}.`);
   }
   const mix = {};
   for (const [name, min] of [['volume', 0], ['pan', -100], ['reverb', 0]]) {
@@ -868,7 +881,7 @@ function velocity(event, value) {
 
 function partJson(part) {
   const json = { name: part.name, buttons: part.kind };
-  if (part.kind !== 'drums') {
+  if (part.sound) {
     json.sound = part.sound;
   }
   if (part.mix) {

@@ -48,7 +48,7 @@ export async function openMidiImport(file, onAdd) {
     const kind = index < LIMITS.parts ? likelyKind(source) : '';
     const row = document.createElement('li');
     const where = source.drums ? 'drums channel' : `channel ${source.channel + 1}`;
-    const instrument = source.drums ? '' : source.program !== null ? `, plays as ${source.sound}` : '';
+    const instrument = source.drums || source.program === null ? '' : `, plays as ${source.sound ?? 'the default for its kind'}`;
     row.append(Object.assign(document.createElement('div'), {
       className: 'source',
       textContent: `Track ${source.track + 1}${source.trackName ? ` “${source.trackName}”` : ''}, ${where}: `

@@ -8,7 +8,7 @@
     {
       "name": "Melody",
       "buttons": "scale",
-      "sound": "lead",
+      "sound": "piano",
       "events": [
         {"at": 0, "do": "C5", "button1": "G4"},
         {"at": 1, "length": 0.25, "button": 3},
@@ -164,7 +164,7 @@
     {
       "name": "Harmony",
       "buttons": "scale",
-      "sound": "soft",
+      "sound": "piano",
       "events": [
         {"at": 0, "do": "C4", "button1": "G3"},
         {"at": 2.5, "length": 0.5, "button": 6},
@@ -236,7 +236,7 @@
     {
       "name": "Bass",
       "buttons": "scale",
-      "sound": "bass",
+      "sound": "piano",
       "events": [
         {"at": 0, "do": "C3", "button1": "A2"},
         {"at": 2, "length": 0.5, "button": 1, "octave": true},
