@@ -720,7 +720,8 @@ later composition tool and MIDI converter will address.
   served over HTTP, by any static file server or a static host.
 - The game is published with GitHub Pages at https://www.ionstage.org/otomo/.
   A workflow deploys each push to `main`, copying only the files the game
-  needs to run (`index.html`, `css/`, `js/`, `songs/`). Documentation and
+  needs to run (`index.html`, `css/`, `js/`, `songs/`, and the composition
+  page in `compose/`). Documentation and
   tests are left out. The trial page for multiple devices (`trial/`) is
   kept in the repository but not published.
 - The Web Audio clock is the single time reference. Autoplay
@@ -730,11 +731,14 @@ later composition tool and MIDI converter will address.
   audio and display, so they can be unit tested with Node's built-in test
   runner without adding dependencies.
 - Third-party code needs agreement first, partly because its licence could
-  affect the project's licence. Two libraries are agreed, for multiple
-  devices: jsQR (Apache-2.0) to read QR codes from the camera, and Nayuki's
-  QR Code generator (MIT) to draw them. Each is kept in the repository as a
-  plain JavaScript file with its licence beside it, with no package manager
-  and no build step.
+  affect the project's licence. Four libraries are agreed. For multiple
+  devices, jsQR (Apache-2.0) reads QR codes from the camera, and Nayuki's
+  QR Code generator (MIT) draws them. For recording a phrase on the
+  composition page, Spotify's Basic Pitch (Apache-2.0) finds the notes,
+  running on TensorFlow.js (Apache-2.0). They are loaded only when a phrase
+  is recorded, so the game itself never downloads them. Each is kept in
+  the repository as plain files in `js/vendor/` with its licence beside
+  it, with no package manager and no build step.
 
 ## 8. First build
 
