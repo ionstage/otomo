@@ -113,9 +113,10 @@ function onSixteenths(note) {
 
 // Changes the selected notes of `notes`, in place, by `change`: "longer",
 // "shorter", "later" or "earlier". Returns why it cannot, or null. A note
-// lengthened or moved into a neighbour shortens the neighbour, and a space
-// left behind becomes a rest. Hits have no length, and move only into
-// room.
+// lengthened grows only into a rest after it, so that no note moves, and
+// one with no rest after it stays as it is. A note moved into a neighbour
+// shortens the neighbour. A space left behind becomes a rest. Hits have no
+// length, and move only into room.
 function changeNotes(notes, change, hits) {
   const selected = notes.filter((note) => note.selected);
   for (const note of selected) {
@@ -138,15 +139,17 @@ function changeNotes(notes, change, hits) {
     return null;
   };
   if (change === 'longer') {
+    let grown = 0;
     for (const note of selected) {
-      note.end += SIXTEENTH;
       const next = notes[notes.indexOf(note) + 1];
-      if (next && next.start < note.end) {
-        const problem = shorten(next, note.end, next.end);
-        if (problem) {
-          return problem;
-        }
+      if (next && next.start < note.end + SIXTEENTH) {
+        continue;
       }
+      note.end += SIXTEENTH;
+      grown++;
+    }
+    if (grown === 0) {
+      return 'There is no rest after the selected notes for them to grow into.';
     }
   } else if (change === 'shorter') {
     for (const note of selected) {

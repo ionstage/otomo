@@ -1357,10 +1357,11 @@ The song tools follow once the format has settled.
       play only the selection, with only its part's sound; move its
       pitches up or down a semitone, spelled with sharps, or flats in a
       flat key, leaving chord names and drums alone; and lengthen,
-      shorten or move its notes by a sixteenth. A note lengthened or
-      moved into a neighbour shortens that neighbour, or a rest, so that
-      everything else stays where it is, and a space left behind becomes
-      a rest. A tool refuses, saying why, where a neighbour would become
+      shorten or move its notes by a sixteenth. A note lengthened grows
+      only into a rest after it, so that no note moves, and one with no
+      rest after it stays as it is. A note moved into a neighbour
+      shortens that neighbour, so that everything else stays where it
+      is. A space left behind becomes a rest. A tool refuses, saying why, where a neighbour would become
       shorter than a sixteenth, or where a triplet note would need
       sixteenth steps. The lines changed are rewritten as the writer lays
       them out, keeping their bars and end-of-line comments, and each

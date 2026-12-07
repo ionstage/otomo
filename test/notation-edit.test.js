@@ -76,12 +76,20 @@ function changed(text, start, end, change) {
   return { text: after, selected: after.slice(...result.select) };
 }
 
-test('a note lengthened into a rest takes it, and into a note shortens it', () => {
+test('a note lengthened grows into the rest after it, and moves no note', () => {
   const text = `${head}| C4 . D4 E4 |\n`;
-  assert.equal(changed(text, 'C4', 'C4', 'longer').text, `${head}| C4 [- . . .] D4 E4 |\n`);
-  const into = changed(text, 'D4', 'D4', 'longer');
-  assert.equal(into.text, `${head}| C4 . D4 [- E4 - -] |\n`);
-  assert.equal(into.selected, 'D4');
+  const grown = changed(text, 'C4', 'C4', 'longer');
+  assert.equal(grown.text, `${head}| C4 [- . . .] D4 E4 |\n`);
+  assert.equal(grown.selected, 'C4');
+  // With no rest after it, there is nothing to grow into.
+  assert.match(changed(text, 'D4', 'D4', 'longer').error, /no rest after the selected notes/);
+});
+
+test('of several notes lengthened, those with a rest after them grow, and the others stay', () => {
+  const text = `${head}| C4 D4 . E4 |\n`;
+  assert.equal(changed(text, 'C4', 'E4', 'longer').text, `${head}| C4 D4 [- . . .] E4 | [- . . .] . . . |\n`);
+  // The last note of the part grows past its last bar.
+  assert.equal(changed(`${head}| C4 D4 E4 F4 |\n`, 'C4', 'F4', 'longer').text, `${head}| C4 D4 E4 F4 | [- . . .] . . . |\n`);
 });
 
 test('a note shortened leaves a rest, but not below a sixteenth', () => {
@@ -109,13 +117,13 @@ test('triplet notes are refused, with the reason', () => {
   const text = `${head}| [C4 D4 E4] F4 G4 A4 |\n`;
   assert.match(changed(text, 'D4', 'D4', 'longer').error, /D4 is a triplet note/);
   // A neighbour on triplets cannot be shortened by a sixteenth either.
-  assert.match(changed(`${head}| C4 [D4 E4 F4] G4 A4 |\n`, 'C4', 'C4', 'longer').error, /D4 is a triplet note/);
+  assert.match(changed(`${head}| C4 [D4 E4 F4] G4 A4 |\n`, 'C4', 'C4', 'later').error, /D4 is a triplet note/);
 });
 
 test('only the lines changed are rewritten, keeping their comments', () => {
-  const text = `${head}| C4 D4 E4 F4 |  // first\n| [G4 A4] B4 - - |  // second\n`;
+  const text = `${head}| C4 D4 E4 . |  // first\n| [G4 A4] B4 - - |  // second\n`;
   const result = changed(text, 'E4', 'E4', 'longer');
-  assert.equal(result.text, `${head}| C4 D4 E4 [- F4 - -] |  // first\n| [G4 A4] B4 - - |  // second\n`);
+  assert.equal(result.text, `${head}| C4 D4 E4 [- . . .] |  // first\n| [G4 A4] B4 - - |  // second\n`);
 });
 
 test('a note moved past the last bar adds a bar to the last line', () => {
