@@ -1,0 +1,4 @@
+# Fetched recordings, kept between runs of tools/prepare-sounds.js.
+/.cache/
+# Candidate instruments for the listening page, prepared by the same tool.
+/trial/sounds/candidates/

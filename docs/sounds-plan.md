@@ -25,8 +25,8 @@ fetching, and record it in the candidate's description.
 | Strings | VSCO 2 CE violin, viola and cello sections, each over its own range (CC0), MuseScore General (MIT), FluidR3_GM string ensemble (MIT) |
 | Flute | VSCO 2 CE flute (CC0), Ixox flute (CC BY 4.0), MuseScore General (MIT) |
 | Trumpet | VSCO 2 CE trumpet (CC0), MuseScore General (MIT) |
-| Electric bass | Karoryfer Meatbass and Sneaky Bass (CC0), MuseScore General (MIT) |
-| Acoustic bass (a plucked double bass) | VSCO 2 CE solo double bass, plucked (CC0), dsmolken double bass, plucked (CC0), MuseScore General's Acoustic Bass (MIT) |
+| Electric bass | Karoryfer Growlybass, a Jazz Bass (CC0), MuseScore General (MIT) |
+| Acoustic bass (a plucked double bass) | VSCO 2 CE solo double bass, plucked (CC0), dsmolken double bass, plucked (CC0), Karoryfer Meatbass and Sneakybass, plucked (CC0), MuseScore General's Acoustic Bass (MIT) |
 | Drum kit | Virtuosity Drums (CC0), Karoryfer Unruly Drums with VCSL's tambourine (CC0), MuseScore General's standard kit (MIT) |
 
 Where they are:
@@ -38,6 +38,13 @@ Where they are:
 - FluidR3_GM: https://github.com/gleitz/midi-js-soundfonts
 - MuseScore General: the `.sf2` file published by MuseScore (version 0.2),
   with its licence file
+
+Meatbass and Sneakybass were first listed as electric basses, but both are
+double basses (Meatbass is the same 1958 Otto Rubner bass as dsmolken's), so
+they moved to the acoustic bass, and Growlybass took their place.
+VSCO 2 CE and VCSL keep their SFZ mappings on branches of their own (`SFZ`
+and `sfz`), with the recordings beside them, and VCSL's licence is on its
+`master` branch.
 
 FluidR3_GM is kept only where it sounds different from MuseScore General,
 which is built from FluidR3Mono, a mono conversion of FluidR3_GM. GeneralUser GS and TimGM6mb were ruled out on their
@@ -111,6 +118,8 @@ This is a suggestion. Change it if a better split appears.
 js/instruments.js          read an instrument's description, choose a
                            recording for a note (pure)
 tools/prepare-sounds.js    fetch and prepare candidates and chosen
+tools/sound-candidates.js  the candidates, their sources and licences
+tools/sound-prep.js        choose recordings, trim, loop, describe (pure)
                            instruments
 tools/sfz.js               read SFZ mappings (pure)
 tools/sf2.js               read .sf2 files: samples, root notes, loops (pure)
@@ -120,14 +129,20 @@ sounds/ATTRIBUTION.md      every source and licence
 test/instruments.test.js
 test/sfz.test.js
 test/sf2.test.js
+test/sound-prep.test.js
 ```
 
 ## Technical notes
 
 - **Loops after decoding.** MP3 and AAC add silence at the start when
-  encoded, which can move a loop. Measure a decoded recording's loop in
-  Chrome and Safari before choosing a format, and check the eight-second
-  note on the listening page in both.
+  encoded, which can move a loop. Measured in step 1 with a click at a
+  known sample: MP3 decoded by FFmpeg, as Chrome decodes it, starts on
+  time, but decoded by Core Audio, as Safari does, starts 584 samples
+  late, so its loops would differ between the browsers. AAC in MP4 and
+  FLAC start on time in both, and AAC is the smaller, so the candidates
+  are AAC. Each candidate's loops also decode to the same length and join
+  smoothly in both. Still to check in the browsers themselves: the
+  eight-second note on the listening page in Chrome and Safari.
 - **Memory.** Decoded audio takes about ten times the space of MP3. Keep
   recordings mono and short, and drop an instrument's decoded recordings
   when no loaded song uses it.
@@ -154,7 +169,7 @@ out to need more than that. Ask the user before anything larger.
 | Instrument descriptions in everyday words | One line each: `piano` "an acoustic grand piano", `strings` "a string section: violins, violas and cellos", `flute` "a concert flute", `trumpet` "a trumpet", `electric-bass` "a bass guitar, played with the fingers", `acoustic-bass` "a plucked double bass, as in jazz", `pop-kit` "a drum kit for pop". |
 | Defaults for an unknown name | `piano` for a scale part, `strings` for a chord part, and the drum kit for a drums part, also when a drums part names none. |
 | Recordings per instrument | One every three semitones, one loudness, mono, 44.1 kHz. |
-| File format | MP3 at 128 kbit/s mono, if loops survive decoding in Chrome and Safari. If not, AAC or FLAC, whichever does. |
+| File format | MP3 at 128 kbit/s mono, if loops survive decoding in Chrome and Safari. If not, AAC or FLAC, whichever does. Used in step 1: AAC at 128 kbit/s mono in `.m4a`, since MP3 did not keep its loops (see the technical notes). |
 | Bend or start afresh | Strings, flute, trumpet and electric bass bend. Piano and acoustic bass (plucked) start afresh. |
 | How long the host waits for slow devices | Ten seconds after the last player is ready, then the song starts and slow devices use the fallback. |
 | Where the attribution list is linked | From the setup screen, beside the song list. |

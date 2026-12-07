@@ -1,0 +1,333 @@
+// The pure parts of preparing sounds (see docs/sounds-plan.md): reading note
+// names in file names, choosing which recordings to keep, trimming,
+// looping, finding a recording's pitch and writing an instrument's
+// description. tools/prepare-sounds.js fetches, decodes and encodes.
+
+const NOTE_STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+// A note name such as C4, F#2 or Db4 as a MIDI number, C4 being 60.
+// `octaveShift` corrects libraries that name notes an octave off: VSCO 2
+// CE names 440 Hz A3, so its names need 12.
+export function noteFromName(name, octaveShift = 0) {
+  const match = /^([A-Ga-g])([#b]?)(-?\d+)$/.exec(name);
+  if (!match) {
+    throw new Error(`Not a note name: ${name}`);
+  }
+  const accidental = match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0;
+  return (Number(match[3]) + 1) * 12 + NOTE_STEPS[match[1].toUpperCase()] + accidental + octaveShift;
+}
+
+// The recordings to keep: one for every `step` semitones from the lowest
+// note of `range` to its highest, each the recording nearest that note. A
+// recording may say which notes it is for, as `low` and `high`, and is
+// then preferred for them, as strings are where each section has its own
+// range. A recording chosen for several notes is kept once. The result is
+// in order of note.
+export function chooseRecordings(recordings, range, step) {
+  const [lowest, highest] = range;
+  const targets = [];
+  for (let note = lowest; note <= highest; note += step) {
+    targets.push(note);
+  }
+  if (targets[targets.length - 1] !== highest) {
+    targets.push(highest);
+  }
+  const chosen = new Set();
+  for (const target of targets) {
+    const covering = recordings.filter((r) => r.low !== undefined && target >= r.low && target <= r.high);
+    const pool = covering.length > 0 ? covering : recordings;
+    let best = null;
+    for (const recording of pool) {
+      const distance = Math.abs(recording.note - target);
+      // Of two as near, the lower is taken: a recording sounds more
+      // natural raised a little than lowered.
+      if (!best || distance < best.distance || (distance === best.distance && recording.note < best.recording.note)) {
+        best = { recording, distance };
+      }
+    }
+    if (best) {
+      chosen.add(best.recording);
+    }
+  }
+  // Two sections may each have a recording of the same note, where their
+  // ranges meet. The one whose range holds the note is kept.
+  const byNote = new Map();
+  for (const recording of chosen) {
+    const other = byNote.get(recording.note);
+    const holds = (r) => r.low !== undefined && r.note >= r.low && r.note <= r.high;
+    if (!other || (!holds(other) && holds(recording))) {
+      byNote.set(recording.note, recording);
+    }
+  }
+  return [...byNote.values()].sort((a, b) => a.note - b.note);
+}
+
+export function peak(samples, from = 0, to = samples.length) {
+  let max = 0;
+  for (let i = from; i < to; i += 1) {
+    max = Math.max(max, Math.abs(samples[i]));
+  }
+  return max;
+}
+
+export function rms(samples, from = 0, to = samples.length) {
+  let sum = 0;
+  for (let i = from; i < to; i += 1) {
+    sum += samples[i] * samples[i];
+  }
+  return to > from ? Math.sqrt(sum / (to - from)) : 0;
+}
+
+export function dbToGain(db) {
+  return 10 ** (db / 20);
+}
+
+export function gainToDb(gain) {
+  return 20 * Math.log10(gain);
+}
+
+// Where the sound starts and ends: the first and last samples within
+// `floor` dB of the recording's peak. The start keeps `lead` samples before
+// the first, so the attack is not cut.
+export function soundBounds(samples, { floor = -50, lead = 0 } = {}) {
+  const threshold = peak(samples) * dbToGain(floor);
+  let start = 0;
+  while (start < samples.length && Math.abs(samples[start]) <= threshold) {
+    start += 1;
+  }
+  let end = samples.length;
+  while (end > start && Math.abs(samples[end - 1]) <= threshold) {
+    end -= 1;
+  }
+  return { start: Math.max(0, start - lead), end };
+}
+
+// A copy of the samples from `start` to `end`, faded in over `fadeIn`
+// samples and out over `fadeOut`.
+export function cut(samples, start, end, { fadeIn = 0, fadeOut = 0 } = {}) {
+  const out = Float32Array.from(samples.subarray(start, end));
+  for (let i = 0; i < fadeIn && i < out.length; i += 1) {
+    out[i] *= i / fadeIn;
+  }
+  for (let i = 0; i < fadeOut && i < out.length; i += 1) {
+    out[out.length - 1 - i] *= i / fadeOut;
+  }
+  return out;
+}
+
+// The nearest place at or after `from`, and before `to`, where the
+// waveform crosses zero going up, or `from` if there is none.
+export function risingZero(samples, from, to = samples.length) {
+  for (let i = Math.max(1, from); i < to; i += 1) {
+    if (samples[i - 1] < 0 && samples[i] >= 0) {
+      return i;
+    }
+  }
+  return from;
+}
+
+// The nearest rising zero crossing to `at`, looking both ways up to
+// `reach` samples.
+export function nearestRisingZero(samples, at, reach) {
+  for (let d = 0; d <= reach; d += 1) {
+    for (const i of [at - d, at + d]) {
+      if (i >= 1 && i < samples.length && samples[i - 1] < 0 && samples[i] >= 0) {
+        return i;
+      }
+    }
+  }
+  return at;
+}
+
+// A loop for a held note: the recording up to the loop's end, with the
+// end crossfaded into the sound just before the loop's start, so that
+// jumping from the end back to the start is smooth. `start` and `end` are
+// in samples, and the fade, which must fit before the start, too. Returns
+// the new samples, ending where the loop ends.
+export function crossfadeLoop(samples, start, end, fade) {
+  if (fade > start || end - start < fade || end > samples.length) {
+    throw new Error('The loop does not leave room for its crossfade.');
+  }
+  const out = Float32Array.from(samples.subarray(0, end));
+  for (let i = 0; i < fade; i += 1) {
+    const t = (i + 1) / fade;
+    // Equal power, as the two sounds are not the same wave.
+    const into = Math.sin((t * Math.PI) / 2);
+    const away = Math.cos((t * Math.PI) / 2);
+    const at = end - fade + i;
+    out[at] = samples[at] * away + samples[start - fade + i] * into;
+  }
+  return out;
+}
+
+// Where to loop a held note that has no loop of its own: in its steady
+// part, after the attack and before it fades, at rising zero crossings.
+// `period`, in samples, is the length of a loop it already repeats, such
+// as a SoundFont's, so that the new loop is a whole number of them.
+export function chooseLoop(samples, rate, { from, to, period = null, minimum = 0.5 } = {}) {
+  const start = risingZero(samples, from, to);
+  let end;
+  if (period) {
+    const repeats = Math.max(1, Math.floor((to - start) / period));
+    end = Math.round(start + repeats * period);
+    end = nearestRisingZero(samples, end, 2);
+  } else {
+    end = nearestRisingZero(samples, to, Math.round(rate * 0.01));
+  }
+  if (end - start < minimum * rate) {
+    throw new Error('The steady part is too short to loop.');
+  }
+  return { start, end };
+}
+
+// The pitch of a steady sound, as a MIDI number with a fraction, from the
+// first strong peak of its autocorrelation, or null if it has none.
+export function estimatePitch(samples, rate, { lowest = 25, highest = 4200 } = {}) {
+  const minLag = Math.floor(rate / highest);
+  const maxLag = Math.ceil(rate / lowest);
+  const length = Math.min(samples.length - maxLag, Math.round(rate * 0.2));
+  if (length <= 0) {
+    return null;
+  }
+  const correlation = new Float64Array(maxLag + 2);
+  for (let lag = minLag; lag <= maxLag + 1; lag += 1) {
+    let sum = 0;
+    for (let i = 0; i < length; i += 1) {
+      sum += samples[i] * samples[i + lag];
+    }
+    correlation[lag] = sum;
+  }
+  let max = 0;
+  for (let lag = minLag; lag <= maxLag; lag += 1) {
+    max = Math.max(max, correlation[lag]);
+  }
+  if (max <= 0) {
+    return null;
+  }
+  for (let lag = minLag + 1; lag <= maxLag; lag += 1) {
+    const value = correlation[lag];
+    if (value > 0.85 * max && value >= correlation[lag - 1] && value >= correlation[lag + 1]) {
+      // A parabola through the peak and its neighbours finds it between
+      // samples.
+      const before = correlation[lag - 1];
+      const after = correlation[lag + 1];
+      const shift = (before - after) / (2 * (before - 2 * value + after) || 1);
+      const frequency = rate / (lag + shift);
+      return 69 + 12 * Math.log2(frequency / 440);
+    }
+  }
+  return null;
+}
+
+const NAMES = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
+
+// A note's name for a file, such as c4 or fs4.
+export function noteFileName(note) {
+  return `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
+}
+
+// The level of each `window` seconds of the samples, in dB.
+export function envelope(samples, rate, window = 0.05) {
+  const size = Math.max(1, Math.round(rate * window));
+  const levels = [];
+  for (let at = 0; at < samples.length; at += size) {
+    const level = rms(samples, at, Math.min(samples.length, at + size));
+    levels.push(level > 0 ? gainToDb(level) : -Infinity);
+  }
+  return { levels, size };
+}
+
+// The steady part of a held note, in samples: from shortly after its
+// attack reaches its full level to before its release starts to fade,
+// and no longer than `longest` seconds.
+export function steadyPart(samples, rate, { settle = 0.15, longest = 2.5 } = {}) {
+  const { levels, size } = envelope(samples, rate);
+  const loudest = Math.max(...levels);
+  const attack = levels.findIndex((level) => level >= loudest - 3);
+  let last = levels.length - 1;
+  while (last > attack && levels[last] < loudest - 10) {
+    last -= 1;
+  }
+  const from = Math.min(samples.length, attack * size + Math.round(settle * rate));
+  const to = Math.min(last * size, from + Math.round(longest * rate));
+  return { from, to };
+}
+
+// A recording that repeats a loop of its own, such as a SoundFont's,
+// written out until it is at least `length` samples long, so that it can
+// be resampled and looped afresh.
+export function unrollLoop(samples, loopStart, loopEnd, length) {
+  const loop = loopEnd - loopStart;
+  const total = Math.max(length, loopEnd);
+  const repeats = Math.ceil((total - loopStart) / loop);
+  const out = new samples.constructor(loopStart + repeats * loop);
+  out.set(samples.subarray(0, loopStart));
+  for (let i = 0; i < repeats; i += 1) {
+    out.set(samples.subarray(loopStart, loopEnd), loopStart + i * loop);
+  }
+  return out;
+}
+
+// Layers of one note or hit added together, each at its gain in dB, as a
+// sampler plays several recordings at once, such as microphones.
+export function mixLayers(layers) {
+  const length = Math.max(0, ...layers.map((layer) => layer.samples.length));
+  const out = new Float32Array(length);
+  for (const { samples, gain = 0 } of layers) {
+    const factor = dbToGain(gain);
+    for (let i = 0; i < samples.length; i += 1) {
+      out[i] += samples[i] * factor;
+    }
+  }
+  return out;
+}
+
+// Rounds seconds to the microsecond, enough for a loop at 44.1 kHz.
+function seconds(value) {
+  return Math.round(value * 1e6) / 1e6;
+}
+
+// An instrument's description, as instrument.json holds it. Pitched
+// recordings are { file, note, tune, loop } and drum sounds are a list of
+// hits for each sound, by its name in js/drums.js.
+export function describeInstrument(candidate, recordings, rate) {
+  const description = {
+    name: candidate.name,
+    title: candidate.title,
+    description: candidate.description,
+    program: candidate.program,
+  };
+  if (candidate.kind === 'drums') {
+    description.kind = 'drums';
+    description.sounds = {};
+    for (const recording of recordings) {
+      const hits = description.sounds[recording.sound] ?? [];
+      hits.push({ file: recording.file, ...(recording.tune ? { tune: recording.tune } : {}) });
+      description.sounds[recording.sound] = hits;
+    }
+  } else {
+    description.range = candidate.range;
+    description.slide = candidate.slide;
+    description.release = candidate.release;
+    description.recordings = recordings.map((recording) => ({
+      file: recording.file,
+      note: recording.note,
+      tune: Math.round(recording.tune ?? 0),
+      loop: recording.loop ? recording.loop.map((frame) => seconds(frame / rate)) : null,
+    }));
+  }
+  description.source = { ...candidate.source };
+  return description;
+}
+
+// One line for the attribution list, from a description's source.
+export function attribution(description) {
+  const source = description.source;
+  const parts = [`${description.title}: ${source.work} by ${source.author}`];
+  parts.push(`${source.url}`);
+  parts.push(`licence ${source.licence}${source.licenceUrl ? ` (${source.licenceUrl})` : ''}`);
+  if (source.changes) {
+    parts.push(`changed: ${source.changes}`);
+  }
+  return parts.join(', ');
+}
