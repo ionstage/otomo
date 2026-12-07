@@ -1,0 +1,198 @@
+{
+  "name": "piano",
+  "title": "MuseScore General grand piano",
+  "description": "an acoustic grand piano",
+  "program": 0,
+  "range": [
+    21,
+    108
+  ],
+  "slide": "afresh",
+  "release": 0.3,
+  "recordings": [
+    {
+      "file": "b0.d57520daa3.m4a",
+      "note": 23,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "ds1.e8097189f0.m4a",
+      "note": 27,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "f1.886a3667c1.m4a",
+      "note": 29,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a1.5775e7a3ec.m4a",
+      "note": 33,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "b1.acbe7fef11.m4a",
+      "note": 35,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "e2.8dd610c484.m4a",
+      "note": 40,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "g2.54b024353e.m4a",
+      "note": 43,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a2.be73c045a3.m4a",
+      "note": 45,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "c3.df627f5c3b.m4a",
+      "note": 48,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "d3.ea53d83d5a.m4a",
+      "note": 50,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "g3.216ff74c25.m4a",
+      "note": 55,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a3.08a35e3cad.m4a",
+      "note": 57,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "c4.10f81c0075.m4a",
+      "note": 60,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "d4.d3c97fc20e.m4a",
+      "note": 62,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "g4.56d2671ac3.m4a",
+      "note": 67,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a4.62c13bae95.m4a",
+      "note": 69,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "c5.db34be80ac.m4a",
+      "note": 72,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "e5.a0b61e6667.m4a",
+      "note": 76,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "g5.e453d24a4f.m4a",
+      "note": 79,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "gs5.231897cdc2.m4a",
+      "note": 80,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "cs6.9f16681921.m4a",
+      "note": 85,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "ds6.5167e36295.m4a",
+      "note": 87,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "f6.8bdd27c908.m4a",
+      "note": 89,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a6.b033f0fc2a.m4a",
+      "note": 93,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "b6.6ccb71f045.m4a",
+      "note": 95,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "ds7.63faba05b2.m4a",
+      "note": 99,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "f7.c40d0e7611.m4a",
+      "note": 101,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "a7.b16747fe4f.m4a",
+      "note": 105,
+      "tune": -5,
+      "loop": null
+    },
+    {
+      "file": "b7.b9d7cad241.m4a",
+      "note": 107,
+      "tune": -5,
+      "loop": null
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "recordings": "\"Splendid Grand\" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "piano-musescore"
+}

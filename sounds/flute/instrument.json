@@ -1,0 +1,104 @@
+{
+  "name": "flute",
+  "title": "MuseScore General flute",
+  "description": "a concert flute",
+  "program": 73,
+  "range": [
+    59,
+    98
+  ],
+  "slide": "bend",
+  "release": 0.15,
+  "recordings": [
+    {
+      "file": "cs4.07f695787b.m4a",
+      "note": 61,
+      "tune": 0,
+      "loop": [
+        0.200454,
+        2.467392
+      ]
+    },
+    {
+      "file": "e4.c4aab1089d.m4a",
+      "note": 64,
+      "tune": 11,
+      "loop": [
+        0.351043,
+        2.849025
+      ]
+    },
+    {
+      "file": "g4.47f449504c.m4a",
+      "note": 67,
+      "tune": 0,
+      "loop": [
+        0.250431,
+        2.742268
+      ]
+    },
+    {
+      "file": "b4.9abbd94fc6.m4a",
+      "note": 71,
+      "tune": 2,
+      "loop": [
+        0.200408,
+        2.546667
+      ]
+    },
+    {
+      "file": "d5.600af073c3.m4a",
+      "note": 74,
+      "tune": -10,
+      "loop": [
+        0.200499,
+        2.580091
+      ]
+    },
+    {
+      "file": "fs5.a15a80d764.m4a",
+      "note": 78,
+      "tune": -11,
+      "loop": [
+        0.200816,
+        2.585578
+      ]
+    },
+    {
+      "file": "gs5.7770fe6b43.m4a",
+      "note": 80,
+      "tune": -11,
+      "loop": [
+        0.200385,
+        2.636893
+      ]
+    },
+    {
+      "file": "c6.b31c4ddeac.m4a",
+      "note": 84,
+      "tune": -21,
+      "loop": [
+        0.200726,
+        2.691066
+      ]
+    },
+    {
+      "file": "fs6.1be73fde8e.m4a",
+      "note": 90,
+      "tune": -32,
+      "loop": [
+        0.250227,
+        2.53288
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "flute-musescore"
+}

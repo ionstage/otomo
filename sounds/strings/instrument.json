@@ -1,0 +1,158 @@
+{
+  "name": "strings",
+  "title": "MuseScore General strings",
+  "description": "a string section: violins, violas and cellos",
+  "program": 48,
+  "range": [
+    36,
+    100
+  ],
+  "slide": "bend",
+  "release": 0.3,
+  "recordings": [
+    {
+      "file": "cs2.b25ed12a33.m4a",
+      "note": 37,
+      "tune": 0,
+      "loop": [
+        0.351769,
+        2.645782
+      ]
+    },
+    {
+      "file": "e2.436ec0f9c0.m4a",
+      "note": 40,
+      "tune": 2,
+      "loop": [
+        0.604376,
+        2.564399
+      ]
+    },
+    {
+      "file": "g2.f18d4f44cf.m4a",
+      "note": 43,
+      "tune": 0,
+      "loop": [
+        0.702744,
+        2.295125
+      ]
+    },
+    {
+      "file": "b2.dbeb2e769c.m4a",
+      "note": 47,
+      "tune": 0,
+      "loop": [
+        0.701338,
+        2.357392
+      ]
+    },
+    {
+      "file": "cs3.4125376b86.m4a",
+      "note": 49,
+      "tune": 0,
+      "loop": [
+        0.600658,
+        2.057868
+      ]
+    },
+    {
+      "file": "e3.70e5c2f3e1.m4a",
+      "note": 52,
+      "tune": 0,
+      "loop": [
+        0.350068,
+        3.2061
+      ]
+    },
+    {
+      "file": "as3.1ca60979dc.m4a",
+      "note": 58,
+      "tune": 6,
+      "loop": [
+        1.100317,
+        4.035351
+      ]
+    },
+    {
+      "file": "cs4.1e39b561fb.m4a",
+      "note": 61,
+      "tune": 0,
+      "loop": [
+        0.850839,
+        2.778594
+      ]
+    },
+    {
+      "file": "e4.dd4fe8522a.m4a",
+      "note": 64,
+      "tune": 0,
+      "loop": [
+        0.650703,
+        2.876485
+      ]
+    },
+    {
+      "file": "g4.ec892e8c64.m4a",
+      "note": 67,
+      "tune": 0,
+      "loop": [
+        0.55093,
+        2.843061
+      ]
+    },
+    {
+      "file": "as4.8fd2b82fbe.m4a",
+      "note": 70,
+      "tune": 5,
+      "loop": [
+        0.301655,
+        2.253401
+      ]
+    },
+    {
+      "file": "cs5.4b586929f9.m4a",
+      "note": 73,
+      "tune": 0,
+      "loop": [
+        0.301315,
+        2.242132
+      ]
+    },
+    {
+      "file": "e5.79ec7234da.m4a",
+      "note": 76,
+      "tune": 0,
+      "loop": [
+        0.850272,
+        2.569887
+      ]
+    },
+    {
+      "file": "g5.d87113f1fe.m4a",
+      "note": 79,
+      "tune": -2,
+      "loop": [
+        0.250272,
+        2.536644
+      ]
+    },
+    {
+      "file": "b5.7d5067040a.m4a",
+      "note": 83,
+      "tune": 2,
+      "loop": [
+        0.75,
+        2.93288
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "strings-musescore"
+}

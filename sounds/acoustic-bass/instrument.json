@@ -1,0 +1,71 @@
+{
+  "name": "acoustic-bass",
+  "title": "MuseScore General acoustic bass",
+  "description": "a plucked double bass, as in jazz",
+  "program": 32,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "afresh",
+  "release": 0.15,
+  "recordings": [
+    {
+      "file": "e1.f241b93868.m4a",
+      "note": 28,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "c2.d4f0ee5aa6.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "f2.a30b5aa11f.m4a",
+      "note": 41,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "as2.77d8bdf794.m4a",
+      "note": 46,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "fs3.435aba72f9.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "c4.9e1acb98da.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "fs4.b16dd8171d.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "c5.bfe2f53b74.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": null
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "acoustic-bass-musescore"
+}

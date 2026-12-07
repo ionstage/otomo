@@ -320,14 +320,43 @@ export function describeInstrument(candidate, recordings, rate) {
   return description;
 }
 
-// One line for the attribution list, from a description's source.
-export function attribution(description) {
-  const source = description.source;
-  const parts = [`${description.title}: ${source.work} by ${source.author}`];
-  parts.push(`${source.url}`);
-  parts.push(`licence ${source.licence}${source.licenceUrl ? ` (${source.licenceUrl})` : ''}`);
-  if (source.changes) {
-    parts.push(`changed: ${source.changes}`);
+// A file's name with a hash of its content before the extension, such as
+// c4.1a2b3c4d5e.m4a, so that a changed recording gets a new name and the
+// browser's cache never serves the old one.
+export function hashedName(file, hash) {
+  const dot = file.lastIndexOf('.');
+  return `${file.slice(0, dot)}.${hash.slice(0, 10)}${file.slice(dot)}`;
+}
+
+// The attribution list, in Markdown: every source the instruments use,
+// once each, with its author, licence, what was changed and which
+// instruments use it. A drum kit may use a second source, for a sound
+// its own lacks.
+export function attributionList(descriptions) {
+  const sources = new Map();
+  for (const description of descriptions) {
+    for (const source of [description.source, ...(description.otherSources ?? [])]) {
+      const entry = sources.get(source.work) ?? { source, uses: [] };
+      const recordings = source.recordings ? `, recordings: ${source.recordings}` : '';
+      entry.uses.push(`\`${description.name}\` (${description.title}${recordings})`);
+      sources.set(source.work, entry);
+    }
   }
-  return parts.join(', ');
+  const lines = [
+    '# Sounds: sources and licences',
+    '',
+    'The recordings in these folders come from the works below. Each',
+    'folder\'s LICENSE.txt holds its source\'s licence in full.',
+  ];
+  for (const { source, uses } of sources.values()) {
+    lines.push('', `## ${source.work}`, '');
+    lines.push(`- By: ${source.author}`);
+    lines.push(`- From: ${source.url}`);
+    lines.push(`- Licence: ${source.licence}${source.licenceUrl ? ` (${source.licenceUrl})` : ''}`);
+    if (source.changes) {
+      lines.push(`- Changed: ${source.changes}`);
+    }
+    lines.push(`- Used for: ${uses.join(', ')}`);
+  }
+  return `${lines.join('\n')}\n`;
 }

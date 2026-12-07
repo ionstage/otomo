@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attribution, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, estimatePitch, mixLayers,
-  noteFileName, noteFromName, soundBounds, steadyPart, unrollLoop,
+  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, estimatePitch, mixLayers,
+  hashedName, noteFileName, noteFromName, soundBounds, steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
 
 const RATE = 44100;
@@ -179,7 +179,24 @@ test('a drum kit\'s description lists each sound\'s hits', () => {
   assert.equal(description.recordings, undefined);
 });
 
-test('the attribution names the work, author, licence and changes', () => {
-  const line = attribution(describeInstrument(piano, [], RATE));
-  assert.equal(line, 'A piano: Piano samples by Someone, https://example.com, licence CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), changed: trimmed');
+test('a hashed name keeps the name and extension', () => {
+  assert.equal(hashedName('c4.m4a', '0123456789abcdef'), 'c4.0123456789.m4a');
+  assert.equal(hashedName('tom-mid-1.m4a', 'ffffffffffff'), 'tom-mid-1.ffffffffff.m4a');
+});
+
+test('the attribution list names each source once, with the instruments using it', () => {
+  const strings = { ...piano, name: 'strings', title: 'Some strings' };
+  const kit = {
+    name: 'pop-kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source,
+    otherSources: [{ work: 'Tambourines', author: 'Another', url: 'https://example.org', licence: 'CC0 1.0' }],
+  };
+  const list = attributionList([piano, strings, kit].map((x) => describeInstrument(x, [], RATE)).map((d, i) => (i === 2 ? { ...d, otherSources: kit.otherSources } : d)));
+  assert.equal((list.match(/^## /gm) ?? []).length, 2);
+  assert.match(list, /## Piano samples\n\n- By: Someone\n- From: https:\/\/example\.com\n- Licence: CC BY 3\.0 \(https:\/\/creativecommons\.org\/licenses\/by\/3\.0\/\)\n- Changed: trimmed\n- Used for: `piano` \(A piano\), `strings` \(Some strings\), `pop-kit` \(A kit\)/);
+  assert.match(list, /## Tambourines[\s\S]*- Used for: `pop-kit` \(A kit\)/);
+});
+
+test('an instrument whose recordings have their own credit is credited with it', () => {
+  const credited = { ...piano, source: { ...piano.source, recordings: 'Grand samples, public domain' } };
+  assert.match(attributionList([describeInstrument(credited, [], RATE)]), /- Used for: `piano` \(A piano, recordings: Grand samples, public domain\)/);
 });

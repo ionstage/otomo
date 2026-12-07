@@ -96,6 +96,13 @@ Each step ends with something that can be checked.
    gathered from the descriptions. The Pages workflow publishes `sounds/`.
    Check: the attribution list names every source, and the folders'
    total size is reported.
+   Done: `node tools/prepare-sounds.js --chosen` prepares the instruments
+   named in `CHOSEN` in `tools/sound-candidates.js` into `sounds/`, with
+   `sounds/ATTRIBUTION.md`. The seven come to 4.41 MB. Each recording's
+   name carries a hash of its content, and encoding is repeatable, so
+   running it again changes no names unless a recording changes. A test
+   checks that every instrument in `sounds/` reads, has its files and
+   licence, and is in the attribution list.
 5. **Songs name their instruments.** The song check accepts the instrument
    names, and an unknown name plays with the default for its part's kind,
    with a message, as the design says. A drums part may name its kit. The
@@ -161,7 +168,7 @@ test/sound-prep.test.js
   today's three synthesised sounds by their names, and today's drums.
   Step 5 reduces it to the one voice.
 - **Caching.** The browser's HTTP cache keeps the files. Each file's name
-  can carry its content's hash, so a changed recording is fetched again.
+  carries its content's hash, so a changed recording is fetched again.
 - **Attribution.** CC BY needs credit where the work is used. The
   attribution list is published with the samples, and the game links to
   it, for example from the setup screen.

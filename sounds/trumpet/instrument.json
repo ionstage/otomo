@@ -1,0 +1,69 @@
+{
+  "name": "trumpet",
+  "title": "MuseScore General trumpet",
+  "description": "a trumpet",
+  "program": 56,
+  "range": [
+    52,
+    86
+  ],
+  "slide": "bend",
+  "release": 0.12,
+  "recordings": [
+    {
+      "file": "e4.0b897756aa.m4a",
+      "note": 64,
+      "tune": 0,
+      "loop": [
+        0.150567,
+        2.418118
+      ]
+    },
+    {
+      "file": "g4.1266264d61.m4a",
+      "note": 67,
+      "tune": 0,
+      "loop": [
+        0.150249,
+        2.536145
+      ]
+    },
+    {
+      "file": "c5.665317bd27.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        0.150136,
+        2.580567
+      ]
+    },
+    {
+      "file": "g5.24e2ed5e24.m4a",
+      "note": 79,
+      "tune": 0,
+      "loop": [
+        0.150159,
+        2.452676
+      ]
+    },
+    {
+      "file": "e6.b63a8b636b.m4a",
+      "note": 88,
+      "tune": 0,
+      "loop": [
+        0.150295,
+        2.581859
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "recordings": "uncredited, public domain",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "trumpet-musescore"
+}

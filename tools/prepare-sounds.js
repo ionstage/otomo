@@ -8,27 +8,32 @@
 //   node tools/prepare-sounds.js                 every candidate
 //   node tools/prepare-sounds.js piano-salamander strings-vsco
 //   node tools/prepare-sounds.js --list          the candidates' names
+//   node tools/prepare-sounds.js --chosen        the chosen instruments
 //
 // The candidates go to trial/sounds/candidates/, and what is fetched is
 // kept in .cache/sounds/, so running it again fetches nothing. Both are
-// ignored by git. ffmpeg must be installed.
+// ignored by git. The chosen instruments (CHOSEN in
+// tools/sound-candidates.js) go to sounds/, one folder each by the
+// instrument's name, with sounds/ATTRIBUTION.md gathered from their
+// descriptions. ffmpeg must be installed.
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CANDIDATES, SOURCE_LIST, STEP, VELOCITY } from './sound-candidates.js';
+import { CANDIDATES, CHOSEN, SOURCE_LIST, STEP, VELOCITY } from './sound-candidates.js';
 import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
-  chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, estimatePitch,
-  mixLayers, noteFileName, noteFromName, peak, soundBounds, steadyPart, unrollLoop,
+  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, estimatePitch,
+  hashedName, mixLayers, noteFileName, noteFromName, peak, soundBounds, steadyPart, unrollLoop,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, '.cache', 'sounds');
 const OUT = path.join(ROOT, 'trial', 'sounds', 'candidates');
+const SOUNDS = path.join(ROOT, 'sounds');
 
 // Every recording is mono at this rate, encoded as AAC in MP4. MP3 moved
 // loops: decoded by Core Audio, as Safari does, it starts 584 samples
@@ -526,10 +531,32 @@ async function folderSize(folder) {
   return total;
 }
 
-async function prepare(candidate) {
+// Gives each recording a name carrying a hash of its content, and
+// changes the description to match.
+async function hashFiles(folder, description) {
+  const renamed = new Map();
+  const rename = async (file) => {
+    if (!renamed.has(file)) {
+      const bytes = await fs.readFile(path.join(folder, file));
+      const name = hashedName(file, createHash('sha256').update(bytes).digest('hex'));
+      await fs.rename(path.join(folder, file), path.join(folder, name));
+      renamed.set(file, name);
+    }
+    return renamed.get(file);
+  };
+  for (const recording of description.recordings ?? []) {
+    recording.file = await rename(recording.file);
+  }
+  for (const hits of Object.values(description.sounds ?? {})) {
+    for (const hit of hits) {
+      hit.file = await rename(hit.file);
+    }
+  }
+}
+
+async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
   const sourceName = candidate.sourceName;
   const licence = await checkLicence(sourceName);
-  const folder = path.join(OUT, candidate.id);
   await fs.rm(folder, { recursive: true, force: true });
   await fs.mkdir(folder, { recursive: true });
   let description;
@@ -572,10 +599,48 @@ async function prepare(candidate) {
     }
   }
   description.candidate = candidate.id;
+  await hashFiles(folder, description);
   await fs.writeFile(path.join(folder, 'instrument.json'), `${JSON.stringify(description, null, 2)}\n`);
   await fs.writeFile(path.join(folder, 'LICENSE.txt'), licenceTexts.join('\n\n----\n\n'));
   const bytes = await folderSize(folder);
   return { candidate, description, bytes, warnings };
+}
+
+function report(id, result, started) {
+  const count = result.description.recordings?.length
+    ?? Object.values(result.description.sounds).reduce((sum, hits) => sum + hits.length, 0);
+  const range = result.description.range ? ` ${noteFileName(result.description.range[0])}-${noteFileName(result.description.range[1])}` : '';
+  console.log(`${id}: ${count} recordings${range}, ${(result.bytes / 1024).toFixed(0)} KB, ${result.description.source.licence}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  for (const warning of result.warnings) {
+    console.log(`  ${warning}`);
+  }
+}
+
+// The chosen instruments, into sounds/, each in a folder by its name,
+// with the attribution list. Folders of instruments no longer chosen are
+// removed.
+async function prepareChosen() {
+  await fs.mkdir(SOUNDS, { recursive: true });
+  for (const entry of await fs.readdir(SOUNDS, { withFileTypes: true })) {
+    if (entry.isDirectory() && !(entry.name in CHOSEN)) {
+      await fs.rm(path.join(SOUNDS, entry.name), { recursive: true });
+    }
+  }
+  const descriptions = [];
+  let total = 0;
+  for (const [name, id] of Object.entries(CHOSEN)) {
+    const candidate = CANDIDATES.find((c) => c.id === id);
+    if (!candidate || candidate.name !== name) {
+      throw new Error(`${name}: ${id} is not a candidate for it.`);
+    }
+    const started = Date.now();
+    const result = await prepare(candidate, path.join(SOUNDS, name));
+    report(name, result, started);
+    descriptions.push(result.description);
+    total += result.bytes;
+  }
+  await fs.writeFile(path.join(SOUNDS, 'ATTRIBUTION.md'), attributionList(descriptions));
+  console.log(`sounds/: ${descriptions.length} instruments, ${(total / 1024 / 1024).toFixed(2)} MB in all`);
 }
 
 async function main() {
@@ -584,6 +649,10 @@ async function main() {
     for (const candidate of CANDIDATES) {
       console.log(`${candidate.id}\t${candidate.title}`);
     }
+    return;
+  }
+  if (args.includes('--chosen')) {
+    await prepareChosen();
     return;
   }
   for (const id of args) {
@@ -596,13 +665,7 @@ async function main() {
   for (const candidate of chosen) {
     const started = Date.now();
     const result = await prepare(candidate);
-    const count = result.description.recordings?.length
-      ?? Object.values(result.description.sounds).reduce((sum, hits) => sum + hits.length, 0);
-    const range = result.description.range ? ` ${noteFileName(result.description.range[0])}-${noteFileName(result.description.range[1])}` : '';
-    console.log(`${candidate.id}: ${count} recordings${range}, ${(result.bytes / 1024).toFixed(0)} KB, ${result.description.source.licence}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
-    for (const warning of result.warnings) {
-      console.log(`  ${warning}`);
-    }
+    report(candidate.id, result, started);
   }
   // The listening page reads the list of every candidate prepared so far.
   const index = [];

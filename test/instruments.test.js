@@ -134,3 +134,24 @@ test('every prepared description in this project reads', async () => {
     }
   }
 });
+
+test('every instrument in sounds/ reads, has its files and is in the attribution list', async () => {
+  const fs = await import('node:fs/promises');
+  const folder = new URL('../sounds/', import.meta.url);
+  const attributions = await fs.readFile(new URL('ATTRIBUTION.md', folder), 'utf8');
+  const entries = (await fs.readdir(folder, { withFileTypes: true })).filter((entry) => entry.isDirectory());
+  assert.ok(entries.length > 0);
+  for (const { name } of entries) {
+    const json = JSON.parse(await fs.readFile(new URL(`${name}/instrument.json`, folder), 'utf8'));
+    const instrument = readInstrument(json);
+    assert.equal(instrument.name, name, `${name}'s description names it ${instrument.name}`);
+    for (const file of instrumentFiles(instrument)) {
+      await fs.access(new URL(`${name}/${file}`, folder));
+    }
+    await fs.access(new URL(`${name}/LICENSE.txt`, folder));
+    for (const source of [json.source, ...(json.otherSources ?? [])]) {
+      assert.ok(attributions.includes(`## ${source.work}`), `${name}'s source ${source.work} is in ATTRIBUTION.md`);
+    }
+    assert.ok(attributions.includes(`\`${name}\``), `${name} is in ATTRIBUTION.md`);
+  }
+});

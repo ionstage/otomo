@@ -1,0 +1,65 @@
+{
+  "name": "electric-bass",
+  "title": "MuseScore General fingered bass",
+  "description": "a bass guitar, played with the fingers",
+  "program": 33,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "bend",
+  "release": 0.1,
+  "recordings": [
+    {
+      "file": "e1.b4ee00b2c3.m4a",
+      "note": 28,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "gs1.db133961bc.m4a",
+      "note": 32,
+      "tune": -4,
+      "loop": null
+    },
+    {
+      "file": "as1.d46360966d.m4a",
+      "note": 34,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "c2.dac3dd1bc3.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": null
+    },
+    {
+      "file": "f2.bf4ee7c78b.m4a",
+      "note": 41,
+      "tune": 1,
+      "loop": null
+    },
+    {
+      "file": "g2.2ef7773012.m4a",
+      "note": 43,
+      "tune": 1,
+      "loop": null
+    },
+    {
+      "file": "c3.c3144a8ce1.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": null
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "electric-bass-musescore"
+}

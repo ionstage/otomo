@@ -1,0 +1,68 @@
+{
+  "name": "pop-kit",
+  "title": "MuseScore General standard kit",
+  "description": "a drum kit for pop",
+  "program": 0,
+  "kind": "drums",
+  "sounds": {
+    "kick": [
+      {
+        "file": "kick-1.1042235264.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.d1a2dffa2e.m4a"
+      }
+    ],
+    "rim": [
+      {
+        "file": "rim-1.9ef3c1887d.m4a"
+      }
+    ],
+    "tom-low": [
+      {
+        "file": "tom-low-1.8ab797817f.m4a"
+      }
+    ],
+    "tom-mid": [
+      {
+        "file": "tom-mid-1.370caf1783.m4a"
+      }
+    ],
+    "tom-high": [
+      {
+        "file": "tom-high-1.5d5759c31c.m4a"
+      }
+    ],
+    "hihat": [
+      {
+        "file": "hihat-1.0109148cf3.m4a"
+      }
+    ],
+    "open-hihat": [
+      {
+        "file": "open-hihat-1.f2768bac87.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.8563041907.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.4a86407874.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "pop-kit-musescore"
+}

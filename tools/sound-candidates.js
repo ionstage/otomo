@@ -131,8 +131,10 @@ const LIST = [
     parts: [{ sfz: 'Chordophones/Zithers/Upright Piano, Yamaha.sfz' }] },
   { id: 'piano-salamander', instrument: 'piano', title: 'Salamander Grand Piano', source: 'salamander', type: 'sfz',
     parts: [{ sfz: 'Salamander Grand Piano V3.sfz' }] },
+  // MuseScore General's list of sample sources credits some presets'
+  // recordings separately, and their credit is kept.
   { id: 'piano-musescore', instrument: 'piano', title: 'MuseScore General grand piano', source: 'musescore', type: 'sf2',
-    bank: 0, program: 0 },
+    bank: 0, program: 0, credit: '"Splendid Grand" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain' },
 
   { id: 'strings-vsco', instrument: 'strings', title: 'VSCO 2 CE violins, violas and cellos', source: 'vsco', type: 'sfz',
     parts: [
@@ -155,7 +157,7 @@ const LIST = [
   { id: 'trumpet-vsco', instrument: 'trumpet', title: 'VSCO 2 CE trumpet', source: 'vsco', type: 'sfz',
     parts: [{ sfz: 'TrumpetSus.sfz' }] },
   { id: 'trumpet-musescore', instrument: 'trumpet', title: 'MuseScore General trumpet', source: 'musescore', type: 'sf2',
-    bank: 0, program: 56 },
+    bank: 0, program: 56, credit: 'uncredited, public domain' },
 
   // Growlybass and Sneakybass map each recording an octave above the note
   // it sounds, as bass parts are written.
@@ -194,6 +196,22 @@ const LIST = [
 
 export const SOURCE_LIST = SOURCES;
 
+// The candidate each instrument in sounds/ is prepared from, chosen by
+// listening (see "Sounds" in section 9 of docs/design.md). MuseScore
+// General was chosen for every instrument, and is the first choice for
+// instruments added later. To replace one instrument with another
+// source, change its candidate here and run
+// node tools/prepare-sounds.js --chosen.
+export const CHOSEN = {
+  piano: 'piano-musescore',
+  strings: 'strings-musescore',
+  flute: 'flute-musescore',
+  trumpet: 'trumpet-musescore',
+  'electric-bass': 'electric-bass-musescore',
+  'acoustic-bass': 'acoustic-bass-musescore',
+  'pop-kit': 'pop-kit-musescore',
+};
+
 // Every candidate with its instrument's settings and its source.
 export const CANDIDATES = LIST.map((candidate) => {
   const instrument = INSTRUMENTS[candidate.instrument];
@@ -203,6 +221,6 @@ export const CANDIDATES = LIST.map((candidate) => {
     ...candidate,
     name: candidate.instrument,
     sourceName: candidate.source,
-    source: { ...credit },
+    source: { ...credit, ...(candidate.credit ? { recordings: candidate.credit } : {}) },
   };
 });
