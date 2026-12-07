@@ -693,16 +693,16 @@ later composition tool and MIDI converter will address.
 - `tempo` is the tempo at the start, in beats per minute. `tempoChanges`,
   which is optional, changes it in steps, such as
   `"tempoChanges": [{ "at": 64, "tempo": 96 }]`. Each change is at a
-  sixteenth-note position after beat 0, in order, one at a time (see "MIDI
-  conversion" in section 9).
+  position on the sixteenth-note or triplet grid after beat 0, in order,
+  one at a time (see "MIDI conversion" in section 9).
 - `beatsPerBar` is 2, 3 or 4, for 2/4, 3/4 or 4/4. The time signature is
   fixed for the whole song.
 - A note, chord or drum event may have a `velocity`, from 0 to 1, for how
   hard it is played. Without one it is 0.8, which sounds as every note did
   before velocity was added, so 1 is a little louder.
 - A part's volume changes in steps with events such as
-  `{ "at": 32, "volume": 0.6 }`, from 0 to 1, each at a sixteenth-note
-  position, one at a time. A part starts at 1. A change during a held note
+  `{ "at": 32, "volume": 0.6 }`, from 0 to 1, each at a position on the
+  sixteenth-note or triplet grid, one at a time. A part starts at 1. A change during a held note
   does not change it.
 - A part may have a `mix`, such as
   `"mix": { "volume": 0.8, "pan": -0.4, "reverb": 0.3 }`, each setting
@@ -1128,7 +1128,8 @@ The song tools follow once the format has settled.
     hand-written songs: tempo changes, then velocity and volume changes,
     then the mixer. The converter comes last and writes all of them.
   - **Tempo changes.** A song can change tempo any number of times, in
-    steps, at any sixteenth-note position. The triangles still land on
+    steps, at any position on the sixteenth-note or triplet grid, so a
+    change can fall inside a triplet. The triangles still land on
     every beat: a beat with a change in it is partly at each tempo. The
     tempo given for the song is the tempo at the start, and the count-in
     uses it. Each change is shown on the roll, where it happens, by a
@@ -1137,7 +1138,10 @@ The song tools follow once the format has settled.
     in milliseconds, and the duration rule's "one beat" is a beat at the
     tempo of that moment.
   - **The tempo marker** is three arrows side by side, pointing right,
-    over the sixteenth note after the change and exactly as wide as it.
+    a third of a beat wide from the change, so a change at the start of a
+    beat is marked from there whichever grid it is on. The arrows are
+    spaced alike in every marker, a ninth of a beat apart, each three
+    quarters of that thick, so the gaps between them are narrow.
     They are 60% as tall as a note head, with their points on the top edge
     of the row's display area, so it is clear which row they belong to.
     They are red for faster and blue for slower, and faint, since they are
@@ -1145,11 +1149,29 @@ The song tools follow once the format has settled.
     at the new tempo starting on the change, so that the stripes seem to
     move and show the new pace before it arrives. With reduced motion they
     stay still. There is no rectangle around them, and a change to the
-    same tempo shows none. Changes on consecutive sixteenth notes join into
-    one run of six arrows, each three sweeping at its own tempo. This was
-    chosen by comparing, side by side, a line with the new tempo or with
-    arrows below the notes, a pin above the row, and faint arrows behind
-    the notes, and then the arrows one or two sixteenth notes wide.
+    same tempo shows none. Changes on consecutive triplets join into one
+    run of arrows, each three sweeping at its own tempo, across beat lines
+    too. Where a marker starts closer than a stripe after the one
+    before, as on consecutive sixteenth notes, each keeps its own
+    spacing: it is moved later until its first arrow overlaps the arrow
+    before by one stripe's width, and that arrow is cut off one stripe
+    before it, so arrows never overlap or show darker. On consecutive
+    sixteenth notes that leaves a sliver as wide as a stripe at each
+    join, and each marker in the run a thirty-sixth of a beat later than
+    the one before. The arrows are three quarters of the spacing thick,
+    a twelfth of a beat, and the stripes a quarter, a thirty-sixth of a
+    beat. This was chosen by comparing, side by
+    side, a line with the new tempo or with arrows below the notes, a pin
+    above the row, and faint arrows behind the notes, and then the arrows
+    one or two sixteenth notes wide. When changes could fall on the
+    triplet grid too, every marker was made a third of a beat wide, so
+    that the stripes keep one spacing whichever grid a change is on, and
+    the arrows thicker. Arrows overlapping on consecutive sixteenths were
+    compared merged into one thicker arrow, spaced evenly over their run,
+    hidden one way or the other, and moved to overlap by a stripe or by
+    half an arrow at several thicknesses, with every marker starting at
+    its change. Overlapping by a stripe at three quarters thick looked
+    best.
   - **Velocity.** Each note, chord or drum hit can have its own loudness.
   - **Volume changes.** A part's volume can change during a song, in steps.
   - **Gradual changes** of tempo or volume are not supported for now. They
@@ -1188,10 +1210,13 @@ The song tools follow once the format has settled.
     [Scale position](#scale-position). Each kind of part gets a default
     sound unless one is given.
   - **Thinning dense changes.** MIDI writes a slowdown or crescendo as many
-    small steps. The converter snaps tempo and volume changes to
-    sixteenths, drops tempo changes under about 3% and volume changes too
-    small to hear, and keeps at most one of each per sixteenth. The person
-    reviewing the song tidies further if needed.
+    small steps. The converter snaps tempo and volume changes to the
+    nearer point on the sixteenth-note or triplet grid, a tie going to the
+    sixteenth, and keeps them at least a sixteenth note apart: a change
+    closer than that to the one before gives that one its value, so the
+    later value holds from the earlier position. It then drops tempo
+    changes under about 3% and volume changes too small to hear. The
+    person reviewing the song tidies further if needed.
   - **How the converter is used and what it decides in detail.**
     `node tools/midi-to-song.js file.mid` lists the tracks and channels.
     Adding `--part "Melody=2:scale"` for each part, where the source is a
@@ -1302,8 +1327,11 @@ The song tools follow once the format has settled.
   - **Positions** are written `bar.beat.sixteenth`, counted from 1, as
     music programs show them, and the parts at the end are left out when
     they are 1: `17` is the start of bar 17, `17.3` its third beat, and
-    `17.3.2` the second sixteenth of that beat. The tool's messages use
-    them too.
+    `17.3.2` the second sixteenth of that beat. A position on the triplet
+    grid inside a beat is written with `t`: `17.3.t2` is a third of the
+    way through beat 3 and `17.3.t3` two thirds, so tempo changes, volume
+    changes and scale positions can fall inside a triplet. The tool's
+    messages use them too.
   - **Pickups** are written as rests, as in the format. The first bar
     written is bar 1, even when it holds only a pickup, so the numbers
     always match the bars as written.
@@ -1367,7 +1395,10 @@ The song tools follow once the format has settled.
       moves it to the part, bar, beat and sixteenth there. Clicking the
       roll sets the position, to the sixteenth, and selects the note
       there in the text. The position is written as in the notation,
-      such as 17.3.2, with buttons to step a sixteenth. The text cannot
+      such as 17.3.2, with buttons to step a sixteenth. The cursor on a
+      triplet note sets the position on the triplet grid, such as
+      17.3.t2, and stepping goes on from there to the nearest
+      sixteenth. The text cannot
       be edited during playback.
     - **Tools for the selection,** which would be awkward to do by typing:
       play only the selection, with only its part's sound; move its

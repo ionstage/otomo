@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, litArrow, rowLayout, rowSpace, scrollRows, scrollStartBeat, squash } from '../js/roll.js';
+import { bounce, drumHeadCorners, drumHeadShape, drumHeadSize, litArrow, rowLayout, rowSpace, scrollRows, scrollStartBeat, squash, arrangeArrows, tempoMarkerSpan } from '../js/roll.js';
 
 test('scroll keeps the first row at the top', () => {
   assert.equal(scrollRows(0, 8), 0);
@@ -146,6 +146,30 @@ test('the view begins to scroll a title’s height before the end of the first r
     assert.equal(scrollRows(beat, 4, lead) + lead, 0);
     assert.ok(scrollRows(beat + 0.01, 4, lead) > -lead);
   }
+});
+
+test('a tempo marker is a third of a beat wide from its change, on either grid', () => {
+  assert.deepEqual(tempoMarkerSpan(4), { start: 4, end: 4 + 1 / 3 });
+  assert.deepEqual(tempoMarkerSpan(4.75), { start: 4.75, end: 4.75 + 1 / 3 });
+  assert.deepEqual(tempoMarkerSpan(4 + 2 / 3), { start: 4 + 2 / 3, end: 5 });
+});
+
+test('a marker closer than a stripe to the one before moves to overlap it by a stripe, cutting the arrow before', () => {
+  const arrow = (start, end, faster = true, lit = false) => ({ start, end, faster, lit });
+  // Spacing 4, arrows 3 thick, stripes 1.
+  const marker = (from, faster = true, lit = -1) => [0, 1, 2].map((i) => arrow(from + i * 4, from + i * 4 + 3, faster, i === lit));
+  // Consecutive triplet markers' arrows are all a stripe apart, and stay so.
+  assert.deepEqual(arrangeArrows([marker(0), marker(12)], 1), [...marker(0), ...marker(12)]);
+  // Consecutive sixteenth-note markers, 9 apart: each moves to overlap the
+  // last arrow before by a stripe, which is cut a stripe before it, so the
+  // moves add up along the run.
+  assert.deepEqual(arrangeArrows([marker(0), marker(9, false, 0), marker(18)], 1), [
+    arrow(0, 3), arrow(4, 7), arrow(8, 9),
+    arrow(10, 13, false, true), arrow(14, 17, false), arrow(18, 19, false),
+    arrow(20, 23), arrow(24, 27), arrow(28, 31),
+  ]);
+  // A marker further on, after the run, stays where it is.
+  assert.deepEqual(arrangeArrows([marker(0), marker(9), marker(40)], 1).slice(6), marker(40));
 });
 
 test('a tempo marker lights its arrows in turn, once per beat of the new tempo', () => {

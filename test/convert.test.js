@@ -221,6 +221,27 @@ test('tempo changes are snapped and thinned', () => {
   assert.match(report.song.join(' '), /4 tempo changes were dropped/);
 });
 
+test('tempo and volume changes snap to the nearer of the sixteenth and triplet grids, a sixteenth apart', () => {
+  const tempos = [
+    [0, 100],
+    // Near thirds of a beat: on the triplet grid.
+    [4.34, 80], [4.66, 70],
+    // A slowdown on every twelfth of a beat lands on both grids: a change
+    // closer than a sixteenth to the one before gives its tempo to that one.
+    [8, 90], [8 + 1 / 12, 89], [8 + 1 / 6, 88], [8.25, 80], [8 + 1 / 3, 75], [8 + 5 / 12, 74], [8.5, 70],
+  ];
+  const { song, report } = convert(midiWith({ tempos, tracks: [{ notes: [[60, 0, 16]] }] }), [melody()]);
+  assert.deepEqual(song.tempoChanges, [
+    { at: 4.3333, tempo: 80 }, { at: 4.6667, tempo: 70 },
+    { at: 8, tempo: 89 }, { at: 8.25, tempo: 75 }, { at: 8.5, tempo: 70 },
+  ]);
+  assert.match(report.song.join(' '), /closer than a sixteenth note to the one before/);
+
+  const tracks = [{ notes: [[60, 0, 8]], controllers: [[0, 7, 127], [2.33, 7, 64], [2.67, 7, 32], [2.7, 7, 16]] }];
+  const volumes = convert(midiWith({ tracks }), [melody()]).song.parts[0].events.filter((event) => 'volume' in event);
+  assert.deepEqual(volumes, [{ at: 2.3333, volume: 0.5 }, { at: 2.6667, volume: 0.13 }]);
+});
+
 test('volume sets the mix between parts and the changes within each', () => {
   const tracks = [
     { notes: [[60, 0, 8]], controllers: [[0, 7, 127], [4, 7, 64], [4.1, 11, 127], [5, 7, 63]] },

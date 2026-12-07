@@ -388,14 +388,18 @@ function startBeat() {
   return Math.min(beat, current.song.lengthBeats);
 }
 
-// Sets the playback position to `ticks`, and shows it there.
+// Sets the playback position to `ticks`, and shows it there: on the
+// triplet grid if it is exactly there, as a triplet note in the text is,
+// and otherwise to the nearest sixteenth.
 function setPosition(ticks) {
   if (!current || playing) {
     return;
   }
   const bpb = current.song.beatsPerBar;
   const clamped = Math.max(0, Math.min(ticks, current.song.lengthBeats * TICKS - 3));
-  fromPosition.value = positionName(Math.round(clamped / 3) * 3, bpb);
+  const whole = Math.round(clamped);
+  const onTriplet = Math.abs(clamped - whole) < 1e-6 && whole % 4 === 0;
+  fromPosition.value = positionName(onTriplet ? whole : Math.round(clamped / 3) * 3, bpb);
   drawRoll();
 }
 

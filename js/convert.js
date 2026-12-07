@@ -168,8 +168,24 @@ function timeSignature(midi, report) {
   return { beatsPerBar, offset };
 }
 
-// The start tempo and the tempo changes, snapped to sixteenth notes, at
-// most one per sixteenth, with changes under about 3% dropped.
+// A tempo or volume change's beat on the sixteenth-note or triplet grid,
+// whichever point is nearer, with a tie going to sixteenths.
+function snapChange(beat) {
+  const [sixteenth, third] = GRIDS.map((steps) => Math.round(beat * steps) / steps);
+  return round(Math.abs(third - beat) < Math.abs(sixteenth - beat) - EPSILON ? third : sixteenth);
+}
+
+// Whether a change at `at` is closer than a sixteenth note to `last`, so
+// that it takes the place of `last`'s value rather than being a change of
+// its own. The later value holds from the earlier position, so that a run
+// of close changes does not wipe out the changes before it.
+function tooClose(last, at) {
+  return last !== undefined && at - last.at < SIXTEENTH - EPSILON;
+}
+
+// The start tempo and the tempo changes, snapped to sixteenth notes or
+// triplets, at least a sixteenth apart, with changes under about 3%
+// dropped.
 function tempos(midi, beatOf, report) {
   const events = midi.tempos;
   if (events.length === 0) {
@@ -180,16 +196,17 @@ function tempos(midi, beatOf, report) {
   const changes = [];
   let dropped = 0;
   for (const event of events) {
-    const beat = Math.round(beatOf(event.tick) / SIXTEENTH) * SIXTEENTH;
+    const beat = snapChange(beatOf(event.tick));
     const tempo = round(event.tempo, 1);
     if (event.tick === 0 || beat <= 0) {
       start = tempo;
       continue;
     }
     const last = changes[changes.length - 1];
-    if (last && Math.abs(last.at - beat) < EPSILON) {
-      changes.pop();
+    if (tooClose(last, beat)) {
+      last.tempo = tempo;
       dropped++;
+      continue;
     }
     changes.push({ at: beat, tempo });
   }
@@ -204,7 +221,7 @@ function tempos(midi, beatOf, report) {
     current = change.tempo;
   }
   if (dropped > 0) {
-    report.push(`${dropped} tempo changes were dropped: under 3%, or more than one in a sixteenth note.`);
+    report.push(`${dropped} tempo changes were dropped: under 3%, or closer than a sixteenth note to the one before.`);
   }
   return { tempo: start, changes: kept };
 }
@@ -245,17 +262,20 @@ function volumeCurve(controllers) {
 }
 
 // A part's volume changes against its loudest moment, snapped to sixteenth
-// notes, at most one per sixteenth, with changes under about 1 dB dropped.
+// notes or triplets, at least a sixteenth apart, with changes under about
+// 1 dB dropped.
 function volumeChanges(curve, beatOf, peak) {
   const steps = [];
   let dropped = 0;
   for (const point of curve) {
     // The volume at the start applies from beat 0, before any pickup.
-    const at = point.tick === 0 ? 0 : Math.round(beatOf(point.tick) / SIXTEENTH) * SIXTEENTH;
+    const at = point.tick === 0 ? 0 : snapChange(beatOf(point.tick));
     const volume = peak > 0 ? point.value / peak : 1;
-    if (steps.length && Math.abs(steps[steps.length - 1].at - at) < EPSILON) {
-      steps.pop();
+    const last = steps[steps.length - 1];
+    if (tooClose(last, at)) {
+      last.volume = volume;
       dropped++;
+      continue;
     }
     steps.push({ at, volume });
   }
@@ -555,7 +575,7 @@ export function convertMidi(midi, options) {
     }
     const volumes = volumeChanges(curve, beatOf, peaks[index]);
     if (volumes.dropped > 0) {
-      partReport.push(`${volumes.dropped} volume changes were dropped: too small to hear, or more than one in a sixteenth note.`);
+      partReport.push(`${volumes.dropped} volume changes were dropped: too small to hear, or closer than a sixteenth note to the one before.`);
     }
     // Do events come first at a moment, then volume changes, then notes.
     const order = (event) => ('do' in event ? 0 : 'volume' in event ? 1 : 2);

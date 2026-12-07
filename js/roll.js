@@ -109,17 +109,23 @@ const DRUM_EDGE = 2;
 const DRUM_FADED_ALPHA = 0.45;
 
 // A tempo change is marked by three arrows side by side, pointing right,
-// over the sixteenth note after the change and as wide as it, with their
-// points on the top edge of the row's display area. They are red for
-// faster and blue for slower, and faint, since they are not notes. They
-// light up in turn from left to right, one sweep per beat at the new tempo,
-// so that the stripes seem to move. With reduced motion they stay still. A
-// change to the same tempo has no marker. The arrows are evenly spaced, so
-// changes on consecutive sixteenth notes join into one run of arrows.
+// a third of a beat wide from the change, so a change at the start of a
+// beat is marked from there whichever grid it is on. Their points are on
+// the top edge of the row's display area. They are red for faster and blue
+// for slower, and faint, since they are not notes. They light up in turn
+// from left to right, one sweep per beat at the new tempo, so that the
+// stripes seem to move. With reduced motion they stay still. A change to
+// the same tempo has no marker. The arrows are always spaced alike, a
+// ninth of a beat apart, so changes on consecutive triplets join into one
+// run of arrows. Where a marker starts closer than a stripe after the one
+// before, as on consecutive sixteenth notes, it is moved later until its
+// first arrow overlaps the arrow before by one stripe, and that arrow is
+// cut off a stripe before it, leaving a sliver as wide as a stripe.
 // The height is a share of a note head's, the thickness a share of the
 // spacing, and the depth of each arrow's point a share of the height.
+const TEMPO_WIDTH = 1 / 3;
 const TEMPO_HEIGHT = 0.6;
-const TEMPO_THICKNESS = 0.55;
+const TEMPO_THICKNESS = 0.75;
 const TEMPO_DEPTH = 0.4;
 // How strongly the arrows show, and the arrow lit at the moment.
 const TEMPO_ALPHA = 0.3;
@@ -130,6 +136,42 @@ const TEMPO_LIT_ALPHA = 0.85;
 export function tempoDirections(song) {
   const steps = song.tempoMap.steps;
   return steps.slice(1).map((step, i) => Math.sign(step.tempo - steps[i].tempo));
+}
+
+// Where a tempo marker for a change at `beat` starts and ends, in beats.
+export function tempoMarkerSpan(beat) {
+  return { start: beat, end: beat + TEMPO_WIDTH };
+}
+
+// Tempo markers in one row, in order, each its three arrows as
+// { start, end, faster, lit } with `start` and `end` the left and right of
+// the arrow's band, and `gap` the stripe between two arrows in a marker. A
+// marker whose first arrow starts closer than `gap` after the last arrow
+// of the marker before, as placed, is moved later until it overlaps that
+// arrow by `gap`, and that arrow is cut off `gap` before it, along its
+// notch, which is the shape of the arrow's own point moved back. It is
+// left out if nothing is left of it. Markers further apart stay where they
+// are. All the arrows, in order from the left.
+export function arrangeArrows(markers, gap) {
+  const placed = [];
+  for (const marker of markers) {
+    const arrows = marker.map((arrow) => ({ ...arrow }));
+    const before = placed[placed.length - 1];
+    const last = before?.[before.length - 1];
+    if (last && arrows[0].start < last.end + gap - 1e-6) {
+      const shift = last.end - gap - arrows[0].start;
+      for (const arrow of arrows) {
+        arrow.start += shift;
+        arrow.end += shift;
+      }
+      last.end = Math.min(last.end, arrows[0].start - gap);
+      if (last.end <= last.start + 1e-6) {
+        before.pop();
+      }
+    }
+    placed.push(arrows);
+  }
+  return placed.flat();
 }
 
 // Which of the three arrows of a tempo marker is lit `time` seconds after
@@ -544,42 +586,58 @@ export class Roll {
       return;
     }
     const directions = tempoDirections(this.song);
+    const rows = new Map();
     changes.forEach((change, i) => {
       const row = this.rowOf(change.beat);
       if (row >= firstRow && row <= lastRow && directions[i] !== 0) {
-        this.drawTempoChange(change, directions[i], row, time);
+        if (!rows.has(row)) {
+          rows.set(row, []);
+        }
+        rows.get(row).push(this.tempoArrows(change, directions[i] > 0, row, time));
       }
     });
+    const spacing = this.beatWidth * TEMPO_WIDTH / 3;
+    const gap = spacing * (1 - TEMPO_THICKNESS);
+    for (const [row, markers] of rows) {
+      for (const arrow of arrangeArrows(markers, gap)) {
+        this.drawTempoArrow(arrow, row);
+      }
+    }
   }
 
-  drawTempoChange(change, direction, row, time) {
-    const context = this.context;
-    const width = this.beatWidth * SIXTEENTH;
-    const spacing = width / 3;
-    const height = this.headSize * TEMPO_HEIGHT;
+  // The three arrows of the marker for `change`, as arrangeArrows takes them.
+  tempoArrows(change, faster, row, time) {
+    const span = tempoMarkerSpan(change.beat);
+    const spacing = (this.beatWidth * (span.end - span.start)) / 3;
     const thick = spacing * TEMPO_THICKNESS;
+    const depth = this.headSize * TEMPO_HEIGHT * TEMPO_DEPTH;
+    // Each arrow centred in its third of the marker.
+    const left = this.x(span.start, row) + (spacing - thick - depth) / 2;
+    const lit = this.reducedMotion.matches ? -1 : litArrow(time - change.time, change.tempo);
+    return [0, 1, 2].map((i) => ({ start: left + i * spacing, end: left + i * spacing + thick, faster, lit: i === lit }));
+  }
+
+  // One arrow, its band from `start` to `end` and its point beyond, with
+  // the points on the top edge of the row's display area, so it is clear
+  // which row it belongs to.
+  drawTempoArrow({ start, end, faster, lit }, row) {
+    const context = this.context;
+    const height = this.headSize * TEMPO_HEIGHT;
     const depth = height * TEMPO_DEPTH;
-    // Across the sixteenth note, with the arrows' points on the top edge of
-    // the row's display area, so it is clear which row it belongs to.
     const middle = this.headTop(row) - this.reach;
     const top = middle - height / 2;
     const bottom = middle + height / 2;
-    const left = this.x(change.beat, row) + (spacing - thick - depth) / 2;
-    const lit = this.reducedMotion.matches ? -1 : litArrow(time - change.time, change.tempo);
-    context.fillStyle = direction > 0 ? this.colors.tempoFaster : this.colors.tempoSlower;
-    for (let i = 0; i < 3; i++) {
-      const x = left + i * spacing;
-      context.globalAlpha = i === lit ? TEMPO_LIT_ALPHA : TEMPO_ALPHA;
-      context.beginPath();
-      context.moveTo(x, top);
-      context.lineTo(x + thick, top);
-      context.lineTo(x + thick + depth, middle);
-      context.lineTo(x + thick, bottom);
-      context.lineTo(x, bottom);
-      context.lineTo(x + depth, middle);
-      context.closePath();
-      context.fill();
-    }
+    context.fillStyle = faster ? this.colors.tempoFaster : this.colors.tempoSlower;
+    context.globalAlpha = lit ? TEMPO_LIT_ALPHA : TEMPO_ALPHA;
+    context.beginPath();
+    context.moveTo(start, top);
+    context.lineTo(end, top);
+    context.lineTo(end + depth, middle);
+    context.lineTo(end, bottom);
+    context.lineTo(start, bottom);
+    context.lineTo(start + depth, middle);
+    context.closePath();
+    context.fill();
     context.globalAlpha = 1;
   }
 

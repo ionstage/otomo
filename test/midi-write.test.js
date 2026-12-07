@@ -94,6 +94,26 @@ test('triplets fall on whole ticks', () => {
   ]);
 });
 
+test('tempo and volume changes on the triplet grid are written and read back where they were', () => {
+  const json = song(`title: T
+tempo: 100
+time: 4/4
+tempo changes:
+  1.2.t2: 80
+  1.3.t3: 120
+part: P
+volume changes:
+  1.2.t3: 50
+| C4 [D4 E4 F4] G4 [A4 B4 C5] |
+`);
+  const original = resolveSong(json);
+  const back = resolveSong(roundTrip(json));
+  assert.deepEqual(back.tempoChanges.map((c) => [c.beat, c.tempo]), [[4 / 3, 80], [8 / 3, 120]]);
+  assert.deepEqual(back.tempoChanges.map((c) => [c.beat, c.tempo]), original.tempoChanges.map((c) => [c.beat, c.tempo]));
+  assert.deepEqual(back.parts[0].volumes, original.parts[0].volumes);
+  assert.deepEqual(played(back.parts[0]), played(original.parts[0]));
+});
+
 for (const file of SONGS) {
   test(`${file} written as MIDI and read back gives the same notes, tempo and dynamics`, () => {
     const original = resolveSong(songFile(file));

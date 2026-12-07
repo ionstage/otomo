@@ -31,14 +31,25 @@ function hasMistake(text, line, at, pattern) {
   );
 }
 
-test('positions are written bar.beat.sixteenth, leaving out trailing 1s', () => {
+test('positions are written bar.beat.sixteenth or bar.beat.tN, leaving out trailing 1s', () => {
   assert.equal(positionName(0, 4), '1');
   assert.equal(positionName(24, 4), '1.3');
   assert.equal(positionName(16 * 48 + 2 * 12 + 3, 4), '17.3.2');
   assert.equal(positionName(3, 4), '1.1.2');
   assert.equal(positionName(36, 3), '2');
-  // Inside a triplet, off the sixteenths, the beat is given.
-  assert.equal(positionName(12 + 4, 4), '1.2');
+  // On the triplet grid inside a beat, a third of the beat.
+  assert.equal(positionName(12 + 4, 4), '1.2.t2');
+  assert.equal(positionName(16 * 48 + 2 * 12 + 8, 4), '17.3.t3');
+  // Off both grids, the beat is given.
+  assert.equal(positionName(12 + 1, 4), '1.2');
+  assert.deepEqual(readPosition('17.3.t3', 4), { ticks: 16 * 48 + 2 * 12 + 8 });
+  assert.deepEqual(readPosition('1.2.t1', 4), { ticks: 12 });
+  assert.match(readPosition('1.1.t4', 4).error, /t1 to t3/);
+  assert.match(readPosition('1.1.t0', 4).error, /t1 to t3/);
+  assert.match(readPosition('1.t2', 4).error, /not a position/);
+  for (const ticks of [0, 3, 4, 6, 8, 9, 12, 100]) {
+    assert.equal(readPosition(positionName(ticks, 4), 4).ticks, ticks);
+  }
   assert.deepEqual(readPosition('17.3.2', 4), { ticks: 16 * 48 + 2 * 12 + 3 });
   assert.deepEqual(readPosition('2', 3), { ticks: 36 });
   assert.match(readPosition('1.4', 3).error, /beats 1 to 3/);
@@ -150,6 +161,19 @@ volume changes:
   assert.deepEqual(volumes, [{ at: 0, volume: 0.7 }, { at: 5.5, volume: 1 }]);
   // At one moment, the position comes first, then the volume, then notes.
   assert.deepEqual(song.parts[0].events.slice(0, 3).map((e) => Object.keys(e)[1]), ['do', 'volume', 'length']);
+});
+
+test('tempo and volume changes can be on the triplet grid, written bar.beat.tN', () => {
+  const song = read(`${HEAD}tempo changes:
+  1.1.t2: 90
+part: Melody
+volume changes:
+  1.3.t3: 50
+| C4 D4 [E4 F4 G4] C5 |
+`);
+  assert.deepEqual(song.tempoChanges, [{ at: 0.3333, tempo: 90 }]);
+  assert.deepEqual(events(song, 0, (event) => 'volume' in event), [{ at: 2.6667, volume: 0.5 }]);
+  hasMistake(`${HEAD}tempo changes:\n  1.1.t4: 90\npart: P\n| C4 D4 E4 F4 |\n`, 5, null, /t1 to t3/);
 });
 
 test('comments run to the end of a line, on their own or after anything', () => {

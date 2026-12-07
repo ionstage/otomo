@@ -142,7 +142,7 @@ function readLines(text, mistake) {
       }
       return;
     }
-    const entry = /^(\d[\d.]*)\s*:\s*(.*)$/.exec(content);
+    const entry = /^(\d[\d.t]*)\s*:\s*(.*)$/.exec(content);
     if (entry) {
       if (!list) {
         mistake(line, null, 'A line such as "17: 126" goes under "tempo changes:", "volume changes:" or "positions:".');
@@ -240,37 +240,45 @@ function beats(ticks) {
 }
 
 // A position in ticks as `bar.beat.sixteenth`, counted from 1, with the
-// parts at the end left out when they are 1. A position inside a triplet,
-// off the sixteenths, is given by its beat.
+// parts at the end left out when they are 1. A position on the triplet
+// grid inside a beat is `bar.beat.tN`, where t2 and t3 are a third and two
+// thirds of the way through the beat. Any other position is given by its
+// beat.
 export function positionName(ticks, bpb) {
   const barTicks = bpb * TICKS;
   const bar = Math.floor(ticks / barTicks) + 1;
   const beat = Math.floor((ticks % barTicks) / TICKS) + 1;
   const within = ticks % TICKS;
-  const sixteenth = within % SIXTEENTH_TICKS === 0 ? within / SIXTEENTH_TICKS + 1 : 1;
-  if (sixteenth > 1) {
-    return `${bar}.${beat}.${sixteenth}`;
+  if (within > 0 && within % SIXTEENTH_TICKS === 0) {
+    return `${bar}.${beat}.${within / SIXTEENTH_TICKS + 1}`;
+  }
+  if (within > 0 && within % TRIPLET_TICKS === 0) {
+    return `${bar}.${beat}.t${within / TRIPLET_TICKS + 1}`;
   }
   return beat > 1 ? `${bar}.${beat}` : `${bar}`;
 }
 
-// A written position, such as "17.3.2", in ticks, or { error }.
+// A written position, such as "17.3.2" or "17.3.t2", in ticks, or { error }.
 export function readPosition(text, bpb) {
-  const match = /^(\d+)(?:\.(\d+)(?:\.(\d+))?)?$/.exec(text);
+  const match = /^(\d+)(?:\.(\d+)(?:\.(t?)(\d+))?)?$/.exec(text);
   if (!match) {
-    return { error: `"${text}" is not a position. Positions are bar.beat.sixteenth, such as 17, 17.3 or 17.3.2.` };
+    return { error: `"${text}" is not a position. Positions are bar.beat.sixteenth, such as 17, 17.3 or 17.3.2, or bar.beat.t and a third of the beat for a triplet, such as 17.3.t2.` };
   }
-  const [bar, beat, sixteenth] = [match[1], match[2] ?? '1', match[3] ?? '1'].map(Number);
+  const triplet = match[3] === 't';
+  const [bar, beat, step] = [match[1], match[2] ?? '1', match[4] ?? '1'].map(Number);
   if (bar < 1) {
     return { error: `${text}: bars are counted from 1.` };
   }
   if (beat < 1 || beat > bpb) {
     return { error: `${text}: a bar of ${bpb}/4 has beats 1 to ${bpb}.` };
   }
-  if (sixteenth < 1 || sixteenth > 4) {
+  if (triplet && (step < 1 || step > 3)) {
+    return { error: `${text}: a beat has triplet thirds t1 to t3.` };
+  }
+  if (!triplet && (step < 1 || step > 4)) {
     return { error: `${text}: a beat has sixteenths 1 to 4.` };
   }
-  return { ticks: (bar - 1) * bpb * TICKS + (beat - 1) * TICKS + (sixteenth - 1) * SIXTEENTH_TICKS };
+  return { ticks: (bar - 1) * bpb * TICKS + (beat - 1) * TICKS + (step - 1) * (triplet ? TRIPLET_TICKS : SIXTEENTH_TICKS) };
 }
 
 // --- The song's heading ----------------------------------------------------

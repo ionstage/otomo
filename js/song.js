@@ -111,6 +111,12 @@ function snap(beat, division) {
   return Math.abs(snapped - beat) <= GRID_TOLERANCE ? snapped : null;
 }
 
+// `beat` on the sixteenth-note grid or the triplet grid, or null if it is
+// on neither.
+function gridBeat(beat) {
+  return GRID_DIVISIONS.map((division) => snap(beat, division)).find((snapped) => snapped !== null) ?? null;
+}
+
 // The steps per beat of the one grid both ends of a note are on, or null.
 // Whole beats are on both grids, and count as the sixteenth-note grid.
 function noteDivision(start, end) {
@@ -166,8 +172,8 @@ export function resolveSong(data) {
 // A beat is always a quarter note, so these are 2/4, 3/4 and 4/4.
 const TIME_SIGNATURES = [2, 3, 4];
 
-// Tempo changes are steps at sixteenth-note positions after the start, in
-// order. `tempo` is the tempo at the start.
+// Tempo changes are steps at positions on the sixteenth-note or triplet
+// grid after the start, in order. `tempo` is the tempo at the start.
 function resolveTempoChanges(changes, startTempo) {
   if (changes === undefined) {
     return [];
@@ -184,9 +190,9 @@ function resolveTempoChanges(changes, startTempo) {
     if (typeof change.at !== 'number' || !Number.isFinite(change.at)) {
       fail(`${where} needs an "at".`);
     }
-    const beat = snap(change.at, 1 / SIXTEENTH);
+    const beat = gridBeat(change.at);
     if (beat === null) {
-      fail(`${where}: "at" must be on the sixteenth-note grid.`);
+      fail(`${where}: "at" must be on the sixteenth-note grid or the triplet grid.`);
     }
     if (beat <= previous.beat) {
       fail(`${where}: changes must come after the start and in order, one at a time.`);
@@ -233,7 +239,7 @@ function resolvePart(part, index, tempoMap) {
     }
     // A scale position change is snapped too, so that it lands where the note
     // does.
-    const at = GRID_DIVISIONS.map((division) => snap(event.at, division)).find((beat) => beat !== null) ?? event.at;
+    const at = gridBeat(event.at) ?? event.at;
     return { event, at, order, isDo: 'do' in event };
   });
   const mix = resolveMix(part.mix, label);
@@ -269,8 +275,8 @@ function resolvePart(part, index, tempoMap) {
 }
 
 // A part's volume steps, in order of beat: { at, volume } events, each on
-// the sixteenth-note grid with only those two fields. The part starts at
-// full volume, which a step at beat 0 can change.
+// the sixteenth-note or triplet grid with only those two fields. The part
+// starts at full volume, which a step at beat 0 can change.
 function resolveVolumes(events, label) {
   const steps = [{ beat: 0, volume: 1 }];
   const sorted = [...events].sort((a, b) => a.event.at - b.event.at);
@@ -283,9 +289,9 @@ function resolveVolumes(events, label) {
     if (!isShare(event.volume)) {
       fail(`${where}: the volume must be from 0 to 1.`);
     }
-    const beat = snap(event.at, 1 / SIXTEENTH);
+    const beat = gridBeat(event.at);
     if (beat === null) {
-      fail(`${where}: a volume change must be on the sixteenth-note grid.`);
+      fail(`${where}: a volume change must be on the sixteenth-note grid or the triplet grid.`);
     }
     if (seen.has(beat)) {
       fail(`${where}: the part has two volume changes at once.`);

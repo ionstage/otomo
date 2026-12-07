@@ -64,6 +64,30 @@ test('reading what the writer wrote gives the same song', () => {
   roundTrip(read('title: T\ntempo: 90\ntime: 2/4\npart: D\nB | BD [SD SD] | [BD . . BD] SD |\n'));
 });
 
+test('tempo changes, volume changes and scale positions on the triplet grid are written as bar.beat.tN', () => {
+  const text = `title: Triplets
+tempo: 100
+time: 4/4
+tempo changes:
+  1.2.t2: 90
+  1.2.t3: 80
+  1.3.2: 70
+
+part: Melody
+sound: piano
+volume changes:
+  1.2.t3: 50
+positions:
+  1: C4
+  1.2.t3: G3
+| C4 [D4 E4 A4] G4 - |
+`;
+  const song = read(text);
+  assert.deepEqual(song.tempoChanges, [{ at: 1.3333, tempo: 90 }, { at: 1.6667, tempo: 80 }, { at: 2.25, tempo: 70 }]);
+  assert.equal(writeSong(song), text);
+  roundTrip(song);
+});
+
 test('a song from JSON with its parts in any form gives the same song back', () => {
   const song = {
     format: 1,

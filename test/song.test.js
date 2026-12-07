@@ -286,11 +286,11 @@ test('a drum hit is a sixteenth note long at the tempo where it is', () => {
   assert.deepEqual([second.start, second.end], [0.625, 0.875]);
 });
 
-test('tempo changes must be steps on the sixteenth-note grid, after the start and in order', () => {
+test('tempo changes must be steps on the sixteenth-note or triplet grid, after the start and in order', () => {
   const invalid = [
     { at: 0, tempo: 100 },
     { at: 1.1, tempo: 100 },
-    { at: 1 / 3, tempo: 100 },
+    { at: 1 / 6, tempo: 100 },
     { at: 2, tempo: 0 },
     { at: 2 },
     { tempo: 100 },
@@ -303,6 +303,28 @@ test('tempo changes must be steps on the sixteenth-note grid, after the start an
   }
   assert.throws(() => resolveSong(songWith(twoBars, { tempoChanges: {} })), SongError);
   assert.doesNotThrow(() => resolveSong(songWith(twoBars, { tempoChanges: [{ at: 0.25, tempo: 100 }, { at: 0.5, tempo: 100.5 }] })));
+});
+
+test('tempo and volume changes may be on the triplet grid, rounded as in JSON', () => {
+  const song = resolveSong({
+    format: 1, title: 'Test', tempo: 60, beatsPerBar: 4,
+    tempoChanges: [{ at: 1.3333, tempo: 120 }, { at: 1.6667, tempo: 60 }, { at: 1.75, tempo: 120 }],
+    parts: [{ name: 'Melody', buttons: 'scale', events: [
+      { at: 0, do: 'C4' },
+      { at: 1, length: 0.3333, button: 1 },
+      { at: 1.3333, volume: 0.5 },
+      { at: 1.3333, length: 0.3334, button: 2 },
+      { at: 1.6667, volume: 1 },
+      { at: 1.6667, length: 0.3333, button: 3 },
+    ] }],
+  });
+  assert.deepEqual(song.tempoChanges.map((change) => change.beat), [4 / 3, 5 / 3, 1.75]);
+  // A third of a beat at 60, then at 120, then a twelfth at 60.
+  assert.ok(near(song.tempoChanges[1].time, 1 + 1 / 3 + 1 / 6));
+  assert.ok(near(song.tempoChanges[2].time, 1 + 1 / 3 + 1 / 6 + 1 / 12));
+  const melody = song.parts[0];
+  assert.deepEqual(melody.volumes, [{ beat: 0, volume: 1 }, { beat: 4 / 3, volume: 0.5 }, { beat: 5 / 3, volume: 1 }]);
+  assert.deepEqual(melody.notes.map((note) => note.loudness), [1, loudness(0.8, 0.5), 1]);
 });
 
 test('every song without its tempo changes resolves exactly as it would at one fixed tempo', () => {
@@ -366,7 +388,7 @@ test('every note, chord and drum hit carries its velocity and the volume at its 
   assert.deepEqual(drums.notes.map((note) => note.loudnesses), [[loudness(1)], [1]]);
 });
 
-test('velocity and volume changes must be from 0 to 1, and volume changes on the sixteenth-note grid', () => {
+test('velocity and volume changes must be from 0 to 1, and volume changes on the sixteenth-note or triplet grid', () => {
   const melody = (events) => songWith([{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }, ...events]);
   const invalid = [
     songWith([{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1, velocity: 1.1 }]),
@@ -375,8 +397,10 @@ test('velocity and volume changes must be from 0 to 1, and volume changes on the
     melody([{ at: 1, volume: 1.5 }]),
     melody([{ at: 1, volume: -1 }]),
     melody([{ at: 1, volume: null }]),
-    melody([{ at: 1 / 3, volume: 0.5 }]),
+    melody([{ at: 1 / 6, volume: 0.5 }]),
     melody([{ at: 1, volume: 0.5 }, { at: 1, volume: 0.6 }]),
+    // One position written once as a third and once rounded, as in JSON.
+    melody([{ at: 1 / 3, volume: 0.5 }, { at: 0.3333, volume: 0.6 }]),
     melody([{ at: 0, volume: 0.5 }, { at: 0, volume: 0.6 }]),
     melody([{ at: 1, volume: 0.5, button: 2 }]),
     melody([{ at: 1, volume: 0.5, length: 1 }]),
