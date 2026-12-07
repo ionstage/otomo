@@ -191,6 +191,18 @@ export function writeMusic(name, items, bpb) {
 // order, with `end` equal to `start` for a drum hit. Each beat is split as
 // simply as its notes allow.
 function musicLines(name, items, bpb, prefix, bars = barCount(items.map((item) => item.end || item.start + 1), bpb)) {
+  const barTexts = writeBars(name, items, bpb, bars);
+  const lines = [];
+  for (let i = 0; i < barTexts.length; i += BARS_PER_LINE) {
+    lines.push(`${prefix}| ${barTexts.slice(i, i + BARS_PER_LINE).join(' | ')} |`);
+  }
+  return lines;
+}
+
+// The text of each of `bars` bars of `items`, as musicLines takes them,
+// each the bar's cells without its | signs. Throws a WriteError for a beat
+// mixing sixteenth notes and triplets.
+export function writeBars(name, items, bpb, bars) {
   const barTexts = [];
   let next = 0;
   let held = null;
@@ -230,9 +242,5 @@ function musicLines(name, items, bpb, prefix, bars = barCount(items.map((item) =
     }
     barTexts.push(cells.join(' '));
   }
-  const lines = [];
-  for (let i = 0; i < barTexts.length; i += BARS_PER_LINE) {
-    lines.push(`${prefix}| ${barTexts.slice(i, i + BARS_PER_LINE).join(' | ')} |`);
-  }
-  return lines;
+  return barTexts;
 }

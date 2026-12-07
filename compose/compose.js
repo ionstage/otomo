@@ -13,7 +13,7 @@ import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
 import { writeMidi } from '../js/midi-write.js';
-import { transpose } from '../js/notation-edit.js';
+import { changeSelection, transpose } from '../js/notation-edit.js';
 import { itemAt, itemsIn, mapText, positionAt } from '../js/notation-map.js';
 import { describeMistake, positionName, readPosition, readSong } from '../js/notation.js';
 import { checkSongFile } from '../js/own-songs.js';
@@ -672,6 +672,12 @@ function selectionFlats() {
   const part = current?.json.parts.find((each) => each.name === name);
   const letter = (part?.events.find((event) => 'do' in event)?.do ?? '').replace(/-?\d+$/, '');
   return letter ? letter.includes('b') || letter === 'F' : songInfo().flats;
+}
+
+for (const [id, change] of [['sixteenth-shorter', 'shorter'], ['sixteenth-longer', 'longer'], ['sixteenth-earlier', 'earlier'], ['sixteenth-later', 'later']]) {
+  document.getElementById(id).addEventListener('click', () => {
+    applyEdit(changeSelection(text.value, text.selectionStart, text.selectionEnd, change));
+  });
 }
 
 for (const [id, semitones] of [['semitone-down', -1], ['semitone-up', 1]]) {

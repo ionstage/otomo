@@ -17,8 +17,11 @@ function stripComment(line) {
 // The map of `text`: { bpb, lines, parts }. Each line is { from, to, part }
 // with its offsets in the text and the index of the part it belongs to, or
 // null before the first part. Each part is { name, line, kind, items,
-// definitions }: its kind, "scale", "chords" or "drums", as js/notation.js
-// tells them, the indexes of its chord definition lines, and its items,
+// definitions, music }: its kind, "scale", "chords" or "drums", as
+// js/notation.js tells them, the indexes of its chord definition lines,
+// its lines of music, each { line, group, firstBar, bars, open, close },
+// with the offsets in the text of the line's first | and just after its
+// last, and its items,
 // where an item is { from, to, text, ticks, size, group, line }: its offsets, its
 // text, its position and length in ticks, and for a drums line its group,
 // "A" or "B", else null.
@@ -36,7 +39,7 @@ export function mapText(text) {
     const content = stripComment(raw);
     const heading = /^\s*part\s*:\s*(.*)$/.exec(content);
     if (heading) {
-      parts.push({ name: heading[1].trim(), line: index, kind: 'scale', items: [], definitions: [] });
+      parts.push({ name: heading[1].trim(), line: index, kind: 'scale', items: [], definitions: [], music: [] });
       bars = { music: 0, A: 0, B: 0 };
     }
     const part = parts.length > 0 ? parts.length - 1 : null;
@@ -55,7 +58,16 @@ export function mapText(text) {
       const group = music[2] ?? null;
       const start = content.indexOf('|');
       const counter = group ?? 'music';
-      bars[counter] = readLine(content, start, from, index, bpb, bars[counter], group, parts[part].items);
+      const firstBar = bars[counter];
+      bars[counter] = readLine(content, start, from, index, bpb, firstBar, group, parts[part].items);
+      parts[part].music.push({
+        line: index,
+        group,
+        firstBar,
+        bars: bars[counter] - firstBar,
+        open: from + start,
+        close: from + content.lastIndexOf('|') + 1,
+      });
     }
     from = to + 1;
   }
