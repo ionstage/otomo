@@ -13,7 +13,7 @@ import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
 import { writeMidi } from '../js/midi-write.js';
-import { itemAt, mapText, positionAt } from '../js/notation-map.js';
+import { itemAt, itemsIn, mapText, positionAt } from '../js/notation-map.js';
 import { describeMistake, positionName, readPosition, readSong } from '../js/notation.js';
 import { checkSongFile } from '../js/own-songs.js';
 import { Roll } from '../js/roll.js';
@@ -562,16 +562,24 @@ function startAudio() {
 // Plays the song from `beat`, with no count-in: the count-in is placed so
 // that the song reaches `beat` shortly after now, and everything before
 // it is left out.
-function play(beat) {
+// Plays the song from `beat`, with the parts `parts`, the parts heard
+// unless given, and up to the beat `until`, or the end, unless given.
+function play(beat, { parts = null, until = null } = {}) {
   const song = current.song;
   const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
   const songStart = audio.now() + START_DELAY - song.tempoMap.timeAt(beat);
-  audio.startSong(song, audibleParts(), songStart - countInLength);
+  audio.startSong(song, parts ?? audibleParts(), songStart - countInLength);
   audio.fadeInBy(audio.now() + START_DELAY);
   // The sound reaches `beat` a moment after now, and later still by the
   // output latency, so the roll waits there rather than showing the beat
   // before it.
-  playing = { frame: requestAnimationFrame(frame), from: song.tempoMap.timeAt(beat) };
+  playing = {
+    frame: requestAnimationFrame(frame),
+    from: song.tempoMap.timeAt(beat),
+    end: until === null ? song.length + 0.5 : song.tempoMap.timeAt(until),
+    parts,
+    until,
+  };
   // The text stays as it is while it plays.
   text.readOnly = true;
   playButton.disabled = true;
@@ -592,7 +600,8 @@ async function restartPlayback() {
   await audio.fadeOutSong();
   if (restart === restarts && playing) {
     cancelAnimationFrame(playing.frame);
-    play(Math.min(beat, current.song.lengthBeats));
+    // A selection keeps playing only its own part.
+    play(Math.min(beat, current.song.lengthBeats), { parts: playing.parts, until: playing.until });
   }
 }
 
@@ -614,7 +623,7 @@ async function stop() {
 
 function frame() {
   drawRoll();
-  if (audio.songTime() > current.song.length + 0.5) {
+  if (audio.songTime() > playing.end) {
     stop();
     return;
   }
@@ -629,6 +638,32 @@ playButton.addEventListener('click', () => {
   play(startBeat());
 });
 stopButton.addEventListener('click', stop);
+
+// Plays only the selected music, with only the sound of its part: from the
+// first selected item to the end of the last.
+document.getElementById('play-selection-button').addEventListener('click', () => {
+  if (!current || playing) {
+    return;
+  }
+  const map = currentMap();
+  const selection = itemsIn(map, text.selectionStart, text.selectionEnd);
+  if (!selection || selection.items.length === 0 || text.selectionStart === text.selectionEnd) {
+    say('Select some music in the text to play it.');
+    return;
+  }
+  const name = map.parts[selection.part].name;
+  const part = current.song.parts.find((each) => each.name === name);
+  if (!part) {
+    say(`“${name}” is not in the song yet. Fix its mistakes first.`);
+    return;
+  }
+  say('');
+  const from = Math.min(...selection.items.map((item) => item.ticks));
+  const to = Math.max(...selection.items.map((item) => item.ticks + item.size));
+  showPartNamed(name);
+  startAudio();
+  play(from / TICKS, { parts: [part], until: to / TICKS });
+});
 
 // --- Recording a phrase -------------------------------------------------------
 
