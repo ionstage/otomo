@@ -134,10 +134,15 @@ export class AudioEngine {
 
   // Loads an instrument from its folder, by a name that parts' sounds
   // use: its description, instrument.json, and every recording, decoded.
-  // Loading a name again replaces it once the new one is ready. Throws if
-  // the description is wrong or a file cannot be fetched or decoded, and
-  // the name then plays the fallback.
+  // A name already loading from the same folder gives that load. Loading a
+  // name again replaces it once the new one is ready. Throws if the
+  // description is wrong or a file cannot be fetched or decoded, and the
+  // name then plays the fallback.
   loadInstrument(name, folder) {
+    const pending = this.loading.get(name);
+    if (pending && pending.folder === folder) {
+      return pending.promise;
+    }
     const base = new URL(folder.endsWith('/') ? folder : `${folder}/`, globalThis.location?.href);
     const loading = (async () => {
       const response = await fetch(new URL('instrument.json', base));
@@ -152,17 +157,19 @@ export class AudioEngine {
         }
         return [file, await this.context.decodeAudioData(await fileResponse.arrayBuffer())];
       })));
-      if (this.loading.get(name) === loading) {
+      if (this.loading.get(name) === entry) {
         this.instruments.set(name, { instrument, buffers });
       }
       return instrument;
     })();
-    this.loading.set(name, loading);
-    return loading.finally(() => {
-      if (this.loading.get(name) === loading) {
+    const entry = { folder, promise: null };
+    entry.promise = loading.finally(() => {
+      if (this.loading.get(name) === entry) {
         this.loading.delete(name);
       }
     });
+    this.loading.set(name, entry);
+    return entry.promise;
   }
 
   // Lets an instrument's recordings go, to free their memory. Its notes

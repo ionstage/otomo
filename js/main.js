@@ -9,6 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
+import { songInstruments } from './instruments.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong, soundMessages } from './song.js';
@@ -27,6 +28,7 @@ const setupForm = document.getElementById('setup-form');
 const songSelect = document.getElementById('song-select');
 const partSelect = document.getElementById('part-select');
 const setupMessage = document.getElementById('setup-message');
+const soundStatus = document.getElementById('sound-status');
 const playSong = document.getElementById('play-song');
 const playPart = document.getElementById('play-part');
 const noteButtons = [...document.querySelectorAll('[data-button]')];
@@ -95,6 +97,7 @@ const group = new Group({
   // Players in a group can be in different modes, so the host waits for
   // the longest animation.
   startPause: () => LONGEST_REVEAL + INTRO_PAUSE,
+  loadSounds: loadSongSounds,
 });
 // With several devices, the other players' sounding notes, by player.
 const otherVoices = new Map();
@@ -202,19 +205,103 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
   }
 });
 
+// The parts of the chosen song, whose instruments start loading at once.
 function showParts() {
   const song = songs[songSelect.value];
   partSelect.replaceChildren(...(song ? song.parts.map((part, index) => new Option(part.name, index)) : []));
+  if (song && !group.role) {
+    loadSongSounds(song);
+  }
+  showSoundStatus();
 }
 
-// The audio context must be created and resumed during a user gesture.
-function startAudio() {
+// The audio engine. It can be made before a tap, to load and decode
+// instruments, but is resumed only during one.
+function engine() {
   if (navigator.audioSession) {
     navigator.audioSession.type = 'playback';
   }
   audio ??= new AudioEngine();
-  audio.resume();
   return audio;
+}
+
+// The audio context must be resumed during a user gesture.
+function startAudio() {
+  engine().resume();
+  return audio;
+}
+
+// ---- Loading a song's instruments
+
+// Each instrument's folder.
+const SOUNDS = 'sounds/';
+
+// How long Start waits for a song's instruments, in seconds. Any not
+// loaded by then plays the fallback until it is.
+const LOAD_WAIT = 10;
+
+// The song whose instruments are loaded or loading: { song, promise,
+// loaded, total, failed }. Loading another song's lets go of instruments
+// it does not use, to free their memory.
+let songSounds = null;
+
+function loadSongSounds(song) {
+  if (songSounds?.song === song) {
+    return songSounds.promise;
+  }
+  const audioEngine = engine();
+  const names = songInstruments(song);
+  for (const name of audioEngine.instruments.keys()) {
+    if (!names.includes(name)) {
+      audioEngine.unloadInstrument(name);
+    }
+  }
+  const entry = { song, loaded: 0, total: names.length, failed: [], done: false };
+  songSounds = entry;
+  showSoundStatus();
+  entry.promise = Promise.all(names.map(async (name) => {
+    try {
+      if (!audioEngine.isInstrumentLoaded(name)) {
+        await audioEngine.loadInstrument(name, `${SOUNDS}${name}/`);
+      }
+    } catch {
+      entry.failed.push(name);
+    }
+    entry.loaded += 1;
+    showSoundStatus();
+  })).then(() => {
+    entry.done = true;
+    showSoundStatus();
+  });
+  return entry.promise;
+}
+
+// Whether the song's instruments are loaded, or have failed.
+function soundsReady(song) {
+  return songSounds?.song === song && songSounds.done;
+}
+
+// The line under Start: the chosen song's instruments loading, or any
+// that could not be loaded, which play a simple sound instead.
+function showSoundStatus() {
+  const entry = songSounds;
+  if (!entry || entry.song !== songs[songSelect.value]) {
+    soundStatus.textContent = '';
+  } else if (!entry.done) {
+    soundStatus.textContent = `Loading the song's sounds: ${entry.loaded} of ${entry.total}…`;
+  } else if (entry.failed.length > 0) {
+    soundStatus.textContent = `Some sounds could not be loaded (${entry.failed.join(', ')}), so they play a simple sound instead.`;
+  } else {
+    soundStatus.textContent = '';
+  }
+}
+
+// Waits for the song's instruments, at most LOAD_WAIT seconds.
+function waitForSounds(song) {
+  return Promise.race([
+    loadSongSounds(song),
+    new Promise((resolve) => setTimeout(resolve, LOAD_WAIT * 1000)),
+  ]);
 }
 
 // Alone, every other part is autoplayed and the count-in starts now. In a
@@ -616,15 +703,24 @@ function showLit({ buttons, sharp, octave }) {
 
 songSelect.addEventListener('change', showParts);
 
-setupForm.addEventListener('submit', (event) => {
+// Start resumes the audio during the tap, then waits for the song's
+// instruments before the count-in.
+let starting = false;
+setupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const song = songs[songSelect.value];
-  if (!song) {
+  if (!song || starting) {
     return;
   }
   startAudio();
   const difficulty = new FormData(setupForm).get('difficulty');
-  startGame({ song, partIndex: Number(partSelect.value), difficulty });
+  const partIndex = Number(partSelect.value);
+  if (!soundsReady(song)) {
+    starting = true;
+    await waitForSounds(song);
+    starting = false;
+  }
+  startGame({ song, partIndex, difficulty });
 });
 
 // iOS Safari shows its magnifier on a double tap and hold, which the CSS on

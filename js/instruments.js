@@ -256,3 +256,9 @@ export function instrumentForProgram(program) {
   }
   return best?.name ?? null;
 }
+
+// The instruments a song plays, once each, in the order of its parts: a
+// resolved song's parts each name one (see partInstrument).
+export function songInstruments(song) {
+  return [...new Set(song.parts.map((part) => part.sound))];
+}

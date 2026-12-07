@@ -13,8 +13,10 @@ import {
   playing,
   removeLobbyPlayer,
   sitsOut,
+  soundsLoaded,
   startSong,
   takenParts,
+  waitingForSounds,
 } from '../js/lobby.js';
 
 function lobbyOf(...players) {
@@ -201,4 +203,35 @@ test('the lobby given is not changed', () => {
   assert.deepEqual(parts.players, [1, 2]);
   assert.deepEqual(parts.choices, {});
   assert.equal(lobby.phase, 'song');
+});
+
+test('each device says when the chosen song\'s sounds are loaded, and is waited for until then', () => {
+  let lobby = chooseSong(lobbyOf(1, 2, 3), 1, 'ode.json', 2);
+  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = choose(lobby, 2, { part: 1, difficulty: 'advanced' });
+  // Player 3 sits out, and is not waited for.
+  assert.ok(allReady(lobby));
+  assert.deepEqual(waitingForSounds(lobby), [1, 2]);
+  lobby = soundsLoaded(lobby, 2, 'ode.json');
+  assert.deepEqual(waitingForSounds(lobby), [1]);
+  lobby = soundsLoaded(lobby, 1, 'ode.json');
+  assert.deepEqual(waitingForSounds(lobby), []);
+});
+
+test('sounds loaded for a song no longer chosen are ignored, and a new song starts afresh', () => {
+  let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2);
+  assert.equal(soundsLoaded(lobby, 2, 'saints.json'), lobby);
+  assert.equal(soundsLoaded(lobby, 5, 'ode.json'), lobby);
+  lobby = soundsLoaded(lobby, 2, 'ode.json');
+  assert.equal(soundsLoaded(lobby, 2, 'ode.json'), lobby);
+  assert.deepEqual(lobby.loaded, [2]);
+  lobby = finishSong(startSong(choose(choose(lobby, 1, { part: 0, difficulty: 'beginner' }), 2, { part: 1, difficulty: 'beginner' })));
+  assert.deepEqual(lobby.loaded, []);
+  assert.deepEqual(chooseSong(lobby, 2, 'saints.json', 3).loaded, []);
+});
+
+test('a player who leaves is no longer listed as loaded', () => {
+  let lobby = soundsLoaded(chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2), 2, 'ode.json');
+  lobby = removeLobbyPlayer(lobby, 2);
+  assert.deepEqual(lobby.loaded, []);
 });

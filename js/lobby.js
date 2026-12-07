@@ -9,13 +9,16 @@
 // Phases: "song" while the chooser picks a song, "parts" while the players
 // pick their parts and difficulties, and "playing" during the song.
 //
+// `loaded` lists the players whose devices have loaded the chosen song's
+// instruments, which they do once it is chosen.
+//
 // Every function returns a new lobby and leaves the one it was given as it
 // was. An action that is not allowed returns the lobby unchanged.
 
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
 export function createLobby(players = [1]) {
-  return { players: [...players], chooser: players[0], phase: 'song', song: null, partCount: 0, choices: {} };
+  return { players: [...players], chooser: players[0], phase: 'song', song: null, partCount: 0, choices: {}, loaded: [] };
 }
 
 // The player after `number` in the order of joining, or the first.
@@ -42,18 +45,19 @@ export function removeLobbyPlayer(lobby, number) {
   const players = lobby.players.filter((player) => player !== number);
   const choices = { ...lobby.choices };
   delete choices[number];
+  const loaded = (lobby.loaded ?? []).filter((player) => player !== number);
   let chooser = lobby.chooser;
   if (chooser === number) {
     chooser = nextPlayer(players, number);
   }
-  return { ...lobby, players, chooser, choices };
+  return { ...lobby, players, chooser, choices, loaded };
 }
 
 export function chooseSong(lobby, number, song, partCount) {
   if (lobby.phase !== 'song' || number !== lobby.chooser || !Number.isInteger(partCount) || partCount < 1) {
     return lobby;
   }
-  return { ...lobby, phase: 'parts', song, partCount, choices: {} };
+  return { ...lobby, phase: 'parts', song, partCount, choices: {}, loaded: [] };
 }
 
 // The player holding `part`, or null. Choosing a part claims it, even
@@ -145,5 +149,22 @@ export function finishSong(lobby) {
   if (lobby.phase === 'song') {
     return lobby;
   }
-  return { ...lobby, phase: 'song', song: null, partCount: 0, choices: {}, chooser: nextPlayer(lobby.players, lobby.chooser) };
+  return { ...lobby, phase: 'song', song: null, partCount: 0, choices: {}, loaded: [], chooser: nextPlayer(lobby.players, lobby.chooser) };
+}
+
+// A player's device has loaded the instruments of `song`. A message about
+// a song no longer chosen is ignored.
+export function soundsLoaded(lobby, number, song) {
+  const loaded = lobby.loaded ?? [];
+  if (lobby.phase !== 'parts' || song !== lobby.song || !lobby.players.includes(number) || loaded.includes(number)) {
+    return lobby;
+  }
+  return { ...lobby, loaded: [...loaded, number] };
+}
+
+// The players about to play whose devices are still loading the song's
+// instruments. A player sitting the song out is not waited for.
+export function waitingForSounds(lobby) {
+  const loaded = lobby.loaded ?? [];
+  return playing(lobby).filter((number) => !loaded.includes(number));
 }

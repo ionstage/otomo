@@ -124,6 +124,9 @@ Each step ends with something that can be checked.
    starts when all are. An instrument that is not ready in time plays with
    the fallback. Check, by the user: the first song on a phone with an
    empty cache, and two devices where one loads slowly.
+   Done, waiting for the user's check: the lobby keeps `loaded`, the
+   players whose devices have the chosen song's instruments, and alone
+   Start waits for them too, ten seconds at most, as the host does.
 7. **Levels.** The player's level, autoplay's, the default velocity, the
    chord scaling and the reverb are set again for the samples. Check, by
    the user: every song alone and together, on a computer and a phone,
@@ -194,7 +197,7 @@ out to need more than that. Ask the user before anything larger.
 | Recordings per instrument | One every three semitones, one loudness, mono, 44.1 kHz. |
 | File format | MP3 at 128 kbit/s mono, if loops survive decoding in Chrome and Safari. If not, AAC or FLAC, whichever does. Used in step 1: AAC at 128 kbit/s mono in `.m4a`, since MP3 did not keep its loops (see the technical notes). |
 | Bend or start afresh | Strings, flute, trumpet and electric bass bend. Piano and acoustic bass (plucked) start afresh. |
-| How long the host waits for slow devices | Ten seconds after the last player is ready, then the song starts and slow devices use the fallback. |
+| How long the host waits for slow devices | Ten seconds after the last player is ready, then the song starts and slow devices use the fallback. Used in step 6, and alone Start waits ten seconds at most too. |
 | Where the attribution list is linked | From the setup screen, beside the song list. |
 | MIDI programs for export and import | Each instrument's description gives its General MIDI program, which MIDI export writes and the converter maps to. |
 

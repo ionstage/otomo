@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   DEFAULT_INSTRUMENTS, bendRecording, chooseHit, chooseRecording, instrumentFiles, instrumentForProgram, instrumentProgram,
-  instrumentsFor, isBass, partInstrument, playbackRate, readInstrument, takeOverOffset,
+  instrumentsFor, isBass, partInstrument, playbackRate, readInstrument, songInstruments, takeOverOffset,
 } from '../js/instruments.js';
 import { INSTRUMENTS } from '../js/instrument-list.js';
 
@@ -204,4 +204,9 @@ test('the basses are the instruments with General MIDI\'s bass programs', () => 
   assert.ok(isBass('acoustic-bass'));
   assert.ok(!isBass('piano'));
   assert.ok(!isBass('lead'));
+});
+
+test('a song plays each instrument its parts name, once', () => {
+  const song = { parts: [{ sound: 'flute' }, { sound: 'piano' }, { sound: 'piano' }, { sound: 'pop-kit' }] };
+  assert.deepEqual(songInstruments(song), ['flute', 'piano', 'pop-kit']);
 });

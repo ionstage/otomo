@@ -1595,6 +1595,15 @@ The song tools follow once the format has settled.
     `js/instrument-list.js`, which `node tools/prepare-sounds.js
     --chosen` writes from the instruments' descriptions, so adding an
     instrument is still adding its folder.
+  - **Loading.** The game loads a song's instruments as soon as it is
+    chosen, and lets go of those it does not use, to free their memory.
+    Alone, a line under Start counts the instruments as they load, and
+    Start waits for them before the count-in, ten seconds at most. When
+    playing together, each device loads them once the song is chosen and
+    tells the host, the lobby shows who is still loading, and the host
+    starts once every device that plays has them, or ten seconds after
+    the last player is ready. An instrument not ready by then plays the
+    fallback until it is.
   - **The project's songs will sound different.** Levels set for the
     synthesised sounds (the player's, autoplay's, the default velocity,
     the chord scaling) are adjusted for the samples, and the user checks

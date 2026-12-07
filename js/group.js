@@ -35,8 +35,10 @@ import {
   playing,
   removeLobbyPlayer,
   sitsOut,
+  soundsLoaded,
   startSong,
   takenParts,
+  waitingForSounds,
 } from './lobby.js';
 import { Peer } from './peer.js';
 import { drawCode, scanCode } from './qr.js';
@@ -72,6 +74,10 @@ const RETIME_INTERVAL = 1000;
 // long stops waiting for it: a lost connection can take half a minute to
 // be reported.
 const SILENT_LIMIT = 5000;
+// Once every player is ready, the host waits at most this long, in
+// seconds, for devices still loading the song's instruments. Those not
+// ready by then play them with a simple sound until they are.
+const SOUND_WAIT = 10;
 
 const CONNECT_HELP = 'Both devices need to be on the same Wi-Fi. Some guest and public Wi-Fi keeps '
   + 'devices apart, and a phone’s hotspot usually works instead. On a Mac, the browser also needs '
@@ -94,8 +100,12 @@ export class Group {
   // for drift. onStop() ends it when the host quits. onNote(number, note)
   // plays another player's note, a chord or a drum hit (see remote.js). onGroupScore({ average, count }) shows the group score after a
   // song. startPause() is any pause the host adds before the count-in, in
-  // seconds.
-  constructor({ show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore, startPause = () => 0 }) {
+  // seconds. loadSounds(song) loads a song's instruments on this device,
+  // and resolves when they are ready or have failed.
+  constructor({
+    show, songs, startAudio, audio, onStart, onRetime, onStop, onNote, onGroupScore, startPause = () => 0,
+    loadSounds = () => Promise.resolve(),
+  }) {
     this.show = show;
     this.songs = songs;
     this.startAudio = startAudio;
@@ -106,6 +116,7 @@ export class Group {
     this.onNote = onNote;
     this.onGroupScore = onGroupScore;
     this.startPause = startPause;
+    this.loadSounds = loadSounds;
     this.role = null;
     this.wakeLock = null;
     this.reset();
@@ -195,6 +206,10 @@ export class Group {
   reset() {
     clearInterval(this.pinger);
     this.pinger = null;
+    // The song whose instruments this device has started loading, and,
+    // for the host, the wait for devices still loading them.
+    this.soundsFile = null;
+    this.cancelSoundWait();
     this.stopRetiming();
     this.roster = null;
     this.lobby = null;
@@ -458,6 +473,8 @@ export class Group {
       if (entry) {
         this.setLobby(chooseSong(this.lobby, number, entry.file, entry.song.parts.length));
       }
+    } else if (action.type === 'sounds') {
+      this.setLobby(soundsLoaded(this.lobby, number, action.song));
     } else if (action.type === 'choose') {
       const choice = {};
       if (Number.isInteger(action.part)) {
@@ -484,16 +501,33 @@ export class Group {
     this.maybeStart();
   }
 
-  // The song starts as soon as every player is ready or sits it out, and
-  // the clock of every guest who plays is synced.
+  // The song starts as soon as every player is ready or sits it out, the
+  // clock of every guest who plays is synced, and every device that plays
+  // has loaded the song's instruments, or SOUND_WAIT seconds after the
+  // last player was ready.
   maybeStart() {
     const audio = this.audio();
-    if (!this.lobby || !allReady(this.lobby) || audio?.context.state !== 'running') {
+    if (!this.lobby || !allReady(this.lobby)) {
+      this.cancelSoundWait();
+      return;
+    }
+    if (waitingForSounds(this.lobby).length > 0 && !this.soundWaitOver && !this.soundWait) {
+      this.soundWait = setTimeout(() => {
+        this.soundWait = null;
+        this.soundWaitOver = true;
+        this.maybeStart();
+      }, SOUND_WAIT * 1000);
+    }
+    if (audio?.context.state !== 'running') {
       return;
     }
     if (!playing(this.lobby).every((number) => number === HOST || this.synced.has(number))) {
       return;
     }
+    if (waitingForSounds(this.lobby).length > 0 && !this.soundWaitOver) {
+      return;
+    }
+    this.cancelSoundWait();
     const lobby = startSong(this.lobby);
     const at = audio.audibleTime(performance.now()) + START_LEAD + this.startPause();
     this.lobby = lobby;
@@ -502,6 +536,46 @@ export class Group {
     this.sendAll({ type: 'start', at });
     this.render();
     this.startHere(at);
+  }
+
+  cancelSoundWait() {
+    clearTimeout(this.soundWait);
+    this.soundWait = null;
+    this.soundWaitOver = false;
+  }
+
+  // Every device loads the chosen song's instruments once it is chosen, and
+  // says when they are ready. A song chosen again in a later turn is said
+  // again, as the lobby forgets between songs.
+  prepareSounds() {
+    const lobby = this.lobby;
+    if (lobby?.phase !== 'parts' || !lobby.song) {
+      if (lobby?.phase !== 'playing') {
+        this.soundsFile = null;
+      }
+      return;
+    }
+    if (this.soundsFile === lobby.song) {
+      return;
+    }
+    // A guest may not have a song from a file yet, and tries again when it
+    // comes.
+    const entry = this.songFor(lobby.song);
+    if (!entry) {
+      return;
+    }
+    const file = lobby.song;
+    this.soundsFile = file;
+    this.loadSounds(entry.song).then(() => {
+      if (this.soundsFile !== file) {
+        return;
+      }
+      if (this.role === 'host') {
+        this.setLobby(soundsLoaded(this.lobby, HOST, file));
+      } else {
+        this.peer?.send({ type: 'sounds', song: file });
+      }
+    });
   }
 
   // Starts this device's part of the song, with the count-in at `at` on
@@ -1032,6 +1106,7 @@ export class Group {
       return;
     }
     $('lobby').hidden = false;
+    this.prepareSounds();
     const entry = this.songFor(lobby.song);
     const chooserName = lobby.chooser === me ? 'you' : playerName(lobby.chooser);
     const inSong = lobby.players.includes(me);
@@ -1076,7 +1151,13 @@ export class Group {
         button.setAttribute('aria-pressed', String(choice.difficulty === button.dataset.difficulty));
       }
       if (allReady(lobby)) {
-        status = sitsOut(lobby, me) ? 'Every part is taken, so you sit this song out.' : 'Starting…';
+        if (sitsOut(lobby, me)) {
+          status = 'Every part is taken, so you sit this song out.';
+        } else if (waitingForSounds(lobby).length > 0) {
+          status = `Starting once the song's sounds are loaded, in ${SOUND_WAIT} seconds at most…`;
+        } else {
+          status = 'Starting…';
+        }
       } else if (sitsOut(lobby, me)) {
         status = 'Every part is taken, so you sit this song out. If a part comes free before the start, you can take it.';
       } else if (isReady(lobby, me)) {
@@ -1099,7 +1180,8 @@ export class Group {
         state = 'choosing the song';
       } else if (lobby.phase === 'parts') {
         if (isReady(lobby, number)) {
-          state = `ready · ${entry?.song.parts[lobby.choices[number].part]?.name ?? ''}`;
+          const loading = waitingForSounds(lobby).includes(number) ? ' · loading sounds' : '';
+          state = `ready · ${entry?.song.parts[lobby.choices[number].part]?.name ?? ''}${loading}`;
         } else {
           state = sitsOut(lobby, number) ? 'sitting out' : 'choosing';
         }
