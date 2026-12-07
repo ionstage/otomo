@@ -1519,8 +1519,9 @@ The song tools follow once the format has settled.
     never chosen or shown, and plays any instrument that is not ready, so
     a slow or failed download never stops a song.
   - **The first instruments:** piano, strings, a lead (flute or
-    trumpet), a bass (electric or double bass) and a drum kit with the
-    ten drum sounds. Which lead and which bass is decided by listening.
+    trumpet), a bass (electric bass, or a plucked double bass) and a drum
+    kit with the ten drum sounds. Which lead and which bass is decided by
+    listening.
   - **More instruments later.** Each instrument is a folder of recordings
     with a small description: which note each recording is, its loop,
     how it fades on release, whether a slide bends it or starts it
@@ -1537,12 +1538,23 @@ The song tools follow once the format has settled.
     FluidR3_GM (MIT) are compared on a listening page, playing the same
     passages from the project's songs through the game's own playback,
     switched while playing, with a blind mode.
-  - **Instrument names** are common instrument names, as a player would
-    say them, not the library's: a recording can be replaced without
-    changing any song. They are lowercase, with hyphens, such as `piano`
-    or `electric-bass`. A drum kit is named by its style with `-kit`,
-    since it is a set of sounds rather than one instrument, and more kits
-    in other styles may come later.
+  - **Instrument names** are common instrument names, not the library's,
+    so a recording can be replaced without changing any song. They follow
+    General MIDI's names, shortened to plain lowercase words with hyphens,
+    wherever General MIDI separates sounds that the game separates too:
+    `piano` (Acoustic Grand Piano), `strings` (String Ensemble 1),
+    `flute`, `trumpet`, `electric-bass` (Electric Bass, finger). So a
+    plucked double bass is `acoustic-bass` and a bowed one `contrabass`,
+    as in General MIDI, since they sound and play differently: the
+    plucked one fades and starts afresh on a slide, and the bowed one
+    holds and bends. `contrabass` is added when a song needs it. Each
+    instrument's description gives its General MIDI program, for MIDI
+    import and export, and a one-line description in everyday words,
+    such as "a plucked double bass, as in jazz", shown in the composition
+    page's list of instruments and its guide, since a name such as
+    `acoustic-bass` can be read as an acoustic bass guitar. A drum kit is
+    named by its style with `-kit`, since it is a set of sounds rather
+    than one instrument, and more kits in other styles may come later.
   - **Sound names.** `lead`, `soft` and `bass` are dropped, and every
     song names its instruments, chosen for each part of the project's
     songs by the user. An unknown name does not stop a song: the game

@@ -26,7 +26,7 @@ fetching, and record it in the candidate's description.
 | Flute | VSCO 2 CE flute (CC0), Ixox flute (CC BY 4.0), MuseScore General (MIT) |
 | Trumpet | VSCO 2 CE trumpet (CC0), MuseScore General (MIT) |
 | Electric bass | Karoryfer Meatbass and Sneaky Bass (CC0), MuseScore General (MIT) |
-| Double bass | VSCO 2 CE solo double bass, plucked (CC0), dsmolken double bass (CC0), MuseScore General (MIT) |
+| Acoustic bass (a plucked double bass) | VSCO 2 CE solo double bass, plucked (CC0), dsmolken double bass, plucked (CC0), MuseScore General's Acoustic Bass (MIT) |
 | Drum kit | Virtuosity Drums (CC0), Karoryfer Unruly Drums with VCSL's tambourine (CC0), MuseScore General's standard kit (MIT) |
 
 Where they are:
@@ -150,11 +150,12 @@ out to need more than that. Ask the user before anything larger.
 
 | Topic | Suggested default |
 |---|---|
-| Instrument names | `piano`, `strings`, `flute`, `trumpet`, `electric-bass` and `double-bass`, for whichever stay after listening, and `pop-kit` for the drum kit, or `rock-kit` if the chosen kit sounds clearly heavier. |
+| Instrument names | `piano`, `strings`, `flute`, `trumpet`, `electric-bass` and `acoustic-bass`, for whichever stay after listening, following the design's rule of General MIDI names, and `pop-kit` for the drum kit, or `rock-kit` if the chosen kit sounds clearly heavier. |
+| Instrument descriptions in everyday words | One line each: `piano` "an acoustic grand piano", `strings` "a string section: violins, violas and cellos", `flute` "a concert flute", `trumpet` "a trumpet", `electric-bass` "a bass guitar, played with the fingers", `acoustic-bass` "a plucked double bass, as in jazz", `pop-kit` "a drum kit for pop". |
 | Defaults for an unknown name | `piano` for a scale part, `strings` for a chord part, and the drum kit for a drums part, also when a drums part names none. |
 | Recordings per instrument | One every three semitones, one loudness, mono, 44.1 kHz. |
 | File format | MP3 at 128 kbit/s mono, if loops survive decoding in Chrome and Safari. If not, AAC or FLAC, whichever does. |
-| Bend or start afresh | Strings, flute, trumpet and electric bass bend. Piano and double bass (plucked) start afresh. |
+| Bend or start afresh | Strings, flute, trumpet and electric bass bend. Piano and acoustic bass (plucked) start afresh. |
 | How long the host waits for slow devices | Ten seconds after the last player is ready, then the song starts and slow devices use the fallback. |
 | Where the attribution list is linked | From the setup screen, beside the song list. |
 | MIDI programs for export and import | Each instrument's description gives its General MIDI program, which MIDI export writes and the converter maps to. |
