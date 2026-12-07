@@ -1,8 +1,17 @@
-// Audio output: synthesised voices, the autoplay scheduler and the count-in.
-// The audio clock is the game's single time reference.
+// Audio output: sampled instruments, the synthesised fallback, the
+// autoplay scheduler and the count-in. The audio clock is the game's
+// single time reference.
+//
+// A part plays the instrument its sound names, if one is loaded by that
+// name (see loadInstrument). Any other part plays the synthesised
+// fallback, so a slow or failed download never stops a song. See "Sounds"
+// in section 9 of docs/design.md.
 
 import { retimeStep } from './clock.js';
 import { DRUM_KIT } from './drums.js';
+import {
+  bendRecording, chooseHit, chooseRecording, instrumentFiles, playbackRate, readInstrument, takeOverOffset,
+} from './instruments.js';
 import { midiToFrequency } from './pitch.js';
 
 const SCHEDULE_AHEAD = 0.15;
@@ -35,6 +44,27 @@ const PAUSE_FADE = 0.025;
 const STAMP_LEAD_SMOOTHING = 0.05;
 const STAMP_LEAD_LIMIT = 1;
 
+// Sampled instruments are played at these levels times a note's level.
+// The recordings are prepared at a matched loudness, and a kit's sounds
+// peak where the synthesised kit's do relative to each other. Set again
+// by ear for the samples (step 7 of docs/sounds-plan.md).
+const SAMPLE_LEVEL = 1;
+const DRUM_SAMPLE_LEVEL = 1.6;
+
+// A sampled note starts with this fade in, in seconds, so that starting
+// mid-wave never clicks.
+const SAMPLE_ATTACK = 0.003;
+
+// A slide that starts a note afresh fades the old one out over this time,
+// and a bend that changes recording crossfades over CROSSFADE.
+const SLIDE_FADE = 0.015;
+const CROSSFADE = 0.03;
+
+// A choked open hi-hat fades with this time constant, in seconds.
+const CHOKE = 0.01;
+
+// The synthesised fallback. Until songs name their instruments (step 5 of
+// docs/sounds-plan.md), each part's sound name still picks one of these.
 const SOUNDS = {
   lead: {
     oscillators: [{ type: 'triangle', gain: 0.8 }, { type: 'square', gain: 0.1 }],
@@ -102,6 +132,57 @@ export class AudioEngine {
     // The ringing open hi-hat of each player or autoplay part, which its
     // closed hi-hat cuts off.
     this.openHats = new Map();
+    // Loaded instruments by name, each its description and its decoded
+    // recordings by file, and those being loaded.
+    this.instruments = new Map();
+    this.loading = new Map();
+    // How many times each kit's sound has been struck, so its hits take
+    // turns.
+    this.drumRounds = new Map();
+  }
+
+  // Loads an instrument from its folder, by a name that parts' sounds
+  // use: its description, instrument.json, and every recording, decoded.
+  // Loading a name again replaces it once the new one is ready. Throws if
+  // the description is wrong or a file cannot be fetched or decoded, and
+  // the name then plays the fallback.
+  loadInstrument(name, folder) {
+    const base = new URL(folder.endsWith('/') ? folder : `${folder}/`, globalThis.location?.href);
+    const loading = (async () => {
+      const response = await fetch(new URL('instrument.json', base));
+      if (!response.ok) {
+        throw new Error(`Instrument ${name}: its description could not be fetched (${response.status}).`);
+      }
+      const instrument = readInstrument(await response.json());
+      const buffers = new Map(await Promise.all(instrumentFiles(instrument).map(async (file) => {
+        const fileResponse = await fetch(new URL(file, base));
+        if (!fileResponse.ok) {
+          throw new Error(`Instrument ${name}: ${file} could not be fetched (${fileResponse.status}).`);
+        }
+        return [file, await this.context.decodeAudioData(await fileResponse.arrayBuffer())];
+      })));
+      if (this.loading.get(name) === loading) {
+        this.instruments.set(name, { instrument, buffers });
+      }
+      return instrument;
+    })();
+    this.loading.set(name, loading);
+    return loading.finally(() => {
+      if (this.loading.get(name) === loading) {
+        this.loading.delete(name);
+      }
+    });
+  }
+
+  // Lets an instrument's recordings go, to free their memory. Its notes
+  // still sounding finish, and the name plays the fallback after.
+  unloadInstrument(name) {
+    this.instruments.delete(name);
+    this.loading.delete(name);
+  }
+
+  isInstrumentLoaded(name) {
+    return this.instruments.has(name);
   }
 
   // Must be called from a user gesture. The fade in is scheduled on the
@@ -287,7 +368,7 @@ export class AudioEngine {
       const level = this.autoplayLevel * note.loudness;
       const bus = this.busFor(part);
       if (part.buttons === 'drums') {
-        this.drumHit(note.button, start, level, part, bus);
+        this.drumHit(note.button, start, level, part, bus, part.sound);
       } else if (part.buttons === 'chords') {
         this.startChord(part.sound, note.midis, start, level, bus).release(this.songStart + note.end);
       } else {
@@ -322,7 +403,7 @@ export class AudioEngine {
   // Plays another player's drum sound now, at the autoplay level. Their
   // closed hi-hat cuts off only their own open hi-hat.
   otherDrumOn(button, player, loudness = 1, part = null) {
-    this.drumHit(button, this.context.currentTime, this.autoplayLevel * loudness, `player ${player}`, this.busFor(part));
+    this.drumHit(button, this.context.currentTime, this.autoplayLevel * loudness, `player ${player}`, this.busFor(part), part?.sound);
   }
 
   // Starts a player chord now, at `loudness`. Returns a voice to release.
@@ -330,9 +411,10 @@ export class AudioEngine {
     return this.startChord(sound, midis, this.context.currentTime, PLAYER_LEVEL * loudness, this.playerInput());
   }
 
-  // Plays a player's drum sound now, at `loudness`. It rings out on its own.
-  drumOn(button, loudness = 1) {
-    this.drumHit(button, this.context.currentTime, PLAYER_LEVEL * loudness, 'player', this.playerInput());
+  // Plays a player's drum sound now, at `loudness`, on `kit`. It rings
+  // out on its own.
+  drumOn(button, loudness = 1, kit = 'drums') {
+    this.drumHit(button, this.context.currentTime, PLAYER_LEVEL * loudness, 'player', this.playerInput(), kit);
   }
 
   // Several voices at once, each turned down by the square root of their
@@ -409,8 +491,145 @@ export class AudioEngine {
     return this.stampLead === null ? 0 : Math.max(0, this.reportedLatency() - this.stampLead);
   }
 
-  // A voice into `destination`, a part's bus or the plain output.
+  // A voice into `destination`, a part's bus or the plain output: the
+  // instrument loaded as `soundName`, or the fallback.
   startVoice(soundName, midi, time, level, destination = this.output) {
+    const loaded = this.instruments.get(soundName);
+    if (loaded?.instrument.kind === 'pitched') {
+      return this.startSampledVoice(loaded, midi, time, level * SAMPLE_LEVEL, destination);
+    }
+    return this.startSynthVoice(soundName, midi, time, level, destination);
+  }
+
+  // A note of a sampled instrument: the nearest recording, tuned by its
+  // playback rate and looped while held if it has a loop. A slide bends
+  // it, changing to a nearer recording for a long bend, or starts it
+  // afresh, as the instrument says. Releasing fades it over the
+  // instrument's release.
+  startSampledVoice({ instrument, buffers }, midi, time, level, destination) {
+    const context = this.context;
+    const envelope = context.createGain();
+    const gain = envelope.gain;
+    gain.setValueAtTime(0, time);
+    gain.linearRampToValueAtTime(level, time + SAMPLE_ATTACK);
+    envelope.connect(destination);
+    const release = Math.max(instrument.release, 0.01);
+
+    // Each recording sounding in the note, as a slide may overlap two.
+    // `offset` is how far into the recording it was at `at`, playing at
+    // `rate`, so that a recording taking over can start at the same place.
+    const layers = new Set();
+    let released = false;
+    let finished = false;
+    const finish = () => {
+      if (!finished) {
+        finished = true;
+        envelope.disconnect();
+        this.voices.delete(voice);
+      }
+    };
+    const play = ({ recording, rate }, at, offset = 0, fade = 0) => {
+      const source = context.createBufferSource();
+      source.buffer = buffers.get(recording.file);
+      source.playbackRate.value = rate;
+      if (recording.loop) {
+        source.loop = true;
+        source.loopStart = recording.loop[0];
+        source.loopEnd = recording.loop[1];
+      }
+      const layerGain = context.createGain();
+      if (fade > 0) {
+        layerGain.gain.setValueAtTime(0, at);
+        layerGain.gain.linearRampToValueAtTime(1, at + fade);
+      }
+      source.connect(layerGain).connect(envelope);
+      source.start(at, offset);
+      const layer = { source, gain: layerGain, recording, at, offset, rate };
+      source.onended = () => {
+        layerGain.disconnect();
+        layers.delete(layer);
+        if (layers.size === 0) {
+          finish();
+        }
+      };
+      layers.add(layer);
+      return layer;
+    };
+    const fadeOut = (layer, at, fade) => {
+      layer.gain.gain.cancelScheduledValues(at);
+      layer.gain.gain.setValueAtTime(layer.gain.gain.value, at);
+      layer.gain.gain.linearRampToValueAtTime(0, at + fade);
+      try {
+        layer.source.stop(at + fade + 0.01);
+      } catch {
+        // Already stopped.
+      }
+    };
+    const stopAll = (at) => {
+      for (const layer of layers) {
+        try {
+          layer.source.stop(at);
+        } catch {
+          // Already stopped.
+        }
+      }
+    };
+    let current = play(chooseRecording(instrument, midi), time);
+
+    const voice = {
+      // Changes the pitch of a sounding voice now.
+      setPitch: (newMidi) => {
+        const now = Math.max(context.currentTime, current.at);
+        if (instrument.slide === 'afresh') {
+          fadeOut(current, now, SLIDE_FADE);
+          current = play(chooseRecording(instrument, newMidi), now, 0, SAMPLE_ATTACK);
+          return;
+        }
+        const elapsed = current.offset + (now - current.at) * current.rate;
+        const choice = bendRecording(instrument, current.recording, newMidi);
+        const offset = choice.recording === current.recording
+          ? null
+          : takeOverOffset(choice.recording, elapsed, buffers.get(choice.recording.file).duration);
+        if (offset === null) {
+          // The same recording retuned, or, where the nearer one is played
+          // once and has already ended at this point of the note, the same
+          // one stretched further.
+          const rate = playbackRate(current.recording, newMidi);
+          current.source.playbackRate.setValueAtTime(rate, now);
+          current.offset = elapsed;
+          current.at = now;
+          current.rate = rate;
+          return;
+        }
+        fadeOut(current, now, CROSSFADE);
+        current = play(choice, now, offset, CROSSFADE);
+      },
+      release: (at = context.currentTime) => {
+        if (released) {
+          return;
+        }
+        released = true;
+        if (gain.cancelAndHoldAtTime) {
+          gain.cancelAndHoldAtTime(at);
+        } else {
+          gain.cancelScheduledValues(at);
+          gain.setValueAtTime(at <= context.currentTime ? gain.value : level, at);
+        }
+        gain.setTargetAtTime(0, at, release / 4);
+        stopAll(at + release * 1.5);
+      },
+      kill: () => {
+        released = true;
+        stopAll(0);
+        finish();
+      },
+    };
+    this.voices.add(voice);
+    return voice;
+  }
+
+  // A voice of the synthesised fallback.
+  startSynthVoice(soundName, midi, time, level, destination) {
     const context = this.context;
     const sound = SOUNDS[soundName] ?? SOUNDS.lead;
     const frequency = midiToFrequency(midi);
@@ -487,15 +706,75 @@ export class AudioEngine {
     return voice;
   }
 
-  // A drum sound at `time`. `source` is who plays it, the player or an
-  // autoplay part, so that a closed hi-hat cuts off only that source's
-  // open hi-hat.
-  drumHit(button, time, level, source, destination = this.output) {
+  // A drum sound at `time`, from the kit loaded as `kitName` or else the
+  // synthesised kit. `source` is who plays it, the player or an autoplay
+  // part, so that a closed hi-hat cuts off only that source's open hi-hat.
+  drumHit(button, time, level, source, destination = this.output, kitName = 'drums') {
     const id = DRUM_KIT[button]?.id;
-    const drum = DRUMS[id];
-    if (!drum) {
+    if (!DRUMS[id]) {
       return;
     }
+    const kit = this.instruments.get(kitName);
+    const voice = kit?.instrument.kind === 'drums' && kit.instrument.sounds[id]
+      ? this.sampledDrum(kit, kitName, id, time, level * DRUM_SAMPLE_LEVEL, destination)
+      : this.synthDrum(id, time, level, destination);
+    if (id === 'hihat') {
+      const open = this.openHats.get(source);
+      if (open && open.time < time) {
+        open.voice.choke(time);
+      }
+    } else if (id === 'open-hihat') {
+      this.openHats.set(source, { voice, time });
+    }
+  }
+
+  // A recorded drum sound, ringing out on its own. Its hits take turns.
+  sampledDrum({ instrument, buffers }, kitName, id, time, level, destination) {
+    const context = this.context;
+    const key = `${kitName} ${id}`;
+    const round = this.drumRounds.get(key) ?? 0;
+    this.drumRounds.set(key, round + 1);
+    const { hit, rate } = chooseHit(instrument, id, round);
+    const node = context.createBufferSource();
+    node.buffer = buffers.get(hit.file);
+    node.playbackRate.value = rate;
+    const out = context.createGain();
+    out.gain.value = level;
+    node.connect(out).connect(destination);
+    node.start(time);
+    const voice = {
+      kill: () => {
+        try {
+          node.stop(0);
+        } catch {
+          // Already stopped.
+        }
+        out.disconnect();
+        this.voices.delete(voice);
+      },
+      // Fades the sound out quickly from `at`.
+      choke: (at) => {
+        out.gain.cancelScheduledValues(at);
+        out.gain.setValueAtTime(level, at);
+        out.gain.setTargetAtTime(0, at, CHOKE);
+        try {
+          node.stop(at + CHOKE * 10);
+        } catch {
+          // Already stopped.
+        }
+      },
+    };
+    node.onended = () => {
+      out.disconnect();
+      this.voices.delete(voice);
+    };
+    this.voices.add(voice);
+    return voice;
+  }
+
+  // A synthesised drum sound, the fallback for a kit that is not loaded.
+  synthDrum(id, time, level, destination) {
+    const drum = DRUMS[id];
     const context = this.context;
     const nodes = [];
     const out = context.createGain();
@@ -620,7 +899,7 @@ export class AudioEngine {
       choke: (at) => {
         out.gain.cancelScheduledValues(at);
         out.gain.setValueAtTime(level * drum.level, at);
-        out.gain.setTargetAtTime(0, at, 0.01);
+        out.gain.setTargetAtTime(0, at, CHOKE);
       },
     };
     nodes[0].onended = () => {
@@ -628,15 +907,7 @@ export class AudioEngine {
       this.voices.delete(voice);
     };
     this.voices.add(voice);
-
-    if (id === 'hihat') {
-      const open = this.openHats.get(source);
-      if (open && open.time < time) {
-        open.voice.choke(time);
-      }
-    } else if (id === 'open-hihat') {
-      this.openHats.set(source, { voice, time });
-    }
+    return voice;
   }
 
   // Two seconds of white noise, made once and shared by the drums.

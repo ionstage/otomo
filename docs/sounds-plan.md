@@ -152,6 +152,10 @@ test/sound-prep.test.js
   short crossfade.
 - **The fallback.** Keep one simple synthesised voice from today's code,
   never chosen by name. It is also what the tests and Node can rely on.
+  Until songs name their instruments (step 5), a part's sound name is
+  looked up among the loaded instruments, and the fallback still plays
+  today's three synthesised sounds by their names, and today's drums.
+  Step 5 reduces it to the one voice.
 - **Caching.** The browser's HTTP cache keeps the files. Each file's name
   can carry its content's hash, so a changed recording is fetched again.
 - **Attribution.** CC BY needs credit where the work is used. The

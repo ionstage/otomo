@@ -491,7 +491,7 @@ function handlePress({ button, sharp, octave, time }) {
   if (part.buttons === 'drums') {
     // A drum sound rings out on its own, and is not held.
     for (const { button: sound, loudness } of drumPressSounds(game.notes, difficulty, pressed, note, songTime)) {
-      audio.drumOn(sound, loudness);
+      audio.drumOn(sound, loudness, part.sound);
       if (game.together) {
         group.sendNote({ action: 'hit', drum: sound, loudness });
       }

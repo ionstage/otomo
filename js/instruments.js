@@ -1,0 +1,182 @@
+// Sampled instruments: reading an instrument's description and choosing
+// which recording plays a note, and how fast. Pure, so it can be tested.
+// See "Sounds" in section 9 of docs/design.md, and docs/sounds-plan.md for
+// how the folders are prepared.
+//
+// A pitched instrument's description, instrument.json, gives each
+// recording's file, the note it is, its tuning in cents (added when it is
+// played) and its loop in seconds, or null for a recording played once.
+// It also gives the instrument's range, whether a slide bends a sounding
+// note or starts it afresh, and how long a released note takes to fade.
+// A drum kit gives a list of hits for each of the ten sounds, by their
+// names in js/drums.js, each with its tuning.
+
+import { DRUM_KIT } from './drums.js';
+
+const SLIDES = ['bend', 'afresh'];
+
+// How far, in semitones, a bend may take a recording from its note before
+// the voice changes to a nearer recording.
+export const BEND_REACH = 3;
+
+function fail(name, message) {
+  throw new Error(`Instrument ${name}: ${message}`);
+}
+
+function isNote(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 127;
+}
+
+function readFile(name, value, where) {
+  if (typeof value !== 'string' || value === '' || value.includes('..') || value.startsWith('/')) {
+    fail(name, `${where} needs a file in its folder.`);
+  }
+  return value;
+}
+
+function readTune(name, value, where) {
+  if (value === undefined) {
+    return 0;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    fail(name, `${where}'s tuning must be a number of cents.`);
+  }
+  return value;
+}
+
+function readLoop(name, value, where) {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (!Array.isArray(value) || value.length !== 2 || !value.every((t) => typeof t === 'number' && Number.isFinite(t))
+    || value[0] < 0 || value[1] <= value[0]) {
+    fail(name, `${where}'s loop must be a start and a later end, in seconds.`);
+  }
+  return [value[0], value[1]];
+}
+
+// An instrument's description, checked, with its recordings in order of
+// note. Throws with a message naming what is wrong.
+export function readInstrument(json) {
+  if (!json || typeof json !== 'object') {
+    throw new Error('An instrument\'s description must be an object.');
+  }
+  const name = typeof json.name === 'string' && json.name !== '' ? json.name : fail('(no name)', 'it needs a name.');
+  const common = {
+    name,
+    description: typeof json.description === 'string' ? json.description : '',
+    program: isNote(json.program) ? json.program : fail(name, 'its General MIDI program must be from 0 to 127.'),
+    source: json.source ?? null,
+  };
+  if (json.kind === 'drums') {
+    if (!json.sounds || typeof json.sounds !== 'object') {
+      fail(name, 'a drum kit needs its sounds.');
+    }
+    const ids = new Set(Object.values(DRUM_KIT).map((drum) => drum.id));
+    const sounds = {};
+    for (const [sound, hits] of Object.entries(json.sounds)) {
+      if (!ids.has(sound)) {
+        fail(name, `${sound} is not one of the drum sounds.`);
+      }
+      if (!Array.isArray(hits) || hits.length === 0) {
+        fail(name, `${sound} needs at least one hit.`);
+      }
+      sounds[sound] = hits.map((hit, i) => ({
+        file: readFile(name, hit?.file, `${sound} hit ${i + 1}`),
+        tune: readTune(name, hit.tune, `${sound} hit ${i + 1}`),
+      }));
+    }
+    return { ...common, kind: 'drums', sounds };
+  }
+  if (!SLIDES.includes(json.slide)) {
+    fail(name, 'its slide must be "bend" or "afresh".');
+  }
+  if (typeof json.release !== 'number' || !(json.release >= 0)) {
+    fail(name, 'its release must be a number of seconds.');
+  }
+  if (!Array.isArray(json.range) || json.range.length !== 2 || !json.range.every(isNote) || json.range[0] > json.range[1]) {
+    fail(name, 'its range must be a lowest and a highest note.');
+  }
+  if (!Array.isArray(json.recordings) || json.recordings.length === 0) {
+    fail(name, 'it needs at least one recording.');
+  }
+  const recordings = json.recordings.map((recording, i) => {
+    const where = `recording ${i + 1}`;
+    if (!isNote(recording?.note)) {
+      fail(name, `${where} needs its note, from 0 to 127.`);
+    }
+    return {
+      file: readFile(name, recording.file, where),
+      note: recording.note,
+      tune: readTune(name, recording.tune, where),
+      loop: readLoop(name, recording.loop, where),
+    };
+  }).sort((a, b) => a.note - b.note);
+  return {
+    ...common,
+    kind: 'pitched',
+    range: [json.range[0], json.range[1]],
+    slide: json.slide,
+    release: json.release,
+    recordings,
+  };
+}
+
+// The files an instrument needs.
+export function instrumentFiles(instrument) {
+  const files = instrument.kind === 'drums'
+    ? Object.values(instrument.sounds).flat().map((hit) => hit.file)
+    : instrument.recordings.map((recording) => recording.file);
+  return [...new Set(files)];
+}
+
+// The rate a recording plays at to sound `midi`, with its tuning.
+export function playbackRate(recording, midi) {
+  return 2 ** ((midi - recording.note) / 12 + recording.tune / 1200);
+}
+
+// The recording nearest a note, and the rate it plays at. Of two as near,
+// the lower is taken, as a recording sounds more natural raised a little
+// than lowered.
+export function chooseRecording(instrument, midi) {
+  let best = null;
+  for (const recording of instrument.recordings) {
+    const distance = Math.abs(recording.note - midi);
+    if (!best || distance < best.distance) {
+      best = { recording, distance };
+    }
+  }
+  return { recording: best.recording, rate: playbackRate(best.recording, midi) };
+}
+
+// The recording a bend to `midi` plays: the one already sounding while the
+// note is within BEND_REACH of it, and otherwise the nearest.
+export function bendRecording(instrument, current, midi) {
+  if (Math.abs(midi - current.note) <= BEND_REACH) {
+    return { recording: current, rate: playbackRate(current, midi) };
+  }
+  return chooseRecording(instrument, midi);
+}
+
+// Where to start a recording taken over in the middle of a note, at
+// `elapsed` seconds into it: the same place, or inside its loop, or null
+// if a recording played once has already ended there.
+export function takeOverOffset(recording, elapsed, duration) {
+  if (recording.loop) {
+    const [start, end] = recording.loop;
+    return elapsed < end ? elapsed : start + ((elapsed - start) % (end - start));
+  }
+  return elapsed < duration ? elapsed : null;
+}
+
+// The hit a drum kit plays for a sound, the `round`th time it is struck,
+// taking the kit's hits in turn, and the rate it plays at. Null if the kit
+// does not have the sound.
+export function chooseHit(kit, sound, round = 0) {
+  const hits = kit.sounds[sound];
+  if (!hits) {
+    return null;
+  }
+  const hit = hits[round % hits.length];
+  return { hit, rate: 2 ** (hit.tune / 1200) };
+}
