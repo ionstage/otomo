@@ -16,8 +16,10 @@ function stripComment(line) {
 
 // The map of `text`: { bpb, lines, parts }. Each line is { from, to, part }
 // with its offsets in the text and the index of the part it belongs to, or
-// null before the first part. Each part is { name, line, items }, where an
-// item is { from, to, text, ticks, size, group, line }: its offsets, its
+// null before the first part. Each part is { name, line, kind, items,
+// definitions }: its kind, "scale", "chords" or "drums", as js/notation.js
+// tells them, the indexes of its chord definition lines, and its items,
+// where an item is { from, to, text, ticks, size, group, line }: its offsets, its
 // text, its position and length in ticks, and for a drums line its group,
 // "A" or "B", else null.
 export function mapText(text) {
@@ -34,13 +36,22 @@ export function mapText(text) {
     const content = stripComment(raw);
     const heading = /^\s*part\s*:\s*(.*)$/.exec(content);
     if (heading) {
-      parts.push({ name: heading[1].trim(), line: index, items: [] });
+      parts.push({ name: heading[1].trim(), line: index, kind: 'scale', items: [], definitions: [] });
       bars = { music: 0, A: 0, B: 0 };
     }
     const part = parts.length > 0 ? parts.length - 1 : null;
     lines.push({ from, to, part });
     const music = /^(\s*)(?:([AB])\s*)?\|/.exec(content);
+    if (part !== null && !music && !heading && /^\s*[^\s=:|]+\s*=/.test(content)) {
+      parts[part].definitions.push(index);
+      if (parts[part].kind === 'scale') {
+        parts[part].kind = 'chords';
+      }
+    }
     if (part !== null && music) {
+      if (music[2]) {
+        parts[part].kind = 'drums';
+      }
       const group = music[2] ?? null;
       const start = content.indexOf('|');
       const counter = group ?? 'music';

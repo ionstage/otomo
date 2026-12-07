@@ -73,6 +73,11 @@
 
     <div class="compose-columns">
       <section class="editor-column" aria-label="The song's text">
+        <div class="buttons selection-tools" role="group" aria-label="Change the selection">
+          <span class="hint">Selection:</span>
+          <button id="semitone-down" type="button">Semitone down</button>
+          <button id="semitone-up" type="button">Semitone up</button>
+        </div>
         <div class="editor">
           <div id="gutter" class="gutter" aria-hidden="true"></div>
           <textarea id="text" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"

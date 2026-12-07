@@ -13,6 +13,7 @@ import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
 import { writeMidi } from '../js/midi-write.js';
+import { transpose } from '../js/notation-edit.js';
 import { itemAt, itemsIn, mapText, positionAt } from '../js/notation-map.js';
 import { describeMistake, positionName, readPosition, readSong } from '../js/notation.js';
 import { checkSongFile } from '../js/own-songs.js';
@@ -638,6 +639,46 @@ playButton.addEventListener('click', () => {
   play(startBeat());
 });
 stopButton.addEventListener('click', stop);
+
+// --- Tools for the selection ---------------------------------------------------
+
+// Puts an edit's text in place, as typing does, so that undo takes it
+// back, and selects what it changed.
+function applyEdit(result) {
+  if (result.error) {
+    say(result.error);
+    return;
+  }
+  if (text.readOnly) {
+    say('The text cannot be changed while the song plays. Stop it first.');
+    return;
+  }
+  say('');
+  text.focus();
+  text.setSelectionRange(result.from, result.to);
+  if (!document.execCommand('insertText', false, result.insert)) {
+    text.setRangeText(result.insert, result.from, result.to, 'end');
+    text.dispatchEvent(new Event('input'));
+  }
+  text.setSelectionRange(...result.select);
+}
+
+// Whether the part at the selection is written with flats: its Do, from
+// its first scale position, is a flat, or F, or else the song's is.
+function selectionFlats() {
+  const map = currentMap();
+  const at = positionAt(map, text.selectionStart);
+  const name = at.part === null ? null : map.parts[at.part].name;
+  const part = current?.json.parts.find((each) => each.name === name);
+  const letter = (part?.events.find((event) => 'do' in event)?.do ?? '').replace(/-?\d+$/, '');
+  return letter ? letter.includes('b') || letter === 'F' : songInfo().flats;
+}
+
+for (const [id, semitones] of [['semitone-down', -1], ['semitone-up', 1]]) {
+  document.getElementById(id).addEventListener('click', () => {
+    applyEdit(transpose(text.value, text.selectionStart, text.selectionEnd, semitones, { flats: selectionFlats() }));
+  });
+}
 
 // Plays only the selected music, with only the sound of its part: from the
 // first selected item to the end of the last.
