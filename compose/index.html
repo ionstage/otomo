@@ -103,7 +103,10 @@
           </div>
         </div>
         <div class="buttons playback">
-          <label>From bar <input id="from-bar" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label>From <input id="from-position" type="text" value="1" inputmode="decimal" autocomplete="off"
+            spellcheck="false"></label>
+          <button id="position-back" type="button" aria-label="A sixteenth earlier">◀ 1/16</button>
+          <button id="position-forward" type="button" aria-label="A sixteenth later">1/16 ▶</button>
           <button id="play-button" type="button" class="primary">Play</button>
           <button id="stop-button" type="button" disabled>Stop</button>
         </div>

@@ -13,7 +13,8 @@ import { AudioEngine } from '../js/audio.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
 import { writeMidi } from '../js/midi-write.js';
-import { describeMistake, readSong } from '../js/notation.js';
+import { itemAt, mapText, positionAt } from '../js/notation-map.js';
+import { describeMistake, positionName, readPosition, readSong } from '../js/notation.js';
 import { checkSongFile } from '../js/own-songs.js';
 import { Roll } from '../js/roll.js';
 import { setupRecording } from './record.js';
@@ -24,6 +25,8 @@ import { resolveSong } from '../js/song.js';
 // file it came from or was saved to, or null.
 const SESSION_KEY = 'otomo-compose';
 const READ_DELAY = 200;
+// Positions in ticks, twelve to a beat, as in js/notation.js.
+const TICKS = 12;
 const KEEP_DELAY = 500;
 // Playback starts this long after Play, so its first notes are not cut.
 const START_DELAY = 0.2;
@@ -46,7 +49,7 @@ const saveMidiButton = document.getElementById('save-midi-button');
 const partSelect = document.getElementById('part-select');
 const difficultySelect = document.getElementById('difficulty-select');
 const previewMessage = document.getElementById('preview-message');
-const fromBar = document.getElementById('from-bar');
+const fromPosition = document.getElementById('from-position');
 const playButton = document.getElementById('play-button');
 const stopButton = document.getElementById('stop-button');
 const mixer = document.getElementById('mixer');
@@ -352,7 +355,6 @@ function setSong(json) {
     return option;
   }));
   partSelect.value = String(Math.max(0, song.parts.findIndex((part) => part.name === shown)));
-  fromBar.max = String(Math.max(1, Math.ceil(song.lengthBeats / song.beatsPerBar)));
   buildMixer();
   showPart();
   if (playing) {
@@ -377,9 +379,23 @@ function showPart() {
   drawRoll();
 }
 
+// The beat playback starts from, from the position written as in the
+// notation, such as 17.3.2, or the start if it cannot be read.
 function startBeat() {
-  const bar = Math.max(1, Math.floor(Number(fromBar.value) || 1));
-  return Math.min((bar - 1) * current.song.beatsPerBar, current.song.lengthBeats);
+  const position = readPosition(fromPosition.value.trim(), current.song.beatsPerBar);
+  const beat = position.error ? 0 : position.ticks / TICKS;
+  return Math.min(beat, current.song.lengthBeats);
+}
+
+// Sets the playback position to `ticks`, and shows it there.
+function setPosition(ticks) {
+  if (!current || playing) {
+    return;
+  }
+  const bpb = current.song.beatsPerBar;
+  const clamped = Math.max(0, Math.min(ticks, current.song.lengthBeats * TICKS - 3));
+  fromPosition.value = positionName(Math.round(clamped / 3) * 3, bpb);
+  drawRoll();
 }
 
 function drawRoll() {
@@ -393,9 +409,97 @@ function drawRoll() {
 
 partSelect.addEventListener('change', showPart);
 difficultySelect.addEventListener('change', showPart);
-fromBar.addEventListener('input', () => {
+fromPosition.addEventListener('input', () => {
   if (!playing) {
     drawRoll();
+  }
+});
+// A written position that cannot be read goes back to the one shown.
+fromPosition.addEventListener('change', () => {
+  if (current) {
+    setPosition(startBeat() * TICKS);
+  }
+});
+document.getElementById('position-back').addEventListener('click', () => {
+  if (current) {
+    setPosition(startBeat() * TICKS - 3);
+  }
+});
+document.getElementById('position-forward').addEventListener('click', () => {
+  if (current) {
+    setPosition(startBeat() * TICKS + 3);
+  }
+});
+
+// --- The position and the text -------------------------------------------------
+
+// The map of the text's parts and positions, made again when the text
+// changes.
+let textMap = null;
+function currentMap() {
+  if (textMap?.text !== text.value) {
+    textMap = { text: text.value, map: mapText(text.value) };
+  }
+  return textMap.map;
+}
+
+// The preview's part with the name `name`, chosen and shown, if the song
+// has it.
+function showPartNamed(name) {
+  const index = current?.song.parts.findIndex((part) => part.name === name) ?? -1;
+  if (index >= 0 && partSelect.value !== String(index)) {
+    partSelect.value = String(index);
+    showPart();
+  }
+}
+
+// The preview follows the text's cursor: its part, and the position of the
+// note there. A selection made from the roll is not followed back.
+let selectingFromRoll = false;
+function followText() {
+  if (!current || playing || selectingFromRoll || document.activeElement !== text) {
+    return;
+  }
+  const map = currentMap();
+  const { part, ticks } = positionAt(map, text.selectionStart);
+  if (part === null) {
+    return;
+  }
+  showPartNamed(map.parts[part].name);
+  if (ticks !== null) {
+    setPosition(ticks);
+  }
+}
+document.addEventListener('selectionchange', followText);
+text.addEventListener('select', followText);
+
+// A click on the roll sets the position there, to the sixteenth, and
+// selects the note sounding there in the text.
+document.getElementById('roll').addEventListener('click', (event) => {
+  if (!current || playing) {
+    return;
+  }
+  const beat = roll.beatAt(event.offsetX, event.offsetY);
+  if (beat === null) {
+    return;
+  }
+  setPosition(beat * TICKS);
+  const map = currentMap();
+  const name = current.song.parts[Number(partSelect.value)]?.name;
+  const part = map.parts.findIndex((each) => each.name === name);
+  const item = part >= 0 ? itemAt(map, part, beat * TICKS) : null;
+  if (item) {
+    selectingFromRoll = true;
+    text.focus({ preventScroll: true });
+    text.setSelectionRange(item.from, item.to);
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    const line = text.value.slice(0, item.from).split('\n').length;
+    if ((line - 1) * lineHeight < text.scrollTop || line * lineHeight > text.scrollTop + text.clientHeight) {
+      text.scrollTop = Math.max(0, (line - 3) * lineHeight);
+    }
+    setTimeout(() => {
+      selectingFromRoll = false;
+    }, 0);
   }
 });
 new ResizeObserver(() => requestAnimationFrame(drawRoll)).observe(document.querySelector('.preview-roll'));
@@ -468,6 +572,8 @@ function play(beat) {
   // output latency, so the roll waits there rather than showing the beat
   // before it.
   playing = { frame: requestAnimationFrame(frame), from: song.tempoMap.timeAt(beat) };
+  // The text stays as it is while it plays.
+  text.readOnly = true;
   playButton.disabled = true;
   stopButton.disabled = false;
 }
@@ -499,6 +605,7 @@ async function stop() {
   cancelAnimationFrame(playing.frame);
   playing = null;
   restarts++;
+  text.readOnly = false;
   stopButton.disabled = true;
   drawRoll();
   await audio.fadeOutSong();
@@ -542,6 +649,10 @@ function songInfo() {
 // Puts lines of music at the cursor, or in place of the selection, on
 // lines of their own.
 function insertLines(lines) {
+  if (text.readOnly) {
+    say('The text cannot be changed while the song plays. Stop it first.');
+    return;
+  }
   const start = text.selectionStart;
   const end = text.selectionEnd;
   let insert = `${lines.join('\n')}\n`;

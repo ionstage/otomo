@@ -481,6 +481,22 @@ export class Roll {
     return this.song.tempoMap.timeAt(beat - this.song.countIn.beats);
   }
 
+  // The beat of the song at point (x, y) on the canvas, in CSS pixels, as
+  // last drawn, rounded down to a sixteenth note, or null outside the
+  // song's rows, as in the count-in or beside the rows.
+  beatAt(x, y) {
+    if (!this.song || this.top === undefined) {
+      return null;
+    }
+    const row = Math.floor((y + this.top) / this.rowHeight);
+    const offset = (x - this.left) / this.beatWidth;
+    if (row < 0 || row >= this.rows || offset < 0 || offset >= this.beatsPerRow) {
+      return null;
+    }
+    const beat = Math.floor((this.rowStart(row) + offset) * 4) / 4;
+    return beat >= 0 && beat < this.song.lengthBeats ? beat : null;
+  }
+
   draw(time, states) {
     if (!this.song || !this.width || !this.height) {
       return;
@@ -498,6 +514,8 @@ export class Roll {
     const space = this.size(this.space.top);
     const scrolled = scrollRows(beat + this.song.countIn.beats, this.beatsPerRow, lead) * this.rowHeight - space;
     const top = Math.round(scrolled * this.ratio) / this.ratio;
+    // Kept for beatAt, which finds where a point on the roll is.
+    this.top = top;
     context.translate(0, -top);
     // The title's bottom edge sits the top space above the first row.
     this.title.style.transform = `translateY(${-space - this.titleHeight - top}px)`;
