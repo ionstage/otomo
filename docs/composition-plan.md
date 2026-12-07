@@ -1,7 +1,7 @@
 # Composition tool plan
 
 All six steps are done. What waits: trying an exported MIDI file in
-another program, and recording a phrase on a phone. Decisions made along
+another program. Decisions made along
 the way are recorded in section 9 of the design, which is current where
 it and this plan differ.
 
