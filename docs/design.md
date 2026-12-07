@@ -1511,6 +1511,49 @@ The song tools follow once the format has settled.
 - **Sounds.** Sampled instrument sounds. Later, each part's sound
   characteristics (envelope, modulation, effects and filters) could be
   changed, with presets defined in advance and switched during a song.
+  It is built from `docs/sounds-plan.md`, which lists the candidates to
+  compare by ear. Agreed:
+  - **Samples replace the synthesised sounds,** the three instrument
+    sounds and the ten drum sounds. The count-in click stays synthesised.
+  - **A fallback.** A simple synthesised voice stays inside the engine,
+    never chosen or shown, and plays any instrument that is not ready, so
+    a slow or failed download never stops a song.
+  - **The first instruments:** piano, strings, a lead (flute or
+    trumpet), a bass (electric or double bass) and a drum kit with the
+    ten drum sounds. Which lead and which bass is decided by listening.
+  - **More instruments later.** Each instrument is a folder of recordings
+    with a small description: which note each recording is, its loop,
+    how it fades on release, whether a slide bends it or starts it
+    afresh, its range, and its source and licence. Adding an instrument
+    is adding a folder.
+  - **Licences.** CC0, MIT or CC BY. The attributions are gathered from
+    the instruments' descriptions into one list kept with the samples.
+    GeneralUser GS was ruled out, since its licence is its own and its
+    author is not sure where all its samples came from, and TimGM6mb,
+    since it is under the GPL and its origin is unclear. FreePats is
+    usable only instrument by instrument, where an instrument is CC0.
+  - **Choosing by ear.** Candidates from VSCO 2 CE and VCSL (CC0), the
+    SFZ Instruments collection (mostly CC0), MuseScore General and
+    FluidR3_GM (MIT) are compared on a listening page, playing the same
+    passages from the project's songs through the game's own playback,
+    switched while playing, with a blind mode.
+  - **Instrument names** are common instrument names, as a player would
+    say them, not the library's: a recording can be replaced without
+    changing any song. They are lowercase, with hyphens, such as `piano`
+    or `electric-bass`. A drum kit is named by its style with `-kit`,
+    since it is a set of sounds rather than one instrument, and more kits
+    in other styles may come later.
+  - **Sound names.** `lead`, `soft` and `bass` are dropped, and every
+    song names its instruments, chosen for each part of the project's
+    songs by the user. An unknown name does not stop a song: the game
+    plays the part with a default instrument for its kind and says which
+    name it did not know, and the composition page reports it as a
+    mistake. The format stays at version 1.
+  - **The project's songs will sound different.** Levels set for the
+    synthesised sounds (the player's, autoplay's, the default velocity,
+    the chord scaling) are adjusted for the samples, and the user checks
+    them by ear.
+  - **Sound settings and presets** come after the samples.
 - **Online play.** Deferred because of network latency.
 
 ## 10. Open questions
