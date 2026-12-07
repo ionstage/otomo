@@ -1343,6 +1343,28 @@ The song tools follow once the format has settled.
     chosen bar, with no count-in, with parts muted or played alone. The
     roll waits at that bar until its sound is heard. While the text has
     mistakes, the preview keeps the last song without them.
+  - **The page's tools.** "How to write a song" opens in a dialog, and
+    "Record a phrase" is in the toolbar, its panel opening across the
+    page below it.
+    - **The position and the text, both ways.** The preview's playback
+      position follows the text: moving the cursor or the selection
+      moves it to the part, bar, beat and sixteenth there. Clicking the
+      roll sets the position, to the sixteenth, and selects the note
+      there in the text. The position is written as in the notation,
+      such as 17.3.2, with buttons to step a sixteenth. The text cannot
+      be edited during playback.
+    - **Tools for the selection,** which would be awkward to do by typing:
+      play only the selection, with only its part's sound; move its
+      pitches up or down a semitone, spelled with sharps, or flats in a
+      flat key, leaving chord names and drums alone; and lengthen,
+      shorten or move its notes by a sixteenth. A note lengthened or
+      moved into a neighbour shortens that neighbour, or a rest, so that
+      everything else stays where it is, and a space left behind becomes
+      a rest. A tool refuses, saying why, where a neighbour would become
+      shorter than a sixteenth, or where a triplet note would need
+      sixteenth steps. The lines changed are rewritten as the writer lays
+      them out, keeping their bars and end-of-line comments, and each
+      change can be undone as typing can.
   - **Unsaved changes belong to the tab.** They are kept in the tab's
     session storage, so a reload, or the browser unloading the tab,
     keeps them, and closing the tab, or "← Otomo", discards them. A song
