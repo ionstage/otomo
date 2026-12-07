@@ -19,7 +19,44 @@
       <label class="file-button">Open a file… <input id="open-input" type="file"></label>
       <button id="save-text-button" type="button" class="primary">Save to a file</button>
       <button id="save-midi-button" type="button" disabled>Save as MIDI</button>
+      <button id="record-toggle" type="button" aria-expanded="false" aria-controls="record-panel">Record a phrase</button>
+      <button id="guide-open" type="button">How to write a song</button>
     </div>
+    <section id="record-panel" class="record-panel stack" hidden aria-label="Record a phrase">
+      <p class="hint">Whistle, hum or play one note at a time. The notes are found here on this
+        device, and the sound is never sent anywhere. With a click, headphones keep it out of
+        the recording.</p>
+      <label class="check"><input id="record-click" type="checkbox"> Against a click at
+        <input id="click-tempo" type="number" min="30" max="300" inputmode="numeric"> beats a minute</label>
+      <div class="buttons">
+        <button id="record-button" type="button" class="primary">Record</button>
+        <button id="record-stop" type="button" class="danger" hidden>Stop</button>
+        <label class="file-button">Open a recording… <input id="record-file" type="file" accept="audio/*"></label>
+      </div>
+      <div id="record-beats" class="stack" hidden>
+        <div id="tap-area" class="stack">
+          <div class="buttons">
+            <button id="play-phrase" type="button">Play and tap</button>
+            <button id="stop-phrase" type="button" hidden>Stop</button>
+            <button id="clear-taps" type="button">Clear taps</button>
+            <span id="tap-count" class="hint"></span>
+          </div>
+          <button id="tap-button" type="button" class="tap-button" disabled>Tap each beat</button>
+        </div>
+      </div>
+      <p id="record-status" class="hint" aria-live="polite"></p>
+      <pre id="record-result" class="record-result"></pre>
+      <div id="record-speed" class="buttons" hidden>
+        <button id="speed-half" type="button">Half as fast ÷ 2</button>
+        <button id="speed-double" type="button">Twice as fast × 2</button>
+      </div>
+      <div id="record-move" class="buttons" hidden>
+        <button id="move-earlier" type="button">← A sixteenth earlier</button>
+        <button id="move-later" type="button">A sixteenth later →</button>
+        <span id="move-amount" class="hint"></span>
+      </div>
+      <div class="buttons"><button id="record-insert" type="button" class="primary" disabled>Insert at the cursor</button></div>
+    </section>
     <div id="midi-import" class="midi-import stack" hidden>
       <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
       <label>Title <input id="midi-title" type="text" maxlength="80"></label>
@@ -46,11 +83,45 @@
           <ul id="mistakes" class="mistakes" aria-live="polite"></ul>
           <ul id="notices" class="notices"></ul>
         </div>
-        <details class="notation-help">
-          <summary>How to write a song</summary>
-          <div class="buttons"><button id="copy-guide-button" type="button">Copy the guide</button>
-            <span id="copy-guide-status" class="hint" aria-live="polite"></span></div>
-          <pre id="guide">HOW TO WRITE AN OTOMO SONG
+      </section>
+
+      <section class="preview-column" aria-label="Preview">
+        <div class="preview-controls">
+          <label>Part <select id="part-select"></select></label>
+          <label>Difficulty <select id="difficulty-select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced" selected>Advanced</option>
+          </select></label>
+        </div>
+        <p id="preview-message" class="hint"></p>
+        <div class="roll preview-roll">
+          <canvas id="roll"></canvas>
+          <div id="roll-title" class="roll-title">
+            <span id="roll-song" class="song"></span>
+            <span id="roll-part" class="part"></span>
+          </div>
+        </div>
+        <div class="buttons playback">
+          <label>From bar <input id="from-bar" type="number" min="1" value="1" inputmode="numeric"></label>
+          <button id="play-button" type="button" class="primary">Play</button>
+          <button id="stop-button" type="button" disabled>Stop</button>
+        </div>
+        <h2>Parts</h2>
+        <ul id="mixer" class="mixer"></ul>
+
+      </section>
+    </div>
+    <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
+      <div class="guide-head">
+        <h2 id="guide-title">How to write a song</h2>
+        <div class="buttons">
+          <button id="copy-guide-button" type="button">Copy the guide</button>
+          <span id="copy-guide-status" class="hint" aria-live="polite"></span>
+          <button id="guide-close" type="button" class="primary">Close</button>
+        </div>
+      </div>
+      <pre id="guide">HOW TO WRITE AN OTOMO SONG
 
 Otomo is a music game for the web browser. Players perform a song together, each playing one part on eight note buttons and two modifier buttons, so every part must be playable by a person. A song is plain text in the notation below, saved as a .otomo file.
 
@@ -206,72 +277,7 @@ A | . . . . | HH HH HH HH | HH HH HH HH | HH HH HH OH |
 B | . . . . | BD SD BD SD | BD SD BD SD | BD SD [BD BD] SD |
 A | HH HH HH HH | HH HH HH HH | HH HH HH HH | CY . . . |
 B | BD SD BD SD | BD SD BD SD | BD SD BD SD | BD . . . |</pre>
-        </details>
-      </section>
-
-      <section class="preview-column" aria-label="Preview">
-        <div class="preview-controls">
-          <label>Part <select id="part-select"></select></label>
-          <label>Difficulty <select id="difficulty-select">
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced" selected>Advanced</option>
-          </select></label>
-        </div>
-        <p id="preview-message" class="hint"></p>
-        <div class="roll preview-roll">
-          <canvas id="roll"></canvas>
-          <div id="roll-title" class="roll-title">
-            <span id="roll-song" class="song"></span>
-            <span id="roll-part" class="part"></span>
-          </div>
-        </div>
-        <div class="buttons playback">
-          <label>From bar <input id="from-bar" type="number" min="1" value="1" inputmode="numeric"></label>
-          <button id="play-button" type="button" class="primary">Play</button>
-          <button id="stop-button" type="button" disabled>Stop</button>
-        </div>
-        <h2>Parts</h2>
-        <ul id="mixer" class="mixer"></ul>
-
-        <button id="record-toggle" type="button" aria-expanded="false" aria-controls="record-panel">Record a phrase</button>
-        <section id="record-panel" class="record-panel stack" hidden aria-label="Record a phrase">
-          <p class="hint">Whistle, hum or play one note at a time. The notes are found here on this
-            device, and the sound is never sent anywhere. With a click, headphones keep it out of
-            the recording.</p>
-          <label class="check"><input id="record-click" type="checkbox"> Against a click at
-            <input id="click-tempo" type="number" min="30" max="300" inputmode="numeric"> beats a minute</label>
-          <div class="buttons">
-            <button id="record-button" type="button" class="primary">Record</button>
-            <button id="record-stop" type="button" class="danger" hidden>Stop</button>
-            <label class="file-button">Open a recording… <input id="record-file" type="file" accept="audio/*"></label>
-          </div>
-          <div id="record-beats" class="stack" hidden>
-            <div id="tap-area" class="stack">
-              <div class="buttons">
-                <button id="play-phrase" type="button">Play and tap</button>
-                <button id="stop-phrase" type="button" hidden>Stop</button>
-                <button id="clear-taps" type="button">Clear taps</button>
-                <span id="tap-count" class="hint"></span>
-              </div>
-              <button id="tap-button" type="button" class="tap-button" disabled>Tap each beat</button>
-            </div>
-          </div>
-          <p id="record-status" class="hint" aria-live="polite"></p>
-          <pre id="record-result" class="record-result"></pre>
-          <div id="record-speed" class="buttons" hidden>
-            <button id="speed-half" type="button">Half as fast ÷ 2</button>
-            <button id="speed-double" type="button">Twice as fast × 2</button>
-          </div>
-          <div id="record-move" class="buttons" hidden>
-            <button id="move-earlier" type="button">← A sixteenth earlier</button>
-            <button id="move-later" type="button">A sixteenth later →</button>
-            <span id="move-amount" class="hint"></span>
-          </div>
-          <div class="buttons"><button id="record-insert" type="button" class="primary" disabled>Insert at the cursor</button></div>
-        </section>
-      </section>
-    </div>
+    </dialog>
   </main>
 </body>
 </html>

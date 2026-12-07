@@ -147,19 +147,51 @@
   margin: 0.2rem 0;
 }
 
-.notation-help {
-  margin-top: 1rem;
-  color: var(--muted);
-}
-
-.notation-help summary {
-  cursor: pointer;
+/* The guide, in a dialog that fits the screen and scrolls within. */
+.guide-dialog {
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
   color: var(--fg);
 }
 
-.notation-help pre {
-  /* Paragraphs are one line each in the guide, and wrap to the box.
-     Examples keep their layout, and wrap only where they are too wide. */
+.guide-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-head h2 {
+  margin: 0;
+}
+
+.guide-head .buttons {
+  margin: 0;
+  align-items: center;
+}
+
+/* Paragraphs are one line each in the guide, and wrap to the box.
+   Examples keep their layout, and wrap only where they are too wide. */
+.guide-dialog pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.85rem;
@@ -212,12 +244,9 @@
 }
 
 /* Recording a phrase. */
-#record-toggle {
-  margin-top: 1rem;
-}
-
+/* Below the toolbar, across the page. */
 .record-panel {
-  margin-top: 0.75rem;
+  margin: 0 0 1rem;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 8px;

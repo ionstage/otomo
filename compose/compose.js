@@ -222,6 +222,17 @@ document.getElementById('back-link').addEventListener('click', (event) => {
 
 // --- The guide ---------------------------------------------------------------
 
+// The guide opens in a dialog, which Escape or Close closes.
+const guideDialog = document.getElementById('guide-dialog');
+document.getElementById('guide-open').addEventListener('click', () => guideDialog.showModal());
+document.getElementById('guide-close').addEventListener('click', () => guideDialog.close());
+// A click on the backdrop, outside the dialog's box, closes it too.
+guideDialog.addEventListener('click', (event) => {
+  if (event.target === guideDialog) {
+    guideDialog.close();
+  }
+});
+
 document.getElementById('copy-guide-button').addEventListener('click', async () => {
   const status = document.getElementById('copy-guide-status');
   try {
