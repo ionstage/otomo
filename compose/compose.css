@@ -232,6 +232,24 @@
   flex: 1;
 }
 
+/* Each part's instrument, quieter than its name. */
+.mixer .sound {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.mixer .sound.not-ready {
+  font-style: italic;
+}
+
+.sound-status {
+  white-space: pre-line;
+}
+
+.sound-status:empty {
+  display: none;
+}
+
 .mixer button[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);

@@ -1387,6 +1387,15 @@ The song tools follow once the format has settled.
     chosen bar, with no count-in, with parts muted or played alone. The
     roll waits at that bar until its sound is heard. While the text has
     mistakes, the preview keeps the last song without them.
+  - **The preview's instruments.** Each part plays its sampled
+    instrument, as in the game. The page loads a song's instruments as
+    soon as its text reads without mistakes, and again whenever a part
+    names another, and keeps them while it is open. Play does not wait:
+    an instrument not ready plays the simple sound until it is. A line
+    under Play names the instruments still loading, or any that could not
+    be loaded, and each part in Parts shows its instrument, marked
+    "loading…" or "simple sound" while it is not ready. Play tries a
+    failed instrument again.
   - **The page's tools.** "How to write a song" opens in a dialog, and
     "Record a phrase" is in the toolbar, its panel opening across the
     page below it.

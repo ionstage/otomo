@@ -10,6 +10,7 @@
 // it, leaving asks first, and closing it discards them.
 
 import { AudioEngine } from '../js/audio.js';
+import { songInstruments } from '../js/instruments.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
 import { writeMidi } from '../js/midi-write.js';
@@ -31,6 +32,8 @@ const TICKS = 12;
 const KEEP_DELAY = 500;
 // Playback starts this long after Play, so its first notes are not cut.
 const START_DELAY = 0.2;
+// Each instrument's folder.
+const SOUNDS = '../sounds/';
 
 const NEW_SONG = `title: My Song
 tempo: 100
@@ -56,6 +59,7 @@ const stopButton = document.getElementById('stop-button');
 const mixer = document.getElementById('mixer');
 const rollSong = document.getElementById('roll-song');
 const rollPart = document.getElementById('roll-part');
+const soundStatus = document.getElementById('sound-status');
 
 const roll = new Roll(document.getElementById('roll'), document.getElementById('roll-title'));
 
@@ -358,6 +362,7 @@ function setSong(json) {
   partSelect.value = String(Math.max(0, song.parts.findIndex((part) => part.name === shown)));
   buildMixer();
   showPart();
+  loadSounds();
   if (playing) {
     // Carry on with the new song from where playback is.
     restartPlayback();
@@ -525,6 +530,11 @@ function buildMixer() {
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = part.name;
+    // The part's instrument, and whether it is ready (see showSounds).
+    const sound = document.createElement('span');
+    sound.className = 'sound';
+    sound.dataset.sound = part.sound;
+    name.append(' ', sound);
     const toggle = (label, key) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -543,6 +553,7 @@ function buildMixer() {
     item.append(name, toggle('Mute', 'mute'), toggle('Solo', 'solo'));
     return item;
   }));
+  showSounds();
 }
 
 // The parts heard: the soloed ones if any are, or else every part not
@@ -555,13 +566,74 @@ function audibleParts() {
 
 // --- Playback ----------------------------------------------------------------
 
+// The audio engine. It is made before a tap, to load and decode the
+// song's instruments, but is resumed only during one.
+function engine() {
+  audio ??= new AudioEngine();
+  return audio;
+}
+
 function startAudio() {
   if (navigator.audioSession) {
     navigator.audioSession.type = 'playback';
   }
-  audio ??= new AudioEngine();
-  audio.resume();
+  engine().resume();
   return audio;
+}
+
+// --- The song's instruments ----------------------------------------------------
+
+// Each instrument asked for, by name: 'loading', 'loaded' or 'failed'.
+// Playback does not wait: a part whose instrument is not ready plays the
+// engine's simple sound until it is (see "Sounds" in section 9 of
+// docs/design.md). Instruments stay loaded while the page is open, so
+// that changing a part's sound back and forth loads each once.
+const sounds = new Map();
+
+// Starts loading the song's instruments not yet loaded, and, with
+// `retry`, those that failed.
+function loadSounds({ retry = false } = {}) {
+  if (!current) {
+    return;
+  }
+  for (const name of songInstruments(current.song)) {
+    const state = sounds.get(name);
+    if (state === 'loading' || state === 'loaded' || (state === 'failed' && !retry)) {
+      continue;
+    }
+    sounds.set(name, 'loading');
+    engine().loadInstrument(name, `${SOUNDS}${name}/`).then(
+      () => sounds.set(name, 'loaded'),
+      () => sounds.set(name, 'failed'),
+    ).then(showSounds);
+  }
+  showSounds();
+}
+
+function listNames(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+// The line under Play, about the song's instruments not ready, and beside
+// each part in Parts, its instrument and whether it is ready.
+function showSounds() {
+  const names = current ? songInstruments(current.song) : [];
+  const loading = names.filter((name) => sounds.get(name) === 'loading');
+  const failed = names.filter((name) => sounds.get(name) === 'failed');
+  const lines = [];
+  if (loading.length > 0) {
+    lines.push(`Loading ${listNames(loading)}… Until ${loading.length === 1 ? 'it is' : 'they are'} ready, ${loading.length === 1 ? 'it plays' : 'they play'} a simple sound.`);
+  }
+  if (failed.length > 0) {
+    lines.push(`Could not load ${listNames(failed)}, so ${failed.length === 1 ? 'it plays' : 'they play'} a simple sound. Play tries again.`);
+  }
+  soundStatus.textContent = lines.join('\n');
+  for (const element of mixer.querySelectorAll('[data-sound]')) {
+    const state = sounds.get(element.dataset.sound);
+    const note = state === 'loading' ? ' · loading…' : state === 'failed' ? ' · simple sound' : '';
+    element.textContent = `${element.dataset.sound}${note}`;
+    element.classList.toggle('not-ready', state === 'loading' || state === 'failed');
+  }
 }
 
 // Plays the song from `beat`, with no count-in: the count-in is placed so
@@ -640,6 +712,7 @@ playButton.addEventListener('click', () => {
     return;
   }
   startAudio();
+  loadSounds({ retry: true });
   play(startBeat());
 });
 stopButton.addEventListener('click', stop);
@@ -713,6 +786,7 @@ document.getElementById('play-selection-button').addEventListener('click', () =>
   const to = Math.max(...selection.items.map((item) => item.ticks + item.size));
   showPartNamed(name);
   startAudio();
+  loadSounds({ retry: true });
   play(from / TICKS, { parts: [part], until: to / TICKS });
 });
 

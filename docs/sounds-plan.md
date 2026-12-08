@@ -131,6 +131,10 @@ Each step ends with something that can be checked.
    together as before, with the instruments on both. A device loading
    slowly could not be made to happen; in Chrome, sounds held back on
    purpose started the song after ten seconds.
+   The composition page was missed at first, and played every part with
+   the fallback whatever its sound. It now loads the song's instruments
+   too, without waiting for them (see "Composition tool" in section 9 of
+   the design).
 7. **Levels.** The player's level, autoplay's, the default velocity, the
    chord scaling and the reverb are set again for the samples. Check, by
    the user: every song alone and together, on a computer and a phone,
