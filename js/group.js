@@ -1137,16 +1137,13 @@ export class Group {
         button.type = 'button';
         button.dataset.part = index;
         button.setAttribute('aria-pressed', String(choice.part === index));
-        // The part's name, then its instrument.
-        button.append(
-          Object.assign(document.createElement('strong'), { textContent: part.name }),
-          Object.assign(document.createElement('span'), { className: 'part-sound', textContent: part.sound }),
-        );
         const holder = partHolder(lobby, index);
         if (holder !== null && holder !== me) {
           // Another player holds it.
           button.disabled = true;
-          button.append(playerName(holder));
+          button.append(Object.assign(document.createElement('strong'), { textContent: part.name }), playerName(holder));
+        } else {
+          button.textContent = part.name;
         }
         return button;
       }));
