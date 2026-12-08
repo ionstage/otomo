@@ -177,7 +177,8 @@ light and dark versions that follow the device's setting.
 The game opens on one setup screen with three choices and a Start button:
 
 - **Song**, from the list of songs.
-- **Part**, from the chosen song's parts.
+- **Part**, from the chosen song's parts. The chosen part's sound is named
+  just under it, such as "Sound: acoustic-bass".
 - **Difficulty**: Beginner, Intermediate or Advanced, each with a one-line
   description. Intermediate is chosen at first, as the baseline: a player
   who finds it too easy or too difficult chooses another level themselves.
@@ -824,7 +825,8 @@ The song tools follow once the format has settled.
     part can be held by one player only: choosing a part claims it, even
     before a difficulty, until that player switches to another. If two
     players tap the same part at once, the host's order decides. In the
-    lobby, a part another player holds is greyed out with their name. A
+    lobby, each part shows its sound under its name, and a part another
+    player holds is greyed out with their name. A
     part that anyone has taken is not autoplayed on any device.
   - With more players than parts, a player left without a part once every
     part is held sits the song out and listens. They can still take a part

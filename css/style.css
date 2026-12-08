@@ -237,6 +237,26 @@ h1 {
   display: none;
 }
 
+/* The part, with its instrument just under it. */
+.part-choice {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.part-choice > label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.part-choice .hint {
+  margin: 0;
+}
+
+.part-choice .hint:empty {
+  display: none;
+}
+
 .setup-form > label {
   display: grid;
   gap: 0.25rem;
@@ -395,6 +415,16 @@ legend {
 
 .choice-buttons button strong {
   display: block;
+}
+
+/* A part's instrument, under its name. */
+.choice-buttons .part-sound {
+  display: block;
+  color: var(--muted);
+}
+
+.choice-buttons button[aria-pressed="true"] .part-sound {
+  color: var(--accent-fg);
 }
 
 /* A part another player holds, with their name. */

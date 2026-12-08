@@ -27,6 +27,7 @@ const screens = {
 const setupForm = document.getElementById('setup-form');
 const songSelect = document.getElementById('song-select');
 const partSelect = document.getElementById('part-select');
+const partSound = document.getElementById('part-sound');
 const setupMessage = document.getElementById('setup-message');
 const soundStatus = document.getElementById('sound-status');
 const playSong = document.getElementById('play-song');
@@ -209,10 +210,17 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
 function showParts() {
   const song = songs[songSelect.value];
   partSelect.replaceChildren(...(song ? song.parts.map((part, index) => new Option(part.name, index)) : []));
+  showPartSound();
   if (song && !group.role) {
     loadSongSounds(song);
   }
   showSoundStatus();
+}
+
+// The chosen part's instrument, under Part.
+function showPartSound() {
+  const part = songs[songSelect.value]?.parts[Number(partSelect.value)];
+  partSound.textContent = part ? `Sound: ${part.sound}` : '';
 }
 
 // The audio engine. It can be made before a tap, to load and decode
@@ -702,6 +710,7 @@ function showLit({ buttons, sharp, octave }) {
 }
 
 songSelect.addEventListener('change', showParts);
+partSelect.addEventListener('change', showPartSound);
 
 // Start resumes the audio during the tap, then waits for the song's
 // instruments before the count-in.
