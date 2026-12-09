@@ -1680,7 +1680,10 @@ The song tools follow once the format has settled.
     was, on the listening page, and chose MuseScore General's own. A
     recording whose peak would pass the limit is held a little below it,
     1.3 dB at most for the piano. The drum kit keeps the balance between
-    its sounds set for the synthesised kit.
+    its sounds set for the synthesised kit: the user compared it with
+    MuseScore General's own on the listening page, where the kick is far
+    louder than the other sounds (the cymbal 28 dB below it rather than
+    9), and preferred the synthesised kit's.
   - **Sound settings and presets** come after the samples.
 - **Online play.** Deferred because of network latency.
 
