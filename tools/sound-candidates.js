@@ -132,9 +132,12 @@ const LIST = [
   { id: 'piano-salamander', instrument: 'piano', title: 'Salamander Grand Piano', source: 'salamander', type: 'sfz',
     parts: [{ sfz: 'Salamander Grand Piano V3.sfz' }] },
   // MuseScore General's list of sample sources credits some presets'
-  // recordings separately, and their credit is kept.
+  // recordings separately, and their credit is kept. Its instruments keep
+  // its own balance between their notes, as its author set it by ear: its
+  // piano's G#5, which has a hard strike, is well below G5, and matching
+  // each recording's loudness undid that (see recordingGains).
   { id: 'piano-musescore', instrument: 'piano', title: 'MuseScore General grand piano', source: 'musescore', type: 'sf2',
-    bank: 0, program: 0, credit: '"Splendid Grand" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain' },
+    balance: 'source', bank: 0, program: 0, credit: '"Splendid Grand" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain' },
 
   { id: 'strings-vsco', instrument: 'strings', title: 'VSCO 2 CE violins, violas and cellos', source: 'vsco', type: 'sfz',
     parts: [
@@ -143,7 +146,7 @@ const LIST = [
       { sfz: 'ViolinEnsSusVib.sfz', low: 60, high: 100 },
     ] },
   { id: 'strings-musescore', instrument: 'strings', title: 'MuseScore General strings', source: 'musescore', type: 'sf2',
-    bank: 0, program: 48 },
+    balance: 'source', bank: 0, program: 48 },
   { id: 'strings-fluidr3', instrument: 'strings', title: 'FluidR3_GM string ensemble', source: 'fluidr3', type: 'files',
     folder: 'FluidR3_GM/string_ensemble_1-mp3' },
 
@@ -152,19 +155,19 @@ const LIST = [
   { id: 'flute-ixox', instrument: 'flute', title: 'Ixox Flute', source: 'ixox', type: 'sfz',
     parts: [{ sfz: 'Ixox Flute.sfz' }] },
   { id: 'flute-musescore', instrument: 'flute', title: 'MuseScore General flute', source: 'musescore', type: 'sf2',
-    bank: 0, program: 73 },
+    balance: 'source', bank: 0, program: 73 },
 
   { id: 'trumpet-vsco', instrument: 'trumpet', title: 'VSCO 2 CE trumpet', source: 'vsco', type: 'sfz',
     parts: [{ sfz: 'TrumpetSus.sfz' }] },
   { id: 'trumpet-musescore', instrument: 'trumpet', title: 'MuseScore General trumpet', source: 'musescore', type: 'sf2',
-    bank: 0, program: 56, credit: 'uncredited, public domain' },
+    balance: 'source', bank: 0, program: 56, credit: 'uncredited, public domain' },
 
   // Growlybass and Sneakybass map each recording an octave above the note
   // it sounds, as bass parts are written.
   { id: 'electric-bass-growlybass', instrument: 'electric-bass', title: 'Karoryfer Growlybass (a Jazz Bass)', source: 'growlybass', type: 'sfz',
     parts: [{ sfz: 'growlybass_clean.sfz', shift: -12 }] },
   { id: 'electric-bass-musescore', instrument: 'electric-bass', title: 'MuseScore General fingered bass', source: 'musescore', type: 'sf2',
-    bank: 0, program: 33 },
+    balance: 'source', bank: 0, program: 33 },
 
   { id: 'acoustic-bass-vsco', instrument: 'acoustic-bass', title: 'VSCO 2 CE double bass, plucked', source: 'vsco', type: 'sfz',
     parts: [{ sfz: 'ContrabassPizz.sfz' }] },
@@ -175,7 +178,7 @@ const LIST = [
   { id: 'acoustic-bass-sneakybass', instrument: 'acoustic-bass', title: 'Karoryfer Sneakybass, plucked', source: 'sneakybass', type: 'sfz',
     parts: [{ sfz: 'Programs/02-sneakybass_pluck.sfz', shift: -12 }] },
   { id: 'acoustic-bass-musescore', instrument: 'acoustic-bass', title: 'MuseScore General acoustic bass', source: 'musescore', type: 'sf2',
-    bank: 0, program: 32 },
+    balance: 'source', bank: 0, program: 32 },
 
   // Virtuosity Drums has two toms, so its mid tom is the high tom played
   // three semitones lower.

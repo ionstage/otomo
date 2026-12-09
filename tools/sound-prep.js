@@ -381,3 +381,37 @@ export function instrumentList(descriptions) {
     '',
   ].join('\n');
 }
+
+// --- Balancing an instrument's recordings ---
+
+function median(values) {
+  const sorted = [...values].sort((x, y) => x - y);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// The gain for each of an instrument's recordings, `gains`, from each one's
+// `level` (loudness over its first second, or null) and `peak`, by
+// `balance`:
+// - match: each recording at `loudness` over its first second.
+// - source: one gain for them all, keeping the balance between notes the
+//   library gave them, such as a SoundFont's attenuation.
+// `source` is set so that its typical recording, the median, is as loud
+// as `match` makes it. No peak passes `peakLimit`, which in `source`
+// holds that recording below the others, and is reported as `limited`.
+export function recordingGains(measures, balance, { loudness, peakLimit }) {
+  const matchDb = measures.map((m) => (m.level === null ? 0 : loudness - m.level));
+  let gainsDb;
+  if (balance === 'match') {
+    gainsDb = matchDb;
+  } else if (balance === 'source') {
+    const shared = median(matchDb);
+    gainsDb = measures.map(() => shared);
+  } else {
+    throw new Error(`No balance ${balance}.`);
+  }
+  const gains = gainsDb.map((db, i) => Math.min(dbToGain(db), peakLimit / measures[i].peak));
+  // Each recording held down, with by how much, in dB.
+  const limited = gains.flatMap((gain, i) => (gain < dbToGain(gainsDb[i]) ? [{ index: i, by: gainsDb[i] - gainToDb(gain) }] : []));
+  return { gains, limited };
+}

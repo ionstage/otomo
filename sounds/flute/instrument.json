@@ -11,7 +11,7 @@
   "release": 0.15,
   "recordings": [
     {
-      "file": "cs4.07f695787b.m4a",
+      "file": "cs4.3fbec0b859.m4a",
       "note": 61,
       "tune": 0,
       "loop": [
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "file": "e4.14897b3c29.m4a",
+      "file": "e4.fcd6fd5e51.m4a",
       "note": 64,
       "tune": 11,
       "loop": [
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "file": "g4.9845b66bee.m4a",
+      "file": "g4.4146c07a5a.m4a",
       "note": 67,
       "tune": 0,
       "loop": [
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "file": "b4.f5300de691.m4a",
+      "file": "b4.9abbd94fc6.m4a",
       "note": 71,
       "tune": 2,
       "loop": [
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "file": "gs5.1bd0f626ce.m4a",
+      "file": "gs5.ad9f435cc9.m4a",
       "note": 80,
       "tune": -11,
       "loop": [
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "file": "c6.2d3165122f.m4a",
+      "file": "c6.83ed5a491f.m4a",
       "note": 84,
       "tune": -21,
       "loop": [
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "file": "fs6.ee97f45778.m4a",
+      "file": "fs6.fdf2dffb2c.m4a",
       "note": 90,
       "tune": -32,
       "loop": [

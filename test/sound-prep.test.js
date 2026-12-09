@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, estimatePitch, mixLayers,
-  hashedName, instrumentList, noteFileName, noteFromName, soundBounds, steadyPart, unrollLoop,
+  hashedName, instrumentList, noteFileName, noteFromName, recordingGains, soundBounds, steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
 
 const RATE = 44100;
@@ -209,4 +209,31 @@ test('the instrument list gives each instrument\'s name, kind, program and descr
     { name: 'piano', kind: 'pitched', program: 0, description: 'an acoustic grand piano' },
     { name: 'pop-kit', kind: 'drums', program: 0, description: 'a drum kit for pop' },
   ]);
+});
+
+test('matched, each recording reaches the loudness on its own', () => {
+  const measures = [{ level: -26, peak: 0.1 }, { level: -14, peak: 0.1 }];
+  const { gains, limited } = recordingGains(measures, 'match', { loudness: -20, peakLimit: 0.9 });
+  assert.deepEqual(limited, []);
+  assert.ok(Math.abs(gains[0] - 10 ** (6 / 20)) < 1e-9);
+  assert.ok(Math.abs(gains[1] - 10 ** (-6 / 20)) < 1e-9);
+});
+
+test('with the source\'s balance, every recording has the one gain, of the typical recording', () => {
+  const measures = [{ level: -30, peak: 0.01 }, { level: -20, peak: 0.01 }, { level: -22, peak: 0.01 }];
+  const { gains } = recordingGains(measures, 'source', { loudness: -20, peakLimit: 0.9 });
+  // The median recording, at -22, needs 2 dB.
+  for (const gain of gains) {
+    assert.ok(Math.abs(gain - 10 ** (2 / 20)) < 1e-9);
+  }
+});
+
+test('no gain lets a peak pass the limit', () => {
+  const { gains, limited } = recordingGains([{ level: -40, peak: 0.5 }], 'match', { loudness: -20, peakLimit: 0.9 });
+  assert.ok(Math.abs(gains[0] - 1.8) < 1e-9);
+  assert.equal(limited.length, 1);
+  assert.equal(limited[0].index, 0);
+  // 20 dB wanted, and 0.9 / 0.5 allows 5.1.
+  assert.ok(Math.abs(limited[0].by - (20 - 20 * Math.log10(1.8))) < 1e-9);
+  assert.throws(() => recordingGains([], 'loudest', { loudness: -20, peakLimit: 0.9 }), /No balance/);
 });

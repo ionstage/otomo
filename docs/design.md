@@ -1668,6 +1668,19 @@ The song tools follow once the format has settled.
     default velocity, the chord scaling and the reverb stay as they
     were. The user listened and found nothing wrong, so instruments have
     no level of their own.
+  - **Balance between an instrument's notes.** Each instrument keeps
+    MuseScore General's own balance between its notes, as its author set
+    it by ear, with one gain for the whole instrument, so that its
+    typical recording is as loud as before (−20 LUFS over its first
+    second). Matching every recording on its own made the piano's G♯5,
+    which also plays A5, sound louder than its neighbours: its strike is
+    hard, which a loudness measure barely counts, and MuseScore General
+    plays it 8.3 dB below G5, which the matching undid. The user compared
+    that balance, matching each recording's peak, and the matching as it
+    was, on the listening page, and chose MuseScore General's own. A
+    recording whose peak would pass the limit is held a little below it,
+    1.3 dB at most for the piano. The drum kit keeps the balance between
+    its sounds set for the synthesised kit.
   - **Sound settings and presets** come after the samples.
 - **Online play.** Deferred because of network latency.
 

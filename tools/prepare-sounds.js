@@ -28,7 +28,7 @@ import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
   attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, estimatePitch,
-  hashedName, instrumentList, mixLayers, noteFileName, noteFromName, peak, soundBounds, steadyPart, unrollLoop,
+  hashedName, instrumentList, mixLayers, noteFileName, noteFromName, peak, recordingGains, soundBounds, steadyPart, unrollLoop,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -396,7 +396,7 @@ async function mixedRecording(layers, seconds, unrollTo = 0) {
 // A pitched recording made ready: trimmed, looped if held, at the
 // loudness, checked for pitch and encoded. Returns its description and
 // any warnings.
-async function preparePitched(candidate, recording, folder) {
+async function preparePitched(candidate, recording) {
   const warnings = [];
   const seconds = candidate.sustained ? SECONDS_FETCHED_FOR_HELD_NOTES : candidate.seconds + 0.5;
   const { samples: mixed, period } = await mixedRecording(recording.layers, seconds, candidate.sustained ? 4 : 0);
@@ -440,15 +440,11 @@ async function preparePitched(candidate, recording, folder) {
   }
   // Every note is measured over its first second, as a song's notes are
   // mostly short: a held note that swells slowly would otherwise sound
-  // quieter in a song than one that starts at once.
-  const measuredPart = samples.subarray(0, Math.round(RATE * LOUDNESS_SPAN));
-  const level = await loudness(measuredPart);
-  let gain = level === null ? 1 : dbToGain(LOUDNESS - level);
-  gain = Math.min(gain, PEAK_LIMIT / peak(samples));
-  const out = samples.map((value) => value * gain);
-  const file = `${noteFileName(recording.note)}.${EXTENSION}`;
-  await encode(out, path.join(folder, file));
-  return { description: { file, note: recording.note, tune: recording.tune, loop }, warnings };
+  // quieter in a song than one that starts at once. Its peak is measured
+  // too, for the candidate's balance (see recordingGains).
+  const level = await loudness(samples.subarray(0, Math.round(RATE * LOUDNESS_SPAN)));
+  const measures = { level, peak: peak(samples) };
+  return { samples, measures, description: { note: recording.note, tune: recording.tune, loop }, warnings };
 }
 
 // The hits of each drum sound: each a list of layers.
@@ -578,7 +574,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
     }
     const covered = [Math.min(...available.map((r) => r.low)), Math.max(...available.map((r) => r.high))];
     const chosen = chooseRecordings(available, covered, STEP);
-    const results = await inTurn(chosen, (recording) => preparePitched(candidate, recording, folder).catch((error) => {
+    const results = await inTurn(chosen, (recording) => preparePitched(candidate, recording).catch((error) => {
       throw new Error(`${candidate.id}, ${noteFileName(recording.note)}: ${error.message}`);
     }));
     warnings = results.flatMap((result) => result.warnings);
@@ -587,7 +583,23 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
       covered[0] = Math.min(...kept.map((r) => r.low));
       covered[1] = Math.max(...kept.map((r) => r.high));
     }
-    const descriptions = results.filter((result) => !result.dropped).map((result) => result.description);
+    // Each recording's gain, by the candidate's balance between notes, and
+    // then its file.
+    const prepared = results.filter((result) => !result.dropped);
+    const { gains, limited } = recordingGains(prepared.map((result) => result.measures), candidate.balance ?? 'match', {
+      loudness: LOUDNESS, peakLimit: PEAK_LIMIT,
+    });
+    if (candidate.balance === 'source') {
+      for (const { index, by } of limited) {
+        warnings.push(`${noteFileName(prepared[index].description.note)}: its peak holds it ${by.toFixed(1)} dB below the instrument's balance`);
+      }
+    }
+    const descriptions = await inTurn(prepared, async (result) => {
+      const gain = gains[prepared.indexOf(result)];
+      const file = `${noteFileName(result.description.note)}.${EXTENSION}`;
+      await encode(result.samples.map((value) => value * gain), path.join(folder, file));
+      return { file, ...result.description };
+    });
     description = describeInstrument({ ...settings, range: covered }, descriptions, RATE);
   }
   // The tambourine of a kit may come from another source, credited too.
