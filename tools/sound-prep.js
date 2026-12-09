@@ -415,3 +415,29 @@ export function recordingGains(measures, balance, { loudness, peakLimit }) {
   const limited = gains.flatMap((gain, i) => (gain < dbToGain(gainsDb[i]) ? [{ index: i, by: gainsDb[i] - gainToDb(gain) }] : []));
   return { gains, limited };
 }
+
+// The gain for each of a drum kit's sounds, from the peak of each sound's
+// loudest hit, by `balance`, with the sounds that a peak limit held down
+// and by how much, in dB:
+// - match: each sound peaks at its share of `peakLimit`, by `levels`, the
+//   balance of the synthesised kit, the kick at the limit.
+// - source: one gain for them all, keeping the balance the library gave
+//   the sounds, set so that the kick peaks at the limit as in `match`.
+export function drumGains(peaks, balance, { levels, peakLimit }) {
+  const gains = {};
+  const limited = [];
+  for (const [sound, loudest] of Object.entries(peaks)) {
+    if (balance === 'match') {
+      gains[sound] = (peakLimit * levels[sound]) / levels.kick / loudest;
+    } else if (balance === 'source') {
+      const shared = peakLimit / peaks.kick;
+      gains[sound] = Math.min(shared, peakLimit / loudest);
+      if (gains[sound] < shared) {
+        limited.push({ sound, by: gainToDb(shared / gains[sound]) });
+      }
+    } else {
+      throw new Error(`No balance ${balance}.`);
+    }
+  }
+  return { gains, limited };
+}

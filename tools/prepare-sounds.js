@@ -27,7 +27,7 @@ import { CANDIDATES, CHOSEN, SOURCE_LIST, STEP, VELOCITY } from './sound-candida
 import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
-  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, estimatePitch,
+  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, mixLayers, noteFileName, noteFromName, peak, recordingGains, soundBounds, steadyPart, unrollLoop,
 } from './sound-prep.js';
 
@@ -489,28 +489,36 @@ async function drumHits(candidate) {
 
 async function prepareDrums(candidate, folder) {
   const recordings = [];
+  const warnings = [];
   const hits = await drumHits(candidate);
-  for (const [sound, { layers, tune }] of Object.entries(hits)) {
-    const prepared = [];
+  const prepared = {};
+  for (const [sound, { layers }] of Object.entries(hits)) {
+    prepared[sound] = [];
     for (const hit of layers) {
       const { samples: mixed } = await mixedRecording(hit, candidate.seconds + 0.5);
       const bounds = soundBounds(mixed, { floor: -60, lead: Math.round(RATE * 0.001) });
       const longest = Math.round(candidate.seconds * RATE);
       const end = Math.min(bounds.end, bounds.start + longest);
-      prepared.push(cut(mixed, bounds.start, end, {
+      prepared[sound].push(cut(mixed, bounds.start, end, {
         fadeOut: Math.round(RATE * (bounds.end - bounds.start > longest ? 0.5 : 0.01)),
       }));
     }
-    // One gain for all of a sound's hits, so they keep their differences.
-    const loudest = Math.max(...prepared.map((samples) => peak(samples)));
-    const gain = (PEAK_LIMIT * DRUM_LEVELS[sound]) / DRUM_LEVELS.kick / loudest;
-    for (const [i, samples] of prepared.entries()) {
+  }
+  // One gain for all of a sound's hits, so they keep their differences,
+  // by the kit's balance between its sounds (see drumGains).
+  const peaks = Object.fromEntries(Object.entries(prepared).map(([sound, list]) => [sound, Math.max(...list.map((samples) => peak(samples)))]));
+  const { gains, limited } = drumGains(peaks, candidate.balance ?? 'match', { levels: DRUM_LEVELS, peakLimit: PEAK_LIMIT });
+  for (const { sound, by } of limited) {
+    warnings.push(`${sound}: its peak holds it ${by.toFixed(1)} dB below the kit's balance`);
+  }
+  for (const [sound, list] of Object.entries(prepared)) {
+    for (const [i, samples] of list.entries()) {
       const file = `${sound}-${i + 1}.${EXTENSION}`;
-      await encode(samples.map((value) => value * gain), path.join(folder, file));
-      recordings.push({ sound, file, tune });
+      await encode(samples.map((value) => value * gains[sound]), path.join(folder, file));
+      recordings.push({ sound, file, tune: hits[sound].tune });
     }
   }
-  return { recordings, warnings: [] };
+  return { recordings, warnings };
 }
 
 // Runs `work` over the items, a few at a time, in order.

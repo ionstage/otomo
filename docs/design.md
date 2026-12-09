@@ -1687,11 +1687,15 @@ The song tools follow once the format has settled.
     instruments keep their own envelopes rather than MuseScore General's:
     the user compared the strings with its 0.3 s swell and 1.3 s release
     and preferred them as they are, and its releases for the others are
-    close to the game's. The drum kit keeps the balance between
-    its sounds set for the synthesised kit: the user compared it with
-    MuseScore General's own on the listening page, where the kick is far
-    louder than the other sounds (the cymbal 28 dB below it rather than
-    9), and preferred the synthesised kit's.
+    close to the game's. The drum kit keeps MuseScore General's balance
+    between its sounds too, as FluidSynth plays it, with one gain set so
+    that the kick peaks where it did with the balance set for the
+    synthesised kit. Compared with that balance on the listening page,
+    MuseScore General's with full attenuation, where the cymbal is 28 dB
+    below the kick rather than 9, sounded worse, but as FluidSynth plays
+    it, within about 2 dB of it for most sounds, with the open hi-hat 7 dB
+    louder and the low tom 5 dB quieter, it sounded better. The other
+    kits on the listening page keep the synthesised kit's balance.
   - **Sound settings and presets** come after the samples.
 - **Online play.** Deferred because of network latency.
 

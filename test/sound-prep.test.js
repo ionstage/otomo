@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, estimatePitch, mixLayers,
+  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch, mixLayers,
   hashedName, instrumentList, noteFileName, noteFromName, recordingGains, soundBounds, steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
 
@@ -236,4 +236,30 @@ test('no gain lets a peak pass the limit', () => {
   // 20 dB wanted, and 0.9 / 0.5 allows 5.1.
   assert.ok(Math.abs(limited[0].by - (20 - 20 * Math.log10(1.8))) < 1e-9);
   assert.throws(() => recordingGains([], 'loudest', { loudness: -20, peakLimit: 0.9 }), /No balance/);
+});
+
+const LEVELS = { kick: 1.4, snare: 0.7, cymbal: 0.5 };
+
+test('a kit matched to the synthesised kit peaks each sound at its share of the limit', () => {
+  const { gains, limited } = drumGains({ kick: 0.5, snare: 0.1, cymbal: 0.2 }, 'match', { levels: LEVELS, peakLimit: 0.9 });
+  assert.ok(Math.abs(gains.kick * 0.5 - 0.9) < 1e-9);
+  assert.ok(Math.abs(gains.snare * 0.1 - 0.45) < 1e-9);
+  assert.deepEqual(limited, []);
+});
+
+test('a kit with its library\'s balance has one gain, the kick peaking at the limit', () => {
+  const { gains, limited } = drumGains({ kick: 0.5, snare: 0.1, cymbal: 0.2 }, 'source', { levels: LEVELS, peakLimit: 0.9 });
+  for (const sound of ['kick', 'snare', 'cymbal']) {
+    assert.ok(Math.abs(gains[sound] - 1.8) < 1e-9, sound);
+  }
+  assert.deepEqual(limited, []);
+});
+
+test('with its library\'s balance, a sound peaking above the kick is held at the limit, and says by how much', () => {
+  const { gains, limited } = drumGains({ kick: 0.25, cymbal: 0.5 }, 'source', { levels: LEVELS, peakLimit: 0.9 });
+  assert.ok(Math.abs(gains.cymbal * 0.5 - 0.9) < 1e-9);
+  assert.equal(limited.length, 1);
+  assert.equal(limited[0].sound, 'cymbal');
+  assert.ok(Math.abs(limited[0].by - 20 * Math.log10(2)) < 1e-9);
+  assert.throws(() => drumGains({ kick: 1 }, 'loudest', { levels: LEVELS, peakLimit: 0.9 }), /No balance/);
 });

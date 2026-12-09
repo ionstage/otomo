@@ -194,8 +194,11 @@ const LIST = [
       ...GM_KIT, 'tom-mid': 45, 'tom-high': 47,
       tambourine: { source: 'vcsl', sfz: ['Idiophones/Struck Idiophones/Tambourine 1.sfz', 'Idiophones/Struck Idiophones/Tambourine 2.sfz'], key: 60 },
     } },
+  // MuseScore General's kit keeps its own balance between its sounds, its
+  // attenuation at 0.4 as FluidSynth plays it, which the user preferred by
+  // ear to the synthesised kit's balance the other kits keep.
   { id: 'pop-kit-musescore', instrument: 'pop-kit', title: 'MuseScore General standard kit', source: 'musescore', type: 'sf2',
-    bank: 128, program: 0, keys: GM_KIT },
+    bank: 128, program: 0, keys: GM_KIT, balance: 'source', attenuationScale: 0.4 },
 ];
 
 export const SOURCE_LIST = SOURCES;
