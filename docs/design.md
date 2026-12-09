@@ -1677,9 +1677,17 @@ The song tools follow once the format has settled.
     hard, which a loudness measure barely counts, and MuseScore General
     plays it 8.3 dB below G5, which the matching undid. The user compared
     that balance, matching each recording's peak, and the matching as it
-    was, on the listening page, and chose MuseScore General's own. A
-    recording whose peak would pass the limit is held a little below it,
-    1.3 dB at most for the piano. The drum kit keeps the balance between
+    was, on the listening page, and chose MuseScore General's own. Its
+    attenuation counts at 0.4, as FluidSynth applies it for compatibility
+    with E-MU hardware, against the SoundFont specification, and so as
+    MuseScore plays it: at full strength it exaggerated the balance, with
+    G♯5 8.4 dB below G5 rather than 5.8. The user compared the two on the
+    piano and chose FluidSynth's. A recording whose peak would pass the
+    limit is held a little below it, and the tool says by how much. The
+    instruments keep their own envelopes rather than MuseScore General's:
+    the user compared the strings with its 0.3 s swell and 1.3 s release
+    and preferred them as they are, and its releases for the others are
+    close to the game's. The drum kit keeps the balance between
     its sounds set for the synthesised kit: the user compared it with
     MuseScore General's own on the listening page, where the kick is far
     louder than the other sounds (the cymbal 28 dB below it rather than

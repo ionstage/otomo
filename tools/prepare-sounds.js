@@ -275,7 +275,10 @@ async function loadSf2(sourceName) {
   return soundFonts.get(sourceName);
 }
 
-function sf2Layers(font, zones) {
+// A SoundFont's zones as layers, each at its attenuation times `scale`.
+// FluidSynth, as MuseScore plays SoundFonts, takes 0.4 of it, as the E-MU
+// hardware the format came from did, against the specification.
+function sf2Layers(font, zones, scale = 1) {
   return zones.map((zone) => ({
     type: 'sf2',
     font,
@@ -283,7 +286,7 @@ function sf2Layers(font, zones) {
     end: zone.end,
     rate: zone.sample.rate,
     loop: zone.loop,
-    gain: -zone.attenuation,
+    gain: -zone.attenuation * scale,
   }));
 }
 
@@ -333,7 +336,7 @@ async function pitchedRecordings(candidate) {
       if (candidate.sustained) {
         zones = zones.slice(0, 1);
       }
-      add(note, { note: zones[0].note, tune: zones[0].tune }, sf2Layers(font, zones));
+      add(note, { note: zones[0].note, tune: zones[0].tune }, sf2Layers(font, zones, candidate.attenuationScale));
     }
   } else if (candidate.type === 'files') {
     const source = SOURCE_LIST[candidate.sourceName];
@@ -456,7 +459,7 @@ async function drumHits(candidate) {
     if (candidate.type === 'sf2') {
       const font = await loadSf2(candidate.sourceName);
       const zones = sf2Zones(font.mapping, candidate.bank, candidate.program, setting.key, VELOCITY);
-      list.push(sf2Layers(font, zones));
+      list.push(sf2Layers(font, zones, candidate.attenuationScale));
     } else {
       const sourceName = setting.source ?? candidate.sourceName;
       const files = setting.sfz ?? [candidate.sfz];

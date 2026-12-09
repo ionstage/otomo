@@ -11,175 +11,175 @@
   "release": 0.3,
   "recordings": [
     {
-      "file": "b0.db45f0a656.m4a",
+      "file": "b0.86805bba8d.m4a",
       "note": 23,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "ds1.fb3f2b0100.m4a",
+      "file": "ds1.1be8636def.m4a",
       "note": 27,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "f1.d5305fcbdd.m4a",
+      "file": "f1.017689713f.m4a",
       "note": 29,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a1.1881ef21ee.m4a",
+      "file": "a1.e5a5ec5261.m4a",
       "note": 33,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "b1.92b12a1e10.m4a",
+      "file": "b1.05114e1671.m4a",
       "note": 35,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "e2.57b1756065.m4a",
+      "file": "e2.6c518d1624.m4a",
       "note": 40,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "g2.2d7f769907.m4a",
+      "file": "g2.069dc5edbd.m4a",
       "note": 43,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a2.33367f021d.m4a",
+      "file": "a2.12a1532529.m4a",
       "note": 45,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "c3.675d6c49b8.m4a",
+      "file": "c3.bcb71e2840.m4a",
       "note": 48,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "d3.a7ce48b98f.m4a",
+      "file": "d3.8a7169de66.m4a",
       "note": 50,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "g3.cf52d6b9a4.m4a",
+      "file": "g3.6c1427e906.m4a",
       "note": 55,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a3.9857919468.m4a",
+      "file": "a3.67e7b3a7ff.m4a",
       "note": 57,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "c4.be48c5c220.m4a",
+      "file": "c4.20ee899390.m4a",
       "note": 60,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "d4.a643518700.m4a",
+      "file": "d4.d710c97430.m4a",
       "note": 62,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "g4.f5c9e9126d.m4a",
+      "file": "g4.6fcfa23645.m4a",
       "note": 67,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a4.e6794a6743.m4a",
+      "file": "a4.8582f2badf.m4a",
       "note": 69,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "c5.4da75d886e.m4a",
+      "file": "c5.c012b53757.m4a",
       "note": 72,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "e5.8238a97345.m4a",
+      "file": "e5.dd24ad87e0.m4a",
       "note": 76,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "g5.114786b495.m4a",
+      "file": "g5.a6a9e45202.m4a",
       "note": 79,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "gs5.fefd587d08.m4a",
+      "file": "gs5.657c104497.m4a",
       "note": 80,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "cs6.9517a4c1fa.m4a",
+      "file": "cs6.5b1cdbfa61.m4a",
       "note": 85,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "ds6.f66c502ee3.m4a",
+      "file": "ds6.6faf4d20a5.m4a",
       "note": 87,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "f6.62700e06bb.m4a",
+      "file": "f6.9ba58ab1fa.m4a",
       "note": 89,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a6.415fe93e74.m4a",
+      "file": "a6.ecf73b0a2c.m4a",
       "note": 93,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "b6.315b81ecce.m4a",
+      "file": "b6.8378c06f12.m4a",
       "note": 95,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "ds7.72367690ee.m4a",
+      "file": "ds7.89bd33e641.m4a",
       "note": 99,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "f7.45f90d31c3.m4a",
+      "file": "f7.84cd44fe10.m4a",
       "note": 101,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "a7.bb959e5e34.m4a",
+      "file": "a7.fd97aeca5b.m4a",
       "note": 105,
       "tune": -5,
       "loop": null
     },
     {
-      "file": "b7.4feccf7a38.m4a",
+      "file": "b7.416b7e4963.m4a",
       "note": 107,
       "tune": -5,
       "loop": null
