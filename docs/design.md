@@ -183,9 +183,16 @@ The game opens on one setup screen with three choices and a Start button:
   who finds it too easy or too difficult chooses another level themselves.
   The lobby for playing on several devices still starts with no
   difficulty chosen (see "Multiple devices" in section 9).
+- Advanced's description, here and in the lobby, follows the chosen part's
+  kind: "♯ and ↑" for a scale part, "9 and 0" for a chord part, and both
+  sounds of a pair for a drums part. The lobby shows a scale part's wording
+  until a part is chosen.
 
-Below them, a short help text lists the keys. Start begins the song with its
-count-in (see [Start of a song](#start-of-a-song)).
+Start begins the song with its count-in (see
+[Start of a song](#start-of-a-song)). Just below the form, a short help
+text lists the keys for the chosen part's kind. It is hidden while playing
+together, and is part of the setup, not of the "Play together" section
+after it.
 
 ### Layout
 
@@ -797,7 +804,9 @@ The song tools follow once the format has settled.
     app.
   - All devices must be on a network that lets them reach each other. Guest
     and public Wi-Fi often does not, and a phone's hotspot is the usual way
-    round that. The page itself is loaded from the web the first time.
+    round that. The page itself is loaded from the web the first time. The
+    "Play together" section says "on the same network, such as one Wi-Fi
+    or a phone's hotspot", rather than naming Wi-Fi alone.
   - Every device plays the parts nobody has taken. Their volume is lowered
     as devices join, for example divided by the square root of the number
     of devices, so that each player's own part stays slightly louder than

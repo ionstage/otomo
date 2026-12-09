@@ -42,6 +42,7 @@ import {
 } from './lobby.js';
 import { Peer } from './peer.js';
 import { drawCode, scanCode } from './qr.js';
+import { showPartText } from './part-text.js';
 import { readNote } from './remote.js';
 import { addPlayer, createRoster, playerName, removePlayer } from './roster.js';
 import { addScore, createTally, groupScore, leaveTally, tallyComplete } from './scores.js';
@@ -1147,6 +1148,7 @@ export class Group {
         }
         return button;
       }));
+      showPartText($('difficulty-buttons'), entry?.song.parts[choice.part]?.buttons ?? 'scale');
       for (const button of $('difficulty-buttons').querySelectorAll('[data-difficulty]')) {
         button.setAttribute('aria-pressed', String(choice.difficulty === button.dataset.difficulty));
       }

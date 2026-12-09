@@ -9,6 +9,7 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
+import { showPartText } from './part-text.js';
 import { songInstruments } from './instruments.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
@@ -213,6 +214,14 @@ function showParts() {
     loadSongSounds(song);
   }
   showSoundStatus();
+  showPartHelp();
+}
+
+// The difficulty and keys wording for the chosen part's kind.
+function showPartHelp() {
+  const kind = songs[songSelect.value]?.parts[Number(partSelect.value)]?.buttons ?? 'scale';
+  showPartText(setupForm, kind);
+  showPartText(document.querySelector('#setup .help'), kind);
 }
 
 // The audio engine. It can be made before a tap, to load and decode
@@ -702,6 +711,7 @@ function showLit({ buttons, sharp, octave }) {
 }
 
 songSelect.addEventListener('change', showParts);
+partSelect.addEventListener('change', showPartHelp);
 
 // Start resumes the audio during the tap, then waits for the song's
 // instruments before the count-in.

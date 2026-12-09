@@ -21,7 +21,8 @@
         <div id="difficulty-buttons" class="choice-buttons">
           <button type="button" data-difficulty="beginner"><strong>Beginner</strong> Only timing matters.</button>
           <button type="button" data-difficulty="intermediate"><strong>Intermediate</strong> The right number.</button>
-          <button type="button" data-difficulty="advanced"><strong>Advanced</strong> Numbers, ♯ and ↑.</button>
+          <button type="button" data-difficulty="advanced"><strong>Advanced</strong>
+            <span data-for="scale">Numbers, ♯ and ↑.</span><span data-for="chords" hidden>Numbers, 9 and 0.</span><span data-for="drums" hidden>Every sound, pairs too.</span></button>
         </div>
       </div>
       <p id="lobby-status" class="hint" aria-live="polite"></p>
@@ -56,17 +57,36 @@
         </label>
         <label class="choice">
           <input type="radio" name="difficulty" value="advanced">
-          <span><strong>Advanced</strong> Numbers, plus ♯ and ↑.</span>
+          <span><strong>Advanced</strong>
+            <span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
         </label>
       </fieldset>
       <button type="submit" class="primary">Start</button>
       <p id="sound-status" class="hint" aria-live="polite"></p>
     </form>
     <p id="setup-message" class="message" role="alert"></p>
+    <section class="help">
+      <h2>Keys</h2>
+      <div data-for="scale">
+        <p><kbd>1</kbd>–<kbd>8</kbd> play the notes of a scale, from low to high.</p>
+        <p>In advanced mode, <kbd>C</kbd> or <kbd>9</kbd> raises a semitone (♯), and <kbd>V</kbd> or <kbd>0</kbd> raises an octave (↑).
+          Hold them while pressing a number, or press them just after it.</p>
+      </div>
+      <div data-for="chords" hidden>
+        <p><kbd>1</kbd>–<kbd>8</kbd> play the part's chords.</p>
+        <p>In advanced mode, <kbd>V</kbd> or <kbd>0</kbd>, <kbd>C</kbd> or <kbd>9</kbd>, or both, play other groups of eight chords.
+          Hold them while pressing a number, or press them just after it.</p>
+      </div>
+      <div data-for="drums" hidden>
+        <p><kbd>1</kbd>–<kbd>8</kbd> play drum sounds, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd> play two more.</p>
+        <p>In advanced mode, press both sounds of a pair together.</p>
+      </div>
+    </section>
     <section id="together" class="together" aria-labelledby="together-title">
       <h2 id="together-title">Play together</h2>
       <div id="together-start">
-        <p class="hint">Each player uses their own device, on the same Wi-Fi.
+        <p class="hint">Each player uses their own device, on the same network,
+          such as one Wi-Fi or a phone's hotspot.
           One hosts, and the others scan the host's code with their camera app.</p>
         <div class="buttons">
           <button id="host-button" type="button" class="primary">Host</button>
@@ -106,12 +126,6 @@
         </div>
       </div>
       <p id="together-message" class="message" role="alert"></p>
-    </section>
-    <section class="help">
-      <h2>Keys</h2>
-      <p><kbd>1</kbd>–<kbd>8</kbd> play the notes of a scale, from low to high.</p>
-      <p><kbd>C</kbd> or <kbd>9</kbd> raises a semitone (♯). <kbd>V</kbd> or <kbd>0</kbd> raises an octave (↑).
-        Hold them while pressing a number, or press them just after it.</p>
     </section>
     <section id="own-songs" class="own-songs" aria-labelledby="own-songs-title">
       <h2 id="own-songs-title">Write a song</h2>
