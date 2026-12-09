@@ -13,6 +13,7 @@ import {
   bendRecording, chooseHit, chooseRecording, instrumentFiles, playbackRate, readInstrument, takeOverOffset,
 } from './instruments.js';
 import { midiToFrequency } from './pitch.js';
+import { fetchWithRetry } from './retry.js';
 
 const SCHEDULE_AHEAD = 0.15;
 const TICK_INTERVAL = 25;
@@ -151,13 +152,15 @@ export class AudioEngine {
       // recordings' names change when they do: a description from the
       // cache could name recordings that are gone. The recordings
       // themselves are cached as long as the browser keeps them.
-      const response = await fetch(new URL('instrument.json', base), { cache: 'no-cache' });
+      const response = await fetchWithRetry(new URL('instrument.json', base), { cache: 'no-cache' });
       if (!response.ok) {
         throw new Error(`Instrument ${name}: its description could not be fetched (${response.status}).`);
       }
       const instrument = readInstrument(await response.json());
       const buffers = new Map(await Promise.all(instrumentFiles(instrument).map(async (file) => {
-        const fileResponse = await fetch(new URL(file, base));
+        // A recording refused by a busy server, or lost on a poor
+        // connection, is fetched again before its instrument gives up.
+        const fileResponse = await fetchWithRetry(new URL(file, base));
         if (!fileResponse.ok) {
           throw new Error(`Instrument ${name}: ${file} could not be fetched (${fileResponse.status}).`);
         }

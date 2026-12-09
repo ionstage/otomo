@@ -1652,7 +1652,11 @@ The song tools follow once the format has settled.
     tells the host, the lobby shows who is still loading, and the host
     starts once every device that plays has them, or ten seconds after
     the last player is ready. An instrument not ready by then plays the
-    fallback until it is.
+    fallback until it is. A recording or description that fails to load
+    for a reason that may pass, no response or a server error, is fetched
+    again twice, after 0.3 and 1 second, before its instrument gives up:
+    Python's development server keeps only five connections waiting, and
+    sometimes refuses one when dozens of recordings load at once.
   - **The project's songs will sound different.** Levels set for the
     synthesised sounds (the player's, autoplay's, the default velocity,
     the chord scaling) are adjusted for the samples, and the user checks
