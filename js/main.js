@@ -350,6 +350,7 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   }
   labelModifiers(part);
   show('play');
+  enterPlayHistory();
   roll.setPart(song, { ...part, notes }, difficulty);
   enableInput();
   // Alone, the count-in starts a fixed pause after the animation ends.
@@ -412,7 +413,68 @@ function frame() {
   game.frame = requestAnimationFrame(frame);
 }
 
+// The browser's back button on the play screen does what Quit does, and
+// while the question is showing, what Keep playing does, so it never leaves
+// the page in the middle of a song. A song adds a history entry for back to
+// take, and removes it when it ends, so that back afterwards leaves the page
+// as before.
+const playHistory = { entry: false, leaving: false };
+
+function enterPlayHistory() {
+  // While a removal is on its way, the entry is added when it arrives.
+  if (playHistory.entry || playHistory.leaving) {
+    return;
+  }
+  history.pushState({ otomo: 'play' }, '');
+  playHistory.entry = true;
+}
+
+function leavePlayHistory() {
+  if (!playHistory.entry) {
+    return;
+  }
+  playHistory.entry = false;
+  playHistory.leaving = true;
+  history.back();
+}
+
+window.addEventListener('popstate', (event) => {
+  if (playHistory.leaving) {
+    playHistory.leaving = false;
+    if (game) {
+      enterPlayHistory();
+    }
+    return;
+  }
+  if (!playHistory.entry) {
+    // Forward onto the entry of a song that has ended: step back off it.
+    if (event.state?.otomo === 'play') {
+      playHistory.leaving = true;
+      history.back();
+    }
+    return;
+  }
+  playHistory.entry = false;
+  if (!game) {
+    return;
+  }
+  if (quitDialog.open) {
+    resumeGame();
+  } else {
+    pauseGame();
+  }
+  enterPlayHistory();
+});
+
+// A reload during a song comes back to the setup screen on the song's
+// entry, which back would then only step off.
+if (history.state?.otomo === 'play') {
+  playHistory.leaving = true;
+  history.back();
+}
+
 function stopGame() {
+  leavePlayHistory();
   cancelAnimationFrame(game.frame);
   endIntro();
   input.disable();

@@ -571,6 +571,12 @@ a note button's colour.
 A note held when Quit is pressed is released at that moment, and its
 duration stops counting there. There is no separate pause button.
 
+The browser's own back button, or back gesture, does the same as the back
+icon while a song plays, also with several devices. While the question is
+showing, it keeps playing, as Escape does, so it never leaves the game in
+the middle of a song. When the song ends or is quit, back leaves the game
+again as before. On the other screens, back is the browser's own.
+
 The sound fades out over about 25 ms as the song pauses, and fades back in
 on Keep playing, so stopping and starting the sound does not pop. The song
 runs on for that short fade before it stops.
