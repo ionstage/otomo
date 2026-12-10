@@ -769,6 +769,11 @@ later composition tool and MIDI converter will address.
 - The Web Audio clock is the single time reference. Autoplay
   notes are scheduled slightly ahead on that clock, and key and touch events
   are converted to the same clock for judging.
+- Every button, on every page, can be tapped quickly again and again (such
+  as "Semitone down" on the composition page) without the page zooming or
+  its label being selected: buttons turn off double-tap zoom and text
+  selection. Pinch zoom still works everywhere, and the viewport does not
+  limit zooming.
 - Scoring and pitch calculation are kept as pure functions, separate from
   audio and display, so they can be unit tested with Node's built-in test
   runner without adding dependencies.

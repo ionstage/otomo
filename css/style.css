@@ -141,6 +141,12 @@ button {
   border-radius: 8px;
   padding: 0.5em 1em;
   cursor: pointer;
+  /* Buttons may be tapped quickly over and over, such as "Semitone down" on
+     the composition page: no double-tap zoom and no text selection, while
+     pinch zoom still works. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* A link that goes somewhere, shown as a button beside other buttons. */
