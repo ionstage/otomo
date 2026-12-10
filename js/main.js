@@ -107,7 +107,79 @@ function show(name) {
   for (const [key, element] of Object.entries(screens)) {
     element.hidden = key !== name;
   }
+  shown = name;
+  syncHistory();
 }
+
+// The browser's back button does what the screen's own way back does: on
+// the play screen Quit, on the result screen Change song or Continue, in
+// the host's lobby End the group, and on a guest's screen Leave. While one
+// of them asks, back is the safe choice. Each screen away from the top
+// screen has a history entry for back to take, numbered by its depth:
+// the lobby or the guest's screen is 1, and a song and its result one
+// more. Entries are added and removed to match the screen shown.
+let shown = 'setup';
+// The depth of the history entry the page is on, and whether the page is
+// itself moving back through the history.
+let depth = 0;
+let movingBack = false;
+
+function wantedDepth() {
+  return (group.active ? 1 : 0) + (shown === 'play' || shown === 'result' ? 1 : 0);
+}
+
+function syncHistory() {
+  // The rest is done when the move arrives.
+  if (movingBack) {
+    return;
+  }
+  const wanted = wantedDepth();
+  while (depth < wanted) {
+    depth += 1;
+    history.pushState({ otomo: depth }, '');
+  }
+  if (depth > wanted) {
+    movingBack = true;
+    history.go(wanted - depth);
+  }
+}
+
+function goBack() {
+  if (quitDialog.open) {
+    resumeGame();
+  } else if (group.asking) {
+    group.stay();
+  } else if (shown === 'play') {
+    pauseGame();
+  } else if (shown === 'result') {
+    show(group.active ? group.homeScreen : 'setup');
+  } else {
+    group.back();
+  }
+}
+
+// Browsers do not let a page catch a second back without a tap between,
+// so that a page cannot trap its visitor. Leaving the page then, as by
+// closing or reloading it, asks first with the browser's own warning
+// whenever something would be lost: a song being played, or a group with
+// others in it. Some browsers, such as Safari on iPhone, do not show it.
+window.addEventListener('beforeunload', (event) => {
+  if (game || group.hasOthers) {
+    event.preventDefault();
+  }
+});
+
+window.addEventListener('popstate', (event) => {
+  const reached = Number(event.state?.otomo) || 0;
+  const back = reached < depth && !movingBack;
+  depth = reached;
+  movingBack = false;
+  // Forward is not followed: syncHistory steps back off the entry.
+  if (back) {
+    goBack();
+  }
+  syncHistory();
+});
 
 async function fetchJson(url) {
   const response = await fetch(url);
@@ -350,7 +422,6 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   }
   labelModifiers(part);
   show('play');
-  enterPlayHistory();
   roll.setPart(song, { ...part, notes }, difficulty);
   enableInput();
   // Alone, the count-in starts a fixed pause after the animation ends.
@@ -413,68 +484,7 @@ function frame() {
   game.frame = requestAnimationFrame(frame);
 }
 
-// The browser's back button on the play screen does what Quit does, and
-// while the question is showing, what Keep playing does, so it never leaves
-// the page in the middle of a song. A song adds a history entry for back to
-// take, and removes it when it ends, so that back afterwards leaves the page
-// as before.
-const playHistory = { entry: false, leaving: false };
-
-function enterPlayHistory() {
-  // While a removal is on its way, the entry is added when it arrives.
-  if (playHistory.entry || playHistory.leaving) {
-    return;
-  }
-  history.pushState({ otomo: 'play' }, '');
-  playHistory.entry = true;
-}
-
-function leavePlayHistory() {
-  if (!playHistory.entry) {
-    return;
-  }
-  playHistory.entry = false;
-  playHistory.leaving = true;
-  history.back();
-}
-
-window.addEventListener('popstate', (event) => {
-  if (playHistory.leaving) {
-    playHistory.leaving = false;
-    if (game) {
-      enterPlayHistory();
-    }
-    return;
-  }
-  if (!playHistory.entry) {
-    // Forward onto the entry of a song that has ended: step back off it.
-    if (event.state?.otomo === 'play') {
-      playHistory.leaving = true;
-      history.back();
-    }
-    return;
-  }
-  playHistory.entry = false;
-  if (!game) {
-    return;
-  }
-  if (quitDialog.open) {
-    resumeGame();
-  } else {
-    pauseGame();
-  }
-  enterPlayHistory();
-});
-
-// A reload during a song comes back to the setup screen on the song's
-// entry, which back would then only step off.
-if (history.state?.otomo === 'play') {
-  playHistory.leaving = true;
-  history.back();
-}
-
 function stopGame() {
-  leavePlayHistory();
   cancelAnimationFrame(game.frame);
   endIntro();
   input.disable();
@@ -821,5 +831,9 @@ document.getElementById('again-button').addEventListener('click', () => {
 document.getElementById('change-button').addEventListener('click', () => show('setup'));
 document.getElementById('continue-button').addEventListener('click', () => show(group.homeScreen));
 
+// A reload away from the top screen comes back to it, on an entry that
+// back would then only step off.
+depth = Number(history.state?.otomo) || 0;
+syncHistory();
 loadSongs();
 group.openJoinLink();

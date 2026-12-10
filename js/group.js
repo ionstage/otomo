@@ -120,6 +120,8 @@ export class Group {
     this.loadSounds = loadSounds;
     this.role = null;
     this.wakeLock = null;
+    // What the group dialog's red button does while it is asking.
+    this.confirmed = null;
     this.reset();
 
     $('host-button').addEventListener('click', () => this.host());
@@ -136,14 +138,23 @@ export class Group {
       }
     });
     $('add-player-button').addEventListener('click', () => this.invite());
-    $('end-group-button').addEventListener('click', () => this.end());
+    $('end-group-button').addEventListener('click', () => this.askToEnd());
     $('invite-copy').addEventListener('click', () => copyText($('invite-text')));
     $('invite-cancel').addEventListener('click', () => this.cancelInvite());
     $('scan-button').addEventListener('click', () => this.scan());
     $('scan-stop').addEventListener('click', () => this.stopScan());
     $('reply-button').addEventListener('click', () => this.acceptReply($('reply-input').value));
     $('reply-copy').addEventListener('click', () => copyText($('reply-text')));
-    $('leave-button').addEventListener('click', () => this.leave());
+    $('leave-button').addEventListener('click', () => this.askToLeave());
+    $('group-stay-button').addEventListener('click', () => this.stay());
+    $('group-confirm-button').addEventListener('click', () => {
+      const confirmed = this.confirmed;
+      this.stay();
+      confirmed?.();
+    });
+    $('group-dialog').addEventListener('close', () => {
+      this.confirmed = null;
+    });
 
     // Every tap in the lobby starts the audio, which also lets a guest's
     // clock sync begin.
@@ -284,6 +295,59 @@ export class Group {
   // Called as any song starts. The host's code is shown only between songs.
   songStarting() {
     this.cancelInvite();
+    this.stay();
+  }
+
+  // Ending the group or leaving it asks first once there is someone to
+  // lose: for the host, a player who has joined, and for a guest, the
+  // connection to the host. Without, it happens at once.
+  get hasOthers() {
+    return this.role === 'host' ? this.guests.size > 0 : this.connected;
+  }
+
+  askToEnd() {
+    if (this.hasOthers) {
+      this.ask('End the group? Everyone leaves.', 'Keep the group', 'End the group', () => this.end());
+    } else {
+      this.end();
+    }
+  }
+
+  askToLeave() {
+    if (this.hasOthers) {
+      this.ask('Leave the group?', 'Stay', 'Leave', () => this.leave());
+    } else {
+      this.leave();
+    }
+  }
+
+  // Back on the lobby or the guest's screen: as End the group or Leave.
+  back() {
+    if (this.role === 'host') {
+      this.askToEnd();
+    } else if (this.role === 'guest') {
+      this.askToLeave();
+    }
+  }
+
+  ask(question, stay, confirm, confirmed) {
+    $('group-dialog-title').textContent = question;
+    $('group-stay-button').textContent = stay;
+    $('group-confirm-button').textContent = confirm;
+    this.confirmed = confirmed;
+    $('group-dialog').showModal();
+  }
+
+  get asking() {
+    return $('group-dialog').open;
+  }
+
+  // The safe choice: nothing is ended or left. Also Escape, and a song or
+  // the end of the connection arriving while it asks.
+  stay() {
+    if (this.asking) {
+      $('group-dialog').close();
+    }
   }
 
   // Called when this device's song ends or its player quits. After the
@@ -463,6 +527,8 @@ export class Group {
     this.placeLobby(this.lobbyHome.parent, this.lobbyHome.before);
     this.keepAwake();
     this.render();
+    // Already showing, but it lets the page add the lobby to the history.
+    this.show('setup');
   }
 
   // The host applies a player's tap to the lobby.
@@ -797,6 +863,7 @@ export class Group {
     $('setup-form').hidden = false;
     document.querySelector('#setup .help').hidden = false;
     $('own-songs').hidden = false;
+    this.show('setup');
   }
 
   // ---- Guest
@@ -972,6 +1039,7 @@ export class Group {
   // back. A song being played plays on to the end, and the guest's screen
   // is shown after it.
   lost(text) {
+    this.stay();
     const peer = this.peer;
     this.peer = null;
     if (peer) {

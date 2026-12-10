@@ -573,9 +573,33 @@ duration stops counting there. There is no separate pause button.
 
 The browser's own back button, or back gesture, does the same as the back
 icon while a song plays, also with several devices. While the question is
-showing, it keeps playing, as Escape does, so it never leaves the game in
-the middle of a song. When the song ends or is quit, back leaves the game
-again as before. On the other screens, back is the browser's own.
+showing, it keeps playing, as Escape does. See
+[The browser's back button](#the-browsers-back-button) for the other
+screens.
+
+### The browser's back button
+
+The browser's back button, or back gesture, does what each screen's own way
+back does, so that back leads step by step to the setup screen and then
+out of the game:
+
+- **The play screen:** Quit, as in [Quitting a song](#quitting-a-song).
+- **The result screen:** Change song, or Continue with several devices.
+- **The host's lobby:** End the group.
+- **A guest's screen:** Leave, or Back once the connection is lost. A guest
+  who opened the host's link has the setup screen behind it too.
+
+While a question is showing, back is its safe choice: Keep playing, Keep
+the group or Stay. Panels that open in place, such as Add a player, the
+camera and Join with a link, are closed with their own buttons, not back.
+
+Browsers do not let a page catch a second back unless the player taps the
+page in between, so that a page cannot trap its visitor. So back twice in
+a row, or back on a guest's screen before touching it, can leave the game.
+Whenever leaving would lose something, a song being played or a group with
+others in it, the browser asks first with its own warning, as when closing
+or reloading the tab. Some browsers, such as Safari on iPhone, do not show
+it.
 
 The sound fades out over about 25 ms as the song pauses, and fades back in
 on Keep playing, so stopping and starting the sound does not pop. The song
@@ -827,6 +851,12 @@ The song tools follow once the format has settled.
     shows a fresh code for each new player, with Scan their code to read
     the reply. A guest has a screen of its own, showing its reply code and
     then that it has joined, with Leave. Playing alone is unchanged.
+  - End the group and Leave ask first once there is someone to lose: for
+    the host, a player who has joined ("End the group? Everyone leaves.",
+    with Keep the group and a red End the group), and for a guest, the
+    connection to the host ("Leave the group?", with Stay and a red
+    Leave). Without, they act at once. The safe choice has focus, and
+    Escape chooses it.
   - Players are numbered in the order they joined: the host is Player 1,
     and the next to join Player 2. A number is not given out again within a
     group, so the numbers keep showing the order of joining. Players do not
