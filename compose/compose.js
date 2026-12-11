@@ -3,8 +3,8 @@
 // "Composition tool" in section 9 of docs/design.md. The reading and
 // writing are in js/notation.js and js/notation-write.js.
 //
-// The page edits one song: a new song, from "New song" in the game
-// (compose/?new), or a song opened from a file. It keeps the song only by
+// The page edits one song: a new song, from "Open" under "Song writer"
+// in the game (compose/?new), or a song opened from a file. It keeps the song only by
 // downloading it to a file. Changes not yet saved belong to this tab: they
 // are kept while it is open, also across a reload or the browser unloading
 // it, leaving asks first, and closing it discards them.
@@ -840,8 +840,8 @@ function openSong(value, name, saved = value) {
   readNow();
 }
 
-// A tab keeps what it was editing across a reload. "New song" in the game
-// (compose/?new) starts a new song, as does a tab with nothing kept.
+// A tab keeps what it was editing across a reload. "Open" under "Song writer" in the
+// game (compose/?new) starts a new song, as does a tab with nothing kept.
 function start() {
   const fresh = new URLSearchParams(location.search).has('new');
   if (fresh) {

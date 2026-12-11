@@ -256,7 +256,7 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
     return;
   }
   if (/\.midi?$/i.test(file.name)) {
-    sayOwn(`${file.name}: A MIDI file is opened in "New song", where its parts are chosen and it becomes a song to save.`);
+    sayOwn(`${file.name}: A MIDI file is opened in "Song writer", where its parts are chosen and it becomes a song to save.`);
     return;
   }
   const checked = checkSongFile(file.name, await file.text());

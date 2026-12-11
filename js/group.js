@@ -193,7 +193,7 @@ export class Group {
       // A MIDI file needs its parts chosen, which is done among the
       // player's own songs, playing alone.
       const checked = /\.midi?$/i.test(file.name)
-        ? { error: 'A MIDI file is opened in "New song", where it becomes a song to save. Add the saved file here.' }
+        ? { error: 'A MIDI file is opened in "Song writer", where it becomes a song to save. Add the saved file here.' }
         : file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text());
       if (checked.error) {
         this.addMessage(`${file.name}: ${checked.error}`);

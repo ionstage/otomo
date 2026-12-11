@@ -1422,9 +1422,10 @@ The song tools follow once the format has settled.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
   - **The page** is `compose/`, published with the game. It edits one
-    song: a new song, from "New song" in the game, or a song opened
-    with "Open a file…", which also takes song JSON and MIDI files.
-    "New song" opens it in the same tab, and "← Otomo" goes back to the
+    song: a new song, from "Open" under "Song writer" in the game, or a
+    song opened with "Open a file…", which also takes song JSON and MIDI
+    files. The page's heading is "Song writer", as is the game's
+    section that opens it. "Open" opens it in the same tab, and "← Otomo" goes back to the
     game. The text is a plain text area with line numbers, with no
     editor library, and lines with mistakes are marked in the numbers.
     The mistakes are listed by line and position as the text changes,
@@ -1525,7 +1526,9 @@ The song tools follow once the format has settled.
       with no step to save them.
     - **Playing a song from a file.** On the setup screen, "Play a song
       from a file…" sits just under the song choice, as in a group's
-      lobby, and a section below, "Write a song", has "New song", which
+      lobby, and a section below, "Song writer", says the page writes songs
+      for Otomo, from scratch, from MIDI or from a hummed tune, and
+      that saved songs play from the file above. Its "Open" button
       opens the page with a new song. The file button takes an `.otomo`
       file or song JSON,
       checks it strictly, with limits on its size, and adds it to the
