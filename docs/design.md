@@ -182,10 +182,12 @@ the part is plainly a part of the chosen song:
    from a file…" just under it.
 2. **Choose a part of it**: the chosen song's parts as buttons in one
    column, each the full width and compact, in the song's order, so that
-   each part keeps its place whatever its name. Under them, a line says
-   what the chosen part is, as the difficulty's line does: "A part on the
-   notes of a scale.", "Chords, one on each button." or "Drum sounds, one
-   on each button."
+   each part keeps its place whatever its label. Each part is shown by its
+   instrument (see "Parts named by their instruments" in section 9). Under
+   them, a line says what the chosen part is, as the difficulty's line
+   does: "The melody, on the notes of a scale.", "A part on the notes of a
+   scale.", "Chords, one on each button." or "Drum sounds, one on each
+   button."
 3. **Choose a difficulty**: Beginner, Intermediate or Advanced, as three
    buttons side by side, with the chosen level's one-line description
    under them.
@@ -320,7 +322,7 @@ music.
   as it scrolls.
 - The play screen has no header, so the roll has the most height on short
   screens. Above that space, before the first row, the song title is shown
-  on one line and the part name directly below it, smaller and muted.
+  on one line and the part's label directly below it, smaller and muted.
   Titles can be long, so each has its own line, cut short with "…" if it
   does not fit. The title starts at the rows' left edge, but is indented to
   clear the back button (see [Quitting a song](#quitting-a-song)). It
@@ -706,8 +708,8 @@ later composition tool and MIDI converter will address.
   "beatsPerBar": 4,
   "parts": [
     {
-      "name": "Melody",
       "buttons": "scale",
+      "melody": true,
       "sound": "flute",
       "events": [
         { "at": 0, "do": "D4" },
@@ -745,6 +747,10 @@ later composition tool and MIDI converter will address.
 - Notes in a part must not overlap. Each part is monophonic.
 - `buttons` says what the eight buttons mean: `"scale"`, `"chords"` or
   `"drums"` (see "Chord parts" and "Percussion parts" in section 9).
+- A part has no name: players see it by its instrument (see "Parts named
+  by their instruments" in section 9). A `name` in an older file is
+  accepted and ignored. `"melody": true` marks the part that plays the
+  song's tune, at most one part and a scale part.
 - A chord event has `at`, `length` and `notes`, a list of note names such as
   `["D3", "F#3", "A3"]` in any order, and no button or modifiers. A chord
   part has no `do` events. Its notes must not overlap.
@@ -1364,12 +1370,13 @@ The song tools follow once the format has settled.
     person reviewing the song tidies further if needed.
   - **How the converter is used and what it decides in detail.**
     `node tools/midi-to-song.js file.mid` lists the tracks and channels.
-    Adding `--part "Melody=2:scale"` for each part, where the source is a
-    track or a track's channel such as `1/10`, converts, with `--title`,
-    `--composer` and `--do` where the file does not say, and writes the
-    song named by `--out` with a report. A part's instrument comes from
-    its first program unless one is given, as in `--part
-    "Bass=2:scale:acoustic-bass"`: the instrument with that General MIDI
+    Adding `--part "2:scale"` for each part, where the source is a
+    track or a track's channel such as `1/10`, and `--melody 2` for the
+    part that is the melody, converts, with `--title`, `--composer` and
+    `--do` where the file does not say, and writes the song named by
+    `--out` with a report, each part's under its label. A part's
+    instrument comes from its first program unless one is given, as in
+    `--part "2:scale:acoustic-bass"`: the instrument with that General MIDI
     program, or else the one with the nearest program among programs
     played alike (keyboards and plucked strings; organs, bowed strings,
     ensembles, choirs and pads; basses; brass; reeds, pipes and synth
@@ -1455,8 +1462,13 @@ The song tools follow once the format has settled.
     under its own heading.
   - **Headings** have a line for each setting, `name: value`. The song's
     heading has `title:`, `composer:`, `tempo:` and `time:` (such as
-    `4/4`). A part starts with `part: Melody`, followed by its settings:
-    `sound:`, and the mix's `volume:`, `pan:` and `reverb:`. The kind of
+    `4/4`). A part starts with its instrument, `part: flute`, or `part:
+    flute, melody` for the song's melody, followed by the mix's
+    `volume:`, `pan:` and `reverb:`. Parts have no names. An older file
+    named each part in its heading, as `part: Melody`, and its instrument
+    with `sound:`, which it wrote for every part but a drums part on the
+    default kit: a song with a `sound:` line on any part is read that
+    way, and the names are ignored. The kind of
     part is not written, since the music shows it: a part with chord
     definitions is a chord part, a part with `A` and `B` lines a drums
     part, and any other a scale part.
@@ -1505,15 +1517,16 @@ The song tools follow once the format has settled.
     flats. The positions are then chosen with Do fixed, shifting as few
     times as possible and at rests where it can, as the converter does,
     and the tool reports what it chose.
-  - **Words and lines.** Setting names and instrument names are lowercase, as
-    in the JSON. Note, chord and drum names are written as above. A line
+  - **Words and lines.** Setting names, instrument names and `melody` are
+    lowercase, as in the JSON. Note, chord and drum names are written as above. A line
     of music holds any number of whole bars, starting and ending with
     `|`.
   - **Settings left unwritten.** `title:`, `tempo:` and `time:` are
-    needed. `composer:` is optional, `sound:` is `piano` for a scale part,
-    `strings` for a chord part and `pop-kit` for a drums part, and the
-    mix and velocity have the format's defaults. A drums part may name
-    its kit with `sound:`.
+    needed. `composer:` is optional, a heading with no instrument,
+    `part:`, plays `piano` for a scale part, `strings` for a chord part
+    and `pop-kit` for a drums part, and the mix and velocity have the
+    format's defaults. The tool writes a drums part's kit only when the
+    song names one.
   - **Comments** start with `//` and run to the end of the line, on a
     line of their own or after anything else.
   - **The page** is `compose/`, published with the game. It edits one
@@ -1605,7 +1618,8 @@ The song tools follow once the format has settled.
   - **MIDI files** can be imported, through the converter's rules, and
     exported, both on the page. "Open a file…" also takes a MIDI file:
     it lists the file's tracks and channels, the player chooses each
-    part's source, kind and name, as with the command, and the song
+    part's source and kind, and which part of single notes is the melody,
+    none at first, as with the command, and the song
     opens as text, with a report of what the conversion changed. "Save
     as MIDI" saves the song, without mistakes, as a Standard MIDI File
     for another program. The game plays only `.otomo` files and song
@@ -1780,8 +1794,9 @@ The song tools follow once the format has settled.
     names none, and says which name it did not know, under the song list,
     under a song opened from a file, or to the player adding it in a
     group. The composition page reports it as a mistake. The format
-    stays at version 1, and the setting is still `sound`, in the JSON and
-    the text. The instruments the code knows are listed in
+    stays at version 1, and the setting is still `sound` in the JSON. In
+    the text, the instrument later moved into the part's heading (see
+    "Parts named by their instruments"). The instruments the code knows are listed in
     `js/instrument-list.js`, which `node tools/prepare-sounds.js
     --chosen` writes from the instruments' descriptions, so adding an
     instrument is still adding its folder.
@@ -1838,10 +1853,10 @@ The song tools follow once the format has settled.
     louder and the low tom 5 dB quieter, it sounded better. The other
     kits on the listening page keep the synthesised kit's balance.
   - **Sound settings and presets** come after the samples.
-- **Parts named by their instruments.** Agreed, as a step after the setup
-  screen and lobby were redesigned, which until then show the parts'
-  names. It changes the song format, the text notation, MIDI import and
-  export and the composition page. Agreed:
+- **Parts named by their instruments.** Done, after the setup screen and
+  lobby were redesigned, and recorded in `docs/part-labels-plan.md`. It
+  changed the song format, the text notation, MIDI import and export and
+  the composition page. Agreed:
   - Parts have no names. The format and the text drop them, and a file
     that still has one is accepted and the name ignored, so that existing
     `.otomo` files keep working.
@@ -1856,10 +1871,19 @@ The song tools follow once the format has settled.
     plays instead.
   - The song's writer marks at most one scale part as the melody. With
     none marked, no part is called the melody. The line under the parts
-    then says "The melody, on the notes of a scale." for it.
+    then says "The melody, on the notes of a scale." for it. The project's
+    songs mark the parts that were named Melody.
   - The new label is used wherever a part's name was: the part buttons,
     the play and result screens, the lobby's players list during a song,
-    and the track names of exported MIDI files.
+    the composition page's part list, roll and mixer, the converter's
+    report and the track names of exported MIDI files. Messages about a
+    part number it, as "Part 2", beside the line. The composition page
+    keeps mute and solo by each part's place in the song, and its mixer
+    shows the instrument's name as the text writes it beside the label.
+  - The text writes the instrument in the part's heading, `part: flute`,
+    with `, melody` after it for the melody, and no `sound:` line (see
+    "Composition tool"). `tools/midi-to-song.js` takes `--part
+    "2:scale:flute"` and `--melody 2`.
   - A song played on one instrument loses the names that said which part
     is the bass line, as in Minuet in G's Piano 1, 2 and 3. This was
     accepted.

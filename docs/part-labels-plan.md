@@ -1,5 +1,11 @@
 # Parts named by their instruments: plan
 
+Complete. Steps 4 and 6 were done together: the project's songs had to
+change with the text notation, since their text must give their JSON. The
+rule for recognising an older text file changed from a part's `sound:`
+line to any part's, since an older drums part on the default kit had
+none. Section 9 of `docs/design.md` is current where the two differ.
+
 Parts lose their names and are shown by their instruments, as agreed in
 "Parts named by their instruments" in section 9 of `docs/design.md`:
 Piano, Strings, Flute, Trumpet, Electric bass, Double bass and Drum kit,
