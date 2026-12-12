@@ -37,31 +37,35 @@
       <ul id="lobby-players" class="players"></ul>
     </section>
     <form id="setup-form" class="setup-form">
-      <div class="song-choice">
-        <label>Song <select id="song-select"></select></label>
-        <div class="buttons">
-          <label class="file-button">Play a song from a file… <input id="own-file" type="file"></label>
-        </div>
-        <p id="own-message" class="message" role="alert"></p>
-      </div>
-      <label>Part <select id="part-select"></select></label>
-      <fieldset>
-        <legend>Difficulty</legend>
-        <label class="choice">
-          <input type="radio" name="difficulty" value="beginner">
-          <span><strong>Beginner</strong> Only timing matters. Any button plays.</span>
-        </label>
-        <label class="choice">
-          <input type="radio" name="difficulty" value="intermediate" checked>
-          <span><strong>Intermediate</strong> Press the right number.</span>
-        </label>
-        <label class="choice">
-          <input type="radio" name="difficulty" value="advanced">
-          <span><strong>Advanced</strong>
-            <span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
-        </label>
-      </fieldset>
-      <button type="submit" class="primary">Start</button>
+      <ol class="steps">
+        <li class="step">
+          <label class="step-title" for="song-select">Choose a song</label>
+          <select id="song-select"></select>
+          <div class="buttons">
+            <label class="file-button">Play a song from a file… <input id="own-file" type="file"></label>
+          </div>
+          <p id="own-message" class="message" role="alert"></p>
+        </li>
+        <li class="step">
+          <p class="step-title" id="part-title">Choose a part of it</p>
+          <div id="part-choices" class="part-choices" role="group" aria-labelledby="part-title"></div>
+          <p class="described">
+            <span data-for="scale">A part on the notes of a scale.</span><span data-for="chords" hidden>Chords, one on each button.</span><span data-for="drums" hidden>Drum sounds, one on each button.</span>
+          </p>
+        </li>
+        <li class="step">
+          <p class="step-title" id="difficulty-title">Choose a difficulty</p>
+          <div id="difficulty-choices" class="difficulty-choices" role="group" aria-labelledby="difficulty-title">
+            <button type="button" data-difficulty="beginner" aria-pressed="false">Beginner</button>
+            <button type="button" data-difficulty="intermediate" aria-pressed="true">Intermediate</button>
+            <button type="button" data-difficulty="advanced" aria-pressed="false">Advanced</button>
+          </div>
+          <p class="described">
+            <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate">Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
+          </p>
+        </li>
+      </ol>
+      <button type="submit" class="primary start">Start</button>
       <p id="sound-status" class="hint" aria-live="polite"></p>
     </form>
     <p id="setup-message" class="message" role="alert"></p>

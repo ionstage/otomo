@@ -27,7 +27,8 @@ const screens = {
 };
 const setupForm = document.getElementById('setup-form');
 const songSelect = document.getElementById('song-select');
-const partSelect = document.getElementById('part-select');
+const partChoices = document.getElementById('part-choices');
+const difficultyChoices = document.getElementById('difficulty-choices');
 const setupMessage = document.getElementById('setup-message');
 const soundStatus = document.getElementById('sound-status');
 const playSong = document.getElementById('play-song');
@@ -278,20 +279,48 @@ document.getElementById('own-file').addEventListener('change', async (event) => 
   }
 });
 
-// The parts of the chosen song, whose instruments start loading at once.
+// The choices on the setup screen. Everything is chosen from the start,
+// the first part and Intermediate, so that Start alone starts a song. The
+// part goes back to the first when another song is chosen.
+let shownSong = null;
+let chosenPart = 0;
+let chosenDifficulty = 'intermediate';
+
+// The parts of the chosen song, as buttons, whose instruments start
+// loading at once.
 function showParts() {
   const song = songs[songSelect.value];
-  partSelect.replaceChildren(...(song ? song.parts.map((part, index) => new Option(part.name, index)) : []));
+  if (song !== shownSong) {
+    shownSong = song;
+    chosenPart = 0;
+  }
+  partChoices.replaceChildren(...(song ? song.parts.map((part, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.part = index;
+    button.textContent = part.name;
+    return button;
+  }) : []));
   if (song && !group.role) {
     loadSongSounds(song);
   }
   showSoundStatus();
-  showPartHelp();
+  showChoices();
 }
 
-// The difficulty and keys wording for the chosen part's kind.
-function showPartHelp() {
-  const kind = songs[songSelect.value]?.parts[Number(partSelect.value)]?.buttons ?? 'scale';
+// Marks the chosen part and difficulty, and shows the wording for the
+// chosen part's kind and level.
+function showChoices() {
+  for (const button of partChoices.querySelectorAll('[data-part]')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.part) === chosenPart));
+  }
+  for (const button of difficultyChoices.querySelectorAll('[data-difficulty]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.difficulty === chosenDifficulty));
+  }
+  for (const element of setupForm.querySelectorAll('[data-level]')) {
+    element.hidden = element.dataset.level !== chosenDifficulty;
+  }
+  const kind = songs[songSelect.value]?.parts[chosenPart]?.buttons ?? 'scale';
   showPartText(setupForm, kind);
   showPartText(document.querySelector('#setup .help'), kind);
 }
@@ -783,7 +812,20 @@ function showLit({ buttons, sharp, octave }) {
 }
 
 songSelect.addEventListener('change', showParts);
-partSelect.addEventListener('change', showPartHelp);
+partChoices.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-part]');
+  if (button) {
+    chosenPart = Number(button.dataset.part);
+    showChoices();
+  }
+});
+difficultyChoices.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-difficulty]');
+  if (button) {
+    chosenDifficulty = button.dataset.difficulty;
+    showChoices();
+  }
+});
 
 // Start resumes the audio during the tap, then waits for the song's
 // instruments before the count-in.
@@ -795,8 +837,8 @@ setupForm.addEventListener('submit', async (event) => {
     return;
   }
   startAudio();
-  const difficulty = new FormData(setupForm).get('difficulty');
-  const partIndex = Number(partSelect.value);
+  const difficulty = chosenDifficulty;
+  const partIndex = chosenPart;
   if (!soundsReady(song)) {
     starting = true;
     await waitForSounds(song);

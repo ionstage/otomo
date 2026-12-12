@@ -222,62 +222,121 @@ h1 {
   gap: 1rem;
 }
 
-/* The song, with a song from a file just under Otomo's. */
-.song-choice {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.song-choice > label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-.song-choice .buttons,
-.song-choice .message {
+/* The choices as numbered steps, joined by a line down their left, so that
+   the part reads as a part of the chosen song. */
+.steps {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  counter-reset: step;
 }
 
-.song-choice .message:empty {
+.step {
+  position: relative;
+  counter-increment: step;
+  padding: 0 0 1.25rem 2.5rem;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.875rem - 1px);
+  top: 2rem;
+  bottom: 0.25rem;
+  width: 2px;
+  background: var(--border);
+}
+
+.step-title {
+  display: block;
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.step select {
+  width: 100%;
+}
+
+.step .buttons {
+  margin: 0.5rem 0 0;
+}
+
+.step .message {
+  margin: 0.5rem 0 0;
+}
+
+.step .message:empty {
   display: none;
 }
 
-.setup-form > label {
-  display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-}
-
-fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-legend {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.choice {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-}
-
-.choice strong {
-  display: block;
-}
-
-.choice span {
+/* What the chosen part or difficulty is. */
+.described {
+  margin: 0.4rem 0 0;
   color: var(--muted);
 }
 
-.choice strong {
-  color: var(--fg);
+/* The parts in one column, each the full width and compact, so that each
+   keeps its place whatever its name. */
+.part-choices {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.part-choices button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.3em 0.9em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.difficulty-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.difficulty-choices button {
+  padding: 0.5em 0.25em;
+}
+
+/* A chosen part or difficulty: a blue outline, not a fill, since only the
+   button that finishes a step is filled blue. The border is a pixel wider,
+   and the button reaches a pixel further out, so its text does not move. */
+:is(.part-choices, .difficulty-choices) button[aria-pressed="true"] {
+  border: 2px solid var(--accent);
+  margin: -1px;
+  color: var(--accent);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.setup-form .start {
+  width: 100%;
+  padding: 0.7em;
 }
 
 .message {
