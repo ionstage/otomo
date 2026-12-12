@@ -3,7 +3,8 @@
 
 import { assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
-import { partInstrument } from './instruments.js';
+import { instrumentLabel, partInstrument } from './instruments.js';
+import { partLabels } from './part-labels.js';
 import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
 import { createTempoMap } from './tempo.js';
 
@@ -145,6 +146,13 @@ export function resolveSong(data) {
   const tempoChanges = resolveTempoChanges(data.tempoChanges, data.tempo);
   const tempoMap = createTempoMap(data.tempo, tempoChanges);
   const parts = data.parts.map((part, index) => resolvePart(part, index, tempoMap));
+  if (parts.filter((part) => part.melody).length > 1) {
+    fail('Only one part can be the melody.');
+  }
+  // Each part's label, as players see it, from the instrument it plays.
+  partLabels(parts).forEach(({ label }, index) => {
+    parts[index].label = label;
+  });
   const lastBeat = Math.max(...parts.map((part) => {
     const last = part.notes[part.notes.length - 1];
     return last.startBeat + last.lengthBeats;
@@ -212,12 +220,18 @@ function resolvePart(part, index, tempoMap) {
   if (!isObject(part)) {
     fail(`Part ${index + 1} must be an object.`);
   }
-  if (typeof part.name !== 'string' || part.name === '') {
-    fail(`Part ${index + 1} needs a name.`);
-  }
-  const label = `Part "${part.name}"`;
+  // A part has no name: players see it by its instrument (see
+  // part-labels.js). A name in an older file is accepted and ignored.
+  const label = `Part ${index + 1}`;
   if (!PART_KINDS.includes(part.buttons)) {
     fail(`${label}: unsupported buttons "${part.buttons}".`);
+  }
+  // One scale part may be marked as the song's melody.
+  if (part.melody !== undefined && part.melody !== true) {
+    fail(`${label}: "melody" is true or left out.`);
+  }
+  if (part.melody && part.buttons !== 'scale') {
+    fail(`${label}: only a scale part can be the melody.`);
   }
   // A part names its instrument as its sound, or plays its kind's
   // default. An unknown name plays the default too, and is reported (see
@@ -263,7 +277,9 @@ function resolvePart(part, index, tempoMap) {
     }
   }
   return {
-    name: part.name,
+    // Until the screens show labels, an older file's name is kept.
+    name: typeof part.name === 'string' ? part.name : '',
+    melody: part.melody === true,
     buttons: part.buttons,
     sound: instrument.name,
     unknownSound: instrument.unknown ? part.sound : null,
@@ -527,7 +543,7 @@ export function positionAt(part, time) {
 // What the game says about a song's parts that name an instrument it
 // does not have: each plays its kind's default instead.
 export function soundMessages(song) {
-  return song.parts
-    .filter((part) => part.unknownSound !== null)
-    .map((part) => `Part "${part.name}": the game has no ${part.buttons === 'drums' ? 'drum kit' : 'instrument'} "${part.unknownSound}", so it plays ${part.sound}.`);
+  return song.parts.flatMap((part, index) => (part.unknownSound === null ? [] : [
+    `Part ${index + 1}: the game has no ${part.buttons === 'drums' ? 'drum kit' : 'instrument'} "${part.unknownSound}", so it plays ${instrumentLabel(part.sound)}.`,
+  ]));
 }

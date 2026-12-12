@@ -20,6 +20,9 @@ export const LIMITS = {
   events: 20_000,
   minutes: 20,
   titleLength: 80,
+  // The longest part name the MIDI import panel takes, until parts lose
+  // their names there too. Songs' part names are not checked: they are
+  // ignored.
   nameLength: 40,
 };
 
@@ -59,9 +62,6 @@ function checkLimits(song) {
   }
   if (song.parts.length > LIMITS.parts) {
     return `The song has ${song.parts.length} parts, and a song has at most ${LIMITS.parts}.`;
-  }
-  if (song.parts.some((part) => part.name.length > LIMITS.nameLength)) {
-    return `A part's name is longer than ${LIMITS.nameLength} characters.`;
   }
   const events = song.parts.reduce((sum, part) => sum + part.events.length, 0);
   if (events > LIMITS.events) {

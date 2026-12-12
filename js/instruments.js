@@ -196,6 +196,11 @@ export function instrumentsFor(kind) {
   return INSTRUMENTS.filter((instrument) => (instrument.kind === 'drums') === (kind === 'drums'));
 }
 
+// The common name players see for the instrument named `name`.
+export function instrumentLabel(name) {
+  return INSTRUMENTS.find((instrument) => instrument.name === name)?.label ?? name;
+}
+
 // The instrument a part of `kind` plays for the name it gives: that
 // instrument, or the default for its kind with `unknown` set when the
 // name is not one of them. A part that gives no name plays the default.

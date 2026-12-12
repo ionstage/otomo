@@ -477,10 +477,27 @@ test('an unknown instrument plays the default for its kind, and says which name 
   });
   assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
   assert.deepEqual(soundMessages(song), [
-    'Part "Tune": the game has no instrument "lead", so it plays piano.',
-    'Part "Chords": the game has no instrument "pop-kit", so it plays strings.',
-    'Part "Drums": the game has no drum kit "piano", so it plays pop-kit.',
+    'Part 1: the game has no instrument "lead", so it plays Piano.',
+    'Part 2: the game has no instrument "pop-kit", so it plays Strings.',
+    'Part 3: the game has no drum kit "piano", so it plays Drum kit.',
   ]);
+});
+
+test('a part needs no name, and a name in an older file is ignored', () => {
+  const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
+  const song = resolveSong({ ...songWith(events), parts: [{ buttons: 'scale', sound: 'flute', events }] });
+  assert.equal(song.parts[0].label, 'Flute');
+  assert.equal(resolveSong(songWith(events)).parts[0].label, 'Piano');
+});
+
+test('one scale part can be marked as the melody', () => {
+  const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
+  const chords = { buttons: 'chords', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] };
+  const song = resolveSong({ ...songWith(events), parts: [{ buttons: 'scale', melody: true, events }, { buttons: 'scale', events }] });
+  assert.deepEqual(song.parts.map((part) => part.melody), [true, false]);
+  assert.throws(() => resolveSong({ ...songWith(events), parts: [{ buttons: 'scale', melody: true, events }, { buttons: 'scale', melody: true, events }] }), /Only one part can be the melody/);
+  assert.throws(() => resolveSong({ ...songWith(events), parts: [{ ...chords, melody: true }] }), /only a scale part can be the melody/);
+  assert.throws(() => resolveSong({ ...songWith(events), parts: [{ buttons: 'scale', melody: 'yes', events }] }), /"melody" is true or left out/);
 });
 
 test('a sound that is not a string is a mistake', () => {
