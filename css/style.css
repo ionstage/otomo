@@ -1163,11 +1163,6 @@ h1 {
   flex-wrap: nowrap;
 }
 
-.midi-sources .name {
-  flex: 1;
-  min-width: 0;
-}
-
 .own-songs .message {
   white-space: pre-line;
 }

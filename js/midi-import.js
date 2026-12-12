@@ -1,6 +1,7 @@
 // Opening a MIDI file as a song on the composition page. The file's
-// tracks and channels are listed, the player chooses each part's kind and
-// name, as with tools/midi-to-song.js, and the converter (js/convert.js)
+// tracks and channels are listed, the player chooses each part's kind,
+// and which is the melody, as with tools/midi-to-song.js, and the
+// converter (js/convert.js)
 // makes the song's text, with a report of what it changed. See "MIDI files" under "Composition tool" in section 9 of
 // docs/design.md.
 
@@ -15,7 +16,6 @@ const KINDS = [
   ['chords', 'Chords'],
   ['drums', 'Drums'],
 ];
-const KIND_NAMES = { scale: 'Melody', chords: 'Chords', drums: 'Drums' };
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,7 +43,6 @@ export async function openMidiImport(file, onAdd) {
   $('midi-composer').value = '';
   $('midi-message').textContent = '';
   const flats = (midi.keySignatures[0]?.sharps ?? 0) < 0;
-  const used = new Map();
   $('midi-sources').replaceChildren(...sources.map((source, index) => {
     const kind = index < LIMITS.parts ? likelyKind(source) : '';
     const row = document.createElement('li');
@@ -61,27 +60,34 @@ export async function openMidiImport(file, onAdd) {
       select.append(new Option(label, value));
     }
     select.value = kind;
-    const name = Object.assign(document.createElement('input'), {
-      type: 'text',
-      className: 'name',
-      maxLength: LIMITS.nameLength,
-      value: uniqueName(source.trackName || KIND_NAMES[likelyKind(source)], used),
-    });
-    name.setAttribute('aria-label', 'Name of the part');
+    select.addEventListener('change', listMelodies);
     const controls = Object.assign(document.createElement('div'), { className: 'buttons' });
-    controls.append(select, name);
+    controls.append(select);
     row.append(controls);
     return row;
   }));
+  listMelodies();
   $('midi-import').hidden = false;
   $('midi-import').scrollIntoView({ block: 'start', behavior: 'smooth' });
   return null;
 }
 
-function uniqueName(base, used) {
-  const count = (used.get(base) ?? 0) + 1;
-  used.set(base, count);
-  return (count === 1 ? base : `${base} ${count}`).slice(0, LIMITS.nameLength);
+// The melody can be any source brought in as single notes, or none, which
+// is chosen at first: the writer says which part is the tune. A choice
+// still possible is kept as the kinds change.
+function listMelodies() {
+  const select = $('midi-melody');
+  const chosen = select.value;
+  const options = [new Option('None', '')];
+  [...$('midi-sources').children].forEach((row, index) => {
+    if (row.querySelector('.kind').value === 'scale') {
+      const source = current.sources[index];
+      const where = source.drums ? 'drums channel' : `channel ${source.channel + 1}`;
+      options.push(new Option(`Track ${source.track + 1}${source.trackName ? ` “${source.trackName}”` : ''}, ${where}`, String(index)));
+    }
+  });
+  select.replaceChildren(...options);
+  select.value = options.some((option) => option.value === chosen) ? chosen : '';
 }
 
 function close() {
@@ -92,30 +98,24 @@ function close() {
 // The parts chosen, or a message saying what to change.
 function chosenParts() {
   const parts = [];
-  const names = new Set();
+  const melody = $('midi-melody').value;
   [...$('midi-sources').children].forEach((row, index) => {
     const kind = row.querySelector('.kind').value;
     if (!kind) {
       return;
     }
-    const name = row.querySelector('.name').value.trim();
     const source = current.sources[index];
-    parts.push({ name, kind, source: { track: source.track, channel: source.channel } });
+    parts.push({
+      kind,
+      source: { track: source.track, channel: source.channel },
+      ...(kind === 'scale' && melody === String(index) ? { melody: true } : {}),
+    });
   });
   if (parts.length === 0) {
     return { error: 'Choose a kind for at least one part.' };
   }
   if (parts.length > LIMITS.parts) {
     return { error: `A song has at most ${LIMITS.parts} parts. Leave out ${parts.length - LIMITS.parts}.` };
-  }
-  for (const part of parts) {
-    if (!part.name) {
-      return { error: 'Every part needs a name.' };
-    }
-    if (names.has(part.name)) {
-      return { error: `Two parts are named “${part.name}”. Give each its own name.` };
-    }
-    names.add(part.name);
   }
   return { parts };
 }

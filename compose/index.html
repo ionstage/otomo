@@ -61,8 +61,10 @@
       <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
       <label>Title <input id="midi-title" type="text" maxlength="80"></label>
       <label>Composer <input id="midi-composer" type="text" maxlength="80" placeholder="Optional"></label>
-      <p class="hint">Choose the kind of each part to bring in, and its name. Leave out the rest.</p>
+      <p class="hint">Choose the kind of each part to bring in, and leave out the rest. Players see each part by its instrument.</p>
       <ul id="midi-sources" class="midi-sources"></ul>
+      <label>The melody <select id="midi-melody"></select></label>
+      <p class="hint">The part of single notes that plays the song's tune, for players to find it.</p>
       <div class="buttons">
         <button id="midi-add" type="button" class="primary">Open the song</button>
         <button id="midi-cancel" type="button">Cancel</button>

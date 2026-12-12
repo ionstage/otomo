@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveSong } from '../js/song.js';
 import { ConvertError, convertMidi, snapNote, velocityOf } from '../js/convert.js';
-import { parsePart } from '../tools/midi-to-song.js';
+import { parseArgs, parsePart } from '../tools/midi-to-song.js';
 
 const DIVISION = 480;
 
@@ -35,7 +35,7 @@ function convert(midi, parts, options = {}) {
   return result;
 }
 
-const melody = (options = {}) => ({ name: 'Melody', kind: 'scale', source: { track: 0 }, ...options });
+const melody = (options = {}) => ({ kind: 'scale', source: { track: 0 }, ...options });
 const notesOf = (song, index = 0) => song.parts[index].events.filter((event) => 'length' in event || 'button' in event);
 const spans = (song, index = 0) => notesOf(song, index).map((event) => [event.at, event.length]);
 
@@ -82,7 +82,7 @@ test('short notes are lengthened, or merged where they collide', () => {
   ] }] });
   const { song, report } = convert(midi, [melody()]);
   assert.deepEqual(spans(song), [[0, 0.25], [1, 1]]);
-  const messages = report.Melody.join(' ');
+  const messages = report.Piano.join(' ');
   assert.match(messages, /2 notes shorter than their grid allows were lengthened/);
   assert.match(messages, /1 notes starting with another were dropped/);
 });
@@ -91,7 +91,7 @@ test('an earlier note is cut where the next begins', () => {
   const midi = midiWith({ tracks: [{ notes: [[60, 0, 1.5], [62, 1, 2]] }] });
   const { song, report } = convert(midi, [melody()]);
   assert.deepEqual(spans(song), [[0, 1], [1, 1]]);
-  assert.match(report.Melody.join(' '), /1 notes were cut/);
+  assert.match(report.Piano.join(' '), /1 notes were cut/);
 });
 
 test('a cut on the other grid moves onto the note’s own grid', () => {
@@ -105,7 +105,7 @@ test('from notes played together, the top one is kept, or the bottom one for a b
   const notes = [[48, 0, 1], [60, 0, 1], [64, 0, 1], [50, 1, 2], [65, 1, 2]];
   const top = convert(midiWith({ tracks: [{ notes }] }), [melody()]);
   assert.deepEqual(resolveSong(top.song).parts[0].notes.map((note) => note.midi), [64, 65]);
-  const bass = convert(midiWith({ tracks: [{ notes, programs: [[0, 33]] }] }), [melody({ name: 'Bass' })]);
+  const bass = convert(midiWith({ tracks: [{ notes, programs: [[0, 33]] }] }), [melody()]);
   assert.equal(bass.song.parts[0].sound, 'electric-bass');
   assert.deepEqual(resolveSong(bass.song).parts[0].notes.map((note) => note.midi), [48, 50]);
 });
@@ -118,7 +118,7 @@ test('a part too wide for one position shifts at the longest rest', () => {
   const dos = song.parts[0].events.filter((event) => 'do' in event);
   assert.deepEqual(dos.map((event) => event.at), [0, 5]);
   assert.deepEqual(resolveSong(song).parts[0].notes.map((note) => note.midi), [48, 50, 52, 84, 86]);
-  assert.match(report.Melody.join(' '), /Shifts scale position at beat 5\./);
+  assert.match(report.Piano.join(' '), /Shifts scale position at beat 5\./);
 });
 
 test('notes starting together become a chord, and chords cut each other', () => {
@@ -126,18 +126,18 @@ test('notes starting together become a chord, and chords cut each other', () => 
     [48, 0, 2], [52, 0.01, 2], [55, 0, 1.9],
     [53, 1.5, 3], [57, 1.5, 3], [60, 1.5, 3],
   ] }] });
-  const { song, report } = convert(midi, [{ name: 'Chords', kind: 'chords', source: { track: 0 } }]);
+  const { song, report } = convert(midi, [{ kind: 'chords', source: { track: 0 } }]);
   assert.deepEqual(song.parts[0].events, [
     { at: 0, length: 1.5, notes: ['C3', 'E3', 'G3'] },
     { at: 1.5, length: 1.5, notes: ['F3', 'A3', 'C4'] },
   ]);
   assert.equal(song.parts[0].sound, 'strings');
-  assert.match(report.Chords.join(' '), /1 notes were cut/);
+  assert.match(report.Strings.join(' '), /1 notes were cut/);
 });
 
 test('chords are spelled with flats in a flat key', () => {
   const midi = midiWith({ keys: [[0, -2, false]], tracks: [{ notes: [[58, 0, 1], [62, 0, 1], [65, 0, 1]] }] });
-  const { song } = convert(midi, [{ name: 'Chords', kind: 'chords', source: { track: 0 } }]);
+  const { song } = convert(midi, [{ kind: 'chords', source: { track: 0 } }]);
   assert.deepEqual(song.parts[0].events[0].notes, ['Bb3', 'D4', 'F4']);
 });
 
@@ -151,7 +151,7 @@ test('General MIDI drums map to the ten sounds, and others are dropped', () => {
     // Cowbell has no button.
     [56, 5, 5.1],
   ].map((note) => [...note, 100, 9]);
-  const { song, report } = convert(midiWith({ tracks: [{ notes: drums }] }), [{ name: 'Drums', kind: 'drums', source: { track: 0, channel: 9 } }]);
+  const { song, report } = convert(midiWith({ tracks: [{ notes: drums }] }), [{ kind: 'drums', source: { track: 0, channel: 9 } }]);
   assert.equal(song.parts[0].sound, undefined);
   assert.deepEqual(song.parts[0].events.map((event) => [event.at, event.button]), [
     [0, 5], [0, 4],
@@ -160,7 +160,7 @@ test('General MIDI drums map to the ten sounds, and others are dropped', () => {
     [3, 0], [3.5, 7], [3.5, 0],
     [4, 6], [4, 9], [4.5, 8],
   ]);
-  assert.match(report.Drums.join(' '), /1 of note 56/);
+  assert.match(report['Drum kit'].join(' '), /1 of note 56/);
 });
 
 test('two drum sounds of one group together keep one, and hits too close are dropped', () => {
@@ -170,9 +170,9 @@ test('two drum sounds of one group together keep one, and hits too close are dro
     // A hit on a sixteenth, then one that snaps to the triplet just after.
     [38, 1.25, 1.3], [38, 1.31, 1.4],
   ].map((note) => [...note, 100, 9]);
-  const { song, report } = convert(midiWith({ tracks: [{ notes: drums }] }), [{ name: 'Drums', kind: 'drums', source: { track: 0 } }]);
+  const { song, report } = convert(midiWith({ tracks: [{ notes: drums }] }), [{ kind: 'drums', source: { track: 0 } }]);
   assert.deepEqual(song.parts[0].events.map((event) => [event.at, event.button]), [[0, 6], [1.25, 6]]);
-  const messages = report.Drums.join(' ');
+  const messages = report['Drum kit'].join(' ');
   assert.match(messages, /1 hits were dropped where two sounds of one group fell together/);
   assert.match(messages, /1 hits closer than a sixteenth note/);
 });
@@ -247,24 +247,24 @@ test('volume sets the mix between parts and the changes within each', () => {
     { notes: [[60, 0, 8]], controllers: [[0, 7, 127], [4, 7, 64], [4.1, 11, 127], [5, 7, 63]] },
     { notes: [[48, 0, 8]], controllers: [[0, 7, 64]] },
   ];
-  const { song, report } = convert(midiWith({ tracks }), [melody(), melody({ name: 'Low', source: { track: 1 } })]);
+  const { song, report } = convert(midiWith({ tracks }), [melody(), melody({ source: { track: 1 } })]);
   // The loudest part is at 1, and the other at its share.
   assert.equal(song.parts[0].mix, undefined);
   assert.deepEqual(song.parts[1].mix, { volume: 0.5 });
   // One change at the sixteenth it falls on, with the next, under 1 dB,
   // dropped.
   assert.deepEqual(song.parts[0].events.filter((event) => 'volume' in event), [{ at: 4, volume: 0.5 }]);
-  assert.match(report.Melody.join(' '), /1 volume changes were dropped/);
+  assert.match(report['Piano 1'].join(' '), /1 volume changes were dropped/);
 });
 
 test('a part plays the instrument of its program, or the nearest in its group', () => {
   const programmed = (program) => convert(midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, program]] }] }), [melody()]);
   assert.equal(programmed(73).song.parts[0].sound, 'flute');
-  assert.match(programmed(73).report.Melody.join(' '), /Program 73 plays as "flute"\./);
+  assert.match(programmed(73).report.Flute.join(' '), /Program 73 plays as "flute"\./);
   assert.equal(programmed(40).song.parts[0].sound, 'strings');
   // A program like none of the instruments plays the default for its kind.
   assert.equal(programmed(118).song.parts[0].sound, 'piano');
-  assert.match(programmed(118).report.Melody.join(' '), /Program 118 is like none of the instruments, so the part plays "piano"\./);
+  assert.match(programmed(118).report.Piano.join(' '), /Program 118 is like none of the instruments, so the part plays "piano"\./);
 });
 
 test('an instrument given is kept, and must be one for the part\'s kind', () => {
@@ -274,14 +274,33 @@ test('an instrument given is kept, and must be one for the part\'s kind', () => 
   assert.throws(() => convert(midi, [melody({ sound: 'pop-kit' })]), /not an instrument/);
 });
 
-test('a part is named by its track and channel', () => {
-  assert.deepEqual(parsePart('Melody=2:scale'), { name: 'Melody', kind: 'scale', source: { track: 1, channel: null } });
-  assert.deepEqual(parsePart('Drums=1/10:drums'), { name: 'Drums', kind: 'drums', source: { track: 0, channel: 9 } });
-  assert.deepEqual(parsePart('Pad=3:chords:strings'), { name: 'Pad', kind: 'chords', source: { track: 2, channel: null }, sound: 'strings' });
-  assert.deepEqual(parsePart('Bass=2:scale:acoustic-bass').sound, 'acoustic-bass');
-  for (const text of ['Melody', 'Melody=x:scale', 'Melody=2:tune', 'Drums=1/17:drums']) {
+test('a part is given by its track and channel, with no name', () => {
+  assert.deepEqual(parsePart('2:scale'), { kind: 'scale', source: { track: 1, channel: null } });
+  assert.deepEqual(parsePart('1/10:drums'), { kind: 'drums', source: { track: 0, channel: 9 } });
+  assert.deepEqual(parsePart('3:chords:strings'), { kind: 'chords', source: { track: 2, channel: null }, sound: 'strings' });
+  assert.deepEqual(parsePart('2:scale:acoustic-bass').sound, 'acoustic-bass');
+  for (const text of ['2', 'x:scale', '2:tune', '1/17:drums']) {
     assert.throws(() => parsePart(text), ConvertError, text);
   }
+  assert.throws(() => parsePart('Melody=2:scale'), /parts have no names now/);
+});
+
+test('--melody marks the part from that source as the melody', () => {
+  const options = parseArgs(['file.mid', '--part', '2:scale', '--part', '1/10:drums', '--melody', '2']);
+  assert.deepEqual(options.parts.map((part) => part.melody), [true, undefined]);
+  assert.throws(() => parseArgs(['file.mid', '--part', '2:scale', '--melody', '3']), /--melody 3/);
+});
+
+test('one part of single notes can be the melody, and each part\'s report is under its label', () => {
+  const tracks = [{ notes: [[72, 0, 1]], programs: [[0, 73]] }, { notes: [[48, 0, 1]] }, { notes: [[50, 0, 1]] }];
+  const { song, report } = convert(midiWith({ tracks }), [
+    melody({ melody: true }), melody({ source: { track: 1 } }), melody({ source: { track: 2 } }),
+  ]);
+  assert.deepEqual(song.parts.map((part) => part.melody), [true, undefined, undefined]);
+  assert.deepEqual(Object.keys(report), ['song', 'Flute', 'Piano 1', 'Piano 2']);
+  const midi = midiWith({ tracks });
+  assert.throws(() => convert(midi, [melody({ melody: true }), melody({ melody: true, source: { track: 1 } })]), /Only one part can be the melody/);
+  assert.throws(() => convert(midi, [{ kind: 'chords', source: { track: 0 }, melody: true }]), /only a part of single notes can be the melody/);
 });
 
 test('a part with no notes in its source is an error', () => {

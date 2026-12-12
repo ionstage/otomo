@@ -20,10 +20,6 @@ export const LIMITS = {
   events: 20_000,
   minutes: 20,
   titleLength: 80,
-  // The longest part name the MIDI import panel takes, until parts lose
-  // their names there too. Songs' part names are not checked: they are
-  // ignored.
-  nameLength: 40,
 };
 
 // Mistakes shown when a song is turned away: the first few are enough to

@@ -7,6 +7,7 @@
 import { arrangeWithShifts } from './arrange.js';
 import { DEFAULT_INSTRUMENTS, instrumentForProgram, instrumentsFor, isBass } from './instruments.js';
 import { chooseDo } from './notation.js';
+import { partLabels } from './part-labels.js';
 
 export class ConvertError extends Error {}
 
@@ -471,10 +472,12 @@ function reportCounts(counts, bottom, report) {
 
 // Converts `midi`, as readMidi gives it. `options` are { title, composer,
 // do, parts }, where `do` is Do's letter, such as "Bb", when the file has
-// no key signature, and each part is { name, kind, source: { track,
-// channel }, sound }, with track and channel from 0, channel and sound
-// optional. Returns { song, report }, where report has the song's messages
-// under `song` and each part's under its name.
+// no key signature, and each part is { kind, source: { track, channel },
+// sound, melody }, with track and channel from 0, channel and sound
+// optional, and `melody` true for the one scale part that is the song's
+// melody, if any. Returns { song, report }, where report has the song's
+// messages under `song` and each part's under its label, such as "Piano
+// 2".
 export function convertMidi(midi, options) {
   const songReport = [];
   const { beatsPerBar, offset } = timeSignature(midi, songReport);
@@ -506,10 +509,13 @@ export function convertMidi(midi, options) {
   }
   const flats = doLetter ? doLetter.includes('b') || doLetter === 'F' : (key?.sharps ?? 0) < 0;
 
-  const sources = options.parts.map((spec) => {
+  if (options.parts.filter((spec) => spec.melody).length > 1) {
+    fail('Only one part can be the melody.');
+  }
+  const sources = options.parts.map((spec, index) => {
     const source = sourceEvents(midi, spec.source);
     if (source.notes.length === 0) {
-      fail(`Part "${spec.name}" has no notes in its source.`);
+      fail(`Part ${index + 1} has no notes in its source.`);
     }
     return { spec, source, curve: volumeCurve(source.controllers) };
   });
@@ -518,12 +524,16 @@ export function convertMidi(midi, options) {
   const peaks = sources.map(({ curve }) => Math.max(...curve.map((point) => point.value)));
   const loudest = Math.max(...peaks);
 
-  const report = { song: songReport };
+  const partReports = [];
   const parts = sources.map(({ spec, source, curve }, index) => {
     const partReport = [];
-    report[spec.name] = partReport;
+    partReports.push(partReport);
+    const label = `Part ${index + 1}`;
     if (!['scale', 'chords', 'drums'].includes(spec.kind)) {
-      fail(`Part "${spec.name}": the kind must be scale, chords or drums.`);
+      fail(`${label}: the kind must be scale, chords or drums.`);
+    }
+    if (spec.melody && spec.kind !== 'scale') {
+      fail(`${label}: only a part of single notes can be the melody.`);
     }
     const notes = source.notes.map((note) => ({
       start: beatOf(note.start),
@@ -531,13 +541,16 @@ export function convertMidi(midi, options) {
       pitch: note.pitch,
       velocity: note.velocity,
     }));
-    const part = { name: spec.name, buttons: spec.kind };
+    const part = { buttons: spec.kind };
+    if (spec.melody) {
+      part.melody = true;
+    }
     // An instrument given must be one for the part's kind: a drum kit for
     // a drums part.
     if (spec.sound) {
       const names = instrumentsFor(spec.kind).map((instrument) => instrument.name);
       if (!names.includes(spec.sound)) {
-        fail(`Part "${spec.name}": "${spec.sound}" is not ${spec.kind === 'drums' ? 'a drum kit' : 'an instrument'}. ${spec.kind === 'drums' ? 'The kits are' : 'The instruments are'} ${names.join(', ')}.`);
+        fail(`${label}: "${spec.sound}" is not ${spec.kind === 'drums' ? 'a drum kit' : 'an instrument'}. ${spec.kind === 'drums' ? 'The kits are' : 'The instruments are'} ${names.join(', ')}.`);
       }
       part.sound = spec.sound;
     }
@@ -593,6 +606,11 @@ export function convertMidi(midi, options) {
   }
   song.beatsPerBar = beatsPerBar;
   song.parts = parts;
+  // Each part's messages under its label, as players will see it.
+  const report = { song: songReport };
+  partLabels(parts).forEach(({ label }, index) => {
+    report[label] = partReports[index];
+  });
   return { song, report };
 }
 

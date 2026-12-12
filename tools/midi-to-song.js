@@ -7,15 +7,18 @@
 //     lists the file's tracks and channels.
 //
 //   node tools/midi-to-song.js file.mid --out song.json --title "Title"
-//       --part "Melody=2:scale" --part "Drums=1/10:drums" ...
-//     converts the parts named, and reports everything it changed or
+//       --part "2:scale:flute" --part "1/10:drums" --melody 2 ...
+//     converts the parts given, and reports everything it changed or
 //     dropped.
 //
-// A part is "Name=source:kind" or "Name=source:kind:sound". The source is a
-// track number as listed, such as 2, or one channel of a track, such as
-// 1/10. The kind is scale, chords or drums, and the sound one of the
-// instruments in js/instrument-list.js, or a drum kit for a drums part. --composer gives the composer, and --do gives Do, such
-// as Bb, where the file has no key signature or should not use it.
+// A part is "source:kind" or "source:kind:sound". The source is a track
+// number as listed, such as 2, or one channel of a track, such as 1/10.
+// The kind is scale, chords or drums, and the sound one of the
+// instruments in js/instrument-list.js, or a drum kit for a drums part.
+// Parts have no names: players see each by its instrument. --melody gives
+// the source of the part that is the song's melody, a part of single
+// notes. --composer gives the composer, and --do gives Do, such as Bb,
+// where the file has no key signature or should not use it.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -24,27 +27,47 @@ import { SongError, resolveSong } from '../js/song.js';
 import { formatSong } from './arrange-songs.js';
 import { ConvertError, convertMidi, midiSources, noteName } from '../js/convert.js';
 
-// Parses "Name=source:kind[:sound]", with track and channel counted from 1,
-// into a part for convertMidi, counted from 0.
-export function parsePart(text) {
-  const match = /^(.+?)=(\d+)(?:\/(\d+))?:(scale|chords|drums)(?::([\w-]+))?$/.exec(text);
+// Parses a source, "track" or "track/channel", counted from 1, into one
+// counted from 0, or returns null.
+function parseSource(text) {
+  const match = /^(\d+)(?:\/(\d+))?$/.exec(text);
   if (!match) {
-    throw new ConvertError(`"${text}" is not a part: use "Name=track:kind" or "Name=track/channel:kind".`);
+    return null;
   }
-  const [, name, track, channel, kind, sound] = match;
+  const [, track, channel] = match;
   if (channel !== undefined && (Number(channel) < 1 || Number(channel) > 16)) {
     throw new ConvertError(`"${text}": channels are 1 to 16.`);
   }
-  return {
-    name,
-    kind,
-    source: { track: Number(track) - 1, channel: channel === undefined ? null : Number(channel) - 1 },
-    ...(sound ? { sound } : {}),
-  };
+  return { track: Number(track) - 1, channel: channel === undefined ? null : Number(channel) - 1 };
+}
+
+// Parses "source:kind[:sound]" into a part for convertMidi.
+export function parsePart(text) {
+  if (text.includes('=')) {
+    throw new ConvertError(`"${text}": parts have no names now. Give the source and kind, such as "2:scale".`);
+  }
+  const match = /^([\d/]+):(scale|chords|drums)(?::([\w-]+))?$/.exec(text);
+  const source = match ? parseSource(match[1]) : null;
+  if (!source) {
+    throw new ConvertError(`"${text}" is not a part: use "track:kind" or "track/channel:kind".`);
+  }
+  const [, , kind, sound] = match;
+  return { kind, source, ...(sound ? { sound } : {}) };
+}
+
+// Marks the part from `text`, a source as a part gives it, as the melody.
+function markMelody(parts, text) {
+  const source = parseSource(text);
+  const part = source && parts.find((each) => each.source.track === source.track && each.source.channel === source.channel);
+  if (!part) {
+    throw new ConvertError(`--melody ${text}: give the source of one of the parts, such as 2 or 1/10.`);
+  }
+  part.melody = true;
 }
 
 export function parseArgs(args) {
   const options = { file: null, out: null, title: null, composer: null, do: null, parts: [] };
+  let melody = null;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     const value = () => {
@@ -69,12 +92,18 @@ export function parseArgs(args) {
       case '--part':
         options.parts.push(parsePart(value()));
         break;
+      case '--melody':
+        melody = value();
+        break;
       default:
         if (arg.startsWith('--') || options.file) {
           throw new ConvertError(`Unknown argument ${arg}.`);
         }
         options.file = arg;
     }
+  }
+  if (melody !== null) {
+    markMelody(options.parts, melody);
   }
   return options;
 }
@@ -134,7 +163,7 @@ function main(args) {
   console.log(`Wrote ${options.out}.`);
   for (const [name, messages] of Object.entries(report)) {
     if (messages.length > 0) {
-      console.log(`\n${name === 'song' ? 'Song' : `Part "${name}"`}:`);
+      console.log(`\n${name === 'song' ? 'Song' : name}:`);
       for (const message of messages) {
         console.log(`  ${message}`);
       }
