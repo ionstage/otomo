@@ -9,7 +9,8 @@ import { DRUM_KIT, drumPressSounds } from './drums.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
-import { showPartText } from './part-text.js';
+import { showPartKind, showPartText } from './part-text.js';
+import { partLabels } from './part-labels.js';
 import { songInstruments } from './instruments.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
@@ -319,7 +320,7 @@ function showParts() {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.part = index;
-    button.textContent = part.name;
+    button.textContent = part.label;
     return button;
   }) : []));
   if (song && !group.role) {
@@ -341,7 +342,9 @@ function showChoices() {
   for (const element of setupForm.querySelectorAll('[data-level]')) {
     element.hidden = element.dataset.level !== chosenDifficulty;
   }
-  const kind = songs[songSelect.value]?.parts[chosenPart]?.buttons ?? 'scale';
+  const song = songs[songSelect.value];
+  const kind = song?.parts[chosenPart]?.buttons ?? 'scale';
+  showPartKind(setupForm, song ? partLabels(song.parts)[chosenPart]?.kind ?? null : null);
   showPartText(setupForm, kind);
   showPartText(document.querySelector('#setup .help'), kind);
 }
@@ -462,7 +465,7 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
   };
   otherVoices.clear();
   playSong.textContent = song.title;
-  playPart.textContent = part.name;
+  playPart.textContent = part.label;
   screens.play.dataset.difficulty = difficulty;
   screens.play.dataset.buttons = part.buttons;
   // The modifier row is shown in advanced mode. In a drums part it holds the
@@ -681,12 +684,12 @@ function finishGame(time) {
   input.disable();
   const { score } = game.judge.finish(time);
   stopGame();
-  resultTitle.textContent = `${song.title} · ${part.name}`;
+  resultTitle.textContent = `${song.title} · ${part.label}`;
   scoreText.textContent = String(Math.round(score));
   // An extra player's score is theirs alone, left out of the group score.
   const alongLine = document.getElementById('along-note');
   alongLine.hidden = !along;
-  alongLine.textContent = along ? `You played along with ${part.name}` : '';
+  alongLine.textContent = along ? `You played along with ${part.label}` : '';
   // With several devices, Continue goes back to the lobby for the next
   // player's turn.
   const inGroup = group.active;

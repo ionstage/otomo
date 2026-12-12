@@ -47,7 +47,8 @@ import {
 } from './lobby.js';
 import { Peer } from './peer.js';
 import { drawCode, scanCode } from './qr.js';
-import { showPartText } from './part-text.js';
+import { showPartKind, showPartText } from './part-text.js';
+import { partLabels } from './part-labels.js';
 import { readNote } from './remote.js';
 import { addPlayer, createRoster, playerName, removePlayer } from './roster.js';
 import { addScore, createTally, groupScore, leaveTally, tallyComplete } from './scores.js';
@@ -1377,7 +1378,7 @@ export class Group {
         }
       } else if (lobby.phase === 'playing') {
         // A player who joined during the song waits for the next.
-        const name = entry?.song.parts[lobby.choices[number]?.part]?.name ?? '';
+        const name = entry?.song.parts[lobby.choices[number]?.part]?.label ?? '';
         if (!hasChosen(lobby, number)) {
           state = 'waiting';
         } else {
@@ -1433,7 +1434,7 @@ export class Group {
       // An extra player's part is given, not chosen, so it is not tapped.
       button.disabled = other || ready || (extra && part !== null);
       button.append(
-        Object.assign(document.createElement('span'), { className: 'name', textContent: each.name }),
+        Object.assign(document.createElement('span'), { className: 'name', textContent: each.label }),
         Object.assign(document.createElement('span'), { className: 'holder', textContent: other ? playerName(holder) : '' }),
       );
       return button;
@@ -1452,12 +1453,9 @@ export class Group {
         alongLine = 'You play along with this part, which nobody else plays now.';
       }
     }
-    showPartText($('lobby-part-step'), kind);
-    if (part === null || alongLine) {
-      for (const element of $('lobby-part-step').querySelectorAll('[data-for]')) {
-        element.hidden = true;
-      }
-    }
+    // Without a part, or for an extra player, the line says something else.
+    const partKind = part === null || alongLine ? null : partLabels(entry?.song.parts ?? [])[part]?.kind ?? null;
+    showPartKind($('lobby-part-step'), partKind);
     $('lobby-part-none').hidden = part !== null || alongLine !== null;
     $('lobby-part-along').hidden = alongLine === null;
     $('lobby-part-along').textContent = alongLine ?? '';
