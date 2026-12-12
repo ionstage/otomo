@@ -737,12 +737,14 @@ export class Group {
 
   async invite() {
     this.message('');
-    $('group-buttons').hidden = true;
+    // End the group stays below the panel, so that one tap goes back.
+    $('add-player-button').hidden = true;
+    this.showInviteCancel();
     let peer;
     try {
       peer = await Peer.host();
     } catch (error) {
-      $('group-buttons').hidden = false;
+      $('add-player-button').hidden = false;
       this.message(`Could not make a code. ${error.message}`);
       return;
     }
@@ -765,7 +767,13 @@ export class Group {
     this.pending?.close();
     this.pending = null;
     $('invite').hidden = true;
-    $('group-buttons').hidden = this.role !== 'host';
+    $('add-player-button').hidden = false;
+  }
+
+  // Cancel closes the invite back to the lobby. While the host waits for
+  // the first player, inviting is the only thing to do, so it is not shown.
+  showInviteCancel() {
+    $('invite-cancel').hidden = this.waiting;
   }
 
   async scan() {
@@ -812,7 +820,7 @@ export class Group {
     }
     this.pending = null;
     $('invite').hidden = true;
-    $('group-buttons').hidden = false;
+    $('add-player-button').hidden = false;
     this.message('');
     this.connecting.add(peer);
     this.render();
@@ -1309,6 +1317,7 @@ export class Group {
       return;
     }
     $('lobby').hidden = false;
+    this.showInviteCancel();
     this.prepareSounds();
     const entry = this.songFor(lobby.song);
     const chooserName = lobby.chooser === me ? 'you' : playerName(lobby.chooser);

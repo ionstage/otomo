@@ -914,6 +914,12 @@ The song tools follow once the format has settled.
     player. When the last guest leaves, the lobby goes back to waiting:
     a song chosen is dropped and the turn returns to the host, while a
     song already playing plays on to its end.
+  - While the code is shown, End the group stays under it, and Invite a
+    player is hidden, so that going back takes one tap, as Leave does on
+    the guest's screen. The code's Cancel, which closes it back to the
+    lobby, is shown only once someone has joined: while the host waits,
+    inviting is the only thing to do. Before, the code replaced both
+    buttons, and the host needed Cancel and then End the group.
   - Join a group opens the guest's screen, which starts the camera at once
     to scan the host's code in the game, the tap being the gesture that
     allows it, with a box to paste the host's link under it and Back.

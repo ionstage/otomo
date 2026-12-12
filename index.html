@@ -101,10 +101,6 @@
         </div>
       </div>
       <div id="group" hidden>
-        <div id="group-buttons" class="buttons">
-          <button id="add-player-button" type="button" class="primary">Invite a player</button>
-          <button id="end-group-button" type="button" class="danger">End the group</button>
-        </div>
         <div id="invite" class="invite stack" hidden>
           <p class="hint">The new player scans this with their camera app, or opens the link.</p>
           <canvas id="invite-code" class="code" role="img" aria-label="QR code for joining"></canvas>
@@ -125,6 +121,10 @@
             <button id="reply-button" type="button">Connect</button>
             <button id="invite-cancel" type="button">Cancel</button>
           </div>
+        </div>
+        <div id="group-buttons" class="buttons">
+          <button id="add-player-button" type="button" class="primary">Invite a player</button>
+          <button id="end-group-button" type="button" class="danger">End the group</button>
         </div>
       </div>
       <p id="together-message" class="message" role="alert"></p>
