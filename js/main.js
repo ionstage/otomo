@@ -11,7 +11,7 @@ import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
 import { showPartKind, showPartText } from './part-text.js';
 import { partLabels } from './part-labels.js';
-import { songInstruments } from './instruments.js';
+import { instrumentLabel, songInstruments } from './instruments.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong, soundMessages } from './song.js';
@@ -204,12 +204,17 @@ window.addEventListener('popstate', (event) => {
   syncHistory();
 });
 
+// Fetches JSON, with any error naming the URL.
 async function fetchJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url}: ${response.status} ${response.statusText}`);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`${response.status} ${response.statusText}`);
+    }
+    return await response.json();
+  } catch (error) {
+    throw new Error(`${url}: ${error.message}`);
   }
-  return response.json();
 }
 
 async function loadSongs() {
@@ -217,24 +222,32 @@ async function loadSongs() {
   try {
     files = await fetchJson('songs/index.json');
   } catch (error) {
-    setupMessage.textContent = `Could not load the song list. ${error.message}`;
+    setupMessage.textContent = `The songs could not be loaded (${error.message}).`;
     return;
   }
+  // Each error names the song's file once: fetching names its URL, and a
+  // mistake in the song is given it.
   const loaded = await Promise.all(files.map(async (file) => {
+    const url = `songs/${file}`;
+    let data;
     try {
-      return { file, song: resolveSong(await fetchJson(`songs/${file}`)) };
+      data = await fetchJson(url);
     } catch (error) {
-      return { file, error };
+      return { file, error: error.message };
+    }
+    try {
+      return { file, song: resolveSong(data) };
+    } catch (error) {
+      return { file, error: `${url}: ${error.message}` };
     }
   }));
   songEntries = loaded.filter((entry) => entry.song);
-  const errors = loaded.filter((entry) => entry.error);
-  // A part naming an instrument the game does not have plays its kind's
-  // default, and says so.
-  setupMessage.textContent = [
-    ...errors.map((entry) => `${entry.file}: ${entry.error.message}`),
-    ...songEntries.flatMap((entry) => soundMessages(entry.song).map((message) => `${entry.file}: ${message}`)),
-  ].join('\n');
+  // Under the song choice, the songs that could not be loaded. What the
+  // chosen song says about its instruments is in the line below it.
+  setupMessage.textContent = loaded
+    .filter((entry) => entry.error)
+    .map((entry) => entry.error)
+    .join('\n');
   listSongChoices();
 }
 
@@ -258,8 +271,9 @@ function listSongChoices(select = null) {
 
 const ownMessage = document.getElementById('own-message');
 
-// The line under the song choice, for songs from files: a problem in red,
-// or, with `done`, what worked, in the quiet style of a hint.
+// The line under the song choice, about the chosen song or a song file:
+// a problem in red, or, with `done`, what worked, in the quiet style of a
+// hint.
 function sayOwn(message, done = false) {
   ownMessage.textContent = message;
   ownMessage.classList.toggle('done', done);
@@ -315,6 +329,9 @@ function showParts() {
   if (song !== shownSong) {
     shownSong = song;
     chosenPart = 0;
+    // A part naming an instrument the game does not have plays its
+    // kind's default, and the chosen song says so.
+    sayOwn(song ? soundMessages(song).join(' ') : '');
   }
   partChoices.replaceChildren(...(song ? song.parts.map((part, index) => {
     const button = document.createElement('button');
@@ -423,10 +440,19 @@ function showSoundStatus() {
   } else if (!entry.done) {
     soundStatus.textContent = `Loading the song's sounds: ${entry.loaded} of ${entry.total}…`;
   } else if (entry.failed.length > 0) {
-    soundStatus.textContent = `Some sounds could not be loaded (${entry.failed.join(', ')}), so they play a simple sound instead.`;
+    soundStatus.textContent = soundFailure(entry.failed);
   } else {
     soundStatus.textContent = '';
   }
+}
+
+// The instruments that could not be loaded, by name: "The piano, the
+// strings and the drum kit could not be loaded, so they play a simple
+// sound instead."
+function soundFailure(names) {
+  const named = names.map((name) => `the ${instrumentLabel(name).toLowerCase()}`);
+  const list = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0];
+  return `${list[0].toUpperCase()}${list.slice(1)} could not be loaded, so ${named.length > 1 ? 'they play' : 'it plays'} a simple sound instead.`;
 }
 
 // Waits for the song's instruments, at most LOAD_WAIT seconds.

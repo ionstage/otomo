@@ -310,8 +310,22 @@ h1 {
   margin: 0.5rem 0 0;
 }
 
+/* The messages under the song choice and the line under Start, at the
+   size and distance of the choices' descriptions. The line under Start
+   takes back the form's gap, so that it sits as close to Start. */
 .step .message {
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Two messages at once sit as close as a description and its keys. */
+.step .message:not(:empty) + .message {
+  margin-top: 0.15rem;
+}
+
+#sound-status {
+  margin-top: -0.6rem;
+  font-size: 0.875rem;
 }
 
 .step .message:empty {

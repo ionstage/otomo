@@ -1816,9 +1816,11 @@ The song tools follow once the format has settled.
     unknown name does not stop a song: the game plays the part with a
     default instrument for its kind, `piano` for a scale part, `strings`
     for a chord part and `pop-kit` for a drums part, also when a part
-    names none, and says which name it did not know, under the song list,
-    under a song opened from a file, or to the player adding it in a
-    group. The composition page reports it as a mistake. The format
+    names none, and says which name it did not know, and that the part
+    plays as its label, in the line under the song choice while the song
+    is chosen, whether one of Otomo's or one opened from a file, or to the
+    player adding it in a group. Songs that could not be loaded at all
+    are named in the same place, above that line. The composition page reports it as a mistake. The format
     stays at version 1, and the setting is still `sound` in the JSON. In
     the text, the instrument later moved into the part's heading (see
     "Parts named by their instruments"). The instruments the code knows are listed in
@@ -1828,7 +1830,10 @@ The song tools follow once the format has settled.
   - **Loading.** The game loads a song's instruments as soon as it is
     chosen, and lets go of those it does not use, to free their memory.
     Alone, a line under Start counts the instruments as they load, and
-    Start waits for them before the count-in, ten seconds at most. When
+    Start waits for them before the count-in, ten seconds at most. It
+    stays under Start, apart from the song's other messages under the
+    song choice, because it explains the wait after Start is pressed.
+    Any that could not be loaded are named there afterwards. When
     playing together, each device loads them once the song is chosen and
     tells the host, the lobby shows who is still loading, and the host
     starts once every device that plays has them, or ten seconds after

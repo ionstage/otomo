@@ -3,7 +3,7 @@
 
 import { assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
-import { instrumentLabel, partInstrument } from './instruments.js';
+import { partInstrument } from './instruments.js';
 import { partLabels } from './part-labels.js';
 import { buttonMidi, parseNoteName, scalePosition } from './pitch.js';
 import { createTempoMap } from './tempo.js';
@@ -539,9 +539,10 @@ export function positionAt(part, time) {
 }
 
 // What the game says about a song's parts that name an instrument it
-// does not have: each plays its kind's default instead.
+// does not have: each plays its kind's default instead, and is named by
+// its label, as the part choices show it.
 export function soundMessages(song) {
-  return song.parts.flatMap((part, index) => (part.unknownSound === null ? [] : [
-    `Part ${index + 1}: the game has no ${part.buttons === 'drums' ? 'drum kit' : 'instrument'} "${part.unknownSound}", so it plays ${instrumentLabel(part.sound)}.`,
+  return song.parts.flatMap((part) => (part.unknownSound === null ? [] : [
+    `There's no ${part.buttons === 'drums' ? 'drum kit' : 'instrument'} "${part.unknownSound}" in the game, so that part plays as ${part.label}.`,
   ]));
 }

@@ -477,9 +477,9 @@ test('an unknown instrument plays the default for its kind, and says which name 
   });
   assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
   assert.deepEqual(soundMessages(song), [
-    'Part 1: the game has no instrument "lead", so it plays Piano.',
-    'Part 2: the game has no instrument "pop-kit", so it plays Strings.',
-    'Part 3: the game has no drum kit "piano", so it plays Drum kit.',
+    'There\'s no instrument "lead" in the game, so that part plays as Piano.',
+    'There\'s no instrument "pop-kit" in the game, so that part plays as Strings.',
+    'There\'s no drum kit "piano" in the game, so that part plays as Drum kit.',
   ]);
 });
 
