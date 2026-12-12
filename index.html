@@ -46,6 +46,7 @@
           <p class="described">
             <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate" hidden>Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
           </p>
+          <p class="described keys"><span data-level="beginner" hidden>On a keyboard: any of <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-level="intermediate" hidden><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>.</span></span><span data-level="advanced" hidden><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd> for ♯ and <kbd>V</kbd> or <kbd>0</kbd> for ↑.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd>, <kbd>V</kbd> or <kbd>0</kbd>, or both.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>, both keys for a pair.</span></span></p>
         </li>
       </ol>
       <button id="choose-song-button" type="button" class="primary start" hidden>Choose this song</button>
@@ -81,29 +82,13 @@
           <p class="described">
             <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate">Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
           </p>
+          <p class="described keys"><span data-level="beginner" hidden>On a keyboard: any of <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-level="intermediate"><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>.</span></span><span data-level="advanced" hidden><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd> for ♯ and <kbd>V</kbd> or <kbd>0</kbd> for ↑.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd>, <kbd>V</kbd> or <kbd>0</kbd>, or both.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>, both keys for a pair.</span></span></p>
         </li>
       </ol>
       <button type="submit" class="primary start">Start</button>
       <p id="sound-status" class="hint" aria-live="polite"></p>
     </form>
     <p id="setup-message" class="message" role="alert"></p>
-    <section class="help">
-      <h2>Keys</h2>
-      <div data-for="scale">
-        <p><kbd>1</kbd>–<kbd>8</kbd> play the notes of a scale, from low to high.</p>
-        <p>In advanced mode, <kbd>C</kbd> or <kbd>9</kbd> raises a semitone (♯), and <kbd>V</kbd> or <kbd>0</kbd> raises an octave (↑).
-          Hold them while pressing a number, or press them just after it.</p>
-      </div>
-      <div data-for="chords" hidden>
-        <p><kbd>1</kbd>–<kbd>8</kbd> play the part's chords.</p>
-        <p>In advanced mode, <kbd>V</kbd> or <kbd>0</kbd>, <kbd>C</kbd> or <kbd>9</kbd>, or both, play other groups of eight chords.
-          Hold them while pressing a number, or press them just after it.</p>
-      </div>
-      <div data-for="drums" hidden>
-        <p><kbd>1</kbd>–<kbd>8</kbd> play drum sounds, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd> play two more.</p>
-        <p>In advanced mode, press both sounds of a pair together.</p>
-      </div>
-    </section>
     <section id="together" class="together" aria-labelledby="together-title">
       <h2 id="together-title">Play together</h2>
       <div id="together-start">

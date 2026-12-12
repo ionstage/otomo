@@ -293,10 +293,12 @@ h1 {
   display: none;
 }
 
-/* What the chosen part or difficulty is. */
+/* What the chosen part or difficulty is, and the keys for it: a little
+   smaller than the choices, all at one size. */
 .described {
   margin: 0.4rem 0 0;
   color: var(--muted);
+  font-size: 0.875rem;
 }
 
 /* The parts in one column, each the full width and compact, so that each
@@ -362,19 +364,9 @@ h1 {
   color: var(--muted);
 }
 
-.help {
-  margin-top: 2rem;
-  color: var(--muted);
-}
-
-.help h2 {
-  font-size: 1rem;
-  color: var(--fg);
-  margin: 0;
-}
-
-.help p {
-  margin: 0.4rem 0;
+/* The keys for the chosen difficulty and part, under its description. */
+.described.keys {
+  margin-top: 0.15rem;
 }
 
 /* Playing together, on the setup screen and the guest's screen */

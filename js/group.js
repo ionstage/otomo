@@ -573,7 +573,6 @@ export class Group {
     $('together-start').hidden = true;
     $('group').hidden = false;
     $('setup-form').hidden = true;
-    document.querySelector('#setup .help').hidden = true;
     // Players add their songs in the lobby, but write them only alone.
     $('own-songs').hidden = true;
     this.placeLobby(this.lobbyHome.parent, this.lobbyHome.before);
@@ -940,7 +939,6 @@ export class Group {
     $('together-start').hidden = false;
     $('lobby').hidden = true;
     $('setup-form').hidden = false;
-    document.querySelector('#setup .help').hidden = false;
     $('own-songs').hidden = false;
     this.show('setup');
   }

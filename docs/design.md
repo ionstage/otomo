@@ -218,10 +218,15 @@ and a sentence ("Play [song] as [part] at [level]") were not chosen as
 layouts.
 
 Start begins the song with its count-in (see
-[Start of a song](#start-of-a-song)). Just below the form, a short help
-text lists the keys for the chosen part's kind. It is hidden while playing
-together, and is part of the setup, not of the "Play together" section
-after it.
+[Start of a song](#start-of-a-song)). Under the difficulty's description, a
+line gives the keyboard's keys for the chosen difficulty and kind
+of part, such as "On a keyboard: 1–8, with C or 9 for ♯ and V or 0 for ↑."
+for Advanced in a scale part, and "any of 1–8" for Beginner. It is shown to
+everyone, in the lobby too, where it follows the player's own choices.
+This replaced a section of its own under Start, "Keys", which followed
+only the kind of part and was easy to miss or misread. The lines under the
+parts and the difficulties, the keys among them, are muted and a little
+smaller than the choices, all at one size.
 
 ### Layout
 

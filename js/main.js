@@ -346,7 +346,6 @@ function showChoices() {
   const kind = song?.parts[chosenPart]?.buttons ?? 'scale';
   showPartKind(setupForm, song ? partLabels(song.parts)[chosenPart]?.kind ?? null : null);
   showPartText(setupForm, kind);
-  showPartText(document.querySelector('#setup .help'), kind);
 }
 
 // The audio engine. It can be made before a tap, to load and decode
