@@ -125,10 +125,7 @@ export class Group {
     this.reset();
 
     $('host-button').addEventListener('click', () => this.host());
-    $('join-button').addEventListener('click', () => {
-      $('join-paste').hidden = false;
-      $('join-input').focus();
-    });
+    $('join-button').addEventListener('click', () => this.startJoining());
     $('join-input-button').addEventListener('click', () => {
       const data = findPackedText($('join-input').value);
       if (data) {
@@ -207,9 +204,7 @@ export class Group {
         this.keepAwake();
       }
     });
-    // The camera needs a secure context, which a phone reaching a
-    // development server on the local network does not have.
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    if (!cameraUsable()) {
       $('scan-button').hidden = true;
     }
     this.lobbyHome = { parent: $('lobby').parentElement, before: $('lobby').nextElementSibling };
@@ -243,6 +238,7 @@ export class Group {
     this.synced = new Set();
     this.pending = null;
     this.scanner = null;
+    this.stopJoinScan();
     // Guest: the connection to the host, this player's number and the
     // clock samples.
     this.peer = null;
@@ -260,7 +256,8 @@ export class Group {
     return this.role !== null;
   }
 
-  // The screen to go back to after a song.
+  // The screen to go back to after a song. A player joining is never in
+  // a song.
   get homeScreen() {
     return this.role === 'guest' ? 'guest' : 'setup';
   }
@@ -321,11 +318,12 @@ export class Group {
     }
   }
 
-  // Back on the lobby or the guest's screen: as End the group or Leave.
+  // Back on the lobby or the guest's screen: as End the group or Leave,
+  // or, before joining, Back to the setup screen.
   back() {
     if (this.role === 'host') {
       this.askToEnd();
-    } else if (this.role === 'guest') {
+    } else if (this.role === 'guest' || this.role === 'joining') {
       this.askToLeave();
     }
   }
@@ -464,7 +462,7 @@ export class Group {
   }
 
   message(text) {
-    $(this.role === 'guest' ? 'guest-message' : 'together-message').textContent = text;
+    $(this.role === 'guest' || this.role === 'joining' ? 'guest-message' : 'together-message').textContent = text;
   }
 
   async keepAwake() {
@@ -529,6 +527,14 @@ export class Group {
     this.render();
     // Already showing, but it lets the page add the lobby to the history.
     this.show('setup');
+    // Inviting is the only thing to do until someone has joined.
+    this.invite();
+  }
+
+  // The host waits alone until the first guest has joined, with no song
+  // to choose: playing alone is the setup screen's job.
+  get waiting() {
+    return this.role === 'host' && this.guests.size === 0;
   }
 
   // The host applies a player's tap to the lobby.
@@ -574,7 +580,7 @@ export class Group {
   // last player was ready.
   maybeStart() {
     const audio = this.audio();
-    if (!this.lobby || !allReady(this.lobby)) {
+    if (!this.lobby || this.waiting || !allReady(this.lobby)) {
       this.cancelSoundWait();
       return;
     }
@@ -841,7 +847,14 @@ export class Group {
     peer.onstatechange = null;
     peer.close();
     this.roster = removePlayer(this.roster, number);
-    this.setLobby(removeLobbyPlayer(this.lobby, number));
+    let lobby = removeLobbyPlayer(this.lobby, number);
+    // When the last guest leaves, the lobby goes back to waiting: a song
+    // chosen is dropped and the turn returns to the host. A song already
+    // playing plays on to its end.
+    if (this.waiting && lobby.phase !== 'playing') {
+      lobby = createLobby([HOST]);
+    }
+    this.setLobby(lobby);
     this.noScoreFrom(number);
   }
 
@@ -868,7 +881,72 @@ export class Group {
 
   // ---- Guest
 
+  // Join a group: the guest's screen, with the camera started at once to
+  // scan the host's code, and a box for the host's link. Where the camera
+  // cannot be used, only the box.
+  startJoining() {
+    this.role = 'joining';
+    this.message('');
+    this.status('');
+    $('join-input').value = '';
+    $('guest-reply').hidden = true;
+    $('guest-join').hidden = false;
+    $('leave-button').textContent = 'Back';
+    // Nothing is left by going back, so it is not red.
+    $('leave-button').className = '';
+    this.show('guest');
+    if (cameraUsable()) {
+      this.joinScan();
+    } else {
+      this.noCamera();
+    }
+  }
+
+  // Scans until a host's code is read. A code that is not a host's, such
+  // as another player's reply, is said and scanning goes on.
+  async joinScan() {
+    $('join-camera').hidden = false;
+    $('join-no-camera').hidden = true;
+    $('join-paste-label').textContent = 'Or paste the host’s link';
+    const scanner = scanCode($('join-video'));
+    this.joinScanner = scanner;
+    let text;
+    try {
+      text = await scanner.result;
+    } catch {
+      if (this.joinScanner === scanner) {
+        this.noCamera();
+      }
+      return;
+    }
+    if (this.joinScanner !== scanner || this.role !== 'joining' || text === null) {
+      return;
+    }
+    this.joinScanner = null;
+    const data = text.includes('#join=') ? findPackedText(text) : null;
+    if (data) {
+      this.join(data);
+    } else {
+      this.message('That is not a host’s code. Scan the code on the host’s screen.');
+      this.joinScan();
+    }
+  }
+
+  noCamera() {
+    this.stopJoinScan();
+    $('join-camera').hidden = true;
+    $('join-no-camera').hidden = false;
+    $('join-paste-label').textContent = 'The host’s link';
+  }
+
+  stopJoinScan() {
+    this.joinScanner?.stop();
+    this.joinScanner = null;
+  }
+
   async join(data) {
+    this.stopJoinScan();
+    $('guest-join').hidden = true;
     this.role = 'guest';
     this.show('guest');
     $('guest-reply').hidden = true;
@@ -884,7 +962,7 @@ export class Group {
     try {
       peer = await Peer.join(data);
     } catch {
-      this.lost('That link did not work. Ask the host to add a player again, for a fresh code.');
+      this.lost('That link did not work. Ask the host to invite you again, for a fresh code.');
       return;
     }
     if (this.role !== 'guest') {
@@ -1076,6 +1154,7 @@ export class Group {
     this.reset();
     this.releaseWake();
     $('guest-message').textContent = '';
+    $('guest-join').hidden = true;
     $('lobby').hidden = true;
     this.placeLobby(this.lobbyHome.parent, this.lobbyHome.before);
     this.show('setup');
@@ -1179,11 +1258,15 @@ export class Group {
     const entry = this.songFor(lobby.song);
     const chooserName = lobby.chooser === me ? 'you' : playerName(lobby.chooser);
     const inSong = lobby.players.includes(me);
+    // Alone, the host only invites, and the lobby only lists the players.
+    const waiting = this.waiting && lobby.phase !== 'playing';
 
-    $('song-buttons').hidden = !(lobby.phase === 'song' && lobby.chooser === me);
-    $('lobby-parts').hidden = !(lobby.phase === 'parts' && inSong);
+    $('song-buttons').hidden = waiting || !(lobby.phase === 'song' && lobby.chooser === me);
+    $('lobby-parts').hidden = waiting || !(lobby.phase === 'parts' && inSong);
     let status = '';
-    if (lobby.phase === 'song') {
+    if (waiting) {
+      $('lobby-title').textContent = 'Waiting for players to join…';
+    } else if (lobby.phase === 'song') {
       if (lobby.chooser === me) {
         $('lobby-title').textContent = 'Your turn to choose the song';
         $('song-buttons').replaceChildren(...this.songs().map(({ file, song }) => {
@@ -1240,13 +1323,18 @@ export class Group {
     }
     $('lobby-status').textContent = status;
     this.renderAdd();
+    if (waiting) {
+      $('group-add').hidden = true;
+    }
 
     const items = lobby.players.map((number) => {
       const item = document.createElement('li');
       const labels = [number === me ? 'you' : null, number === HOST ? 'host' : null].filter(Boolean);
       item.textContent = playerName(number) + (labels.length ? ` (${labels.join(', ')})` : '');
       let state = '';
-      if (lobby.phase === 'song' && number === lobby.chooser) {
+      if (waiting) {
+        state = '';
+      } else if (lobby.phase === 'song' && number === lobby.chooser) {
         state = 'choosing the song';
       } else if (lobby.phase === 'parts') {
         if (isReady(lobby, number)) {
@@ -1268,6 +1356,12 @@ export class Group {
     }
     $('lobby-players').replaceChildren(...items);
   }
+}
+
+// The camera needs a secure context, which a phone reaching a development
+// server on the local network does not have.
+function cameraUsable() {
+  return window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia);
 }
 
 async function copyText(textarea) {

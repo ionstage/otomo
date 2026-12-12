@@ -91,20 +91,15 @@
       <div id="together-start">
         <p class="hint">Each player uses their own device, on the same network,
           such as one Wi-Fi or a phone's hotspot.
-          One hosts, and the others scan the host's code with their camera app.</p>
+          One player starts a group, and the others scan its code with their camera app.</p>
         <div class="buttons">
-          <button id="host-button" type="button" class="primary">Host</button>
-          <button id="join-button" type="button">Join with a link</button>
-        </div>
-        <div id="join-paste" class="stack" hidden>
-          <label>The host's link
-            <textarea id="join-input" rows="2" spellcheck="false" autocapitalize="off"></textarea></label>
-          <div class="buttons"><button id="join-input-button" type="button" class="primary">Join</button></div>
+          <button id="host-button" type="button" class="primary">Start a group</button>
+          <button id="join-button" type="button">Join a group</button>
         </div>
       </div>
       <div id="group" hidden>
         <div id="group-buttons" class="buttons">
-          <button id="add-player-button" type="button" class="primary">Add a player</button>
+          <button id="add-player-button" type="button" class="primary">Invite a player</button>
           <button id="end-group-button" type="button" class="danger">End the group</button>
         </div>
         <div id="invite" class="invite stack" hidden>
@@ -144,6 +139,16 @@
   <main id="guest" class="screen setup guest" hidden>
     <h1>Otomo</h1>
     <p class="tagline">Play music together.</p>
+    <div id="guest-join" class="stack" hidden>
+      <div id="join-camera" class="stack">
+        <p>Scan the host's code.</p>
+        <video id="join-video" class="camera" playsinline muted></video>
+      </div>
+      <p id="join-no-camera" class="hint" hidden>The camera cannot be used here, so paste the host's link.</p>
+      <label><span id="join-paste-label">Or paste the host's link</span>
+        <textarea id="join-input" rows="2" spellcheck="false" autocapitalize="off"></textarea></label>
+      <div class="buttons"><button id="join-input-button" type="button" class="primary">Join</button></div>
+    </div>
     <div id="guest-reply" class="stack" hidden>
       <p>Show this code to the host, who scans it in Otomo.</p>
       <canvas id="reply-code" class="code" role="img" aria-label="QR code for the host"></canvas>
