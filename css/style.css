@@ -3,6 +3,9 @@
   --bg: #f6f5f1;
   --fg: #1d1d1f;
   --muted: #66666b;
+  /* The lists' arrow, a triangle with rounded corners in the text's
+     colour: an image cannot take the colour from the page. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M1.5 1.5h7L5 5.5z' fill='%231d1d1f' stroke='%231d1d1f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
   --surface: #ffffff;
   --border: #d6d4cc;
   --accent: #2f6fde;
@@ -66,6 +69,7 @@
     --bg: #161618;
     --fg: #ececee;
     --muted: #9a9aa0;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M1.5 1.5h7L5 5.5z' fill='%23ececee' stroke='%23ececee' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
     --surface: #222226;
     --border: #3a3a40;
     --accent: #5b8ff0;
@@ -279,6 +283,23 @@ h1 {
   margin: 0 0 0.4rem;
   font-weight: 600;
   line-height: 1.75rem;
+}
+
+/* The lists on the top page and the composition page, as tall as the
+   buttons, with their text as far in. A button is a line of 1.5em, its
+   padding and its borders; a select's line height is not its own to set
+   in every browser, so its height is set. Browsers inset a native
+   select's text by their own amounts, so it has no native look, and its
+   arrow is a small downward triangle with rounded corners, 1em in from
+   the right like the text on the left. */
+.step select,
+.compose select {
+  box-sizing: border-box;
+  height: calc(2.5em + 2px);
+  padding: 0.5em calc(2em + 10px) 0.5em 1em;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface) var(--select-arrow) no-repeat right 1em center / 10px 7px;
 }
 
 .step select {
@@ -1142,8 +1163,7 @@ h1 {
   font-weight: 600;
 }
 
-.midi-import input,
-.midi-import select {
+.midi-import input {
   font: inherit;
   color: inherit;
   background: var(--surface);
