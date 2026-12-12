@@ -127,6 +127,9 @@ body {
   background: var(--bg);
   color: var(--fg);
   font: 16px/1.5 system-ui, sans-serif;
+  /* A word too long for its line, such as a song's title from a file,
+     breaks rather than running off the screen. */
+  overflow-wrap: break-word;
 }
 
 button,
@@ -319,8 +322,22 @@ h1 {
   gap: 0.5rem;
 }
 
+/* A little smaller than other text, so that the three fit side by side on
+   most phones, with the chosen one in bold. */
 .difficulty-choices button {
-  padding: 0.5em 0.25em;
+  padding: 0.6em 0.125em;
+  font-size: 0.875rem;
+}
+
+/* Where even then they would not fit, one to a row. */
+.step {
+  container-type: inline-size;
+}
+
+@container (max-width: 300px) {
+  .difficulty-choices {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* A chosen part or difficulty: a blue outline, not a fill, since only the
@@ -1141,6 +1158,13 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.4em 0.6em;
+}
+
+/* The melody's list takes the panel's width, whatever its options, which
+   name the tracks. */
+.midi-import label > select {
+  width: 100%;
+  min-width: 0;
 }
 
 .midi-sources {

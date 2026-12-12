@@ -189,7 +189,9 @@ the part is plainly a part of the chosen song:
    scale.", "Chords, one on each button." or "Drum sounds, one on each
    button."
 3. **Choose a difficulty**: Beginner, Intermediate or Advanced, as three
-   buttons side by side, with the chosen level's one-line description
+   buttons side by side, in slightly smaller text so that they fit on most
+   phones, or one to a row where even then they would not, as on screens
+   narrower than about 375 px, with the chosen level's one-line description
    under them.
 
 Everything is chosen at first, the first song, its first part and
