@@ -320,6 +320,10 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
+  /* Its width, which the size of its text follows. Not the step's: a
+     container's counters are its own in Safari, which numbered every
+     step 0. */
+  container-type: inline-size;
 }
 
 .difficulty-choices button {
@@ -327,14 +331,9 @@ h1 {
   /* The parts' size where the three fit side by side, with the chosen one
      in bold, and smaller where they would not: "Intermediate" in bold
      takes about 6.75em with its padding, so each of the three columns,
-     a third of the step less the gaps, and less its borders, holds that
+     a third of the row less the gaps, and less its borders, holds that
      with a few percent to spare, as fonts differ a little. */
   font-size: min(1rem, calc((100cqi - 1rem - 12px) / 21));
-}
-
-/* The step's width, which the difficulties' size follows. */
-.step {
-  container-type: inline-size;
 }
 
 /* A chosen part or difficulty: a blue outline, not a fill, since only the
