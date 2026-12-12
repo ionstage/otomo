@@ -138,7 +138,7 @@ test('a steady tone\'s pitch is found', () => {
 });
 
 const piano = {
-  name: 'piano', title: 'A piano', description: 'an acoustic grand piano', program: 0,
+  name: 'piano', label: 'Piano', title: 'A piano', description: 'an acoustic grand piano', program: 0,
   range: [21, 108], slide: 'afresh', release: 0.3,
   source: { work: 'Piano samples', author: 'Someone', url: 'https://example.com', licence: 'CC BY 3.0', licenceUrl: 'https://creativecommons.org/licenses/by/3.0/', changes: 'trimmed' },
 };
@@ -150,6 +150,7 @@ test('a description gives each recording\'s note, tuning and loop in seconds, an
   ], RATE);
   assert.deepEqual(description, {
     name: 'piano',
+    label: 'Piano',
     title: 'A piano',
     description: 'an acoustic grand piano',
     program: 0,
@@ -201,13 +202,13 @@ test('an instrument whose recordings have their own credit is credited with it',
   assert.match(attributionList([describeInstrument(credited, [], RATE)]), /- Used for: `piano` \(A piano, recordings: Grand samples, public domain\)/);
 });
 
-test('the instrument list gives each instrument\'s name, kind, program and description', async () => {
-  const kit = { name: 'pop-kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
+test('the instrument list gives each instrument\'s name, label, kind, program and description', async () => {
+  const kit = { name: 'pop-kit', label: 'Drum kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
   const text = instrumentList([piano, kit].map((x) => describeInstrument(x, [], RATE)));
   const { INSTRUMENTS } = await import(`data:text/javascript,${encodeURIComponent(text)}`);
   assert.deepEqual(INSTRUMENTS, [
-    { name: 'piano', kind: 'pitched', program: 0, description: 'an acoustic grand piano' },
-    { name: 'pop-kit', kind: 'drums', program: 0, description: 'a drum kit for pop' },
+    { name: 'piano', label: 'Piano', kind: 'pitched', program: 0, description: 'an acoustic grand piano' },
+    { name: 'pop-kit', label: 'Drum kit', kind: 'drums', program: 0, description: 'a drum kit for pop' },
   ]);
 });
 

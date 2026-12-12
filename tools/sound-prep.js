@@ -293,6 +293,7 @@ function seconds(value) {
 export function describeInstrument(candidate, recordings, rate) {
   const description = {
     name: candidate.name,
+    label: candidate.label,
     title: candidate.title,
     description: candidate.description,
     program: candidate.program,
@@ -368,7 +369,7 @@ export function instrumentList(descriptions) {
   const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   const entries = descriptions.map((d) => {
     const kind = d.kind === 'drums' ? 'drums' : 'pitched';
-    return `  { name: ${quote(d.name)}, kind: '${kind}', program: ${d.program}, description: ${quote(d.description)} },`;
+    return `  { name: ${quote(d.name)}, label: ${quote(d.label)}, kind: '${kind}', program: ${d.program}, description: ${quote(d.description)} },`;
   });
   return [
     '// The instruments in sounds/, from their descriptions. Written by',

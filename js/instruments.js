@@ -65,6 +65,8 @@ export function readInstrument(json) {
   const name = typeof json.name === 'string' && json.name !== '' ? json.name : fail('(no name)', 'it needs a name.');
   const common = {
     name,
+    // The common name players see for a part that plays it.
+    label: typeof json.label === 'string' && json.label !== '' ? json.label : fail(name, 'it needs a label, the name players see.'),
     description: typeof json.description === 'string' ? json.description : '',
     program: isNote(json.program) ? json.program : fail(name, 'its General MIDI program must be from 0 to 127.'),
     source: json.source ?? null,

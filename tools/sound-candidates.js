@@ -104,18 +104,21 @@ const SOURCES = {
   },
 };
 
-// What is the same for every candidate of an instrument. The range is the
+// What is the same for every candidate of an instrument. The label is the
+// instrument's common name, which players see for a part that plays it
+// (see "Parts named by their instruments" in section 9 of
+// docs/design.md). The range is the
 // widest the instrument is used over, cut to what each candidate covers.
 // A sustained instrument is looped while held, and the others play their
 // recording once, up to `seconds` long.
 const INSTRUMENTS = {
-  piano: { description: 'an acoustic grand piano', program: 0, range: [21, 108], slide: 'afresh', release: 0.3, seconds: 8 },
-  strings: { description: 'a string section: violins, violas and cellos', program: 48, range: [36, 100], slide: 'bend', release: 0.3, sustained: true },
-  flute: { description: 'a concert flute', program: 73, range: [59, 98], slide: 'bend', release: 0.15, sustained: true },
-  trumpet: { description: 'a trumpet', program: 56, range: [52, 86], slide: 'bend', release: 0.12, sustained: true },
-  'electric-bass': { description: 'a bass guitar, played with the fingers', program: 33, range: [28, 67], slide: 'bend', release: 0.1, seconds: 5 },
-  'acoustic-bass': { description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15, seconds: 5 },
-  'pop-kit': { kind: 'drums', description: 'a drum kit for pop', program: 0, seconds: 4 },
+  piano: { label: 'Piano', description: 'an acoustic grand piano', program: 0, range: [21, 108], slide: 'afresh', release: 0.3, seconds: 8 },
+  strings: { label: 'Strings', description: 'a string section: violins, violas and cellos', program: 48, range: [36, 100], slide: 'bend', release: 0.3, sustained: true },
+  flute: { label: 'Flute', description: 'a concert flute', program: 73, range: [59, 98], slide: 'bend', release: 0.15, sustained: true },
+  trumpet: { label: 'Trumpet', description: 'a trumpet', program: 56, range: [52, 86], slide: 'bend', release: 0.12, sustained: true },
+  'electric-bass': { label: 'Electric bass', description: 'a bass guitar, played with the fingers', program: 33, range: [28, 67], slide: 'bend', release: 0.1, seconds: 5 },
+  'acoustic-bass': { label: 'Double bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15, seconds: 5 },
+  'pop-kit': { kind: 'drums', label: 'Drum kit', description: 'a drum kit for pop', program: 0, seconds: 4 },
 };
 
 // The keys of General MIDI's percussion map for the ten sounds.

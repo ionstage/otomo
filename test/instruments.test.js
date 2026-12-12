@@ -8,6 +8,7 @@ import { INSTRUMENTS } from '../js/instrument-list.js';
 
 const PIANO = {
   name: 'piano',
+  label: 'Piano',
   description: 'an acoustic grand piano',
   program: 0,
   range: [21, 108],
@@ -23,6 +24,7 @@ const PIANO = {
 
 const KIT = {
   name: 'pop-kit',
+  label: 'Drum kit',
   kind: 'drums',
   description: 'a drum kit for pop',
   program: 0,
@@ -167,6 +169,7 @@ test('the instrument list matches the instruments in sounds/', async () => {
     const json = JSON.parse(await fs.readFile(new URL(`${instrument.name}/instrument.json`, folder), 'utf8'));
     assert.equal(instrument.program, json.program, instrument.name);
     assert.equal(instrument.description, json.description, instrument.name);
+    assert.equal(instrument.label, json.label, instrument.name);
     assert.equal(instrument.kind, json.kind === 'drums' ? 'drums' : 'pitched', instrument.name);
   }
 });
