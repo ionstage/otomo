@@ -174,19 +174,43 @@ light and dark versions that follow the device's setting.
 
 ### Setup screen
 
-The game opens on one setup screen with three choices and a Start button:
+The game opens on one setup screen with three choices and a Start button.
+The choices are numbered steps, joined by a line down their left, so that
+the part is plainly a part of the chosen song:
 
-- **Song**, from the list of songs.
-- **Part**, from the chosen song's parts.
-- **Difficulty**: Beginner, Intermediate or Advanced, each with a one-line
-  description. Intermediate is chosen at first, as the baseline: a player
-  who finds it too easy or too difficult chooses another level themselves.
-  The lobby for playing on several devices still starts with no
-  difficulty chosen (see "Multiple devices" in section 9).
-- Advanced's description, here and in the lobby, follows the chosen part's
-  kind: "♯ and ↑" for a scale part, "9 and 0" for a chord part, and both
-  sounds of a pair for a drums part. The lobby shows a scale part's wording
-  until a part is chosen.
+1. **Choose a song**, from a dropdown list of the songs, with "Play a song
+   from a file…" just under it.
+2. **Choose a part of it**: the chosen song's parts as buttons in one
+   column, each the full width and compact, in the song's order, so that
+   each part keeps its place whatever its name. Under them, a line says
+   what the chosen part is, as the difficulty's line does: "A part on the
+   notes of a scale.", "Chords, one on each button." or "Drum sounds, one
+   on each button."
+3. **Choose a difficulty**: Beginner, Intermediate or Advanced, as three
+   buttons side by side, with the chosen level's one-line description
+   under them.
+
+Everything is chosen at first, the first song, its first part and
+Intermediate, so that a first-time player can start with Start alone.
+Intermediate is the baseline: a player who finds it too easy or too
+difficult chooses another level themselves. Advanced's description, here
+and in the lobby, follows the chosen part's kind: "♯ and ↑" for a scale
+part, "9 and 0" for a chord part, and both sounds of a pair for a drums
+part. The lobby shows a scale part's wording until a part is chosen.
+
+The lobby for playing on several devices uses the same steps and buttons,
+in two stages (see "Multiple devices" in section 9).
+
+Only the button that finishes a step is filled blue: Start here, and
+Choose this song and Ready in the lobby, so that the player's next action
+stands out. A chosen part or difficulty has a blue outline, blue bold text
+and a faint blue tint, not a fill. The other sections' main buttons, such
+as Start a group and Song writer's Open, stay filled blue, as they belong
+to other sections. Shown in light and dark, a grey tint for the chosen
+button was too hard to see, and inverted, a check mark and a radio dot
+were not chosen. Song cards, the song as a title with its parts as tracks,
+and a sentence ("Play [song] as [part] at [level]") were not chosen as
+layouts.
 
 Start begins the song with its count-in (see
 [Start of a song](#start-of-a-song)). Just below the form, a short help
@@ -585,13 +609,16 @@ out of the game:
 
 - **The play screen:** Quit, as in [Quitting a song](#quitting-a-song).
 - **The result screen:** Change song, or Continue with several devices.
-- **The host's lobby:** End the group.
+- **The host's lobby**, also while waiting for the first player: End the
+  group.
+- **The guest's screen before joining**, with the camera and the box for
+  the host's link: Back, to the setup screen.
 - **A guest's screen:** Leave, or Back once the connection is lost. A guest
   who opened the host's link has the setup screen behind it too.
 
 While a question is showing, back is its safe choice: Keep playing, Keep
-the group or Stay. Panels that open in place, such as Add a player, the
-camera and Join with a link, are closed with their own buttons, not back.
+the group or Stay. Panels that open in place, such as Invite a player and
+its camera, are closed with their own buttons, not back.
 
 Browsers do not let a page catch a second back unless the player taps the
 page in between, so that a page cannot trap its visitor. So back twice in
@@ -852,10 +879,29 @@ The song tools follow once the format has settled.
   - Players join only between songs. The host's code is not shown during a
     song.
   - Hosting and joining are in a "Play together" section of the setup
-    screen. Once hosting, the section lists the players, and Add a player
-    shows a fresh code for each new player, with Scan their code to read
-    the reply. A guest has a screen of its own, showing its reply code and
-    then that it has joined, with Leave. Playing alone is unchanged.
+    screen, with two buttons, Start a group and Join a group, whose wording
+    matches End the group and Leave the group. Its hint says "One player
+    starts a group, and the others scan its code with their camera app."
+    The player who starts the group is still called the host. Playing
+    alone is unchanged.
+  - Start a group shows the first code at once, with Scan their code to
+    read the reply, since inviting is the only thing to do. Until someone
+    has joined, the section lists only the host, with "Waiting for players
+    to join…", and offers no song: playing alone is the setup screen's
+    job, and with only the host ready a song would start at their first
+    tap. The lobby opens once the first guest has joined, not while they
+    are connecting. Invite a player then shows a fresh code for each new
+    player. When the last guest leaves, the lobby goes back to waiting:
+    a song chosen is dropped and the turn returns to the host, while a
+    song already playing plays on to its end.
+  - Join a group opens the guest's screen, which starts the camera at once
+    to scan the host's code in the game, the tap being the gesture that
+    allows it, with a box to paste the host's link under it and Back.
+    Where the camera cannot be used, because permission is denied or the
+    page is not on HTTPS or localhost, only the box is shown. After a scan
+    or a paste, the screen shows its reply code, then that it has joined,
+    with Leave, as when the host's link is opened from the camera app,
+    which skips the first step.
   - End the group and Leave ask first once there is someone to lose: for
     the host, a player who has joined ("End the group? Everyone leaves.",
     with Keep the group and a red End the group), and for a guest, the
@@ -872,14 +918,47 @@ The song tools follow once the format has settled.
     end of the order.
   - Every player chooses their own part and difficulty for every song. Each
     part can be held by one player only: choosing a part claims it, even
-    before a difficulty, until that player switches to another. If two
-    players tap the same part at once, the host's order decides. In the
-    lobby, a part another player holds is greyed out with their name. A
-    part that anyone has taken is not autoplayed on any device.
-  - With more players than parts, a player left without a part once every
-    part is held sits the song out and listens. They can still take a part
-    that comes free before the start. Their device does not play the song
-    and is not counted in the autoplay volume, and they are not scored.
+    before Ready, until that player switches to another or taps it again
+    to let it go, which only the lobby allows and only before Ready. If
+    two players tap the same part at once, the host's order decides. In the lobby, a
+    part another player holds is greyed out, with their name at the right
+    end of its button. The player's own part shows no name, as its blue
+    outline marks it. A part that anyone has taken is not autoplayed on
+    any device.
+  - With more players than parts, the players who claimed the parts own
+    them, and the others play along. Nobody sits a song out. Agreed:
+    - A player without a part once every part is held is an extra player.
+      While any part is free, a player without one claims it instead.
+    - Once every owner has pressed Ready, each extra player is given a
+      part at random, among the parts with the fewest players playing
+      along, so that they spread out. Until then they see "You play along
+      with a part once everyone who has one is ready.", and can choose a
+      difficulty. Their Ready is off until they have a part, so that they
+      see it, and Advanced's description for it, before confirming, and
+      the song waits for them as for anyone.
+    - An extra player is shown their part with the blue outline, and the
+      line under the parts says "You play along with Player 3." Every
+      device shows each part with its owner only, so the owner is never
+      in doubt, and the players list shows an extra player as playing
+      along.
+    - An extra player's notes are not sent to anyone, so the part keeps
+      one player that counts: the one the other devices hear, and whose
+      notes keep the part from being autoplayed. Their own device plays
+      their notes at the player's own level, and does not play the part
+      they were given, neither its owner's notes nor autoplay, so that
+      their own playing is easy to hear. It plays everything else as any
+      device does.
+    - An extra player never becomes a part's owner, even if the owner
+      leaves. If an owner leaves before the start, the extra players not
+      yet ready lose their parts and can claim the free one, first come,
+      first served, and are given parts again once every owner is ready.
+      Those already ready keep theirs. A part nobody takes is autoplayed,
+      except on the devices of the extra players given it.
+    - The result screen says "You played along with Flute" with the extra
+      player's score, which is left out of the group score and not waited
+      for.
+    - An extra player's device counts towards lowering the autoplay level,
+      since it plays the shared sounds aloud in the room like any other.
   - Each player's notes are sent, as they are played, to every other device,
     which plays them at once at the lowered autoplay level, so a player's
     own device plays them loudest. Wrong notes and timing are heard
@@ -890,17 +969,29 @@ The song tools follow once the format has settled.
     rings out on the other devices as it does on the player's own, where a
     player's closed hi-hat cuts off only that player's open hi-hat. Each
     device checks a note before playing it or passing it on.
-  - Neither a part nor a difficulty is chosen when a song is chosen, so each
-    player chooses both afresh for every song. Choosing both marks the player
-    ready, and the tap also starts the device's audio.
-  - In the lobby, the chooser taps one of the songs, listed as buttons, and
-    it is chosen at once. Each part and each difficulty is a button too, so
-    that every choice is a tap, which iOS needs before it starts the audio.
-    Every device lists the players and which of them are ready, with the
-    part each ready player took. A ready player can change their choice
-    until the song starts, and stays ready. A chooser who leaves before
-    choosing passes the turn to the next player.
-  - The song starts as soon as every player is ready or sits it out, with
+  - The lobby has two stages, with the setup screen's steps and buttons
+    (see [Setup screen](#setup-screen)). In the first, the chooser has the
+    song dropdown and "Play a song from a file…", then Choose this song,
+    filled blue. Changing the dropdown chooses nothing: Choose this song
+    does, and the song cannot be changed for the rest of the turn. The
+    others see "Player 2 is choosing the song…". In the second, every
+    player sees the song as a done step, with who chose it, then the
+    parts, the difficulty and Ready, filled blue. A chooser who leaves
+    before choosing passes the turn to the next player.
+  - No part is chosen when the second stage opens. The difficulty starts at
+    the player's last choice in this group, or Intermediate before their
+    first song. Ready can be pressed once a part is chosen. It marks the
+    player ready, and cannot be undone: it fixes their part and difficulty
+    until the song, and shows "Ready ✓", no longer pressable, as other
+    multiplayer games do once a player has confirmed. Choose this song and
+    Ready are taps, which iOS needs before it starts the audio, so they
+    start the device's audio.
+  - Every device lists the players with each one's state only: choosing
+    the song, waiting, choosing, ready, playing along or loading sounds,
+    since the parts show who holds them. During a song, the list shows
+    each player's part instead, such as "Flute, playing along" for an
+    extra player.
+  - The song starts as soon as every player is ready, with
     no warning beyond the count-in. There is no time limit: the players are
     in one room, so they can ask anyone who has not chosen yet. A player
     whose device disconnects, for example because it went to sleep, is no
@@ -923,7 +1014,7 @@ The song tools follow once the format has settled.
     score with the number of players, once every score has arrived. Until
     then it says "Waiting for the other players' scores…". The group score
     is the average of the players who played the song to the end: a player
-    who quit it, sat it out or lost their connection is not counted. A lost
+    who quit it, played along or lost their connection is not counted. A lost
     connection can take half a minute to be reported, so a player the host
     has not heard from for 5 seconds is left out, and a guest that has not
     heard from the host for 5 seconds shows only its own score.
@@ -1547,13 +1638,15 @@ The song tools follow once the format has settled.
       player saves it and opens the file in the game, until the
       practice mode offers a way to try a song while writing it.
     - **Playing together.** The player whose turn it is chooses one of
-      Otomo's songs, or a song from a file at that moment, which chooses
-      it at once. A guest's file goes to the host, which checks it and
-      sends it to every player, and to players who join before the song.
+      Otomo's songs, or a song from a file at that moment. As on the setup
+      screen, the file is checked, added to the chooser's song list and
+      shown in the dropdown, and Choose this song chooses it. A guest's
+      file then goes to the host, which checks it and sends it to every
+      player, and to players who join before the song.
       It is forgotten when the turn passes on, so no player can choose a
       song another player brought, and each brings their own file again
-      on each turn. Pressing "From a file…" starts the device's audio,
-      as choosing one of Otomo's songs does. This replaced a list that
+      on each turn. Choose this song starts the device's audio, for a
+      file as for one of Otomo's songs. This replaced a list that
       any player could add songs to between songs, shared by the whole
       group until it ended.
   - **Recording a phrase** for a part: whistling, humming or a single-note
@@ -1741,6 +1834,31 @@ The song tools follow once the format has settled.
     louder and the low tom 5 dB quieter, it sounded better. The other
     kits on the listening page keep the synthesised kit's balance.
   - **Sound settings and presets** come after the samples.
+- **Parts named by their instruments.** Agreed, as a step after the setup
+  screen and lobby were redesigned, which until then show the parts'
+  names. It changes the song format, the text notation, MIDI import and
+  export and the composition page. Agreed:
+  - Parts have no names. The format and the text drop them, and a file
+    that still has one is accepted and the name ignored, so that existing
+    `.otomo` files keep working.
+  - A part is shown by its instrument's common name, from a display name
+    added to each instrument's description and written into
+    `js/instrument-list.js` with the rest: Piano, Strings, Flute, Trumpet,
+    Electric bass, Double bass (`acoustic-bass`, which could be read as an
+    acoustic bass guitar) and Drum kit (`pop-kit`). Where several parts
+    play the same instrument, each is numbered from 1 in the song's
+    order, the melody included: Piano 1, Piano 2 and Piano 3. A part
+    whose instrument the game does not know shows the instrument it
+    plays instead.
+  - The song's writer marks at most one scale part as the melody. With
+    none marked, no part is called the melody. The line under the parts
+    then says "The melody, on the notes of a scale." for it.
+  - The new label is used wherever a part's name was: the part buttons,
+    the play and result screens, the lobby's players list during a song,
+    and the track names of exported MIDI files.
+  - A song played on one instrument loses the names that said which part
+    is the bass line, as in Minuet in G's Piano 1, 2 and 3. This was
+    accepted.
 - **Online play.** Deferred because of network latency.
 
 ## 10. Open questions
@@ -1800,3 +1918,8 @@ The song tools follow once the format has settled.
    touchscreen, so it would get a button layout of its own, perhaps
    inspired by console music games such as the Band Brothers series,
    rather than copying the keyboard's.
+9. **Autoplay level with headphones.** The autoplay level is lowered by
+   the number of devices playing, since their speakers add up in the
+   room. When everyone uses headphones nothing adds up, so a setting that
+   turns the lowering off may be useful later. The lowering stays the
+   default.
