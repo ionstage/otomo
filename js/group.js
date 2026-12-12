@@ -10,7 +10,7 @@
 // (the host quit the song), note (another player's note, with whose it is),
 // group-score, file-song (the song the chooser chose from a file),
 // file-failed (why a guest's file was not chosen) and end. From a guest:
-// song, choose, ping, synced, unsynced (its clock must be set again), note,
+// song, choose (a part, null to let it go, or a difficulty), ready, ping, synced, unsynced (its clock must be set again), note,
 // score (its song score), quit-song (it left the song), choose-file (the
 // song of a file it chose, as text) and leave. The host passes each
 // guest's notes on to the other guests.
@@ -28,12 +28,14 @@ import {
   choose,
   chooseSong,
   createLobby,
+  difficultyOf,
   finishSong,
   hasChosen,
   isReady,
   partHolder,
   playing,
   removeLobbyPlayer,
+  setReady,
   sitsOut,
   soundsLoaded,
   startSong,
@@ -154,19 +156,25 @@ export class Group {
     });
 
     // Every tap in the lobby starts the audio, which also lets a guest's
-    // clock sync begin.
-    $('song-buttons').addEventListener('click', (event) => {
-      const button = event.target.closest('[data-file]');
-      if (button) {
-        this.tap();
-        this.act({ type: 'song', song: button.dataset.file });
+    // clock sync begin. Choose this song and Ready are taps every player
+    // makes, which iOS needs before it starts the audio.
+    $('choose-song-button').addEventListener('click', () => {
+      this.tap();
+      const value = $('lobby-song-select').value;
+      const local = this.localFiles.get(value);
+      if (local) {
+        this.chooseFile(local.text);
+      } else if (value) {
+        this.act({ type: 'song', song: value });
       }
     });
     $('part-buttons').addEventListener('click', (event) => {
       const button = event.target.closest('[data-part]');
       if (button) {
         this.tap();
-        this.act({ type: 'choose', part: Number(button.dataset.part) });
+        // Tapping the player's own part again lets it go.
+        const part = Number(button.dataset.part);
+        this.act({ type: 'choose', part: this.partOf(this.me) === part ? null : part });
       }
     });
     $('difficulty-buttons').addEventListener('click', (event) => {
@@ -176,10 +184,13 @@ export class Group {
         this.act({ type: 'choose', difficulty: button.dataset.difficulty });
       }
     });
+    $('ready-button').addEventListener('click', () => {
+      this.tap();
+      this.act({ type: 'ready' });
+    });
 
-    // Pressing "From a file…" is a tap, which starts the audio, as
-    // choosing one of Otomo's songs does, since a chooser who then sits
-    // the song out taps nothing else.
+    // A song from a file is checked and added to the chooser's song list,
+    // as on the setup screen, and Choose this song chooses it.
     $('group-add-file').addEventListener('click', () => this.tap());
     $('group-add-file').addEventListener('change', async () => {
       const file = $('group-add-file').files[0];
@@ -194,9 +205,18 @@ export class Group {
         : file.size > 1024 * 1024 ? { error: 'It is too large to be a song.' } : checkSongFile(file.name, await file.text());
       if (checked.error) {
         this.addMessage(`${file.name}: ${checked.error}`);
-      } else {
-        this.chooseFile(checked.text);
+        return;
       }
+      let id = [...this.localFiles].find(([, entry]) => entry.text === checked.text)?.[0];
+      if (!id) {
+        id = `local-${++this.localCount}`;
+        this.localFiles.set(id, { text: checked.text, title: checked.title });
+      }
+      this.render();
+      $('lobby-song-select').value = id;
+      // A part naming an instrument the game does not have plays its
+      // kind's default, and says so.
+      this.addMessage(soundMessages(resolveSong(checked.song)).join(' '));
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -225,6 +245,10 @@ export class Group {
     // turns.
     this.added = new Map();
     this.addedCount = 0;
+    // Songs from files this player brought on their turn to choose, by id,
+    // as { text, title }, listed in their song list until the turn passes.
+    this.localFiles = new Map();
+    this.localCount = 0;
     // Host: the scores of the song being played, and when each guest was
     // last heard from.
     this.tally = null;
@@ -272,18 +296,28 @@ export class Group {
     return this.role === 'host' ? HOST : this.number;
   }
 
-  // Joins from a host's link (#join=…), if the page was opened from one.
-  // The fragment is cleared, so that reloading does not join again.
-  // Returns whether it is joining.
-  openJoinLink() {
+  // Joins from a host's link (#join=…), if the page was opened from one,
+  // or the link was opened in a page already showing the game, which
+  // changes only the fragment. The fragment is cleared, so that reloading
+  // does not join again, and the history entry is given `state`. A player
+  // already in a group leaves it first. Returns whether it is joining.
+  openJoinLink(state = null) {
     if (!location.hash.startsWith('#join=')) {
       return false;
     }
     const data = findPackedText(location.hash);
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(state, '', location.pathname + location.search);
+    if (this.role === 'host' || (this.role === 'guest' && this.connected)) {
+      this.message('You are already in a group. Leave it first to join another.');
+      return false;
+    }
     if (!data) {
       this.message('That link has no code in it. Ask the host for a fresh one.');
       return false;
+    }
+    // A guest whose connection was lost starts afresh.
+    if (this.role === 'guest') {
+      this.leave();
     }
     this.join(data);
     return true;
@@ -548,9 +582,11 @@ export class Group {
       }
     } else if (action.type === 'sounds') {
       this.setLobby(soundsLoaded(this.lobby, number, action.song));
+    } else if (action.type === 'ready') {
+      this.setLobby(setReady(this.lobby, number));
     } else if (action.type === 'choose') {
       const choice = {};
-      if (Number.isInteger(action.part)) {
+      if (Number.isInteger(action.part) || action.part === null) {
         choice.part = action.part;
       }
       if (typeof action.difficulty === 'string') {
@@ -661,7 +697,7 @@ export class Group {
     this.onStart({
       file: this.lobby.song,
       partIndex: choice.part,
-      difficulty: choice.difficulty,
+      difficulty: difficultyOf(this.lobby, this.me),
       takenParts: takenParts(this.lobby),
       devices: playing(this.lobby).length,
       countInStart: at,
@@ -1231,15 +1267,6 @@ export class Group {
     $('group-add-message').textContent = text;
   }
 
-  // Choosing a song from a file, shown to the player choosing.
-  renderAdd() {
-    const shown = this.lobby.phase === 'song' && this.lobby.chooser === this.me;
-    $('group-add').hidden = !shown;
-    if (!shown) {
-      this.addMessage('');
-    }
-  }
-
   // ---- The lobby, on either side
 
   placeLobby(parent, before) {
@@ -1257,89 +1284,63 @@ export class Group {
     this.prepareSounds();
     const entry = this.songFor(lobby.song);
     const chooserName = lobby.chooser === me ? 'you' : playerName(lobby.chooser);
-    const inSong = lobby.players.includes(me);
     // Alone, the host only invites, and the lobby only lists the players.
     const waiting = this.waiting && lobby.phase !== 'playing';
+    const choosingSong = !waiting && lobby.phase === 'song' && lobby.chooser === me;
+    const choosingPart = !waiting && lobby.phase === 'parts' && lobby.players.includes(me);
+    // Songs from files are forgotten when the turn passes on.
+    if (!choosingSong) {
+      this.localFiles.clear();
+      this.addMessage('');
+    }
 
-    $('song-buttons').hidden = waiting || !(lobby.phase === 'song' && lobby.chooser === me);
-    $('lobby-parts').hidden = waiting || !(lobby.phase === 'parts' && inSong);
+    let title = '';
     let status = '';
     if (waiting) {
-      $('lobby-title').textContent = 'Waiting for players to join…';
-    } else if (lobby.phase === 'song') {
-      if (lobby.chooser === me) {
-        $('lobby-title').textContent = 'Your turn to choose the song';
-        $('song-buttons').replaceChildren(...this.songs().map(({ file, song }) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.dataset.file = file;
-          button.textContent = song.title;
-          return button;
-        }));
-      } else {
-        $('lobby-title').textContent = `${playerName(lobby.chooser)} is choosing the song…`;
-      }
-    } else {
-      $('lobby-title').textContent = `${entry?.song.title ?? lobby.song} · chosen by ${chooserName}`;
-    }
-    if (lobby.phase === 'parts' && inSong) {
-      const choice = lobby.choices[me] ?? {};
-      $('part-buttons').replaceChildren(...(entry?.song.parts ?? []).map((part, index) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.part = index;
-        button.setAttribute('aria-pressed', String(choice.part === index));
-        const holder = partHolder(lobby, index);
-        if (holder !== null && holder !== me) {
-          // Another player holds it.
-          button.disabled = true;
-          button.append(Object.assign(document.createElement('strong'), { textContent: part.name }), playerName(holder));
-        } else {
-          button.textContent = part.name;
-        }
-        return button;
-      }));
-      showPartText($('difficulty-buttons'), entry?.song.parts[choice.part]?.buttons ?? 'scale');
-      for (const button of $('difficulty-buttons').querySelectorAll('[data-difficulty]')) {
-        button.setAttribute('aria-pressed', String(choice.difficulty === button.dataset.difficulty));
-      }
-      if (allReady(lobby)) {
-        if (sitsOut(lobby, me)) {
-          status = 'Every part is taken, so you sit this song out.';
-        } else if (waitingForSounds(lobby).length > 0) {
-          status = `Starting once the song's sounds are loaded, in ${SOUND_WAIT} seconds at most…`;
-        } else {
-          status = 'Starting…';
-        }
-      } else if (sitsOut(lobby, me)) {
-        status = 'Every part is taken, so you sit this song out. If a part comes free before the start, you can take it.';
-      } else if (isReady(lobby, me)) {
-        status = 'Ready. The song starts when everyone has chosen. You can still change.';
-      } else {
-        status = 'Choose your part and your difficulty.';
-      }
+      title = 'Waiting for players to join…';
+    } else if (lobby.phase === 'song' && !choosingSong) {
+      title = `${playerName(lobby.chooser)} is choosing the song…`;
+      status = 'You choose your part once the song is chosen.';
     } else if (lobby.phase === 'playing') {
+      title = `${entry?.song.title ?? lobby.song} · chosen by ${chooserName}`;
       status = 'A song is playing. You join in from the next one.';
     }
-    $('lobby-status').textContent = status;
-    this.renderAdd();
-    if (waiting) {
-      $('group-add').hidden = true;
+    $('lobby-title').textContent = title;
+    $('lobby-title').hidden = !title;
+    $('lobby-steps').hidden = !(choosingSong || choosingPart);
+    $('choose-song-button').hidden = !choosingSong;
+    $('ready-button').hidden = !choosingPart;
+
+    // The first stage: the chooser chooses the song. The second: everyone
+    // chooses a part and a difficulty, and presses Ready.
+    $('lobby-song-choice').hidden = !choosingSong;
+    $('lobby-song-chosen').hidden = !choosingPart;
+    $('lobby-song-step').classList.toggle('done', choosingPart);
+    $('lobby-song-step').classList.toggle('end', choosingSong);
+    $('lobby-part-step').hidden = !choosingPart;
+    $('lobby-difficulty-step').hidden = !choosingPart;
+    if (choosingSong) {
+      this.renderSongChoice();
     }
+    if (choosingPart) {
+      status = this.renderPartChoice(lobby, entry, chooserName);
+    }
+    $('lobby-status').textContent = status;
 
     const items = lobby.players.map((number) => {
       const item = document.createElement('li');
       const labels = [number === me ? 'you' : null, number === HOST ? 'host' : null].filter(Boolean);
       item.textContent = playerName(number) + (labels.length ? ` (${labels.join(', ')})` : '');
+      // Each player's state only, since the parts show who holds them.
+      // During a song, the part each player plays.
       let state = '';
       if (waiting) {
         state = '';
-      } else if (lobby.phase === 'song' && number === lobby.chooser) {
-        state = 'choosing the song';
+      } else if (lobby.phase === 'song') {
+        state = number === lobby.chooser ? 'choosing the song' : 'waiting';
       } else if (lobby.phase === 'parts') {
         if (isReady(lobby, number)) {
-          const loading = waitingForSounds(lobby).includes(number) ? ' · loading sounds' : '';
-          state = `ready · ${entry?.song.parts[lobby.choices[number].part]?.name ?? ''}${loading}`;
+          state = waitingForSounds(lobby).includes(number) ? 'ready · loading sounds' : 'ready';
         } else {
           state = sitsOut(lobby, number) ? 'sitting out' : 'choosing';
         }
@@ -1355,6 +1356,88 @@ export class Group {
       items.push(Object.assign(document.createElement('li'), { className: 'note', textContent: 'Connecting…' }));
     }
     $('lobby-players').replaceChildren(...items);
+  }
+
+  // The chooser's song list: Otomo's songs, then the songs from files they
+  // brought, marked so. The song shown stays shown as the list changes.
+  renderSongChoice() {
+    const select = $('lobby-song-select');
+    const shown = select.value;
+    select.replaceChildren(
+      ...this.songs().map(({ file, song }) => new Option(song.title, file)),
+      ...[...this.localFiles].map(([id, { title }]) => new Option(`${title} (from a file)`, id)),
+    );
+    if ([...select.options].some((option) => option.value === shown)) {
+      select.value = shown;
+    }
+  }
+
+  // The parts, with the player holding each, the difficulty and Ready.
+  // Returns the status line.
+  renderPartChoice(lobby, entry, chooserName) {
+    const me = this.me;
+    const choice = lobby.choices[me] ?? {};
+    const ready = isReady(lobby, me);
+    const part = Number.isInteger(choice.part) ? choice.part : null;
+    const difficulty = difficultyOf(lobby, me);
+    $('lobby-song').textContent = entry?.song.title ?? lobby.song;
+    $('lobby-chooser').textContent = `Chosen by ${chooserName}`;
+
+    $('part-buttons').replaceChildren(...(entry?.song.parts ?? []).map((each, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.part = index;
+      button.setAttribute('aria-pressed', String(part === index));
+      const holder = partHolder(lobby, index);
+      const other = holder !== null && holder !== me;
+      button.disabled = other || ready;
+      button.append(
+        Object.assign(document.createElement('span'), { className: 'name', textContent: each.name }),
+        Object.assign(document.createElement('span'), { className: 'holder', textContent: other ? playerName(holder) : '' }),
+      );
+      return button;
+    }));
+    const kind = entry?.song.parts[part]?.buttons ?? 'scale';
+    showPartText($('lobby-part-step'), kind);
+    if (part === null) {
+      for (const element of $('lobby-part-step').querySelectorAll('[data-for]')) {
+        element.hidden = true;
+      }
+    }
+    $('lobby-part-none').hidden = part !== null;
+
+    for (const button of $('difficulty-buttons').querySelectorAll('[data-difficulty]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.difficulty === difficulty));
+      button.disabled = ready;
+    }
+    for (const element of $('lobby-difficulty-step').querySelectorAll('[data-level]')) {
+      element.hidden = element.dataset.level !== difficulty;
+    }
+    showPartText($('lobby-difficulty-step'), kind);
+
+    const readyButton = $('ready-button');
+    readyButton.textContent = ready ? 'Ready ✓' : 'Ready';
+    readyButton.disabled = ready || part === null;
+
+    if (allReady(lobby)) {
+      if (sitsOut(lobby, me)) {
+        return 'Every part is taken, so you sit this song out.';
+      }
+      if (waitingForSounds(lobby).length > 0) {
+        return `Starting once the song's sounds are loaded, in ${SOUND_WAIT} seconds at most…`;
+      }
+      return 'Starting…';
+    }
+    if (sitsOut(lobby, me)) {
+      return 'Every part is taken, so you sit this song out. If a part comes free before the start, you can take it.';
+    }
+    if (ready) {
+      return 'Ready. The song starts when everyone is ready.';
+    }
+    if (part === null) {
+      return 'Choose your part.';
+    }
+    return 'Once you are ready, your part and difficulty are fixed.';
   }
 }
 

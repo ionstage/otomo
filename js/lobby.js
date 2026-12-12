@@ -9,6 +9,11 @@
 // Phases: "song" while the chooser picks a song, "parts" while the players
 // pick their parts and difficulties, and "playing" during the song.
 //
+// `choices` holds each player's part for the coming song, and whether they
+// have pressed Ready, which fixes it. `difficulties` holds each player's
+// difficulty, kept from song to song, so that it starts at their last
+// choice in the group: Intermediate before their first song.
+//
 // `loaded` lists the players whose devices have loaded the chosen song's
 // instruments, which they do once it is chosen.
 //
@@ -18,7 +23,7 @@
 export const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
 export function createLobby(players = [1]) {
-  return { players: [...players], chooser: players[0], phase: 'song', song: null, partCount: 0, choices: {}, loaded: [] };
+  return { players: [...players], chooser: players[0], phase: 'song', song: null, partCount: 0, choices: {}, difficulties: {}, loaded: [] };
 }
 
 // The player after `number` in the order of joining, or the first.
@@ -45,12 +50,14 @@ export function removeLobbyPlayer(lobby, number) {
   const players = lobby.players.filter((player) => player !== number);
   const choices = { ...lobby.choices };
   delete choices[number];
+  const difficulties = { ...lobby.difficulties };
+  delete difficulties[number];
   const loaded = (lobby.loaded ?? []).filter((player) => player !== number);
   let chooser = lobby.chooser;
   if (chooser === number) {
     chooser = nextPlayer(players, number);
   }
-  return { ...lobby, players, chooser, choices, loaded };
+  return { ...lobby, players, chooser, choices, difficulties, loaded };
 }
 
 export function chooseSong(lobby, number, song, partCount) {
@@ -61,43 +68,57 @@ export function chooseSong(lobby, number, song, partCount) {
 }
 
 // The player holding `part`, or null. Choosing a part claims it, even
-// before a difficulty is chosen.
+// before Ready.
 export function partHolder(lobby, part) {
   return lobby.players.find((number) => lobby.choices[number]?.part === part) ?? null;
 }
 
-// Sets a player's part, difficulty or both. Allowed until the song starts,
-// so a ready player can change their mind and stays ready. Each part can
-// be held by one player only.
+export function difficultyOf(lobby, number) {
+  return lobby.difficulties?.[number] ?? 'intermediate';
+}
+
+// Sets a player's part, difficulty or both, until they press Ready. Each
+// part can be held by one player only. A part of null lets the player's
+// part go.
 export function choose(lobby, number, { part, difficulty } = {}) {
-  if (lobby.phase !== 'parts' || !lobby.players.includes(number)) {
+  if (lobby.phase !== 'parts' || !lobby.players.includes(number) || lobby.choices[number]?.ready) {
     return lobby;
   }
-  const current = lobby.choices[number] ?? { part: null, difficulty: null };
-  const next = { ...current };
+  let choices = lobby.choices;
+  let difficulties = lobby.difficulties ?? {};
   if (part !== undefined) {
-    if (!Number.isInteger(part) || part < 0 || part >= lobby.partCount) {
+    if (part !== null && (!Number.isInteger(part) || part < 0 || part >= lobby.partCount)) {
       return lobby;
     }
-    const holder = partHolder(lobby, part);
+    const holder = part === null ? null : partHolder(lobby, part);
     if (holder !== null && holder !== number) {
       return lobby;
     }
-    next.part = part;
+    choices = { ...choices, [number]: { part, ready: false } };
   }
   if (difficulty !== undefined) {
     if (!DIFFICULTIES.includes(difficulty)) {
       return lobby;
     }
-    next.difficulty = difficulty;
+    difficulties = { ...difficulties, [number]: difficulty };
   }
-  return { ...lobby, choices: { ...lobby.choices, [number]: next } };
+  return { ...lobby, choices, difficulties };
 }
 
-// A player has chosen both a part and a difficulty.
+// Ready, once the player has a part. It cannot be undone: it fixes their
+// part and difficulty until the song.
+export function setReady(lobby, number) {
+  const choice = lobby.choices[number];
+  if (lobby.phase !== 'parts' || !lobby.players.includes(number) || !Number.isInteger(choice?.part) || choice.ready) {
+    return lobby;
+  }
+  return { ...lobby, choices: { ...lobby.choices, [number]: { ...choice, ready: true } } };
+}
+
+// A player has pressed Ready with a part.
 export function hasChosen(lobby, number) {
   const choice = lobby.choices[number];
-  return Number.isInteger(choice?.part) && typeof choice.difficulty === 'string';
+  return Number.isInteger(choice?.part) && choice.ready === true;
 }
 
 export function isReady(lobby, number) {
@@ -129,7 +150,7 @@ export function allReady(lobby) {
     && lobby.players.every((number) => isReady(lobby, number) || sitsOut(lobby, number));
 }
 
-// The players who play the song, with a part and a difficulty.
+// The players who play the song: those who pressed Ready.
 export function playing(lobby) {
   return lobby.players.filter((number) => hasChosen(lobby, number));
 }

@@ -13,26 +13,44 @@
     <p class="tagline">Play music together.</p>
     <section id="lobby" class="lobby" hidden>
       <h2 id="lobby-title"></h2>
-      <div id="song-buttons" class="choice-buttons" hidden></div>
-      <div id="lobby-parts" hidden>
-        <h3>Your part</h3>
-        <div id="part-buttons" class="choice-buttons"></div>
-        <h3>Difficulty</h3>
-        <div id="difficulty-buttons" class="choice-buttons">
-          <button type="button" data-difficulty="beginner"><strong>Beginner</strong> Only timing matters.</button>
-          <button type="button" data-difficulty="intermediate"><strong>Intermediate</strong> The right number.</button>
-          <button type="button" data-difficulty="advanced"><strong>Advanced</strong>
-            <span data-for="scale">Numbers, ♯ and ↑.</span><span data-for="chords" hidden>Numbers, 9 and 0.</span><span data-for="drums" hidden>Every sound, pairs too.</span></button>
-        </div>
-      </div>
+      <ol id="lobby-steps" class="steps" hidden>
+        <li id="lobby-song-step" class="step">
+          <div id="lobby-song-choice">
+            <label class="step-title" for="lobby-song-select">Choose a song</label>
+            <select id="lobby-song-select"></select>
+            <div class="buttons">
+              <label class="file-button">Play a song from a file… <input id="group-add-file" type="file"></label>
+            </div>
+            <p id="group-add-message" class="message" aria-live="polite"></p>
+          </div>
+          <div id="lobby-song-chosen">
+            <p class="step-title">Song</p>
+            <p id="lobby-song" class="chosen-song"></p>
+            <p id="lobby-chooser" class="hint"></p>
+          </div>
+        </li>
+        <li id="lobby-part-step" class="step">
+          <p class="step-title" id="lobby-part-title">Choose a part of it</p>
+          <div id="part-buttons" class="part-choices" role="group" aria-labelledby="lobby-part-title"></div>
+          <p class="described">
+            <span id="lobby-part-none">&nbsp;</span><span data-for="scale">A part on the notes of a scale.</span><span data-for="chords" hidden>Chords, one on each button.</span><span data-for="drums" hidden>Drum sounds, one on each button.</span>
+          </p>
+        </li>
+        <li id="lobby-difficulty-step" class="step">
+          <p class="step-title" id="lobby-difficulty-title">Choose a difficulty</p>
+          <div id="difficulty-buttons" class="difficulty-choices" role="group" aria-labelledby="lobby-difficulty-title">
+            <button type="button" data-difficulty="beginner" aria-pressed="false">Beginner</button>
+            <button type="button" data-difficulty="intermediate" aria-pressed="false">Intermediate</button>
+            <button type="button" data-difficulty="advanced" aria-pressed="false">Advanced</button>
+          </div>
+          <p class="described">
+            <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate" hidden>Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
+          </p>
+        </li>
+      </ol>
+      <button id="choose-song-button" type="button" class="primary start" hidden>Choose this song</button>
+      <button id="ready-button" type="button" class="primary start" hidden>Ready</button>
       <p id="lobby-status" class="hint" aria-live="polite"></p>
-      <div id="group-add" hidden>
-        <h3>Or a song from a file</h3>
-        <div class="buttons">
-          <label class="file-button">From a file… <input id="group-add-file" type="file"></label>
-        </div>
-        <p id="group-add-message" class="hint" aria-live="polite"></p>
-      </div>
       <h3>Players</h3>
       <ul id="lobby-players" class="players"></ul>
     </section>

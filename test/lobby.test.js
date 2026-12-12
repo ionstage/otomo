@@ -6,12 +6,14 @@ import {
   choose,
   chooseSong,
   createLobby,
+  difficultyOf,
   finishSong,
   isReady,
   nextPlayer,
   partHolder,
   playing,
   removeLobbyPlayer,
+  setReady,
   sitsOut,
   soundsLoaded,
   startSong,
@@ -21,6 +23,11 @@ import {
 
 function lobbyOf(...players) {
   return players.slice(1).reduce(addLobbyPlayer, createLobby([players[0]]));
+}
+
+// A player takes a part, sets a difficulty and presses Ready.
+function ready(lobby, number, part, difficulty = 'intermediate') {
+  return setReady(choose(lobby, number, { part, difficulty }), number);
 }
 
 test('the host chooses the first song', () => {
@@ -38,23 +45,49 @@ test('only the chooser can choose the song', () => {
   assert.equal(chooseSong(chosen, 1, 'other.json', 3), chosen);
 });
 
-test('choosing a part and a difficulty marks a player ready', () => {
+test('Ready marks a player ready once they have a part', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 3);
+  assert.equal(setReady(lobby, 2), lobby);
   lobby = choose(lobby, 2, { part: 1 });
   assert.equal(isReady(lobby, 2), false);
-  lobby = choose(lobby, 2, { difficulty: 'beginner' });
+  lobby = setReady(lobby, 2);
   assert.equal(isReady(lobby, 2), true);
   assert.equal(allReady(lobby), false);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'advanced' });
+  lobby = ready(lobby, 1, 0, 'advanced');
   assert.equal(allReady(lobby), true);
 });
 
-test('a ready player can change their choice and stays ready', () => {
+test('Ready cannot be undone, and fixes the part and difficulty', () => {
   let lobby = chooseSong(lobbyOf(1), 1, 'ode.json', 3);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
-  lobby = choose(lobby, 1, { part: 2 });
-  assert.equal(isReady(lobby, 1), true);
-  assert.deepEqual(lobby.choices[1], { part: 2, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
+  assert.equal(choose(lobby, 1, { part: 2 }), lobby);
+  assert.equal(choose(lobby, 1, { part: null }), lobby);
+  assert.equal(choose(lobby, 1, { difficulty: 'advanced' }), lobby);
+  assert.equal(setReady(lobby, 1), lobby);
+  assert.deepEqual(lobby.choices[1], { part: 0, ready: true });
+  assert.equal(difficultyOf(lobby, 1), 'beginner');
+});
+
+test('a part can be let go before Ready', () => {
+  let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2);
+  lobby = choose(lobby, 1, { part: 0 });
+  lobby = choose(lobby, 1, { part: null });
+  assert.equal(partHolder(lobby, 0), null);
+  assert.equal(setReady(lobby, 1), lobby);
+  lobby = choose(lobby, 2, { part: 0 });
+  assert.equal(partHolder(lobby, 0), 2);
+});
+
+test('the difficulty starts at Intermediate and is kept from song to song', () => {
+  let lobby = lobbyOf(1, 2);
+  assert.equal(difficultyOf(lobby, 2), 'intermediate');
+  lobby = chooseSong(lobby, 1, 'ode.json', 2);
+  lobby = ready(lobby, 1, 0, 'advanced');
+  lobby = ready(lobby, 2, 1);
+  lobby = finishSong(startSong(lobby));
+  assert.equal(difficultyOf(lobby, 1), 'advanced');
+  assert.equal(difficultyOf(lobby, 2), 'intermediate');
+  assert.deepEqual(lobby.choices, {});
 });
 
 test('choices that are not allowed change nothing', () => {
@@ -63,23 +96,24 @@ test('choices that are not allowed change nothing', () => {
   const parts = chooseSong(song, 1, 'ode.json', 2);
   assert.equal(choose(parts, 1, { part: 2 }), parts);
   assert.equal(choose(parts, 1, { part: -1 }), parts);
+  assert.equal(choose(parts, 1, { part: 'x' }), parts);
   assert.equal(choose(parts, 1, { difficulty: 'expert' }), parts);
   assert.equal(choose(parts, 7, { part: 0 }), parts);
 });
 
 test('each part can be held by one player only', () => {
   let lobby = chooseSong(lobbyOf(1, 2, 3), 1, 'ode.json', 3);
-  lobby = choose(lobby, 1, { part: 2, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 2, 'beginner');
   const refused = choose(lobby, 2, { part: 2, difficulty: 'advanced' });
   assert.equal(refused, lobby);
-  lobby = choose(lobby, 2, { part: 0, difficulty: 'advanced' });
+  lobby = ready(lobby, 2, 0, 'advanced');
   assert.equal(partHolder(lobby, 2), 1);
   assert.equal(partHolder(lobby, 0), 2);
   assert.equal(partHolder(lobby, 1), null);
   assert.deepEqual(takenParts(lobby), [0, 2]);
 });
 
-test('choosing a part claims it before a difficulty is chosen', () => {
+test('choosing a part claims it before Ready', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 3);
   lobby = choose(lobby, 1, { part: 1 });
   assert.equal(choose(lobby, 2, { part: 1 }), lobby);
@@ -87,22 +121,22 @@ test('choosing a part claims it before a difficulty is chosen', () => {
 
 test('a part comes free when its player switches to another', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = choose(lobby, 1, { part: 0 });
   lobby = choose(lobby, 1, { part: 1 });
-  lobby = choose(lobby, 2, { part: 0, difficulty: 'beginner' });
-  assert.deepEqual(lobby.choices[2], { part: 0, difficulty: 'beginner' });
+  lobby = choose(lobby, 2, { part: 0 });
+  assert.deepEqual(lobby.choices[2], { part: 0, ready: false });
 });
 
 test('with more players than parts, a player left without one sits out', () => {
   let lobby = chooseSong(lobbyOf(1, 2, 3), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
   assert.equal(sitsOut(lobby, 3), false);
   lobby = choose(lobby, 2, { part: 1 });
   assert.equal(sitsOut(lobby, 3), true);
   assert.equal(sitsOut(lobby, 2), false);
-  // Player 2 holds a part without a difficulty, so is still waited for.
+  // Player 2 holds a part without pressing Ready, so is still waited for.
   assert.equal(allReady(lobby), false);
-  lobby = choose(lobby, 2, { difficulty: 'advanced' });
+  lobby = setReady(lobby, 2);
   assert.equal(allReady(lobby), true);
   lobby = startSong(lobby);
   assert.deepEqual(playing(lobby), [1, 2]);
@@ -111,12 +145,11 @@ test('with more players than parts, a player left without one sits out', () => {
 
 test('a player sitting out can take a part that comes free before the start', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 1);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
-  lobby = choose(lobby, 2, { difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
   assert.equal(sitsOut(lobby, 2), true);
   lobby = removeLobbyPlayer(lobby, 1);
   assert.equal(sitsOut(lobby, 2), false);
-  lobby = choose(lobby, 2, { part: 0 });
+  lobby = ready(lobby, 2, 0);
   assert.equal(isReady(lobby, 2), true);
 });
 
@@ -127,8 +160,8 @@ test('the song does not start with nobody ready', () => {
 
 test('the taken parts are still known once the song has started', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 3);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
-  lobby = choose(lobby, 2, { part: 2, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
+  lobby = ready(lobby, 2, 2, 'beginner');
   lobby = startSong(lobby);
   assert.equal(lobby.phase, 'playing');
   assert.deepEqual(takenParts(lobby), [0, 2]);
@@ -136,22 +169,22 @@ test('the taken parts are still known once the song has started', () => {
 
 test('the song starts only when everyone is ready', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
   assert.equal(startSong(lobby), lobby);
-  lobby = choose(lobby, 2, { part: 1, difficulty: 'beginner' });
+  lobby = ready(lobby, 2, 1, 'beginner');
   assert.equal(startSong(lobby).phase, 'playing');
 });
 
 test('a player who leaves is no longer waited for', () => {
   let lobby = chooseSong(lobbyOf(1, 2), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
   lobby = removeLobbyPlayer(lobby, 2);
   assert.equal(allReady(lobby), true);
 });
 
 test('a player who joins while others choose parts is waited for', () => {
   let lobby = chooseSong(lobbyOf(1), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
+  lobby = ready(lobby, 1, 0, 'beginner');
   lobby = addLobbyPlayer(lobby, 2);
   assert.equal(allReady(lobby), false);
 });
@@ -198,7 +231,7 @@ test('the turn after the last player goes back to the first', () => {
 test('the lobby given is not changed', () => {
   const lobby = lobbyOf(1, 2);
   const parts = chooseSong(lobby, 1, 'ode.json', 2);
-  choose(parts, 1, { part: 0, difficulty: 'beginner' });
+  ready(parts, 1, 0, 'beginner');
   removeLobbyPlayer(parts, 2);
   assert.deepEqual(parts.players, [1, 2]);
   assert.deepEqual(parts.choices, {});
@@ -207,8 +240,8 @@ test('the lobby given is not changed', () => {
 
 test('each device says when the chosen song\'s sounds are loaded, and is waited for until then', () => {
   let lobby = chooseSong(lobbyOf(1, 2, 3), 1, 'ode.json', 2);
-  lobby = choose(lobby, 1, { part: 0, difficulty: 'beginner' });
-  lobby = choose(lobby, 2, { part: 1, difficulty: 'advanced' });
+  lobby = ready(lobby, 1, 0, 'beginner');
+  lobby = ready(lobby, 2, 1, 'advanced');
   // Player 3 sits out, and is not waited for.
   assert.ok(allReady(lobby));
   assert.deepEqual(waitingForSounds(lobby), [1, 2]);
@@ -225,7 +258,7 @@ test('sounds loaded for a song no longer chosen are ignored, and a new song star
   lobby = soundsLoaded(lobby, 2, 'ode.json');
   assert.equal(soundsLoaded(lobby, 2, 'ode.json'), lobby);
   assert.deepEqual(lobby.loaded, [2]);
-  lobby = finishSong(startSong(choose(choose(lobby, 1, { part: 0, difficulty: 'beginner' }), 2, { part: 1, difficulty: 'beginner' })));
+  lobby = finishSong(startSong(ready(ready(lobby, 1, 0), 2, 1)));
   assert.deepEqual(lobby.loaded, []);
   assert.deepEqual(chooseSong(lobby, 2, 'saints.json', 3).loaded, []);
 });

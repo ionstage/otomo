@@ -170,7 +170,28 @@ window.addEventListener('beforeunload', (event) => {
   }
 });
 
+// A host's link opened in a page already showing the game changes only
+// the fragment, which adds a history entry without reloading. It is
+// followed, unless a song is being played, and its entry takes the depth
+// the page is at, so that it is not taken for back.
+function followJoinLink() {
+  if (!location.hash.startsWith('#join=')) {
+    return false;
+  }
+  if (game) {
+    history.replaceState({ otomo: depth }, '', location.pathname + location.search);
+  } else {
+    group.openJoinLink({ otomo: depth });
+  }
+  return true;
+}
+
+window.addEventListener('hashchange', followJoinLink);
+
 window.addEventListener('popstate', (event) => {
+  if (followJoinLink()) {
+    return;
+  }
   const reached = Number(event.state?.otomo) || 0;
   const back = reached < depth && !movingBack;
   depth = reached;

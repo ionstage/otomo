@@ -901,7 +901,11 @@ The song tools follow once the format has settled.
     page is not on HTTPS or localhost, only the box is shown. After a scan
     or a paste, the screen shows its reply code, then that it has joined,
     with Leave, as when the host's link is opened from the camera app,
-    which skips the first step.
+    which skips the first step. A link opened in a page already showing
+    the game, which changes only the address's fragment and does not
+    reload it, is followed too. A guest whose group has ended starts
+    afresh, a player in a group is told to leave it first, and a link
+    opened during a song is ignored.
   - End the group and Leave ask first once there is someone to lose: for
     the host, a player who has joined ("End the group? Everyone leaves.",
     with Keep the group and a red End the group), and for a guest, the

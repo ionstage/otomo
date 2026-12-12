@@ -448,44 +448,65 @@ h1 {
   margin: 1rem 0 0.5rem;
 }
 
-.choice-buttons {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.choice-buttons button {
-  text-align: left;
-  padding: 0.7em 1em;
-}
-
-.choice-buttons button strong {
-  display: block;
-}
-
-/* A part another player holds, with their name. */
-.choice-buttons button:disabled {
-  color: var(--muted);
-  cursor: default;
-  opacity: 0.6;
-}
-
-#difficulty-buttons button {
-  color: var(--muted);
-}
-
-#difficulty-buttons button strong {
+/* The lobby uses the setup screen's steps. A step that is done, the song
+   once chosen, shows a tick in a quiet circle. A step with nothing after
+   it, the song while it is being chosen, has no line down from it. */
+.step.done::before {
+  content: "✓";
+  background: var(--border);
   color: var(--fg);
 }
 
-.choice-buttons button[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
+.step.end {
+  padding-bottom: 0;
 }
 
-#difficulty-buttons button[aria-pressed="true"],
-#difficulty-buttons button[aria-pressed="true"] strong {
-  color: var(--accent-fg);
+.step.end::after {
+  display: none;
+}
+
+.chosen-song {
+  margin: 0;
+  font-weight: 600;
+}
+
+#lobby-chooser {
+  margin: 0;
+}
+
+#group-add-message:empty {
+  display: none;
+}
+
+.lobby .start {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.7em;
+}
+
+.lobby .start:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A part another player holds: its name faded, and the player's name at
+   its right end. After Ready every choice is fixed, and those not chosen
+   fade the same way. */
+.part-choices .holder {
+  font-size: 0.85em;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+:is(.part-choices, .difficulty-choices) button:disabled {
+  cursor: default;
+}
+
+.part-choices button:disabled:not([aria-pressed="true"]) .name,
+.difficulty-choices button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.5;
 }
 
 .players .ready {
