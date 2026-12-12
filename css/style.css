@@ -322,22 +322,19 @@ h1 {
   gap: 0.5rem;
 }
 
-/* A little smaller than other text, so that the three fit side by side on
-   most phones, with the chosen one in bold. */
 .difficulty-choices button {
-  padding: 0.6em 0.125em;
-  font-size: 0.875rem;
+  padding: 0.5em 0.25em;
+  /* The parts' size where the three fit side by side, with the chosen one
+     in bold, and smaller where they would not: "Intermediate" in bold
+     takes about 6.75em with its padding, so each of the three columns,
+     a third of the step less the gaps, and less its borders, holds that
+     with a few percent to spare, as fonts differ a little. */
+  font-size: min(1rem, calc((100cqi - 1rem - 12px) / 21));
 }
 
-/* Where even then they would not fit, one to a row. */
+/* The step's width, which the difficulties' size follows. */
 .step {
   container-type: inline-size;
-}
-
-@container (max-width: 300px) {
-  .difficulty-choices {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* A chosen part or difficulty: a blue outline, not a fill, since only the

@@ -189,10 +189,11 @@ the part is plainly a part of the chosen song:
    scale.", "Chords, one on each button." or "Drum sounds, one on each
    button."
 3. **Choose a difficulty**: Beginner, Intermediate or Advanced, as three
-   buttons side by side, in slightly smaller text so that they fit on most
-   phones, or one to a row where even then they would not, as on screens
-   narrower than about 375 px, with the chosen level's one-line description
-   under them.
+   buttons side by side, always, in the same size of text as the parts
+   where they fit, and in smaller text, just small enough, where they
+   would not, as on screens narrower than about 440 px: about 13 px on a
+   375 px screen. Stacking them one to a row was tried instead and not
+   chosen. Under them is the chosen level's one-line description.
 
 Everything is chosen at first, the first song, its first part and
 Intermediate, so that a first-time player can start with Start alone.
