@@ -23,7 +23,7 @@ function melody(notes, tempo) {
 }
 
 function reads(lines) {
-  const result = readSong(`title: T\ntempo: 120\ntime: 4/4\npart: P\n${lines.join('\n')}\n`);
+  const result = readSong(`title: T\ntempo: 120\ntime: 4/4\npart:\n${lines.join('\n')}\n`);
   assert.deepEqual(result.mistakes, []);
 }
 

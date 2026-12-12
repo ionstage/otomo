@@ -7,7 +7,7 @@ import { LIMITS, checkSongFile, checkSongText, sharedText } from '../js/own-song
 import { resolveSong } from '../js/song.js';
 
 const songFile = (file) => readFileSync(new URL(`../songs/${file}`, import.meta.url), 'utf8');
-const SHORT = 'title: Short\ntempo: 100\ntime: 4/4\npart: Melody\n| C4 D4 E4 F4 | G4 - - - |\n';
+const SHORT = 'title: Short\ntempo: 100\ntime: 4/4\npart:\n| C4 D4 E4 F4 | G4 - - - |\n';
 
 test('a song in the notation is checked, and kept as it was written', () => {
   const result = checkSongText(`// my song\n${SHORT}`);
@@ -17,7 +17,7 @@ test('a song in the notation is checked, and kept as it was written', () => {
 });
 
 test('a song with mistakes is turned away, with the first few of them', () => {
-  const text = 'title: T\ntempo: 100\ntime: 4/4\npart: P\n| C4 | D4 | E4 | F4 | G4 |\n';
+  const text = 'title: T\ntempo: 100\ntime: 4/4\npart:\n| C4 | D4 | E4 | F4 | G4 |\n';
   const { error, song } = checkSongText(text);
   assert.equal(song, undefined);
   assert.match(error, /has mistakes/);
@@ -31,11 +31,11 @@ test('a song beyond the limits is turned away', () => {
   assert.match(checkSongText('x'.repeat(LIMITS.textLength + 1)).error, /too long/);
   const title = 'x'.repeat(LIMITS.titleLength + 1);
   assert.match(checkSongText(SHORT.replace('title: Short', `title: ${title}`)).error, /title is longer/);
-  const parts = Array.from({ length: LIMITS.parts + 1 }, (_, i) => `part: P${i}\n| C4 - - - |\n`).join('');
+  const parts = Array.from({ length: LIMITS.parts + 1 }, (_, i) => `part:\n| C4 - - - |\n`).join('');
   assert.match(checkSongText(`title: T\ntempo: 100\ntime: 4/4\n${parts}`).error, /9 parts, and a song has at most 8/);
   // Twenty-one minutes of whole notes at 60 a minute.
   const bars = '| C4 - - - |\n'.repeat(21 * 15 + 1);
-  assert.match(checkSongText(`title: T\ntempo: 60\ntime: 4/4\npart: P\n${bars}`).error, /longer than 20 minutes/);
+  assert.match(checkSongText(`title: T\ntempo: 60\ntime: 4/4\npart:\n${bars}`).error, /longer than 20 minutes/);
 });
 
 test('a song from a file: the notation, or JSON written as the notation', () => {

@@ -69,7 +69,7 @@ export function phraseText(notes, beats, { bpb = 4, origin = 0, flats = false, o
       end: Math.round(note.end * TICKS),
       text: noteName(note.midi, flats),
     }));
-    return writeMusic('Recorded', items, bpb);
+    return writeMusic('The recording', items, bpb);
   };
   try {
     return { lines: write(false), tempo, changes, snapped: false };

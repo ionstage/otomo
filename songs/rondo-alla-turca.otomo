@@ -3,8 +3,7 @@ composer: Wolfgang Amadeus Mozart
 tempo: 80
 time: 2/4
 
-part: Melody
-sound: piano
+part: piano, melody
 positions:
   1: C from G4
 | . [B4 A4 G#4 A4] | [C5 .] [D5 C5 B4 C5] | [E5 .] [F5 E5 D#5 E5] | [B5 A5 G#5 A5] [B5 A5 G#5 A5] |
@@ -17,8 +16,7 @@ positions:
 | C6 [A5 B5] | [C6 B5] [A5 G#5] | [A5 E5] [F5 D5] | C5 B4 |
 | A4 . |
 
-part: Harmony
-sound: piano
+part: piano
 positions:
   1: C from G3
 | . . | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [. E4] |
@@ -31,8 +29,7 @@ positions:
 | [. D#4] [D#4 D#4] | [. E4] [. B3] | [. A3] [. B3] | [A3 A3] [G#3 G#3] |
 | A3 . |
 
-part: Bass
-sound: piano
+part: piano
 positions:
   1: C from A2
 | . . | [A3 C4] [C4 C4] | [A3 C4] [C4 C4] | [A3 C4] [A3 C4] |

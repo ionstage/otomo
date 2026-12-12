@@ -154,10 +154,9 @@ A tempo change is a sudden step, at a position after the start (see 6). Other ti
 
 2. PARTS
 
-Each part starts with "part: Name" and has its own settings, then its music. Parts come one after another, each with its whole music. Every part starts at bar 1. A song has at least one part; songs usually have two to four, such as Melody, Chords, Bass and Drums.
+Each part starts with "part:" and the instrument it plays, then its settings, then its music. Parts come one after another, each with its whole music. Every part starts at bar 1. A song has at least one part; songs usually have two to four, such as a melody, chords, a bass line and drums.
 
-  part: Melody
-  sound: flute             the instrument (see below)
+  part: flute, melody      the instrument (see below), and "melody" for the tune
   volume: 80               0 to 100, the part's level in the mix (default 100)
   pan: -40                 -100 (left) to 100 (right) (default 0, centre)
   reverb: 30               0 to 100 (default 0)
@@ -165,16 +164,18 @@ Each part starts with "part: Name" and has its own settings, then its music. Par
     1: 70                  0 to 100; a part starts at 100
     17: 100
 
-The sound is the part's instrument. A part of single notes or a chord part can be any of:
+A part of single notes or a chord part can play any of:
   piano                    an acoustic grand piano
   strings                  a string section: violins, violas and cellos
   flute                    a concert flute
   trumpet                  a trumpet
   electric-bass            a bass guitar, played with the fingers
   acoustic-bass            a plucked double bass, as in jazz
-A drums part's sound is its drum kit:
+A drums part's instrument is its drum kit:
   pop-kit                  a drum kit for pop
-When not given, the sound is piano for a part of single notes, strings for a chord part and pop-kit for a drums part. Setting names and instrument names are lowercase.
+With "part:" alone, the instrument is piano for a part of single notes, strings for a chord part and pop-kit for a drums part. Setting names, instrument names and "melody" are lowercase.
+
+Parts have no names: players see each part by its instrument, such as Flute or Double bass, numbered where several parts play the same one, as Piano 1 and Piano 2. After the instrument, ", melody" marks the part that plays the song's tune, so that players can find it: one part at most, and a part of single notes. Older songs named each part, as "part: Melody", and gave its instrument with "sound: flute"; they still read, and the names are left out.
 
 There are three kinds of part, told apart by their music:
 - a part of single notes, such as a melody or bass line (section 4);
@@ -237,7 +238,7 @@ Tempo and volume changes, and scale positions, are on a sixteenth or a third of 
 
 A chord part defines each chord once, above its music, as a name and its notes, then uses the names in the music like notes:
 
-  part: Chords
+  part: strings
   D = D3 F#3 A3
   A/C# = C#3 E3 A3
   | D - A/C# - | D - - - |
@@ -251,11 +252,11 @@ A drums part is written on two kinds of line: A lines and B lines.
           OH open hi-hat, CY cymbal
   B line: BD bass drum, SD snare, RS rim, TB tambourine
 
-  part: Drums
+  part: pop-kit
   A | HH HH HH HH | [HH HH] [HH HH] [HH HH] OH |
   B | BD SD BD SD | BD SD [BD BD] SD |
 
-Each line plays one sound at a time, so at any moment there is at most one A sound and one B sound, which then play together. A hit has no length, so - is not used: write . where nothing is hit. Each group's lines are read in order and must cover the same bars, so write an A line and a B line for the same bars, one after the other. A drums part may have only A lines or only B lines. Its sound is its drum kit (section 2).
+Each line plays one sound at a time, so at any moment there is at most one A sound and one B sound, which then play together. A hit has no length, so - is not used: write . where nothing is hit. Each group's lines are read in order and must cover the same bars, so write an A line and a B line for the same bars, one after the other. A drums part may have only A lines or only B lines. Its instrument is its drum kit (section 2).
 
 9. SCALE POSITIONS (usually left out)
 
@@ -276,27 +277,23 @@ composer: Traditional
 tempo: 100
 time: 4/4
 
-part: Melody
-sound: flute
+part: flute, melody
 reverb: 30
 | . . . C4 | F4 - G4 A4 | [Bb4 A4] G4 F4 - | G4 - - . |
 | . . . C4 | F4 - A4 C5 | [D5 C5] A4 G4 - | F4 - - . |
 
-part: Chords
-sound: strings
+part: strings
 volume: 70
 F = F3 A3 C4
 C7 = E3 G3 Bb3 C4
 | . . . . | F - - - | F - - - | C7 - - - |
 | C7 - - - | F - - - | C7 - - - | F - - - |
 
-part: Bass
-sound: acoustic-bass
+part: acoustic-bass
 | . . . . | F2 - C3 - | F2 - C3 - | C2 - G2 - |
 | C2 - G2 - | F2 - A2 - | C3 - C2 - | F2 - - . |
 
-part: Drums
-sound: pop-kit
+part: pop-kit
 pan: 30
 A | . . . . | HH HH HH HH | HH HH HH HH | HH HH HH OH |
 B | . . . . | BD SD BD SD | BD SD BD SD | BD SD [BD BD] SD |

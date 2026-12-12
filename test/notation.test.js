@@ -67,7 +67,7 @@ tempo changes:
   2: 100
   3.2.3: 80
 
-part: Melody
+part:
 | C4 - - | C4 - - | C4 - - |
 `);
   assert.equal(song.format, 1);
@@ -80,12 +80,12 @@ part: Melody
 });
 
 test('the composer and tempo changes are optional', () => {
-  const song = read(`${HEAD}part: Melody\n| C4 D4 E4 F4 |\n`);
+  const song = read(`${HEAD}part:\n| C4 D4 E4 F4 |\n`);
   assert.deepEqual(Object.keys(song), ['format', 'title', 'tempo', 'beatsPerBar', 'parts']);
 });
 
 test('beat cells: whole beats, splits into 2, 3 and 4, holds and rests', () => {
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 | C4 [D4 E4] [F4 G4 A4] [B4 C5 D5 E5] |
 | F4 - . G4 | [A4 -] [. B4] [C5 - -] [- . D5 .] |
 `);
@@ -98,7 +98,7 @@ test('beat cells: whole beats, splits into 2, 3 and 4, holds and rests', () => {
 });
 
 test('a hold carries on over a bar line and a line break', () => {
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 | C4 D4 E4 F4 | G4 - - - |
 | - - - - | [- E4] E4 - . |
 `);
@@ -108,48 +108,47 @@ test('a hold carries on over a bar line and a line break', () => {
 });
 
 test('a triplet across two beats', () => {
-  const song = read(`${HEAD}part: Melody\n| [E5 - D5] [- C5 -] C5 - |\n`);
+  const song = read(`${HEAD}part:\n| [E5 - D5] [- C5 -] C5 - |\n`);
   assert.deepEqual(events(song).map((e) => [e.at, e.length]), [[0, 0.6667], [0.6667, 0.6667], [1.3333, 0.6667], [2, 2]]);
 });
 
 test('a pickup is written as rests, and the first bar written is bar 1', () => {
-  const text = `${HEAD}tempo changes:\n  2: 60\npart: Melody\n| . . . C4 | F4 - - - |\n`;
+  const text = `${HEAD}tempo changes:\n  2: 60\npart:\n| . . . C4 | F4 - - - |\n`;
   const song = read(text);
   assert.deepEqual(events(song).map((e) => e.at), [3, 4]);
   assert.deepEqual(song.tempoChanges, [{ at: 4, tempo: 60 }]);
 });
 
 test('2/4 and 3/4 bars', () => {
-  assert.equal(events(read('title: T\ntempo: 90\ntime: 2/4\npart: P\n| C4 D4 | E4 - |\n')).length, 3);
-  assert.equal(events(read('title: T\ntempo: 90\ntime: 3/4\npart: P\n| C4 D4 E4 | F4 - - |\n')).length, 4);
+  assert.equal(events(read('title: T\ntempo: 90\ntime: 2/4\npart:\n| C4 D4 | E4 - |\n')).length, 3);
+  assert.equal(events(read('title: T\ntempo: 90\ntime: 3/4\npart:\n| C4 D4 E4 | F4 - - |\n')).length, 4);
 });
 
 test('velocity is a level after @, from 0 to 100, and a held note keeps its own', () => {
-  const song = read(`${HEAD}part: Melody\n| C4@100 - D4@55 E4@0 | F4 - - - |\n`);
+  const song = read(`${HEAD}part:\n| C4@100 - D4@55 E4@0 | F4 - - - |\n`);
   assert.deepEqual(events(song).map((e) => e.velocity), [1, 0.55, 0, undefined]);
   assert.equal(events(song)[0].length, 2);
 });
 
-test("a part's sound and mix, with levels from 0 to 100 and pan from -100 to 100", () => {
-  const song = read(`${HEAD}part: Melody
-sound: acoustic-bass
+test("a part's instrument and mix, with levels from 0 to 100 and pan from -100 to 100", () => {
+  const song = read(`${HEAD}part: acoustic-bass
 volume: 80
 pan: -40
 reverb: 35
 | C3 - - - |
-part: Second
+part:
 | C4 - - - |
 `);
   assert.equal(song.parts[0].sound, 'acoustic-bass');
   assert.deepEqual(song.parts[0].mix, { volume: 0.8, pan: -0.4, reverb: 0.35 });
-  assert.deepEqual(Object.keys(song.parts[0]), ['name', 'buttons', 'sound', 'mix', 'events']);
+  assert.deepEqual(Object.keys(song.parts[0]), ['buttons', 'sound', 'mix', 'events']);
   // Without them, a scale part is a piano and has no mix.
   assert.equal(song.parts[1].sound, 'piano');
   assert.equal(song.parts[1].mix, undefined);
 });
 
 test('volume changes are listed in the part heading, apart from the mix volume', () => {
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 volume: 90
 volume changes:
   1: 70
@@ -166,14 +165,14 @@ volume changes:
 test('tempo and volume changes can be on the triplet grid, written bar.beat.tN', () => {
   const song = read(`${HEAD}tempo changes:
   1.1.t2: 90
-part: Melody
+part:
 volume changes:
   1.3.t3: 50
 | C4 D4 [E4 F4 G4] C5 |
 `);
   assert.deepEqual(song.tempoChanges, [{ at: 0.3333, tempo: 90 }]);
   assert.deepEqual(events(song, 0, (event) => 'volume' in event), [{ at: 2.6667, volume: 0.5 }]);
-  hasMistake(`${HEAD}tempo changes:\n  1.1.t4: 90\npart: P\n| C4 D4 E4 F4 |\n`, 5, null, /t1 to t3/);
+  hasMistake(`${HEAD}tempo changes:\n  1.1.t4: 90\npart:\n| C4 D4 E4 F4 |\n`, 5, null, /t1 to t3/);
 });
 
 test('comments run to the end of a line, on their own or after anything', () => {
@@ -182,18 +181,17 @@ title: Test // the title
 tempo: 120 // fast
 time: 4/4
   // A part
-part: Melody // the tune
-sound: strings // gentle
+part: strings, melody // the tune
 | C4 D4 E4 F4 | // first bar
 `);
   assert.equal(song.title, 'Test');
   assert.equal(song.tempo, 120);
-  assert.equal(song.parts[0].name, 'Melody');
+  assert.equal(song.parts[0].melody, true);
   assert.equal(song.parts[0].sound, 'strings');
 });
 
 test('a chord part: chords defined once, the music using their names', () => {
-  const song = read(`${HEAD}part: Chords
+  const song = read(`${HEAD}part:
 volume: 60
 D = D3 F#3 A3
 A/C# = C#3 E3 A3
@@ -210,8 +208,8 @@ Open = D3 A3 E4 // no standard name
   ]);
 });
 
-test('a drums part: A and B lines, each read in order, with pairs and velocity', () => {
-  const song = read(`${HEAD}part: Drums
+test('a drums part: and B lines, each read in order, with pairs and velocity', () => {
+  const song = read(`${HEAD}part:
 pan: 30
 A | [HH HH] [HH@55 HH] OH CY@100 |
 B | BD SD . [BD@100 TB] |
@@ -238,8 +236,8 @@ B | BD . [RS RS RS] . |
 });
 
 test('a drums part may have only one of the two groups', () => {
-  assert.deepEqual(read(`${HEAD}part: Drums\nB | BD SD BD SD |\n`).parts[0].events.map((e) => e.button), [5, 6, 5, 6]);
-  assert.deepEqual(read(`${HEAD}part: Drums\nA | HH HH HH OH |\n`).parts[0].events.map((e) => e.button), [4, 4, 4, 9]);
+  assert.deepEqual(read(`${HEAD}part:\nB | BD SD BD SD |\n`).parts[0].events.map((e) => e.button), [5, 6, 5, 6]);
+  assert.deepEqual(read(`${HEAD}part:\nA | HH HH HH OH |\n`).parts[0].events.map((e) => e.button), [4, 4, 4, 9]);
 });
 
 test('scale positions written as Do from button 1, or Do on button 1', () => {
@@ -255,7 +253,7 @@ test('scale positions written as Do from button 1, or Do on button 1', () => {
 });
 
 test('written scale positions give the do events, with a shift where a note starts', () => {
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 positions:
   1: D from A3
   2.3: G3
@@ -267,28 +265,28 @@ positions:
 });
 
 test('the first written position may come before a pickup', () => {
-  const song = read(`${HEAD}part: Melody\npositions:\n  1: C4\n| . . . G4 | C5 - - - |\n`);
+  const song = read(`${HEAD}part:\npositions:\n  1: C4\n| . . . G4 | C5 - - - |\n`);
   assert.deepEqual(song.parts[0].events.slice(0, 2), [{ at: 0, do: 'C4' }, { at: 3, length: 1, button: 5 }]);
   // At the first note is the same.
-  assert.deepEqual(read(`${HEAD}part: Melody\npositions:\n  1.4: C4\n| . . . G4 | C5 - - - |\n`), song);
+  assert.deepEqual(read(`${HEAD}part:\npositions:\n  1.4: C4\n| . . . G4 | C5 - - - |\n`), song);
 });
 
 test('a part with no positions gets them from the arrangement rules', () => {
   // Ode to Joy's opening: D major, with A3 at the bottom.
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4 [- E4] E4 - |
 | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4 [- D4] D4 - |
 | E4 E4 F#4 D4 | E4 [F#4 G4] F#4 D4 | E4 [F#4 G4] F#4 E4 | D4 E4 A3 - |
 | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4 [- D4] D4 - |
 `);
   assert.deepEqual(song.parts[0].events[0], { at: 0, do: 'D4', button1: 'A3' });
-  const result = readSong(`${HEAD}part: Melody\n| G4 F#4 E4 D4 |\n`);
+  const result = readSong(`${HEAD}part:\n| G4 F#4 E4 D4 |\n`);
   assert.equal(result.notices.length, 1);
   assert.match(result.notices[0].message, /Scale positions chosen: 1: D4/);
 });
 
 test('a part too wide for one position shifts, at a rest', () => {
-  const song = read(`${HEAD}part: Melody
+  const song = read(`${HEAD}part:
 | C3 D3 E3 F3 | G3 - . . | C5 D5 E5 F5 | G5 - - - |
 `);
   const positions = song.parts[0].events.filter((e) => 'do' in e);
@@ -319,18 +317,18 @@ time: 4/4
 tempo changes:
   3: 126
 
-part: Melody
+part:
 reverb: 30
 volume changes:
   1: 70
 | . C4 E4 F4 | G4 - - - | . C4 E4 F4 | G4 - - - |
 
-part: Chords
+part:
 F = F3 A3 C4
 C = E3 G3 C4
 | F - - - | C - - - | F - - - | C - - - |
 
-part: Drums
+part:
 A | HH HH HH HH | HH HH HH HH | HH HH HH HH | CY . . . |
 B | BD SD BD SD | BD SD BD SD | BD SD BD SD | BD . . . |
 `);
@@ -340,20 +338,20 @@ B | BD SD BD SD | BD SD BD SD | BD SD BD SD | BD . . . |
 // Mistakes.
 
 test('a bar with too few or too many beats', () => {
-  hasMistake(`${HEAD}part: P\n| C4 D4 E4 F4 | G4 A4 B4 |\n`, 5, '2', /Bar 2 has 3 beats, and a bar of 4\/4 has 4/);
-  hasMistake(`${HEAD}part: P\n| C4 D4 E4 F4 [G4 A4] |\n`, 5, '1', /Bar 1 has 5 beats/);
-  hasMistake(`${HEAD}part: P\n| C4 D4 E4 F4 || C4 D4 E4 F4 |\n`, 5, '2', /Bar 2 has 0 beats/);
-  hasMistake(`${HEAD}part: D\nB | BD SD BD |\n`, 5, '1', /Bar 1 has 3 beats/);
+  hasMistake(`${HEAD}part:\n| C4 D4 E4 F4 | G4 A4 B4 |\n`, 5, '2', /Bar 2 has 3 beats, and a bar of 4\/4 has 4/);
+  hasMistake(`${HEAD}part:\n| C4 D4 E4 F4 [G4 A4] |\n`, 5, '1', /Bar 1 has 5 beats/);
+  hasMistake(`${HEAD}part:\n| C4 D4 E4 F4 || C4 D4 E4 F4 |\n`, 5, '2', /Bar 2 has 0 beats/);
+  hasMistake(`${HEAD}part:\nB | BD SD BD |\n`, 5, '1', /Bar 1 has 3 beats/);
 });
 
 test('a - with no note before it', () => {
-  hasMistake(`${HEAD}part: P\n| - C4 D4 E4 |\n`, 5, '1', /no note before it/);
-  hasMistake(`${HEAD}part: P\n| C4 . - E4 |\n`, 5, '1.3', /no note before it/);
-  hasMistake(`${HEAD}part: P\n| C4 [D4 .] [- E4] E4 |\n`, 5, '1.3', /no note before it/);
+  hasMistake(`${HEAD}part:\n| - C4 D4 E4 |\n`, 5, '1', /no note before it/);
+  hasMistake(`${HEAD}part:\n| C4 . - E4 |\n`, 5, '1.3', /no note before it/);
+  hasMistake(`${HEAD}part:\n| C4 [D4 .] [- E4] E4 |\n`, 5, '1.3', /no note before it/);
 });
 
 test('an unknown chord name', () => {
-  hasMistake(`${HEAD}part: C\nD = D3 F#3 A3\n| D - Gm7 - |\n`, 6, '1.3', /Gm7 is not one of this part's chords/);
+  hasMistake(`${HEAD}part:\nD = D3 F#3 A3\n| D - Gm7 - |\n`, 6, '1.3', /Gm7 is not one of this part's chords/);
 });
 
 test('an unknown instrument is a mistake', () => {
@@ -375,19 +373,19 @@ test('read as the game reads, an unknown instrument is kept as written', () => {
 });
 
 test("a hit on the wrong group's line, and unknown drum sounds", () => {
-  hasMistake(`${HEAD}part: D\nA | HH BD HH HH |\n`, 5, '1.2', /BD is in group B: write it on the B line/);
-  hasMistake(`${HEAD}part: D\nB | BD SD HH SD |\n`, 5, '1.3', /HH is in group A: write it on the A line/);
-  hasMistake(`${HEAD}part: D\nB | BD XX BD SD |\n`, 5, '1.2', /XX is not a drum sound/);
-  hasMistake(`${HEAD}part: D\nB | bd SD BD SD |\n`, 5, '1', /uppercase: BD/);
-  hasMistake(`${HEAD}part: D\nB | BD - BD SD |\n`, 5, '1.2', /- is not used in drums/);
+  hasMistake(`${HEAD}part:\nA | HH BD HH HH |\n`, 5, '1.2', /BD is in group B: write it on the B line/);
+  hasMistake(`${HEAD}part:\nB | BD SD HH SD |\n`, 5, '1.3', /HH is in group A: write it on the A line/);
+  hasMistake(`${HEAD}part:\nB | BD XX BD SD |\n`, 5, '1.2', /XX is not a drum sound/);
+  hasMistake(`${HEAD}part:\nB | bd SD BD SD |\n`, 5, '1', /uppercase: BD/);
+  hasMistake(`${HEAD}part:\nB | BD - BD SD |\n`, 5, '1.2', /- is not used in drums/);
 });
 
 test("a drums part's A and B lines must cover the same bars", () => {
-  hasMistake(`${HEAD}part: D\nA | HH HH HH HH | HH HH HH HH |\nB | BD SD BD SD |\n`, 6, null, /A lines have 2 bars and the B lines 1/);
+  hasMistake(`${HEAD}part:\nA | HH HH HH HH | HH HH HH HH |\nB | BD SD BD SD |\n`, 6, null, /A lines have 2 bars and the B lines 1/);
 });
 
 test('positions given for only some of a part', () => {
-  const text = `${HEAD}part: Melody
+  const text = `${HEAD}part:
 positions:
   1: C4
 | C4 D4 E4 F4 | G4 A4 B4 C5 | D5 E5 F5 G5 | A5 B5 C6 - |
@@ -399,58 +397,73 @@ positions:
 });
 
 test('a scale position where no note starts', () => {
-  hasMistake(`${HEAD}part: P\npositions:\n  1: C4\n  1.2.2: G3\n| C4 D4 E4 F4 |\n`, 7, '1.2.2', /no note starts at 1.2.2/);
-  hasMistake(`${HEAD}part: P\npositions:\n  1: C4\n  1: G3\n| C4 D4 E4 F4 |\n`, 7, '1', /two scale positions/);
-  hasMistake(`${HEAD}part: C\npositions:\n  1: C4\nC = C3 E3 G3\n| C - - - |\n`, 6, null, /chord part has no scale positions/);
+  hasMistake(`${HEAD}part:\npositions:\n  1: C4\n  1.2.2: G3\n| C4 D4 E4 F4 |\n`, 7, '1.2.2', /no note starts at 1.2.2/);
+  hasMistake(`${HEAD}part:\npositions:\n  1: C4\n  1: G3\n| C4 D4 E4 F4 |\n`, 7, '1', /two scale positions/);
+  hasMistake(`${HEAD}part:\npositions:\n  1: C4\nC = C3 E3 G3\n| C - - - |\n`, 6, null, /chord part has no scale positions/);
 });
 
 test('a note held from a sixteenth into a triplet', () => {
-  hasMistake(`${HEAD}part: P\n| [C4 D4] [- E4 F4] G4 A4 |\n`, 5, '1.1.3', /D4 starts on a sixteenth and is held to a triplet/);
+  hasMistake(`${HEAD}part:\n| [C4 D4] [- E4 F4] G4 A4 |\n`, 5, '1.1.3', /D4 starts on a sixteenth and is held to a triplet/);
 });
 
 test('mistakes in note names, velocity and splits', () => {
-  hasMistake(`${HEAD}part: P\n| c4 D4 E4 F4 |\n`, 5, '1', /uppercase.*C4/);
-  hasMistake(`${HEAD}part: P\n| C D4 E4 F4 |\n`, 5, '1', /needs its octave, such as C4/);
-  hasMistake(`${HEAD}part: P\n| C4@120 D4 E4 F4 |\n`, 5, '1', /velocity after @ is from 0 to 100/);
-  hasMistake(`${HEAD}part: P\n| C4 -@90 E4 F4 |\n`, 5, '1.2', /velocity written where it starts/);
-  hasMistake(`${HEAD}part: P\n| C4 [D4 E4 F4 G4 A4] E4 F4 |\n`, 5, '1.2', /2, 3 or 4, and this one has 5/);
-  hasMistake(`${HEAD}part: P\n| C4 [D4 E4 F4 G4 |\n`, 5, '1.2', /not closed/);
-  hasMistake(`${HEAD}part: P\n| C4 D4 E4 F4\n`, 5, null, /ends with \|/);
-  hasMistake(`${HEAD}part: C\nD = D3 F#3 D3\n| D - - - |\n`, 5, null, /same pitch twice/);
-  hasMistake(`${HEAD}part: C\nD = D3 F#3 A3\nD = D3 F3 A3\n| D - - - |\n`, 6, null, /defined twice/);
+  hasMistake(`${HEAD}part:\n| c4 D4 E4 F4 |\n`, 5, '1', /uppercase.*C4/);
+  hasMistake(`${HEAD}part:\n| C D4 E4 F4 |\n`, 5, '1', /needs its octave, such as C4/);
+  hasMistake(`${HEAD}part:\n| C4@120 D4 E4 F4 |\n`, 5, '1', /velocity after @ is from 0 to 100/);
+  hasMistake(`${HEAD}part:\n| C4 -@90 E4 F4 |\n`, 5, '1.2', /velocity written where it starts/);
+  hasMistake(`${HEAD}part:\n| C4 [D4 E4 F4 G4 A4] E4 F4 |\n`, 5, '1.2', /2, 3 or 4, and this one has 5/);
+  hasMistake(`${HEAD}part:\n| C4 [D4 E4 F4 G4 |\n`, 5, '1.2', /not closed/);
+  hasMistake(`${HEAD}part:\n| C4 D4 E4 F4\n`, 5, null, /ends with \|/);
+  hasMistake(`${HEAD}part:\nD = D3 F#3 D3\n| D - - - |\n`, 5, null, /same pitch twice/);
+  hasMistake(`${HEAD}part:\nD = D3 F#3 A3\nD = D3 F3 A3\n| D - - - |\n`, 6, null, /defined twice/);
 });
 
 test('mistakes in headings are reported at their line', () => {
-  hasMistake('tempo: 120\ntime: 4/4\npart: P\n| C4 - - - |\n', null, null, /needs a title/);
-  hasMistake('title: T\ntime: 4/4\npart: P\n| C4 - - - |\n', null, null, /needs a tempo/);
-  hasMistake('title: T\ntempo: 120\npart: P\n| C4 - - - |\n', null, null, /needs its time/);
-  hasMistake('title: T\ntempo: 120\ntime: 6/8\npart: P\n| C4 - - - |\n', 3, null, /2\/4, 3\/4 or 4\/4/);
-  hasMistake('title: T\ntempo: fast\ntime: 4/4\npart: P\n| C4 - - - |\n', 2, null, /number of beats a minute/);
-  hasMistake('Title: T\ntempo: 120\ntime: 4/4\npart: P\n| C4 - - - |\n', 1, null, /lowercase: "title:"/);
-  hasMistake(`${HEAD}key: D\npart: P\n| C4 - - - |\n`, 4, null, /"key:" is not a setting/);
-  hasMistake(`${HEAD}sound: lead\npart: P\n| C4 - - - |\n`, 4, null, /belongs to a part/);
-  hasMistake(`${HEAD}part: P\ntempo: 100\n| C4 - - - |\n`, 5, null, /belongs to the song/);
-  hasMistake(`${HEAD}part: P\nvolume: 120\n| C4 - - - |\n`, 5, null, /volume is from 0 to 100/);
-  hasMistake(`${HEAD}part: P\npan: -101\n| C4 - - - |\n`, 5, null, /pan is from -100/);
-  hasMistake(`${HEAD}tempo changes:\n  1: 100\npart: P\n| C4 - - - |\n`, 5, null, /comes after the start/);
-  hasMistake(`${HEAD}tempo changes:\n  1.5: 100\npart: P\n| C4 - - - |\n`, 5, null, /beats 1 to 4/);
-  hasMistake(`${HEAD}17: 100\npart: P\n| C4 - - - |\n`, 4, null, /goes under "tempo changes:"/);
+  hasMistake('tempo: 120\ntime: 4/4\npart:\n| C4 - - - |\n', null, null, /needs a title/);
+  hasMistake('title: T\ntime: 4/4\npart:\n| C4 - - - |\n', null, null, /needs a tempo/);
+  hasMistake('title: T\ntempo: 120\npart:\n| C4 - - - |\n', null, null, /needs its time/);
+  hasMistake('title: T\ntempo: 120\ntime: 6/8\npart:\n| C4 - - - |\n', 3, null, /2\/4, 3\/4 or 4\/4/);
+  hasMistake('title: T\ntempo: fast\ntime: 4/4\npart:\n| C4 - - - |\n', 2, null, /number of beats a minute/);
+  hasMistake('Title: T\ntempo: 120\ntime: 4/4\npart:\n| C4 - - - |\n', 1, null, /lowercase: "title:"/);
+  hasMistake(`${HEAD}key: D\npart:\n| C4 - - - |\n`, 4, null, /"key:" is not a setting/);
+  hasMistake(`${HEAD}sound: lead\npart:\n| C4 - - - |\n`, 4, null, /belongs to a part/);
+  hasMistake(`${HEAD}part:\ntempo: 100\n| C4 - - - |\n`, 5, null, /belongs to the song/);
+  hasMistake(`${HEAD}part:\nvolume: 120\n| C4 - - - |\n`, 5, null, /volume is from 0 to 100/);
+  hasMistake(`${HEAD}part:\npan: -101\n| C4 - - - |\n`, 5, null, /pan is from -100/);
+  hasMistake(`${HEAD}tempo changes:\n  1: 100\npart:\n| C4 - - - |\n`, 5, null, /comes after the start/);
+  hasMistake(`${HEAD}tempo changes:\n  1.5: 100\npart:\n| C4 - - - |\n`, 5, null, /beats 1 to 4/);
+  hasMistake(`${HEAD}17: 100\npart:\n| C4 - - - |\n`, 4, null, /goes under "tempo changes:"/);
   hasMistake(`${HEAD}| C4 - - - |\n`, 4, null, /Music goes under a part/);
-  hasMistake(`${HEAD}part:\n| C4 - - - |\n`, 4, null, /needs a name/);
-  hasMistake(`${HEAD}part: P\n`, 4, null, /has no music/);
-  hasMistake(`${HEAD}part: P\n| . . . . |\n`, 4, null, /has no notes/);
+  hasMistake(`${HEAD}part: Piano\n| C4 - - - |\n`, 4, null, /lowercase: "piano"/);
+  hasMistake(`${HEAD}part: kazoo\n| C4 - - - |\n`, 4, null, /"kazoo" is not an instrument/);
+  hasMistake(`${HEAD}part: piano, loud\n| C4 - - - |\n`, 4, null, /"loud" is not something a part's heading says/);
+  hasMistake(`${HEAD}part: piano, Melody\n| C4 - - - |\n`, 4, null, /"melody" in lowercase/);
+  hasMistake(`${HEAD}part: piano, melody\nC = C3 E3 G3\n| C - - - |\n`, 4, null, /chord part cannot be the melody/);
+  hasMistake(`${HEAD}part: piano, melody\n| C4 - - - |\npart: flute, melody\n| C4 - - - |\n`, 6, null, /Only one part can be the melody/);
+  hasMistake(`${HEAD}part:\n`, 4, null, /has no music/);
+  hasMistake(`${HEAD}part:\n| . . . . |\n`, 4, null, /has no notes/);
   hasMistake(HEAD, null, null, /at least one part/);
-  hasMistake(`${HEAD}part: P\nhello there\n| C4 - - - |\n`, 5, null, /cannot be read/);
+  hasMistake(`${HEAD}part:\nhello there\n| C4 - - - |\n`, 5, null, /cannot be read/);
+});
+
+test('a heading with no instrument plays its kind\'s default, and a drums part names no kit', () => {
+  const song = read(`${HEAD}part:\n| C4 - - - |\npart:\nC = C3 E3 G3\n| C - - - |\npart:\nB | BD . . . |\n`);
+  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', undefined]);
+});
+
+test('an older file names its parts, and its instruments with "sound:": the names are ignored', () => {
+  const song = read(`${HEAD}part: Tune\nsound: flute\n| C4 - - - |\npart: Drums\nB | BD . . . |\n`);
+  assert.deepEqual(song.parts.map((part) => [part.buttons, part.sound]), [['scale', 'flute'], ['drums', undefined]]);
+  assert.equal(song.parts[0].name, undefined);
 });
 
 test('every mistake is collected, not only the first', () => {
   const found = mistakes(`title: T
 tempo: 120
 time: 4/4
-part: Melody
-sound: organ
+part: organ
 | C4 D4 E4 | - |
-part: Drums
+part:
 A | HH BD HH HH |
 `);
   // The sound, two bars with the wrong number of beats, and BD on line A.
@@ -458,7 +471,7 @@ A | HH BD HH HH |
 });
 
 test('no text makes the reader throw', () => {
-  const pieces = ['|', '[', ']', '-', '.', '@', 'C4', 'Bb3', 'A', 'B', 'BD', 'HH', 'D = D3 F#3', 'part: P', 'title: T', 'tempo: 120', 'time: 4/4', 'positions:', '1: C4', 'volume changes:', '1: 50', '//', ' ', '\n', ':', '=', '1.2.3', 'x'];
+  const pieces = ['|', '[', ']', '-', '.', '@', 'C4', 'Bb3', 'A', 'B', 'BD', 'HH', 'D = D3 F#3', 'part:', 'title: T', 'tempo: 120', 'time: 4/4', 'positions:', '1: C4', 'volume changes:', '1: 50', '//', ' ', '\n', ':', '=', '1.2.3', 'x'];
   let seed = 1;
   const random = () => {
     seed = (seed * 16807) % 2147483647;

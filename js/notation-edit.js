@@ -242,7 +242,7 @@ export function changeSelection(text, from, to, change) {
     const bars = Math.max(written, Math.ceil(end / barTicks));
     let barTexts;
     try {
-      barTexts = writeBars(part.name, notes.map((note) => ({
+      barTexts = writeBars(`Part ${selection.part + 1}`, notes.map((note) => ({
         start: note.start,
         end: hits ? note.start : note.end,
         text: note.text,

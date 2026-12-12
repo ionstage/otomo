@@ -16,7 +16,8 @@ function stripComment(line) {
 
 // The map of `text`: { bpb, lines, parts }. Each line is { from, to, part }
 // with its offsets in the text and the index of the part it belongs to, or
-// null before the first part. Each part is { name, line, kind, items,
+// null before the first part. Parts are in the song's order, as the song
+// lists them. Each part is { line, kind, items,
 // definitions, music }: its kind, "scale", "chords" or "drums", as
 // js/notation.js tells them, the indexes of its chord definition lines,
 // its lines of music, each { line, group, firstBar, bars, open, close },
@@ -39,7 +40,7 @@ export function mapText(text) {
     const content = stripComment(raw);
     const heading = /^\s*part\s*:\s*(.*)$/.exec(content);
     if (heading) {
-      parts.push({ name: heading[1].trim(), line: index, kind: 'scale', items: [], definitions: [], music: [] });
+      parts.push({ line: index, kind: 'scale', items: [], definitions: [], music: [] });
       bars = { music: 0, A: 0, B: 0 };
     }
     const part = parts.length > 0 ? parts.length - 1 : null;

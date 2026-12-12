@@ -24,11 +24,11 @@ test("each line of music in the guide's sections reads without mistakes", () => 
     .filter((line) => /^([AB] )?\|.*\|$/.test(line));
   assert.ok(lines.length >= 5);
   for (const line of lines) {
-    let part = 'part: P\n';
+    let part = 'part:\n';
     if (/^[AB] /.test(line)) {
-      part = 'part: Drums\n';
+      part = 'part:\n';
     } else if (!/[A-G][#b]?\d/.test(line)) {
-      part = 'part: Chords\nD = D3 F#3 A3\nA/C# = C#3 E3 A3\n';
+      part = 'part:\nD = D3 F#3 A3\nA/C# = C#3 E3 A3\n';
     }
     const result = readSong(`${head}${part}${line}\n`);
     assert.deepEqual(result.mistakes.map(describeMistake), [], line);

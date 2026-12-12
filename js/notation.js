@@ -8,13 +8,14 @@
 //   tempo: 120
 //   time: 4/4
 //
-//   part: Melody
+//   part: flute, melody
 //   | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4 [- E4] E4 - |
 
 import { arrangeWithShifts, planNotesAt, ways } from './arrange.js';
 import { DRUM_KIT, drumGroup } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentsFor } from './instruments.js';
 import { parseNoteName, scalePosition } from './pitch.js';
+import { partLabels } from './part-labels.js';
 import { SongError, resolveSong } from './song.js';
 
 // Positions are counted in ticks, twelve to a beat, so that sixteenth
@@ -35,6 +36,8 @@ const KEYS = ['C', 'G', 'F', 'D', 'Bb', 'A', 'Eb', 'E', 'Ab', 'B', 'Db', 'F#'];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 
 const SONG_SETTINGS = ['title', 'composer', 'tempo', 'time'];
+// `sound:` is how older files named a part's instrument, under a heading
+// that gave the part a name (see readPart).
 const PART_SETTINGS = ['sound', 'volume', 'pan', 'reverb'];
 // Settings followed by a list of `position: value` lines.
 const SONG_LISTS = ['tempo changes'];
@@ -60,9 +63,17 @@ export function readSong(text, { unknownInstruments = false } = {}) {
   const bpb = time ?? 4;
   const head = readSongHeading(song, bpb, mistake);
 
-  const partData = parts.map((part) => readPart(part, bpb, mistake, unknownInstruments));
+  // An older file named its parts in their headings and their instruments
+  // with "sound:", which it wrote for every part but a drums part on the
+  // default kit. A song with any "sound:" line is read that way.
+  const older = parts.some((part) => part.settings.has('sound'));
+  const partData = parts.map((part) => readPart(part, bpb, mistake, unknownInstruments, older));
   if (parts.length === 0) {
-    mistake(null, null, 'The song needs at least one part. Start one with a line such as "part: Melody".');
+    mistake(null, null, 'The song needs at least one part. Start one with a line such as "part: piano".');
+  }
+  // One part at most is the melody.
+  for (const part of partData.filter((each) => each.melody).slice(1)) {
+    mistake(part.line, null, 'Only one part can be the melody.');
   }
   // Written scale positions are checked in every part read without a
   // mistake, so that they are reported with the rest.
@@ -167,11 +178,8 @@ function readLines(text, mistake) {
           drums: { A: [], B: [] },
         };
         parts.push(part);
-        if (part.name === '') {
-          mistake(line, null, 'The part needs a name, such as "part: Melody".');
-        }
       } else if (!SONG_SETTINGS.includes(name) && !SONG_LISTS.includes(name) && !PART_SETTINGS.includes(name) && !PART_LISTS.includes(name)) {
-        mistake(line, null, `"${written}:" is not a setting. ${part ? `A part has ${listWords(['sound:', 'volume:', 'pan:', 'reverb:', 'volume changes:', 'positions:'])}.` : `The song has ${listWords(['title:', 'composer:', 'tempo:', 'time:', 'tempo changes:'])}.`}`);
+        mistake(line, null, `"${written}:" is not a setting. ${part ? `A part has ${listWords(['volume:', 'pan:', 'reverb:', 'volume changes:', 'positions:'])}.` : `The song has ${listWords(['title:', 'composer:', 'tempo:', 'time:', 'tempo changes:'])}.`}`);
       } else if (written !== name) {
         mistake(line, null, `Setting names are written in lowercase: "${name}:".`);
       } else if (!part && (PART_SETTINGS.includes(name) || PART_LISTS.includes(name))) {
@@ -356,19 +364,33 @@ function readChanges(entries, bpb, mistake, readValue, what) {
 
 // --- Parts -------------------------------------------------------------------
 
-function readPart(part, bpb, mistake, unknownInstruments) {
+function readPart(part, bpb, mistake, unknownInstruments, older) {
   const hasDrums = part.drums.A.length + part.drums.B.length > 0;
   const kind = hasDrums ? 'drums' : part.chords.length > 0 ? 'chords' : 'scale';
-  const data = { name: part.name, kind, line: part.line, events: [], notes: [], positions: [], clean: true };
+  const data = { kind, line: part.line, events: [], notes: [], positions: [], clean: true };
   const partMistake = (line, at, message) => {
     data.clean = false;
     mistake(line, at, message);
   };
 
-  // Settings.
-  // The sound is the part's instrument, or its drum kit, and when not
-  // given the default for its kind, which a drums part leaves unwritten.
-  const sound = part.settings.get('sound');
+  // The heading: the part's instrument, or its drum kit, and when not
+  // given the default for its kind, which a drums part leaves unwritten,
+  // then "melody" for the song's melody: "part: flute, melody". In an
+  // older file, the heading is the part's name, which is ignored.
+  const [written, ...marks] = older ? [''] : part.name.split(',').map((word) => word.trim());
+  const sound = part.settings.get('sound') ?? (written === '' ? undefined : { line: part.line, value: written });
+  for (const mark of marks) {
+    if (mark === 'melody') {
+      data.melody = true;
+    } else if (mark.toLowerCase() === 'melody') {
+      partMistake(part.line, null, 'Write "melody" in lowercase.');
+    } else {
+      partMistake(part.line, null, `"${mark}" is not something a part's heading says. After the instrument, it can say "melody".`);
+    }
+  }
+  if (data.melody && kind !== 'scale') {
+    partMistake(part.line, null, `A ${kind === 'drums' ? 'drums' : 'chord'} part cannot be the melody. Only a part of single notes can.`);
+  }
   const names = instrumentsFor(kind).map((instrument) => instrument.name);
   if (!sound) {
     if (kind !== 'drums') {
@@ -429,9 +451,9 @@ function readPart(part, bpb, mistake, unknownInstruments) {
     }
   }
   if (part.music.length + part.drums.A.length + part.drums.B.length === 0) {
-    partMistake(part.line, null, `Part "${part.name}" has no music.`);
+    partMistake(part.line, null, 'The part has no music.');
   } else if (data.clean && data.notes.length === 0) {
-    partMistake(part.line, null, `Part "${part.name}" has no notes.`);
+    partMistake(part.line, null, 'The part has no notes.');
   }
   return data;
 }
@@ -715,6 +737,8 @@ function chooseScalePositions(parts, mistake, notices, bpb) {
     return;
   }
   const doLetter = chooseDo(chosen);
+  // Notices name each part as players see it.
+  const labels = partLabels(parts.map((part) => ({ buttons: part.kind, sound: part.sound, melody: part.melody })));
   for (const part of chosen) {
     const line = part.notes.map((note) => ({ pitch: note.midi, start: note.ticks / TICKS, end: note.end / TICKS }));
     let segments;
@@ -731,7 +755,7 @@ function chooseScalePositions(parts, mistake, notices, bpb) {
       const ticks = from === 0 ? 0 : part.notes[from].ticks;
       return `${positionName(ticks, bpb)}: ${positionText(arrangement.doEvent)}`;
     });
-    notices.push({ part: part.name, message: `Scale positions chosen: ${names.join(', ')}.` });
+    notices.push({ part: labels[parts.indexOf(part)].label, message: `Scale positions chosen: ${names.join(', ')}.` });
   }
 }
 
@@ -888,7 +912,10 @@ function velocity(event, value) {
 }
 
 function partJson(part) {
-  const json = { name: part.name, buttons: part.kind };
+  const json = { buttons: part.kind };
+  if (part.melody) {
+    json.melody = true;
+  }
   if (part.sound) {
     json.sound = part.sound;
   }

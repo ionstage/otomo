@@ -114,7 +114,8 @@ function conductor(json, song) {
 
 function partTrack(part, channel) {
   const status = (high) => high | channel;
-  const events = [{ tick: 0, order: SETTING, data: text(0x03, part.name) }];
+  // Each track is named as players see the part, such as "Piano 2".
+  const events = [{ tick: 0, order: SETTING, data: text(0x03, part.label) }];
   if (part.buttons !== 'drums') {
     // The instrument's General MIDI program, from its description.
     const program = instrumentProgram(part.sound) ?? instrumentProgram(DEFAULT_INSTRUMENTS[part.buttons]);

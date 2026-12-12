@@ -5,8 +5,7 @@ time: 4/4
 tempo changes:
   17: 126
 
-part: Melody
-sound: trumpet
+part: trumpet, melody
 reverb: 30
 volume changes:
   1: 70
@@ -22,8 +21,7 @@ positions:
 | . A4 A4 G4 | F4 - - F4 | A4 - C5 - | C5 - - Bb4 |
 | Bb4 - A4 Bb4 | C5 - A4 - | F4 - G4 - | F4 - - - |
 
-part: Chords
-sound: piano
+part: piano
 pan: -40
 reverb: 35
 volume changes:
@@ -44,8 +42,7 @@ Bbm/F = F3 Bb3 Db4
 | Bbm/F Bbm/F F F | F F F F | C7/E C7/E C7/E C7/E | F F F F |
 | F - - - |
 
-part: Bass
-sound: acoustic-bass
+part: acoustic-bass
 reverb: 10
 volume changes:
   1: 70
@@ -62,8 +59,7 @@ positions:
 | Bb1 C#2 F2 A2 | F2 A2 C3 A2 | C2 E2 G2 E2 | F2 A2 C3 A2 |
 | F2 - - - |
 
-part: Drums
-sound: pop-kit
+part: pop-kit
 pan: 30
 reverb: 20
 volume changes:

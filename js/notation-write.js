@@ -47,20 +47,19 @@ export function writeSong(song) {
       lines.push(`  ${positionName(ticksOf(change.at), bpb)}: ${change.tempo}`);
     }
   }
-  for (const part of song.parts) {
-    lines.push('', ...writePart(part, bpb));
-  }
+  song.parts.forEach((part, index) => {
+    lines.push('', ...writePart(part, bpb, `Part ${index + 1}`));
+  });
   return `${lines.join('\n')}\n`;
 }
 
-function writePart(part, bpb) {
-  const lines = [`part: ${part.name}`];
-  // A drums part's kit is written only when it names one.
-  if (part.buttons !== 'drums') {
-    lines.push(`sound: ${part.sound ?? DEFAULT_INSTRUMENTS[part.buttons]}`);
-  } else if (part.sound) {
-    lines.push(`sound: ${part.sound}`);
-  }
+// A part's heading names its instrument, and says when it is the melody:
+// "part: flute, melody". A drums part's kit is written only when it names
+// one. `label` names the part in a WriteError.
+function writePart(part, bpb, label) {
+  const sound = part.buttons === 'drums' ? part.sound : part.sound ?? DEFAULT_INSTRUMENTS[part.buttons];
+  const heading = [sound ?? '', ...(part.melody ? ['melody'] : [])].join(', ');
+  const lines = [`part: ${heading}`.trimEnd()];
   for (const name of ['volume', 'pan', 'reverb']) {
     if (part.mix?.[name] !== undefined) {
       lines.push(`${name}: ${level(part.mix[name])}`);
@@ -82,11 +81,11 @@ function writePart(part, bpb) {
   }
   const notes = part.events.filter((event) => !('do' in event) && !('volume' in event));
   if (part.buttons === 'drums') {
-    lines.push(...writeDrums(part.name, notes, bpb));
+    lines.push(...writeDrums(label, notes, bpb));
   } else if (part.buttons === 'chords') {
-    lines.push(...writeChords(part.name, notes, bpb));
+    lines.push(...writeChords(label, notes, bpb));
   } else {
-    lines.push(...writeScale(part.name, part.events, notes, bpb));
+    lines.push(...writeScale(label, part.events, notes, bpb));
   }
   return lines;
 }
@@ -184,8 +183,8 @@ function barCount(ends, bpb) {
 }
 
 // Lines of music for single notes, each { start, end, text } with start
-// and end in ticks, twelve to a beat, for a part named `name`. Throws a
-// WriteError for a beat mixing sixteenth notes and triplets.
+// and end in ticks, twelve to a beat. `name` says whose music it is in a
+// WriteError, thrown for a beat mixing sixteenth notes and triplets.
 export function writeMusic(name, items, bpb) {
   return musicLines(name, items, bpb, '');
 }
@@ -227,7 +226,7 @@ export function writeBars(name, items, bpb, bars) {
       }
       const size = SPLITS.find((step) => [...moments].every((moment) => moment % step === 0));
       if (size === undefined) {
-        throw new WriteError(`Part "${name}" at ${positionName(beatStart, bpb)} mixes sixteenth notes and triplets in one beat, which the text cannot write.`);
+        throw new WriteError(`${name}, at ${positionName(beatStart, bpb)}, mixes sixteenth notes and triplets in one beat, which the text cannot write.`);
       }
       const parts = [];
       for (let at = beatStart; at < beatEnd; at += size) {

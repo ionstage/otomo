@@ -6,8 +6,8 @@
   "beatsPerBar": 3,
   "parts": [
     {
-      "name": "Melody",
       "buttons": "scale",
+      "melody": true,
       "sound": "piano",
       "events": [
         {"at": 0, "do": "G4", "button1": "D4"},
@@ -140,7 +140,6 @@
       ]
     },
     {
-      "name": "Harmony",
       "buttons": "scale",
       "sound": "piano",
       "events": [
@@ -204,7 +203,6 @@
       ]
     },
     {
-      "name": "Bass",
       "buttons": "scale",
       "sound": "piano",
       "events": [

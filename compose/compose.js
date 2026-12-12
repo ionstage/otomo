@@ -39,7 +39,7 @@ const NEW_SONG = `title: My Song
 tempo: 100
 time: 4/4
 
-part: Melody
+part: piano, melody
 | C4 D4 E4 F4 | G4 - - - | A4 G4 F4 E4 | D4 - C4 - |
 `;
 
@@ -66,7 +66,8 @@ const roll = new Roll(document.getElementById('roll'), document.getElementById('
 // The last song read without mistakes, as JSON and resolved, which the
 // preview and playback use while the text has mistakes.
 let current = null;
-// Each part's mute and solo, by name, kept as the text changes.
+// Each part's mute and solo, by its place in the song, kept as the text
+// changes.
 const partModes = new Map();
 let audio = null;
 let playing = null;
@@ -350,16 +351,17 @@ document.getElementById('open-input').addEventListener('change', async (event) =
 
 function setSong(json) {
   const song = resolveSong(json);
-  // The part shown stays the same, by its name, as the text changes.
-  const shown = current?.song.parts[Number(partSelect.value)]?.name;
+  // The part shown stays the same, by its place in the song, as the text
+  // changes. Parts are shown as players see them, such as "Piano 2".
+  const shown = Number(partSelect.value);
   current = { json, song };
   partSelect.replaceChildren(...song.parts.map((part, index) => {
     const option = document.createElement('option');
     option.value = String(index);
-    option.textContent = part.name;
+    option.textContent = part.label;
     return option;
   }));
-  partSelect.value = String(Math.max(0, song.parts.findIndex((part) => part.name === shown)));
+  partSelect.value = String(shown < song.parts.length ? shown : 0);
   buildMixer();
   showPart();
   loadSounds();
@@ -380,7 +382,7 @@ function showPart() {
   }
   const part = previewPart();
   rollSong.textContent = current.song.title;
-  rollPart.textContent = part.name;
+  rollPart.textContent = part.label;
   roll.setPart(current.song, part, difficultySelect.value);
   drawRoll();
 }
@@ -453,11 +455,10 @@ function currentMap() {
   return textMap.map;
 }
 
-// The preview's part with the name `name`, chosen and shown, if the song
-// has it.
-function showPartNamed(name) {
-  const index = current?.song.parts.findIndex((part) => part.name === name) ?? -1;
-  if (index >= 0 && partSelect.value !== String(index)) {
+// The preview's part at `index` in the song, chosen and shown, if the
+// song has it.
+function showPartAt(index) {
+  if (current && index >= 0 && index < current.song.parts.length && partSelect.value !== String(index)) {
     partSelect.value = String(index);
     showPart();
   }
@@ -475,7 +476,7 @@ function followText() {
   if (part === null) {
     return;
   }
-  showPartNamed(map.parts[part].name);
+  showPartAt(part);
   if (ticks !== null) {
     setPosition(ticks);
   }
@@ -495,9 +496,8 @@ document.getElementById('roll').addEventListener('click', (event) => {
   }
   setPosition(beat * TICKS);
   const map = currentMap();
-  const name = current.song.parts[Number(partSelect.value)]?.name;
-  const part = map.parts.findIndex((each) => each.name === name);
-  const item = part >= 0 ? itemAt(map, part, beat * TICKS) : null;
+  const part = Number(partSelect.value);
+  const item = part < map.parts.length ? itemAt(map, part, beat * TICKS) : null;
   if (item) {
     selectingFromRoll = true;
     text.focus({ preventScroll: true });
@@ -516,20 +516,21 @@ new ResizeObserver(() => requestAnimationFrame(drawRoll)).observe(document.query
 
 // --- Mute and solo -----------------------------------------------------------
 
-function modeOf(name) {
-  if (!partModes.has(name)) {
-    partModes.set(name, { mute: false, solo: false });
+// Each part's mute and solo, by its place in the song.
+function modeOf(index) {
+  if (!partModes.has(index)) {
+    partModes.set(index, { mute: false, solo: false });
   }
-  return partModes.get(name);
+  return partModes.get(index);
 }
 
 function buildMixer() {
-  mixer.replaceChildren(...current.song.parts.map((part) => {
-    const mode = modeOf(part.name);
+  mixer.replaceChildren(...current.song.parts.map((part, index) => {
+    const mode = modeOf(index);
     const item = document.createElement('li');
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = part.name;
+    name.textContent = part.label;
     // The part's instrument, and whether it is ready (see showSounds).
     const sound = document.createElement('span');
     sound.className = 'sound';
@@ -540,7 +541,7 @@ function buildMixer() {
       button.type = 'button';
       button.textContent = label;
       button.setAttribute('aria-pressed', String(mode[key]));
-      button.setAttribute('aria-label', `${label} ${part.name}`);
+      button.setAttribute('aria-label', `${label} ${part.label}`);
       button.addEventListener('click', () => {
         mode[key] = !mode[key];
         button.setAttribute('aria-pressed', String(mode[key]));
@@ -560,8 +561,8 @@ function buildMixer() {
 // muted.
 function audibleParts() {
   const parts = current.song.parts;
-  const soloed = parts.filter((part) => modeOf(part.name).solo);
-  return soloed.length > 0 ? soloed : parts.filter((part) => !modeOf(part.name).mute);
+  const soloed = parts.filter((part, index) => modeOf(index).solo);
+  return soloed.length > 0 ? soloed : parts.filter((part, index) => !modeOf(index).mute);
 }
 
 // --- Playback ----------------------------------------------------------------
@@ -745,8 +746,7 @@ function applyEdit(result) {
 function selectionFlats() {
   const map = currentMap();
   const at = positionAt(map, text.selectionStart);
-  const name = at.part === null ? null : map.parts[at.part].name;
-  const part = current?.json.parts.find((each) => each.name === name);
+  const part = at.part === null ? null : current?.json.parts[at.part];
   const letter = (part?.events.find((event) => 'do' in event)?.do ?? '').replace(/-?\d+$/, '');
   return letter ? letter.includes('b') || letter === 'F' : songInfo().flats;
 }
@@ -775,16 +775,15 @@ document.getElementById('play-selection-button').addEventListener('click', () =>
     say('Select some music in the text to play it.');
     return;
   }
-  const name = map.parts[selection.part].name;
-  const part = current.song.parts.find((each) => each.name === name);
-  if (!part) {
-    say(`“${name}” is not in the song yet. Fix its mistakes first.`);
+  const part = current.song.parts[selection.part];
+  if (!part || map.parts.length !== current.song.parts.length) {
+    say('That part is not in the song yet. Fix its mistakes first.');
     return;
   }
   say('');
   const from = Math.min(...selection.items.map((item) => item.ticks));
   const to = Math.max(...selection.items.map((item) => item.ticks + item.size));
-  showPartNamed(name);
+  showPartAt(selection.part);
   startAudio();
   loadSounds({ retry: true });
   play(from / TICKS, { parts: [part], until: to / TICKS });

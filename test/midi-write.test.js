@@ -47,18 +47,17 @@ tempo: 100
 time: 3/4
 tempo changes:
   2: 80
-part: Melody
-sound: acoustic-bass
+part: acoustic-bass
 volume: 50
 pan: -100
 reverb: 40
 positions:
   1: G3
 | G3 A3 B3 | C4 - - |
-part: Chords
+part:
 C = C3 E3 G3
 | C - - | C@100 - - |
-part: Drums
+part:
 A | HH OH CY |
 B | BD SD . |
 `);
@@ -66,7 +65,7 @@ B | BD SD . |
   assert.equal(midi.format, 1);
   assert.equal(midi.division, DIVISION);
   assert.equal(midi.tracks.length, 4);
-  assert.deepEqual(midi.tracks.map((track) => track.name), ['Mixed', 'Melody', 'Chords', 'Drums']);
+  assert.deepEqual(midi.tracks.map((track) => track.name), ['Mixed', 'Double bass', 'Strings', 'Drum kit']);
   assert.deepEqual(midi.timeSignatures.map((s) => [s.numerator, s.denominator]), [[3, 4]]);
   assert.deepEqual(midi.tempos.map((t) => [t.tick, Math.round(t.tempo)]), [[0, 100], [3 * DIVISION, 80]]);
   // G major: one sharp.
@@ -87,7 +86,7 @@ B | BD SD . |
 });
 
 test('triplets fall on whole ticks', () => {
-  const json = song('title: T\ntempo: 100\ntime: 4/4\npart: P\n| [C4 D4 E4] [F4 - G4] [- A4 -] B4 |\n');
+  const json = song('title: T\ntempo: 100\ntime: 4/4\npart:\n| [C4 D4 E4] [F4 - G4] [- A4 -] B4 |\n');
   const notes = readMidi(writeMidi(json)).tracks[1].notes;
   assert.deepEqual(notes.map((n) => [n.start, n.end]), [
     [0, 160], [160, 320], [320, 480], [480, 800], [800, 1120], [1120, 1440], [1440, 1920],
@@ -101,7 +100,7 @@ time: 4/4
 tempo changes:
   1.2.t2: 80
   1.3.t3: 120
-part: P
+part:
 volume changes:
   1.2.t3: 50
 | C4 [D4 E4 F4] G4 [A4 B4 C5] |

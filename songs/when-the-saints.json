@@ -9,8 +9,8 @@
   "beatsPerBar": 4,
   "parts": [
     {
-      "name": "Melody",
       "buttons": "scale",
+      "melody": true,
       "sound": "trumpet",
       "mix": {"reverb": 0.3},
       "events": [
@@ -86,7 +86,6 @@
       ]
     },
     {
-      "name": "Chords",
       "buttons": "chords",
       "sound": "piano",
       "mix": {"pan": -0.4, "reverb": 0.35},
@@ -189,7 +188,6 @@
       ]
     },
     {
-      "name": "Bass",
       "buttons": "scale",
       "sound": "acoustic-bass",
       "mix": {"reverb": 0.1},
@@ -293,7 +291,6 @@
       ]
     },
     {
-      "name": "Drums",
       "buttons": "drums",
       "sound": "pop-kit",
       "mix": {"pan": 0.3, "reverb": 0.2},

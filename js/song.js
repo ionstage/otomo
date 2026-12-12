@@ -277,8 +277,6 @@ function resolvePart(part, index, tempoMap) {
     }
   }
   return {
-    // Until the screens show labels, an older file's name is kept.
-    name: typeof part.name === 'string' ? part.name : '',
     melody: part.melody === true,
     buttons: part.buttons,
     sound: instrument.name,

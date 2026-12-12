@@ -26,8 +26,7 @@ tempo changes:
   3.2: 126
   5: 96.5
 
-part: Melody
-sound: flute
+part: flute, melody
 volume: 90
 reverb: 30
 volume changes:
@@ -39,8 +38,7 @@ positions:
 | . C4 [A4 Bb4] [C5 - D5] | [- C5 -] B4 - - | - [. F4@100] [A4 B4] [C5 . D5@55 .] | F4 - - - |
 | - - . . |
 
-part: Chords
-sound: strings
+part: strings
 pan: -40
 F = F3 A3 C4
 C7/E = E3 G3 Bb3 C4
@@ -48,7 +46,7 @@ X1 = C3 D3 F#3 G3
 F_2 = F4 A4 C5
 | F - C7/E - | F@100 F X1 X1 | F_2 - - - | F - - - |
 
-part: Drums
+part:
 A | [HH HH] [HH HH] [HH HH] [HH OH] | CY [LT MT HT] [. HH] HH |
 B | BD SD [BD BD] SD | BD [. RS . TB] . . |
 `;
@@ -60,8 +58,8 @@ test('the writer lays out a song as the design describes', () => {
 
 test('reading what the writer wrote gives the same song', () => {
   roundTrip(read(SONG));
-  roundTrip(read('title: T\ntempo: 90\ntime: 3/4\npart: P\n| . . G4 | C5 - - | - - - | - . . |\n'));
-  roundTrip(read('title: T\ntempo: 90\ntime: 2/4\npart: D\nB | BD [SD SD] | [BD . . BD] SD |\n'));
+  roundTrip(read('title: T\ntempo: 90\ntime: 3/4\npart:\n| . . G4 | C5 - - | - - - | - . . |\n'));
+  roundTrip(read('title: T\ntempo: 90\ntime: 2/4\npart:\nB | BD [SD SD] | [BD . . BD] SD |\n'));
 });
 
 test('tempo changes, volume changes and scale positions on the triplet grid are written as bar.beat.tN', () => {
@@ -73,8 +71,7 @@ tempo changes:
   1.2.t3: 80
   1.3.2: 70
 
-part: Melody
-sound: piano
+part: piano
 volume changes:
   1.2.t3: 50
 positions:
@@ -96,8 +93,8 @@ test('a song from JSON with its parts in any form gives the same song back', () 
     beatsPerBar: 4,
     parts: [
       {
-        name: 'Melody',
         buttons: 'scale',
+        melody: true,
         sound: 'strings',
         mix: { volume: 0.55, pan: 0.25, reverb: 0.1 },
         events: [
@@ -112,7 +109,6 @@ test('a song from JSON with its parts in any form gives the same song back', () 
         ],
       },
       {
-        name: 'Bass',
         buttons: 'scale',
         sound: 'acoustic-bass',
         events: [
@@ -125,6 +121,7 @@ test('a song from JSON with its parts in any form gives the same song back', () 
     ],
   };
   const text = roundTrip(song);
+  assert.match(text, /part: strings, melody\n/);
   assert.match(text, /positions:\n {2}1: Bb2\n {2}3: Eb from Bb1\n/);
   assert.match(text, /\| \[A3 A#5@35 - -\] \. \[C#4 - D#4\] - \| \[\. \. \. E5\] - - - \|/);
 });
@@ -136,7 +133,6 @@ test('a sharp note is spelled from its button in the key', () => {
     tempo: 100,
     beatsPerBar: 4,
     parts: [{
-      name: 'P',
       buttons: 'scale',
       sound: 'piano',
       events: [
@@ -162,7 +158,6 @@ test('a beat mixing sixteenth notes and triplets cannot be written', () => {
     tempo: 100,
     beatsPerBar: 4,
     parts: [{
-      name: 'P',
       buttons: 'scale',
       sound: 'piano',
       events: [
@@ -172,18 +167,19 @@ test('a beat mixing sixteenth notes and triplets cannot be written', () => {
       ],
     }],
   };
-  assert.throws(() => writeSong(song), (error) => error instanceof WriteError && /"P" at 1 mixes/.test(error.message));
+  assert.throws(() => writeSong(song), (error) => error instanceof WriteError && /Part 1, at 1, mixes/.test(error.message));
 });
 
-test('a drums part\'s kit is written when it names one, and an unknown name is written as it is', () => {
+test('a part\'s heading names its instrument, a drums part\'s kit only when it names one, and an unknown name as it is', () => {
   const song = {
     format: 1, title: 'T', tempo: 100, beatsPerBar: 4,
     parts: [
-      { name: 'M', buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }] },
-      { name: 'D', buttons: 'drums', sound: 'pop-kit', events: [{ at: 0, button: 5 }] },
+      { buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }] },
+      { buttons: 'drums', sound: 'pop-kit', events: [{ at: 0, button: 5 }] },
     ],
   };
   const text = writeSong(song);
-  assert.match(text, /part: M\nsound: lead\n/);
-  assert.match(text, /part: D\nsound: pop-kit\n/);
+  assert.match(text, /part: lead\n/);
+  assert.match(text, /part: pop-kit\n/);
+  assert.match(writeSong({ ...song, parts: [song.parts[1], { buttons: 'drums', events: [{ at: 0, button: 5 }] }] }), /part: pop-kit\nB \| BD \. \. \. \|\n\npart:\nB/);
 });

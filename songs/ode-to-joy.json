@@ -6,8 +6,8 @@
   "beatsPerBar": 4,
   "parts": [
     {
-      "name": "Melody",
       "buttons": "scale",
+      "melody": true,
       "sound": "flute",
       "events": [
         {"at": 0, "do": "D4", "button1": "A3"},
@@ -76,7 +76,6 @@
       ]
     },
     {
-      "name": "Harmony",
       "buttons": "scale",
       "sound": "piano",
       "events": [
@@ -116,7 +115,6 @@
       ]
     },
     {
-      "name": "Chords",
       "buttons": "chords",
       "sound": "strings",
       "events": [
@@ -155,7 +153,6 @@
       ]
     },
     {
-      "name": "Bass",
       "buttons": "scale",
       "sound": "acoustic-bass",
       "events": [

@@ -177,7 +177,7 @@ test('every song in the index is valid', () => {
 
 test('Ode to Joy has the expected melody', () => {
   const song = resolveSong(readSong('ode-to-joy.json'));
-  assert.deepEqual(song.parts.map((part) => part.name), ['Melody', 'Harmony', 'Chords', 'Bass']);
+  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Flute', true], ['Piano', false], ['Strings', false], ['Double bass', false]]);
   const melody = song.parts[0].notes.map((note) => note.midi);
   // F♯ F♯ G A | A G F♯ E | D D E F♯ | F♯ E E
   assert.deepEqual(melody.slice(0, 15), [66, 66, 67, 69, 69, 67, 66, 64, 62, 62, 64, 66, 66, 64, 64]);
@@ -186,7 +186,7 @@ test('Ode to Joy has the expected melody', () => {
   assert.equal(song.lengthBeats, 64);
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
-    assert.equal(last.startBeat + last.lengthBeats, 64, part.name);
+    assert.equal(last.startBeat + last.lengthBeats, 64, part.label);
   }
 });
 
@@ -198,8 +198,8 @@ test('the chord part of Ode to Joy fits on buttons 1 to 8 with no modifier', () 
 
 test('When the Saints has melody, chords, bass and drums, using every drum sound', () => {
   const song = resolveSong(readSong('when-the-saints.json'));
-  assert.deepEqual(song.parts.map((part) => [part.name, part.buttons]), [
-    ['Melody', 'scale'], ['Chords', 'chords'], ['Bass', 'scale'], ['Drums', 'drums'],
+  assert.deepEqual(song.parts.map((part) => [part.label, part.buttons, part.melody]), [
+    ['Trumpet', 'scale', true], ['Piano', 'chords', false], ['Double bass', 'scale', false], ['Drum kit', 'drums', false],
   ]);
   // "Oh when the saints": F A B♭ C, after an empty first beat.
   assert.deepEqual(song.parts[0].notes.slice(0, 4).map((note) => [note.startBeat, note.midi]), [[1, 65], [2, 69], [3, 70], [4, 72]]);
@@ -210,13 +210,13 @@ test('When the Saints has melody, chords, bass and drums, using every drum sound
   assert.ok(drums.notes.filter((note) => note.button === 8).every((note) => note.startBeat >= secondTime));
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
-    assert.ok(last.startBeat + last.lengthBeats <= song.lengthBeats, part.name);
+    assert.ok(last.startBeat + last.lengthBeats <= song.lengthBeats, part.label);
   }
 });
 
 test('Minuet in G has the expected melody', () => {
   const song = resolveSong(readSong('minuet-in-g.json'));
-  assert.deepEqual(song.parts.map((part) => part.name), ['Melody', 'Harmony', 'Bass']);
+  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Piano 1', true], ['Piano 2', false], ['Piano 3', false]]);
   const melody = song.parts[0].notes.map((note) => note.midi);
   // D G A B C | D G G
   assert.deepEqual(melody.slice(0, 8), [74, 67, 69, 71, 72, 74, 67, 67]);
@@ -229,7 +229,7 @@ test('Minuet in G has the expected melody', () => {
   assert.equal(song.countIn.beats, 9);
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
-    assert.equal(last.startBeat + last.lengthBeats, 96, part.name);
+    assert.equal(last.startBeat + last.lengthBeats, 96, part.label);
   }
 });
 

@@ -26,7 +26,7 @@ const at = (text, needle, nth = 0) => {
 test('each item of music has its position, part and place in the text', () => {
   const map = mapText(SONG);
   assert.equal(map.bpb, 3);
-  assert.deepEqual(map.parts.map((part) => part.name), ['Melody', 'Drums']);
+  assert.deepEqual(map.parts.map((part) => part.kind), ['scale', 'drums']);
   const melody = map.parts[0].items;
   assert.deepEqual(melody.map((item) => [item.text, item.ticks, item.size]), [
     ['C4', 0, 12], ['D4', 12, 6], ['E4', 18, 6], ['F4', 24, 12],
