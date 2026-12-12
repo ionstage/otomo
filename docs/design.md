@@ -1566,8 +1566,8 @@ The song tools follow once the format has settled.
     names another, and keeps them while it is open. Play does not wait:
     an instrument not ready plays the simple sound until it is. A line
     under Play names the instruments still loading, or any that could not
-    be loaded, and each part in Parts shows its instrument, marked
-    "loading…" or "simple sound" while it is not ready. Play tries a
+    be loaded. Each part in Parts shows only its label, with no
+    instrument's name beside it: the label already names it. Play tries a
     failed instrument again.
   - **The page's tools.** "How to write a song" opens in a dialog, and
     "Record a phrase" is in the toolbar, its panel opening across the
@@ -1893,7 +1893,7 @@ The song tools follow once the format has settled.
     report and the track names of exported MIDI files. Messages about a
     part number it, as "Part 2", beside the line. The composition page
     keeps mute and solo by each part's place in the song, and its mixer
-    shows the instrument's name as the text writes it beside the label.
+    shows the label alone.
   - The text writes the instrument in the part's heading, `part: flute`,
     with `, melody` after it for the melody, and no `sound:` line (see
     "Composition tool"). `tools/midi-to-song.js` takes `--part

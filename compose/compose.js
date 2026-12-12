@@ -531,11 +531,6 @@ function buildMixer() {
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = part.label;
-    // The part's instrument, and whether it is ready (see showSounds).
-    const sound = document.createElement('span');
-    sound.className = 'sound';
-    sound.dataset.sound = part.sound;
-    name.append(' ', sound);
     const toggle = (label, key) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -629,12 +624,6 @@ function showSounds() {
     lines.push(`Could not load ${listNames(failed)}, so ${failed.length === 1 ? 'it plays' : 'they play'} a simple sound. Play tries again.`);
   }
   soundStatus.textContent = lines.join('\n');
-  for (const element of mixer.querySelectorAll('[data-sound]')) {
-    const state = sounds.get(element.dataset.sound);
-    const note = state === 'loading' ? ' · loading…' : state === 'failed' ? ' · simple sound' : '';
-    element.textContent = `${element.dataset.sound}${note}`;
-    element.classList.toggle('not-ready', state === 'loading' || state === 'failed');
-  }
 }
 
 // Plays the song from `beat`, with no count-in: the count-in is placed so
