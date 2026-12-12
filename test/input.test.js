@@ -125,3 +125,9 @@ test('in a drums part a finger slides only from one tom to another', () => {
   assert.equal(drumSlideTarget(9, 1), 9);
   assert.equal(drumSlideTarget(2, null), 2);
 });
+
+test('in beginner mode a finger does not slide between the toms', () => {
+  assert.equal(drumSlideTarget(3, 2, false), 3);
+  assert.equal(drumSlideTarget(1, 2, false), 1);
+  assert.equal(drumSlideTarget(4, 5, false), 4);
+});

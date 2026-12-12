@@ -1118,6 +1118,11 @@ The song tools follow once the format has settled.
     another tom hits it, as on scale parts. Sliding onto any other button
     does not press it. Coming back onto the toms from there hits only a
     tom other than the one the finger started on.
+    In beginner mode a finger does not slide at all. Its keys look alike
+    and any of them plays the written sound, so a slide on the toms alone
+    could not be seen, would not sound like a fill, and would turn a
+    wandering finger into stray hits. The slide comes with intermediate
+    mode, where the toms show their colours and numbers.
     Otherwise each touch is one hit. One button of each group can be held at once: a
     press replaces the held button of its own group, which stops being lit,
     and leaves the other group's alone. On touch, the left half of the

@@ -805,7 +805,8 @@ const PAD_BUTTONS = { sharp: 9, octave: 0 };
 
 function enableInput() {
   const drums = game.part.buttons === 'drums';
-  input.enable({ modifiers: game.difficulty === 'advanced', drums, pads: drums && game.difficulty !== 'beginner' });
+  const beginner = game.difficulty === 'beginner';
+  input.enable({ modifiers: game.difficulty === 'advanced', drums, pads: drums && !beginner, slides: !beginner });
 }
 
 // The modifiers show "♯" and "↑" for a scale part. For a chord part they

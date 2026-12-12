@@ -13,7 +13,7 @@
 //
 // In a drums part, 9 and 0 are sound buttons in the modifiers' place. Each
 // press is one hit and a release does nothing. A finger slides only between
-// the toms, buttons 1 to 3, for fills.
+// the toms, buttons 1 to 3, for fills, and not at all in beginner mode.
 // One button of each group can be held at once: a new press replaces the
 // held button of its own group only.
 
@@ -90,9 +90,10 @@ const TOMS = [1, 2, 3];
 
 // The drum button a finger holds after moving over button `over` (or null
 // off the buttons) while holding `held`: a different tom when it slides
-// from one tom to another, and otherwise `held`.
-export function drumSlideTarget(held, over) {
-  return TOMS.includes(held) && TOMS.includes(over) ? over : held;
+// from one tom to another, and otherwise `held`. Without `slides`, as in
+// beginner mode, it is always `held`.
+export function drumSlideTarget(held, over, slides = true) {
+  return slides && TOMS.includes(held) && TOMS.includes(over) ? over : held;
 }
 
 // How old an event time stamp may be, in milliseconds, and still be used. An
@@ -131,6 +132,7 @@ export class Input {
     this.modifiersAllowed = false;
     this.drums = false;
     this.padsAllowed = false;
+    this.drumSlides = true;
     this.sources = new Map();
     this.activeSource = null;
     this.modifiers = { sharp: false, octave: false };
@@ -171,12 +173,14 @@ export class Input {
   }
 
   // `modifiers` allows the modifiers. With `drums` the buttons are a drums
-  // part's, and `pads` allows its sound buttons 9 and 0.
-  enable({ modifiers = false, drums = false, pads = false } = {}) {
+  // part's, `pads` allows its sound buttons 9 and 0, and `slides` lets a
+  // finger slide between its toms.
+  enable({ modifiers = false, drums = false, pads = false, slides = true } = {}) {
     this.enabled = true;
     this.modifiersAllowed = modifiers && !drums;
     this.drums = drums;
     this.padsAllowed = drums && pads;
+    this.drumSlides = slides;
   }
 
   disable() {
@@ -298,7 +302,7 @@ export class Input {
     }
     const rects = this.noteElements.map((element) => element.getBoundingClientRect());
     const over = slideTarget(null, { x: event.clientX, y: event.clientY }, rects);
-    const button = drumSlideTarget(control.button, over);
+    const button = drumSlideTarget(control.button, over, this.drumSlides);
     if (button !== control.button) {
       this.hit(id, { type: 'note', button }, timeOf(event));
     }
