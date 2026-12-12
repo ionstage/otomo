@@ -25,18 +25,21 @@ import { checkSongFile, checkSongText, sharedText } from './own-songs.js';
 import {
   addLobbyPlayer,
   allReady,
+  alongPart,
+  assignExtras,
   choose,
   chooseSong,
   createLobby,
   difficultyOf,
   finishSong,
   hasChosen,
+  isExtra,
   isReady,
+  owners,
   partHolder,
   playing,
   removeLobbyPlayer,
   setReady,
-  sitsOut,
   soundsLoaded,
   startSong,
   takenParts,
@@ -98,7 +101,8 @@ export class Group {
   // startAudio() creates or resumes the audio engine, during a tap, and
   // returns it. audio() returns it, or null before the first tap.
   // onStart({ file, partIndex, difficulty, takenParts, devices,
-  // countInStart }) starts this device's song, with the count-in at
+  // countInStart, along }) starts this device's song, `along` when its
+  // player plays along with a part another player owns, with the count-in at
   // countInStart on its audio clock. onRetime(countInStart) moves it there
   // for drift. onStop() ends it when the host quits. onNote(number, note)
   // plays another player's note, a chord or a drum hit (see remote.js). onGroupScore({ average, count }) shows the group score after a
@@ -396,8 +400,28 @@ export class Group {
     return this.lobby?.choices[number]?.part;
   }
 
-  // Sends this player's note to the other devices.
+  // The part this player plays along with, or null.
+  alongPart() {
+    return this.lobby ? alongPart(this.lobby, this.me) : null;
+  }
+
+  // Plays another player's note, except on the device of an extra player
+  // playing along with that player's part, so that their own playing is
+  // easy to hear.
+  hear(number, note) {
+    const along = this.alongPart();
+    if (along !== null && alongPart(this.lobby, number) === null && this.partOf(number) === along) {
+      return;
+    }
+    this.onNote(number, note);
+  }
+
+  // Sends this player's note to the other devices. An extra player's notes
+  // are not sent: the part is heard only from its owner.
   sendNote(note) {
+    if (this.alongPart() !== null) {
+      return;
+    }
     if (this.role === 'host') {
       this.sendAll({ type: 'note', from: HOST, ...note });
     } else {
@@ -487,11 +511,6 @@ export class Group {
     if (result) {
       this.sendAll({ type: 'group-score', ...result });
       this.onGroupScore(result);
-    }
-    // A host sitting the song out plays no song whose end passes the turn
-    // on, so the turn passes once every player's score is in.
-    if (this.lobby?.phase === 'playing' && !hasChosen(this.lobby, HOST)) {
-      this.songEnded();
     }
   }
 
@@ -596,7 +615,10 @@ export class Group {
     }
   }
 
-  setLobby(lobby) {
+  // The host's changes to the lobby. The extra players' parts are kept in
+  // step after each.
+  setLobby(changed) {
+    const lobby = assignExtras(changed);
     if (lobby === this.lobby) {
       return;
     }
@@ -610,7 +632,7 @@ export class Group {
     this.maybeStart();
   }
 
-  // The song starts as soon as every player is ready or sits it out, the
+  // The song starts as soon as every player is ready, the
   // clock of every guest who plays is synced, and every device that plays
   // has loaded the song's instruments, or SOUND_WAIT seconds after the
   // last player was ready.
@@ -640,7 +662,8 @@ export class Group {
     const lobby = startSong(this.lobby);
     const at = audio.audibleTime(performance.now()) + START_LEAD + this.startPause();
     this.lobby = lobby;
-    this.startTally(playing(lobby));
+    // Extra players' scores are left out of the group score.
+    this.startTally(owners(lobby));
     this.sendAll({ type: 'lobby', lobby });
     this.sendAll({ type: 'start', at });
     this.render();
@@ -688,7 +711,8 @@ export class Group {
   }
 
   // Starts this device's part of the song, with the count-in at `at` on
-  // this device's clock. A player sitting the song out does not play it.
+  // this device's clock. An extra player's device does not autoplay the
+  // part they play along with, even when nobody owns it.
   startHere(at) {
     if (!hasChosen(this.lobby, this.me)) {
       return;
@@ -698,7 +722,8 @@ export class Group {
       file: this.lobby.song,
       partIndex: choice.part,
       difficulty: difficultyOf(this.lobby, this.me),
-      takenParts: takenParts(this.lobby),
+      takenParts: [...new Set([...takenParts(this.lobby), choice.part])],
+      along: alongPart(this.lobby, this.me) !== null,
       devices: playing(this.lobby).length,
       countInStart: at,
     });
@@ -849,8 +874,12 @@ export class Group {
         if (!checked) {
           return;
         }
+        // An extra player's notes are not passed on.
+        if (alongPart(this.lobby, number) !== null) {
+          return;
+        }
         const note = { type: 'note', from: number, ...checked };
-        this.onNote(number, note);
+        this.hear(number, note);
         for (const [other, otherPeer] of this.guests) {
           if (other !== number) {
             otherPeer.send(note);
@@ -1057,7 +1086,7 @@ export class Group {
       this.startFromHost(message.at);
     } else if (message.type === 'note') {
       if (message.from !== this.number) {
-        this.onNote(message.from, message);
+        this.hear(message.from, message);
       }
     } else if (message.type === 'group-score') {
       clearInterval(this.scoreWait);
@@ -1339,13 +1368,21 @@ export class Group {
       } else if (lobby.phase === 'song') {
         state = number === lobby.chooser ? 'choosing the song' : 'waiting';
       } else if (lobby.phase === 'parts') {
+        const along = isExtra(lobby, number) ? 'playing along' : '';
         if (isReady(lobby, number)) {
-          state = waitingForSounds(lobby).includes(number) ? 'ready · loading sounds' : 'ready';
+          const loading = waitingForSounds(lobby).includes(number) ? 'loading sounds' : '';
+          state = ['ready', along, loading].filter(Boolean).join(' · ');
         } else {
-          state = sitsOut(lobby, number) ? 'sitting out' : 'choosing';
+          state = along || 'choosing';
         }
       } else if (lobby.phase === 'playing') {
-        state = hasChosen(lobby, number) ? entry?.song.parts[lobby.choices[number].part]?.name ?? '' : 'sitting out';
+        // A player who joined during the song waits for the next.
+        const name = entry?.song.parts[lobby.choices[number]?.part]?.name ?? '';
+        if (!hasChosen(lobby, number)) {
+          state = 'waiting';
+        } else {
+          state = alongPart(lobby, number) === null ? name : `${name}, playing along`;
+        }
       }
       if (state) {
         item.append(' ', Object.assign(document.createElement('span'), { className: 'ready', textContent: `— ${state}` }));
@@ -1373,12 +1410,15 @@ export class Group {
   }
 
   // The parts, with the player holding each, the difficulty and Ready.
+  // An extra player sees the part they were given with its owner, and
+  // what they play along with in place of the part's description.
   // Returns the status line.
   renderPartChoice(lobby, entry, chooserName) {
     const me = this.me;
     const choice = lobby.choices[me] ?? {};
     const ready = isReady(lobby, me);
     const part = Number.isInteger(choice.part) ? choice.part : null;
+    const extra = isExtra(lobby, me);
     const difficulty = difficultyOf(lobby, me);
     $('lobby-song').textContent = entry?.song.title ?? lobby.song;
     $('lobby-chooser').textContent = `Chosen by ${chooserName}`;
@@ -1390,7 +1430,8 @@ export class Group {
       button.setAttribute('aria-pressed', String(part === index));
       const holder = partHolder(lobby, index);
       const other = holder !== null && holder !== me;
-      button.disabled = other || ready;
+      // An extra player's part is given, not chosen, so it is not tapped.
+      button.disabled = other || ready || (extra && part !== null);
       button.append(
         Object.assign(document.createElement('span'), { className: 'name', textContent: each.name }),
         Object.assign(document.createElement('span'), { className: 'holder', textContent: other ? playerName(holder) : '' }),
@@ -1398,13 +1439,28 @@ export class Group {
       return button;
     }));
     const kind = entry?.song.parts[part]?.buttons ?? 'scale';
+    // The line under the parts: what the chosen part is, or, for an extra
+    // player, whom they play along with.
+    let alongLine = null;
+    if (extra) {
+      const owner = part === null ? null : partHolder(lobby, part);
+      if (part === null) {
+        alongLine = 'You play along with a part once everyone who has one is ready.';
+      } else if (owner !== null) {
+        alongLine = `You play along with ${playerName(owner)}.`;
+      } else {
+        alongLine = 'You play along with this part, which nobody else plays now.';
+      }
+    }
     showPartText($('lobby-part-step'), kind);
-    if (part === null) {
+    if (part === null || alongLine) {
       for (const element of $('lobby-part-step').querySelectorAll('[data-for]')) {
         element.hidden = true;
       }
     }
-    $('lobby-part-none').hidden = part !== null;
+    $('lobby-part-none').hidden = part !== null || alongLine !== null;
+    $('lobby-part-along').hidden = alongLine === null;
+    $('lobby-part-along').textContent = alongLine ?? '';
 
     for (const button of $('difficulty-buttons').querySelectorAll('[data-difficulty]')) {
       button.setAttribute('aria-pressed', String(button.dataset.difficulty === difficulty));
@@ -1420,22 +1476,22 @@ export class Group {
     readyButton.disabled = ready || part === null;
 
     if (allReady(lobby)) {
-      if (sitsOut(lobby, me)) {
-        return 'Every part is taken, so you sit this song out.';
-      }
       if (waitingForSounds(lobby).length > 0) {
         return `Starting once the song's sounds are loaded, in ${SOUND_WAIT} seconds at most…`;
       }
       return 'Starting…';
     }
-    if (sitsOut(lobby, me)) {
-      return 'Every part is taken, so you sit this song out. If a part comes free before the start, you can take it.';
-    }
     if (ready) {
       return 'Ready. The song starts when everyone is ready.';
     }
+    if (extra && part === null) {
+      return 'Every part is taken. You can choose your difficulty meanwhile.';
+    }
     if (part === null) {
       return 'Choose your part.';
+    }
+    if (extra) {
+      return 'Once you are ready, your difficulty is fixed. Your playing stays on your device.';
     }
     return 'Once you are ready, your part and difficulty are fixed.';
   }

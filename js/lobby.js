@@ -10,7 +10,11 @@
 // pick their parts and difficulties, and "playing" during the song.
 //
 // `choices` holds each player's part for the coming song, and whether they
-// have pressed Ready, which fixes it. `difficulties` holds each player's
+// have pressed Ready, which fixes it. With more players than parts, the
+// players who claimed the parts own them, and the others are extra
+// players, given a part at random to play along with once every owner is
+// ready: their choice has `along`. See "Multiple devices" in section 9 of
+// docs/design.md. `difficulties` holds each player's
 // difficulty, kept from song to song, so that it starts at their last
 // choice in the group: Intermediate before their first song.
 //
@@ -70,7 +74,22 @@ export function chooseSong(lobby, number, song, partCount) {
 // The player holding `part`, or null. Choosing a part claims it, even
 // before Ready.
 export function partHolder(lobby, part) {
-  return lobby.players.find((number) => lobby.choices[number]?.part === part) ?? null;
+  return lobby.players.find((number) => lobby.choices[number]?.part === part && !lobby.choices[number].along) ?? null;
+}
+
+// The part an extra player was given to play along with, or null.
+export function alongPart(lobby, number) {
+  const choice = lobby.choices[number];
+  return choice?.along ? choice.part : null;
+}
+
+function everyPartHeld(lobby) {
+  for (let part = 0; part < lobby.partCount; part++) {
+    if (partHolder(lobby, part) === null) {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function difficultyOf(lobby, number) {
@@ -79,7 +98,8 @@ export function difficultyOf(lobby, number) {
 
 // Sets a player's part, difficulty or both, until they press Ready. Each
 // part can be held by one player only. A part of null lets the player's
-// part go.
+// part go. An extra player can claim a part that comes free, but not let
+// go of the one they were given.
 export function choose(lobby, number, { part, difficulty } = {}) {
   if (lobby.phase !== 'parts' || !lobby.players.includes(number) || lobby.choices[number]?.ready) {
     return lobby;
@@ -91,7 +111,7 @@ export function choose(lobby, number, { part, difficulty } = {}) {
       return lobby;
     }
     const holder = part === null ? null : partHolder(lobby, part);
-    if (holder !== null && holder !== number) {
+    if ((holder !== null && holder !== number) || (part === null && lobby.choices[number]?.along)) {
       return lobby;
     }
     choices = { ...choices, [number]: { part, ready: false } };
@@ -125,29 +145,68 @@ export function isReady(lobby, number) {
   return lobby.phase === 'parts' && hasChosen(lobby, number);
 }
 
-// With more players than parts, a player without a part sits the song out
-// once every part is held by someone else. Once the song has started,
-// everyone who had not chosen sits it out.
-export function sitsOut(lobby, number) {
-  if (lobby.phase === 'playing') {
-    return !hasChosen(lobby, number);
-  }
-  if (lobby.phase !== 'parts' || Number.isInteger(lobby.choices[number]?.part)) {
+// A player without a part once every part is held: an extra player, who
+// plays along with a part once every owner is ready. While any part is
+// free, a player without one claims it instead.
+export function isExtra(lobby, number) {
+  if (lobby.phase !== 'parts' || !lobby.players.includes(number)) {
     return false;
   }
-  for (let part = 0; part < lobby.partCount; part++) {
-    if (partHolder(lobby, part) === null) {
-      return false;
-    }
-  }
-  return true;
+  const choice = lobby.choices[number];
+  return Boolean(choice?.along) || (!Number.isInteger(choice?.part) && everyPartHeld(lobby));
 }
 
-// Every player still in the group is ready or sits the song out.
+// Every owner has pressed Ready, with every part held.
+export function ownersReady(lobby) {
+  return lobby.phase === 'parts' && everyPartHeld(lobby)
+    && lobby.players.every((number) => alongPart(lobby, number) !== null || !Number.isInteger(lobby.choices[number]?.part) || hasChosen(lobby, number));
+}
+
+// Keeps the extra players' parts in step with the owners, and is applied
+// after every change by the host. Once every owner is ready, each extra
+// player without a part is given one at random, among the parts with the
+// fewest players playing along, so that they spread out. While a part is
+// free, as when its owner has left, the extra players not yet ready lose
+// theirs and can claim it, and are given parts again once every owner is
+// ready. Those already ready keep theirs. `random` returns a number from 0
+// up to 1.
+export function assignExtras(lobby, random = Math.random) {
+  if (lobby.phase !== 'parts') {
+    return lobby;
+  }
+  if (!everyPartHeld(lobby)) {
+    const kept = Object.entries(lobby.choices).filter(([, choice]) => !choice.along || choice.ready);
+    if (kept.length === Object.keys(lobby.choices).length) {
+      return lobby;
+    }
+    return { ...lobby, choices: Object.fromEntries(kept) };
+  }
+  const waiting = lobby.players.filter((number) => !Number.isInteger(lobby.choices[number]?.part));
+  if (waiting.length === 0 || !ownersReady(lobby)) {
+    return lobby;
+  }
+  const choices = { ...lobby.choices };
+  const along = Array.from({ length: lobby.partCount }, () => 0);
+  for (const choice of Object.values(choices)) {
+    if (choice.along) {
+      along[choice.part] += 1;
+    }
+  }
+  for (const number of waiting) {
+    const fewest = Math.min(...along);
+    const parts = along.flatMap((count, part) => (count === fewest ? [part] : []));
+    const part = parts[Math.min(parts.length - 1, Math.floor(random() * parts.length))];
+    along[part] += 1;
+    choices[number] = { part, ready: false, along: true };
+  }
+  return { ...lobby, choices };
+}
+
+// Every player in the group has pressed Ready.
 export function allReady(lobby) {
   return lobby.phase === 'parts'
-    && lobby.players.some((number) => isReady(lobby, number))
-    && lobby.players.every((number) => isReady(lobby, number) || sitsOut(lobby, number));
+    && lobby.players.length > 0
+    && lobby.players.every((number) => isReady(lobby, number));
 }
 
 // The players who play the song: those who pressed Ready.
@@ -155,10 +214,18 @@ export function playing(lobby) {
   return lobby.players.filter((number) => hasChosen(lobby, number));
 }
 
-// The parts the players have taken, while choosing and once the song has
-// started. None of them is autoplayed.
+// The parts the players own, once ready and once the song has started.
+// None of them is autoplayed. Extra players' parts are not counted: their
+// notes are not sent, so the part is heard only from its owner.
 export function takenParts(lobby) {
-  return playing(lobby).map((number) => lobby.choices[number].part).sort((a, b) => a - b);
+  return playing(lobby).filter((number) => alongPart(lobby, number) === null)
+    .map((number) => lobby.choices[number].part).sort((a, b) => a - b);
+}
+
+// The players who play the song with a part of their own, whose scores
+// make the group score.
+export function owners(lobby) {
+  return playing(lobby).filter((number) => alongPart(lobby, number) === null);
 }
 
 export function startSong(lobby) {
@@ -184,7 +251,7 @@ export function soundsLoaded(lobby, number, song) {
 }
 
 // The players about to play whose devices are still loading the song's
-// instruments. A player sitting the song out is not waited for.
+// instruments.
 export function waitingForSounds(lobby) {
   const loaded = lobby.loaded ?? [];
   return playing(lobby).filter((number) => !loaded.includes(number));

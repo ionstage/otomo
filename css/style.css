@@ -556,6 +556,12 @@ h1 {
 }
 
 /* The group's score, below the player's own, with several devices. */
+/* An extra player's score, under it: whom they played along with. */
+.along-note {
+  margin: -1.5rem 0 2rem;
+  color: var(--muted);
+}
+
 .group-score {
   margin: -1rem 0 2rem;
   font-size: 1.25rem;

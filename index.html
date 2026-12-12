@@ -33,7 +33,7 @@
           <p class="step-title" id="lobby-part-title">Choose a part of it</p>
           <div id="part-buttons" class="part-choices" role="group" aria-labelledby="lobby-part-title"></div>
           <p class="described">
-            <span id="lobby-part-none">&nbsp;</span><span data-for="scale">A part on the notes of a scale.</span><span data-for="chords" hidden>Chords, one on each button.</span><span data-for="drums" hidden>Drum sounds, one on each button.</span>
+            <span id="lobby-part-none">&nbsp;</span><span id="lobby-part-along" hidden></span><span data-for="scale">A part on the notes of a scale.</span><span data-for="chords" hidden>Chords, one on each button.</span><span data-for="drums" hidden>Drum sounds, one on each button.</span>
           </p>
         </li>
         <li id="lobby-difficulty-step" class="step">
@@ -234,6 +234,7 @@
   <section id="result" class="screen result" hidden>
     <h2 id="result-title"></h2>
     <p class="score"><span id="score"></span><span class="out-of"> / 100</span></p>
+    <p id="along-note" class="along-note" hidden></p>
     <p id="group-score" class="group-score" aria-live="polite" hidden></p>
     <div class="actions">
       <button id="again-button" type="button" class="primary">Play again</button>

@@ -439,7 +439,8 @@ function waitForSounds(song) {
 // group (`together`), the parts nobody has taken are autoplayed, turned
 // down for the number of devices, and the count-in starts when the host
 // said.
-function startGame({ song, partIndex, difficulty, autoplay, countInStart, devices = 1, together = false }) {
+// `along` when the player plays along with a part another player owns.
+function startGame({ song, partIndex, difficulty, autoplay, countInStart, devices = 1, together = false, along = false }) {
   const part = song.parts[partIndex];
   lastSettings = { song, partIndex, difficulty };
   group.songStarting();
@@ -456,6 +457,7 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
     frame: 0,
     paused: false,
     together,
+    along,
     confirming: false,
   };
   otherVoices.clear();
@@ -602,7 +604,7 @@ async function resumeGame() {
   game.frame = requestAnimationFrame(frame);
 }
 
-function startGroupSong({ file, partIndex, difficulty, takenParts, devices, countInStart }) {
+function startGroupSong({ file, partIndex, difficulty, takenParts, devices, countInStart, along }) {
   const song = group.songFor(file)?.song;
   if (!song) {
     return;
@@ -618,6 +620,7 @@ function startGroupSong({ file, partIndex, difficulty, takenParts, devices, coun
     countInStart,
     devices,
     together: true,
+    along,
   });
 }
 
@@ -673,13 +676,17 @@ function stopGroupSong() {
 }
 
 function finishGame(time) {
-  const { song, part, together } = game;
+  const { song, part, together, along } = game;
   quitDialog.close();
   input.disable();
   const { score } = game.judge.finish(time);
   stopGame();
   resultTitle.textContent = `${song.title} · ${part.name}`;
   scoreText.textContent = String(Math.round(score));
+  // An extra player's score is theirs alone, left out of the group score.
+  const alongLine = document.getElementById('along-note');
+  alongLine.hidden = !along;
+  alongLine.textContent = along ? `You played along with ${part.name}` : '';
   // With several devices, Continue goes back to the lobby for the next
   // player's turn.
   const inGroup = group.active;
