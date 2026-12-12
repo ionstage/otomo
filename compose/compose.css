@@ -214,7 +214,6 @@
 .playback input {
   width: 5em;
   font: inherit;
-  padding: 0.4em;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -279,8 +278,8 @@
 
 .record-panel input[type="number"] {
   width: 5em;
-  font: inherit;
-  padding: 0.3em;
+  /* The family alone: its size is the controls' below. */
+  font-family: inherit;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -317,7 +316,27 @@
   align-items: center;
 }
 
-.selection-tools button {
-  padding: 0.3em 0.7em;
+/* Every control on the page is as compact as the tools for the selected
+   text, but for the toolbar at the top, the large target for tapping
+   beats, and the mistakes, which are a list whose entries may wrap. A
+   control is a line of 1.5em, its padding and its borders: the lists and
+   text boxes, whose line height is not theirs to set in every browser,
+   have that height set. Its weight is kept low, as a single class and
+   element, so that the rules for one kind of control below can follow
+   it. */
+:where(.compose) :where(button, .file-button, select, input[type="text"], input[type="number"]):not(.toolbar > *, .tap-button, .mistakes button) {
   font-size: 0.9rem;
+  padding: 0.3em 0.7em;
+}
+
+.compose :is(select, input[type="text"], input[type="number"]) {
+  box-sizing: border-box;
+  height: calc(2.1em + 2px);
+}
+
+/* The list's arrow, as far in from the right as its text is on the
+   left. */
+.compose select {
+  padding-right: calc(1.4em + 10px);
+  background-position: right 0.7em center;
 }
