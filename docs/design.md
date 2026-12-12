@@ -172,6 +172,12 @@ What "the pitch they pressed" means in each mode:
 The look is plain and minimal, in the system font with no font files, with
 light and dark versions that follow the device's setting.
 
+Every screen is at least as tall as the browser's visible area. On a phone
+the browser shows its address bar again whenever the page no longer fills
+the screen, so a short screen, such as the result screen, would bring back
+a bar the player had scrolled away. It comes back only when the player
+scrolls up, or by the browser's own touch behaviour, which is left as it is.
+
 ### Setup screen
 
 The game opens on one setup screen with three choices and a Start button.

@@ -206,6 +206,10 @@ kbd {
 .setup,
 .result {
   max-width: 32rem;
+  /* At least the visible height, as the play screen is, so that a short
+     screen does not bring back a phone's address bar once it is hidden. */
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 2rem 16px;
 }
