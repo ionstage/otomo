@@ -1842,7 +1842,8 @@ The song tools follow once the format has settled.
     plucked double bass is `acoustic-bass` and a bowed one `contrabass`,
     as in General MIDI, since they sound and play differently: the
     plucked one fades and starts afresh on a slide, and the bowed one
-    holds and bends. `contrabass` is added when a song needs it. Each
+    holds and bends. `contrabass` is among the instruments added next
+    (see "More instruments"). Each
     instrument's description gives its General MIDI program, for MIDI
     import and export, and a one-line description in everyday words,
     such as "a plucked double bass, as in jazz", shown in the composition
@@ -1926,6 +1927,201 @@ The song tools follow once the format has settled.
     louder and the low tom 5 dB quieter, it sounded better. The other
     kits on the listening page keep the synthesised kit's balance.
   - **Sound settings and presets** come after the samples.
+- **More instruments.** About seventy instruments, drum kits and
+  percussion sets, chosen by the user and then by ear on listening pages
+  (round by round, outside the repository). Not yet built. Agreed:
+  - **An instrument is a sound source.** It is anything that arrives as a
+    recording or as a fixed recipe of waveforms, whatever was done to it
+    before it was recorded, so a distortion guitar or a recorded synth
+    pad is an instrument. Processing is only what Otomo does to a sound
+    while playing it, and belongs to the sound settings that come later.
+    A sound setting such as distortion may later overlap a little with
+    an instrument such as `distortion-guitar`; that is accepted, as a
+    recording sounds better and MIDI imports get their own sound.
+  - **Three kinds of source.** Most instruments are MuseScore General's,
+    as before. Some are made in code: plain waveforms layered and
+    detuned, played live by the engine from a recipe in their
+    description, and the NES-style noise drums, rendered into recordings
+    when they are prepared. `rock-guitar` is FreePats' Electric Guitar
+    FSBS dist1 (CC0). Some percussion set sounds need other sources (see
+    below).
+  - **No families in the game.** The instruments are listed without
+    grouping in the instrument chooser, and their descriptions carry no
+    family. The families below only organise this list.
+  - **Names and labels.** Names follow the rule in "Sounds": General
+    MIDI's names in plain lowercase words with hyphens, where General
+    MIDI separates the sounds. The label is the name shown to players,
+    in sentence case, as before. The General MIDI program is the one
+    used for MIDI import and export, from 0. Where two instruments share
+    a program, import picks the first listed.
+
+    | Family | Label | Name | Program | Source |
+    |---|---|---|---|---|
+    | Keyboard | Piano | `piano` | 0 | MuseScore General (built) |
+    | Keyboard | Electric piano | `electric-piano` | 5 | MuseScore General, the bright FM sound of the 1980s |
+    | Keyboard | Harpsichord | `harpsichord` | 6 | MuseScore General |
+    | Keyboard | Rock organ | `rock-organ` | 18 | MuseScore General |
+    | Keyboard | Pipe organ | `church-organ` | 19 | MuseScore General |
+    | Keyboard | Accordion | `accordion` | 21 | MuseScore General |
+    | Guitar | Classical guitar | `nylon-guitar` | 24 | MuseScore General |
+    | Guitar | Folk guitar | `steel-guitar` | 25 | MuseScore General |
+    | Guitar | Electric guitar | `jazz-guitar` | 26 | MuseScore General |
+    | Guitar | Clean guitar | `clean-guitar` | 27 | MuseScore General |
+    | Guitar | Overdriven guitar | `overdriven-guitar` | 29 | MuseScore General |
+    | Guitar | Distortion guitar | `distortion-guitar` | 30 | MuseScore General |
+    | Guitar | Rock guitar | `rock-guitar` | 30 | FreePats FSBS dist1, as power chords |
+    | Bass | Acoustic bass | `acoustic-bass` | 32 | MuseScore General (built) |
+    | Bass | Electric bass | `electric-bass` | 33 | MuseScore General (built) |
+    | Bass | Picked bass | `pick-bass` | 34 | MuseScore General |
+    | Bass | Slap bass | `slap-bass` | 36 | MuseScore General |
+    | Bass | Synth bass | `synth-bass` | 38 | MuseScore General, Synth Bass 1 |
+    | Strings | Violin | `violin` | 40 | MuseScore General |
+    | Strings | Cello | `cello` | 42 | MuseScore General |
+    | Strings | Contrabass | `contrabass` | 43 | MuseScore General, bowed |
+    | Strings | Harp | `harp` | 46 | MuseScore General |
+    | Brass | Trumpet | `trumpet` | 56 | MuseScore General (built) |
+    | Brass | Trombone | `trombone` | 57 | MuseScore General |
+    | Brass | Tuba | `tuba` | 58 | MuseScore General |
+    | Brass | Muted trumpet | `muted-trumpet` | 59 | MuseScore General |
+    | Brass | French horn | `french-horn` | 60 | MuseScore General |
+    | Woodwind | Soprano sax | `soprano-sax` | 64 | MuseScore General |
+    | Woodwind | Alto sax | `alto-sax` | 65 | MuseScore General |
+    | Woodwind | Tenor sax | `tenor-sax` | 66 | MuseScore General |
+    | Woodwind | Oboe | `oboe` | 68 | MuseScore General |
+    | Woodwind | Bassoon | `bassoon` | 70 | MuseScore General |
+    | Woodwind | Clarinet | `clarinet` | 71 | MuseScore General |
+    | Woodwind | Piccolo | `piccolo` | 72 | MuseScore General |
+    | Woodwind | Flute | `flute` | 73 | MuseScore General (built) |
+    | Ensemble | Strings | `strings` | 48 | MuseScore General (built) |
+    | Ensemble | Pizzicato strings | `pizzicato-strings` | 45 | MuseScore General |
+    | Ensemble | Brass section | `brass-section` | 61 | MuseScore General |
+    | Ensemble | Chorus | `choir` | 52 | MuseScore General |
+    | Ensemble | Orchestra hit | `orchestra-hit` | 55 | MuseScore General |
+    | Mallet percussion | Music box | `music-box` | 10 | MuseScore General |
+    | Mallet percussion | Vibraphone | `vibraphone` | 11 | MuseScore General |
+    | Mallet percussion | Marimba | `marimba` | 12 | MuseScore General |
+    | Mallet percussion | Timpani | `timpani` | 47 | MuseScore General |
+    | Mallet percussion | Steel drums | `steel-drums` | 114 | MuseScore General |
+    | Ethnic | Harmonica | `harmonica` | 22 | MuseScore General |
+    | Ethnic | Pan flute | `pan-flute` | 75 | MuseScore General |
+    | Ethnic | Shakuhachi | `shakuhachi` | 77 | MuseScore General |
+    | Ethnic | Ocarina | `ocarina` | 79 | MuseScore General |
+    | Ethnic | Banjo | `banjo` | 105 | MuseScore General |
+    | Ethnic | Shamisen | `shamisen` | 106 | MuseScore General |
+    | Ethnic | Koto | `koto` | 107 | MuseScore General |
+    | Synthesizer | Square lead | `square-lead` | 80 | Code: three square waves |
+    | Synthesizer | Sine wave synth | `sine-wave` | 80 | Code: a sine wave |
+    | Synthesizer | Synth lead | `synth-lead` | 81 | Code: three sawtooths |
+    | Synthesizer | Fat lead | `fat-lead` | 81 | Code: seven sawtooths |
+    | Synthesizer | 8-bit synth | `8-bit-synth` | 80 | Code: the NES pulse at 50% |
+    | Synthesizer | 8-bit synth bass | `8-bit-bass` | 38 | Code: the NES triangle |
+    | Synthesizer | Synth bell | `synth-bell` | 88 | MuseScore General, Fantasia |
+    | Synthesizer | Synth pad | `synth-pad` | 89 | MuseScore General, Warm Pad |
+
+  - **The code-made recipes,** as chosen by ear. Each oscillator starts
+    with the note and ends 0.04 s after it, so the wave itself is heard.
+    - `square-lead`: three square waves, one in tune and two at ±8
+      cents at 70% of its level.
+    - `synth-lead`: three sawtooths at −12, 0 and +12 cents, at equal
+      levels.
+    - `fat-lead`: seven sawtooths at −15, −9.6, −3.1, 0, +2.9, +10.1 and
+      +14.6 cents, the six outer ones at 30% of the middle one's level.
+      The uneven spacing keeps their beating from settling into a
+      regular wobble. It starts within 1 ms at 1.6 times its level and
+      settles to it over about 0.08 s, which gives the attack its
+      punch.
+    - `8-bit-synth`: the NES pulse channel's wave at 50% width, starting
+      and ending within about 1 ms.
+    - `8-bit-bass`: the NES triangle channel's wave, 32 steps of 4 bits,
+      starting and ending within about 1 ms.
+    - `sine-wave`: a plain sine.
+    - Sound settings later may change these one instrument at a time,
+      such as the 8-bit synth's pulse width: the user would like each
+      instrument to have its own settings.
+  - **Rock guitar.** Power chords: each note plays the root, the fifth
+    above and the octave, made at preparation time from FreePats' single
+    distorted notes into one recording per note, so the engine plays it
+    like any other instrument. General MIDI has no power-chord sound,
+    and no free multisampled power chords with a clear licence and a
+    wide range were found: Ax_Grinder's on Freesound are CC BY 3.0 but
+    cover only D2 to F3 and need a login to download.
+  - **Labels of the two built instruments change.** `acoustic-bass`,
+    labelled "Double bass" so it would not be read as an acoustic bass
+    guitar, becomes "Acoustic bass" beside the bowed "Contrabass", as the
+    user listed them; its description, "a plucked double bass, as in
+    jazz", still says what it is. `pop-kit` becomes "Pop drums" (see
+    "Drum kits" below).
+  - **Drum kits.** Each has the ten sounds of a drums part, from
+    MuseScore General unless said, with some sounds replaced:
+
+    | Label | Name | Program | Kit | In place of |
+    |---|---|---|---|---|
+    | Pop drums | `pop-kit` | 0 | Standard (built) | — |
+    | Rock drums | `rock-kit` | 8 | Room | — |
+    | Electronic drums | `electronic-kit` | 24 | Electronic | rim: ride |
+    | Synth drums | `synth-kit` | 25 | TR-808 | rim: scratch |
+    | Jazz drums | `jazz-kit` | 40 | Brush | rim: ride; Tom M and tambourine: brush swirl |
+    | Noise drums | `noise-kit` | 0 | Code: NES noise | rim: a short hiss |
+
+    - `pop-kit`'s label changes from "Drum kit" to "Pop drums", now
+      that there are several.
+    - The scratch is the TR-808 kit's scratch push with its scratch pull
+      starting 100 ms later, joined into one recording.
+    - The brush swirl is on Tom M (group A) and the tambourine (group B),
+      so it can be played by either hand and paired with any sound of
+      the other group. Its snare is the brush kit's brushed hit.
+    - The noise drums are the NES noise channel: its 15-bit shift
+      register at one of its 16 rates, the tambourine in its short,
+      metallic mode, with volume stepped down in 16 steps. The hiss is
+      rate 2 for 0.1 s. Tuned by ear on the listening page; the
+      implementation keeps those settings.
+    - Each kit names its sounds in the text by the two-letter rule in
+      "Percussion sets" below: ride `RD`, scratch `SC`, brush swirl `BW`
+      and hiss `HS`.
+  - **Percussion sets.** Instruments for drums parts like the kits. Each
+    keeps the ten buttons, the two groups (A is buttons 1 to 4, 9 and 0,
+    B is 5 to 8), pairs and timing-only scoring, and places its sounds
+    by its own layout. The layouts follow the kit's hand roles: button 5
+    the main deep sound, 6 the main sharp one, 4 the steady time-keeper,
+    and the thumbs accents and ringing sounds. A sound stays in the group
+    the user gave it. The same sound on two buttons, one in each group,
+    is written with the same name, its line telling them apart.
+
+    | Set | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | Orchestral percussion (`orchestral-set`) | Gong `GO` | Tambourine, shaken `TS` | Tambourine `TB` | Snare `SD` | Bass drum `BD` | Snare `SD` | Snare roll `SR` | Triangle, open `TO` | Cymbal roll `CR` | Cymbal `CY` |
+    | Bongo set (`bongo-set`) | Hand clap `CP` | Claves `CV` | Tambourine `TB` | Cabasa `CA` | Bongo, low `LB` | Bongo, high `HB` | Triangle, muted `TM` | Triangle, open `TO` | Timbale, low `LI` | Timbale, high `HI` |
+    | Conga set (`conga-set`) | Finger snap `FS` | Sleigh bells `SB` | Cowbell `CB` | Tube shaker `SH` | Conga, low `LC` | Conga, middle `MC` | Conga, high `HC` | Vibraslap `VS` | Wood block, low `LW` | Wood block, high `HW` |
+    | Japanese taiko set (`taiko-set`) | Hyoshigi `HY` | Shime-daiko `SM` | Ka `KA` | Don `DN` | Don `DN` | Ka `KA` | Tambourine `TB` | Gong, Chinese `GC` | Tsuzumi, low `LZ` | Tsuzumi, high `HZ` |
+
+    - Don is the taiko struck in the middle, a deep sound, and ka its rim,
+      a sharp one. Both hands play don with the index finger and ka with
+      the middle finger, mirrored, which breaks the rising pitch within
+      group A on purpose. Each set may order its sounds as is easiest to
+      play.
+    - Sliding: across the bongos (5 and 6) and the congas (5 to 7). None
+      in the other two sets.
+    - Cutting off, as the closed hi-hat cuts the open: a cymbal ends a
+      cymbal roll, a snare ends a snare roll, and the muted triangle
+      ends the open one.
+    - Rolls, the shaken tambourine and the cymbal roll are fixed-length
+      recordings, the same length at any tempo.
+    - Two-letter names: the same kind of sound has the same name in
+      every kit and set, and different sounds never share one. A drum in
+      a family of pitches is named as the toms are, its pitch first, so
+      `LB` is the low bongo. The triangles follow General MIDI's mute and
+      open triangle, the timbales take `I` since `T` means tom, and the
+      Chinese gong `GC` is kept apart from the orchestral `GO`.
+    - Changing a part between a kit and a set means rewriting its names
+      in the text; the JSON keeps button numbers and does not change.
+    - Sources: General MIDI has most of the orchestral, bongo and conga
+      sounds, so MuseScore General first. General MIDI has no shaken
+      tambourine, gong, cymbal roll, finger snap, tube shaker or sleigh
+      bells, only two open congas, and only one taiko sound.
+      MuseScore General may have some as Roland GS extras, as it has the
+      TR-808 scratches, and a middle conga may be a tuned one. The rest
+      need other CC0, MIT or CC BY sources (VSCO 2 CE has orchestral
+      percussion), found before each set is built.
 - **Parts named by their instruments.** Done, after the setup screen and
   lobby were redesigned, and recorded in `docs/part-labels-plan.md`. It
   changed the song format, the text notation, MIDI import and export and
@@ -1937,7 +2133,8 @@ The song tools follow once the format has settled.
     added to each instrument's description and written into
     `js/instrument-list.js` with the rest: Piano, Strings, Flute, Trumpet,
     Electric bass, Double bass (`acoustic-bass`, which could be read as an
-    acoustic bass guitar) and Drum kit (`pop-kit`). Where several parts
+    acoustic bass guitar) and Drum kit (`pop-kit`), later renamed Acoustic
+    bass and Pop drums (see "More instruments"). Where several parts
     play the same instrument, each is numbered from 1 in the song's
     order, the melody included: Piano 1, Piano 2 and Piano 3. A part
     whose instrument the game does not know shows the instrument it
