@@ -851,10 +851,11 @@ later composition tool and MIDI converter will address.
   served over HTTP, by any static file server or a static host.
 - The game is published with GitHub Pages at https://www.ionstage.org/otomo/.
   A workflow deploys each push to `main`, copying only the files the game
-  needs to run (`index.html`, `css/`, `js/`, `songs/`, and the composition
-  page in `compose/`). Documentation and
-  tests are left out. The trial page for multiple devices (`trial/`) is
-  kept in the repository but not published.
+  needs to run (`index.html`, `css/`, `js/`, `songs/`, the composition
+  page in `compose/` and the instruments in `sounds/`). Documentation and
+  tests are left out. The trial pages (`trial/`), for multiple devices
+  and for listening to sound candidates, are kept in the repository but
+  not published.
 - The Web Audio clock is the single time reference. Autoplay
   notes are scheduled slightly ahead on that clock, and key and touch events
   are converted to the same clock for judging.
@@ -1794,8 +1795,8 @@ The song tools follow once the format has settled.
 - **Sounds.** Sampled instrument sounds. Later, each part's sound
   characteristics (envelope, modulation, effects and filters) could be
   changed, with presets defined in advance and switched during a song.
-  It is built from `docs/sounds-plan.md`, which lists the candidates to
-  compare by ear. Agreed:
+  The samples are done, and recorded in `docs/sounds-plan.md`. Sound
+  settings and presets are still to come. Agreed:
   - **Samples replace the synthesised sounds,** the three instrument
     sounds and the ten drum sounds. The count-in click stays synthesised.
   - **A fallback.** A simple synthesised voice stays inside the engine,

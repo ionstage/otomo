@@ -1,5 +1,10 @@
 # Sounds plan
 
+All seven steps are done, with MuseScore General chosen for every
+instrument by ear, so this document now records how it was built. The
+decisions made along the way are in "Sounds" in section 9 of the design,
+which is current where the two differ.
+
 This is the handoff for implementing sampled sounds, the next item in
 section 9 of [design.md](design.md). The design records what was agreed,
 under "Sounds": samples replace the synthesised sounds, with a hidden
