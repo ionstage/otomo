@@ -174,7 +174,7 @@ light and dark versions that follow the device's setting.
 
 Every screen is at least as tall as the browser's visible area. On a phone
 the browser shows its address bar again whenever the page no longer fills
-the screen, so a short screen, such as the result screen, would bring back
+the screen, so a short screen, such as the setup screen, would bring back
 a bar the player had scrolled away. It comes back only when the player
 scrolls up, or by the browser's own touch behaviour, which is left as it is.
 
@@ -624,7 +624,8 @@ back does, so that back leads step by step to the setup screen and then
 out of the game:
 
 - **The play screen:** Quit, as in [Quitting a song](#quitting-a-song).
-- **The result screen:** Change song, or Continue with several devices.
+- **The play screen once the song is over:** Change song, or Continue with
+  several devices.
 - **The host's lobby**, also while waiting for the first player: End the
   group.
 - **The guest's screen before joining**, with the camera and the box for
@@ -650,13 +651,54 @@ runs on for that short fade before it stops.
 
 ### End of a song
 
-When the song ends, the result screen shows the song and part, and the
-player's song score out of 100 (see
-[Song and group scores](#song-and-group-scores)). It has two buttons:
+The song ends on the play screen, which lingers a moment and then shows
+the score at the end of the roll. There is no separate result screen.
+
+- As the last bar ends, the song is scored, and the line's triangles and
+  the current-beat band go. Quit goes too: the song can no longer be
+  quit.
+- Half a second later, the keys sink out of the bottom edge, as they rose
+  in at the start: in turn from 1 to 8, or together in beginner mode,
+  with the modifier row going from the start. With reduced motion they
+  fade out. Until they start to sink they still sound, but are not
+  scored. As they start, touch and the keyboard stop playing, and a held
+  key is released, so that no key lights up as it goes.
+- Meanwhile the roll scrolls on, a little more than a row, until the last
+  row has just gone off the top. It starts at the speed it had as the
+  song ended, a row per bar group at the last tempo, so there is no
+  jolt, and changes smoothly over 0.8 seconds to a row every 2 seconds,
+  as a bar of 4/4 at 120 BPM, whatever the song's tempo and time
+  signature. It keeps that pace, then slows smoothly to a stop over the
+  last 0.8 seconds. So the scroll takes about the same time after every
+  song, about 2.5 to 3 seconds: after a fast song it slows like a
+  ritardando, and after a slow one it speeds up. A scroll too short for
+  the whole change, after a very fast song, changes over less time.
+- The score area sits after the last row and comes to rest at the top of
+  the view, where the song's title sat before the first row, so the song
+  starts and ends the same way. It shows once the roll is at rest: the
+  song and part, and the player's song score out of 100 (see
+  [Song and group scores](#song-and-group-scores)). The score counts up
+  from 0 over 0.8 seconds, fast at first and slowing as it lands, with a
+  small bounce. A tap or key press shows it at once, and the buttons work
+  throughout. With reduced motion it shows at once. On a screen too short
+  for it, the score area scrolls.
+- The song's sound is never cut. Notes still held fade over their
+  instrument's release, and drums and the reverb die away on their own.
+  If the next song starts while something still sounds, such as a
+  cymbal, it fades out quickly first, within half a second.
+- With several devices, the score is sent as the last bar ends. Every
+  device shares the song's clock, so they all scroll and stop together.
+
+The score area has two buttons:
 
 - **Play again** starts the same song, part and difficulty again, with the
   count-in.
 - **Change song** returns to the setup screen.
+
+This was arrived at by trying others. A result screen that came at once
+felt abrupt. A short animation with "Finished!" over the roll was not
+wanted. A still pause of 2 seconds before the result screen, with the
+line at rest, looked as if the game had frozen.
 
 ## 5. Scoring
 
@@ -984,7 +1026,7 @@ The song tools follow once the format has settled.
       first served, and are given parts again once every owner is ready.
       Those already ready keep theirs. A part nobody takes is autoplayed,
       except on the devices of the extra players given it.
-    - The result screen says "You played along with Flute" with the extra
+    - The score area says "You played along with Flute" with the extra
       player's score, which is left out of the group score and not waited
       for.
     - An extra player's device counts towards lowering the autoplay level,
@@ -1028,7 +1070,7 @@ The song tools follow once the format has settled.
     longer waited for. A device that has only just started its audio needs
     about a second of pings to set its clock, so the last player's tap can
     start the song up to a second later than an earlier one would.
-  - After a song with several devices, the result screen has one button,
+  - After a song with several devices, the score area has one button,
     Continue, back to the lobby, where the turn has passed on. Leaving the
     group is in the lobby. Play again and Change song stay for one device.
   - Nothing pauses with several devices. A guest's Quit asks to confirm with
@@ -1040,7 +1082,7 @@ The song tools follow once the format has settled.
     It then sees only its own score and is left out of the group score, and
     the player rejoins by scanning the host's code again. If the host's
     connection is lost, every guest is in that position.
-  - The result screen shows the player's own score and, below it, the group
+  - The score area shows the player's own score and, below it, the group
     score with the number of players, once every score has arrived. Until
     then it says "Waiting for the other players' scores…". The group score
     is the average of the players who played the song to the end: a player
@@ -1904,7 +1946,7 @@ The song tools follow once the format has settled.
     then says "The melody, on the notes of a scale." for it. The project's
     songs mark the parts that were named Melody.
   - The new label is used wherever a part's name was: the part buttons,
-    the play and result screens, the lobby's players list during a song,
+    the play screen and its score, the lobby's players list during a song,
     the composition page's part list, roll and mixer, the converter's
     report and the track names of exported MIDI files. Messages about a
     part number it, as "Part 2", beside the line. The composition page
@@ -1981,3 +2023,7 @@ The song tools follow once the format has settled.
    room. When everyone uses headphones nothing adds up, so a setting that
    turns the lowering off may be useful later. The lowering stays the
    default.
+10. **Song map with the score.** A map of the player's whole part,
+    each note in its button's colour and brighter the better it was
+    played, would show where a song went well. It was tried, and is
+    wanted later, but not at this stage.

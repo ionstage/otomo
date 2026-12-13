@@ -205,10 +205,9 @@ kbd {
   background: var(--surface);
 }
 
-/* Setup and result */
+/* Setup */
 
-.setup,
-.result {
+.setup {
   max-width: 32rem;
   /* At least the visible height, as the play screen is, so that a short
      screen does not bring back a phone's address bar once it is hidden. */
@@ -581,8 +580,37 @@ h1 {
   font-weight: 600;
 }
 
-.result {
+/* The score, at the end of the play screen, after the last row. The roll
+   moves it up with the rows (js/roll.js) and comes to rest with it at the
+   top. It shows once the roll is at rest, and can be scrolled itself if
+   the screen is too short for it. */
+.score-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  /* As wide as the setup screen's content, at most, in the middle. */
+  padding: 2rem max(16px, (100% - 32rem) / 2);
   text-align: center;
+  touch-action: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.score-area h2 {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-area {
+    animation: score-area-in 0.2s ease-out;
+  }
+}
+
+@keyframes score-area-in {
+  from { opacity: 0; }
 }
 
 .score {
@@ -590,8 +618,24 @@ h1 {
 }
 
 #score {
+  display: inline-block;
   font-size: 4.5rem;
   font-weight: 700;
+  /* Every digit as wide, so the score does not shift as it counts up. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* The score counts up (js/main.js) and lands with a small bounce. A tap
+   or key press removes data-reveal and shows it at once. */
+@keyframes score-land {
+  0%, 100% { scale: 1; }
+  40% { scale: 1.08; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .score-area[data-reveal] #score {
+    animation: score-land 0.3s ease-out var(--count-up) both;
+  }
 }
 
 .out-of {
@@ -1119,6 +1163,59 @@ h1 {
   }
 }
 
+/* The end of a song (see "End of a song" in docs/design.md). js/main.js
+   sets data-ending as the last bar ends, and Quit goes. Shortly after,
+   data-sinking sinks the keys out of the bottom edge in turn from 1 to 8,
+   or together in beginner mode, the modifier row with them, while the
+   roll scrolls on to the score. They fade out instead with reduced
+   motion. Once they have sunk, data-ended hides the controls, so taps
+   reach the score. The times, --sink-*, come from SINK in js/ending.js. */
+.play[data-sinking] .controls {
+  overflow: clip;
+}
+
+.play[data-ending] .back-button,
+.play[data-ended] .controls > * {
+  visibility: hidden;
+}
+
+@keyframes keys-sink {
+  from { translate: 0 0; }
+  to { translate: 0 calc(100% + var(--room, 0px)); }
+}
+
+@keyframes keys-vanish {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play[data-sinking][data-modifiers] .controls {
+    --room: var(--modifier-height);
+  }
+
+  .play[data-sinking] .key {
+    animation: keys-sink var(--sink-sink) cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * var(--sink-step)) both;
+  }
+
+  .play[data-sinking][data-difficulty="beginner"] .key {
+    --i: 0;
+  }
+
+  .play[data-sinking] .modifiers .control,
+  .play[data-sinking] .modifiers .both {
+    --room: 0px;
+    animation: keys-sink var(--sink-sink) cubic-bezier(0.5, 0, 0.75, 0) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play[data-sinking] .key,
+  .play[data-sinking] .modifiers .control,
+  .play[data-sinking] .modifiers .both {
+    animation: keys-vanish var(--sink-fade) ease-out both;
+  }
+}
+
 /* Short screens, which include every phone in landscape. Keep in step with
    SHORT_SCREEN in js/roll.js. */
 @media (max-height: 500px) {
@@ -1129,6 +1226,19 @@ h1 {
 
   .modifiers {
     --modifier-radius: 50px;
+  }
+
+  .score-area {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .score {
+    margin: 0.25rem 0 1.25rem;
+  }
+
+  #score {
+    font-size: 3.25rem;
   }
 }
 

@@ -40,6 +40,11 @@ const LIMITER = { threshold: -1, knee: 0, ratio: 20, attack: 0.001, release: 0.1
 // and resuming fades it back in. Stopping the output mid-waveform pops.
 const PAUSE_FADE = 0.025;
 
+// Stopping a song fades the voices still sounding over this time, at
+// most, before they are cut and the song's mix is taken apart: an
+// instrument's notes over its release, and drums quickly.
+const STOP_FADE = 0.5;
+
 // The output timestamp's lead is smoothed by this share of each new value,
 // and values further than this from zero, in seconds, are ignored.
 const STAMP_LEAD_SMOOTHING = 0.05;
@@ -286,21 +291,56 @@ export class AudioEngine {
     gain.linearRampToValueAtTime(1, Math.max(time, now + PAUSE_FADE));
   }
 
+  // Ends a song that has played to the end, leaving its sound to ring
+  // out: no more notes are scheduled, the notes still held fade over their
+  // instrument's release, and drums and the reverb die away on their own.
+  // The song's mix stays until the next song starts.
+  endSong() {
+    this.stopping = null;
+    clearInterval(this.timer);
+    this.timer = null;
+    this.queue = [];
+    for (const voice of this.voices) {
+      voice.release?.();
+    }
+  }
+
+  // Stops the song's sound. Voices still sounding, such as a cymbal
+  // ringing on after endSong, fade out first (see STOP_FADE), since
+  // cutting them at once clicks, and the song's mix is taken apart after
+  // them. A count-in click has neither, and is cut at once, as it is
+  // short and only ever waiting to sound.
   stopSong() {
     this.stopping = null;
     clearInterval(this.timer);
     this.timer = null;
+    const now = this.context.currentTime;
+    const fading = [];
     for (const voice of this.voices) {
-      voice.kill();
+      if (voice.choke) {
+        voice.choke(now);
+        fading.push(voice);
+      } else if (voice.release) {
+        voice.release(now);
+        fading.push(voice);
+      } else {
+        voice.kill();
+      }
     }
+    const buses = [...this.buses.values(), this.playerBus].filter(Boolean);
+    this.voices.clear();
     this.openHats.clear();
     this.queue = [];
-    for (const bus of this.buses.values()) {
-      bus.disconnect();
-    }
-    this.playerBus?.disconnect();
     this.buses.clear();
     this.playerBus = null;
+    setTimeout(() => {
+      for (const voice of fading) {
+        voice.kill();
+      }
+      for (const bus of buses) {
+        bus.disconnect();
+      }
+    }, STOP_FADE * 1000);
   }
 
   // A part's way into the output: a stereo position, and a send to the

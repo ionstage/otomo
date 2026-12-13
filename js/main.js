@@ -1,11 +1,12 @@
-// Wires the screens together: setup, play and result, and a guest's screen
-// when playing together.
+// Wires the screens together: setup, and play with its score at the end,
+// and a guest's screen when playing together.
 
 import { AudioEngine } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
 import { DRUM_KIT, drumPressSounds } from './drums.js';
+import { SINK, sinkLength } from './ending.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
 import { checkSongFile } from './own-songs.js';
@@ -16,15 +17,14 @@ import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong, soundMessages } from './song.js';
 
-// Time after the last bar before the result screen, so the last notes can
-// finish sounding.
-const END_DELAY = 0.5;
+// Once the roll has come to rest at the score, the score counts up over
+// this many seconds.
+const COUNT_UP = 0.8;
 
 const screens = {
   setup: document.getElementById('setup'),
   guest: document.getElementById('guest'),
   play: document.getElementById('play'),
-  result: document.getElementById('result'),
 };
 const setupForm = document.getElementById('setup-form');
 const songSelect = document.getElementById('song-select');
@@ -38,8 +38,9 @@ const noteButtons = [...document.querySelectorAll('[data-button]')];
 const modifierArea = document.querySelector('.modifiers');
 const modifierButtons = [...modifierArea.querySelectorAll('[data-modifier]')];
 const bothLabel = modifierArea.querySelector('.both');
+const scoreArea = document.getElementById('score-area');
 const scoreText = document.getElementById('score');
-const resultTitle = document.getElementById('result-title');
+const scoreTitle = document.getElementById('score-title');
 const quitDialog = document.getElementById('quit-dialog');
 
 // The order in which the keys rise in at the start of a song.
@@ -51,9 +52,14 @@ for (const [name, seconds] of Object.entries(REVEAL)) {
   const property = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
   screens.play.style.setProperty(`--reveal-${property}`, `${seconds}s`);
 }
+// The keys sinking at the end of a song (see js/ending.js).
+for (const [name, seconds] of Object.entries(SINK)) {
+  screens.play.style.setProperty(`--sink-${name}`, `${seconds}s`);
+}
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+scoreArea.style.setProperty('--count-up', `${COUNT_UP}s`);
 
-const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'));
+const roll = new Roll(document.getElementById('roll'), document.getElementById('play-title'), scoreArea);
 // The buttons are no wider than the roll's rows, so their edges line up.
 const controls = document.querySelector('.controls');
 roll.onLayout = (width) => controls.style.setProperty('--row-width', `${width}px`);
@@ -114,11 +120,11 @@ function show(name) {
 }
 
 // The browser's back button does what the screen's own way back does: on
-// the play screen Quit, on the result screen Change song or Continue, in
-// the host's lobby End the group, and on a guest's screen Leave. While one
-// of them asks, back is the safe choice. Each screen away from the top
+// the play screen Quit, or once the song is over Change song or Continue,
+// in the host's lobby End the group, and on a guest's screen Leave. While
+// one of them asks, back is the safe choice. Each screen away from the top
 // screen has a history entry for back to take, numbered by its depth:
-// the lobby or the guest's screen is 1, and a song and its result one
+// the lobby or the guest's screen is 1, and a song and its score one
 // more. Entries are added and removed to match the screen shown.
 let shown = 'setup';
 // The depth of the history entry the page is on, and whether the page is
@@ -127,7 +133,7 @@ let depth = 0;
 let movingBack = false;
 
 function wantedDepth() {
-  return (group.active ? 1 : 0) + (shown === 'play' || shown === 'result' ? 1 : 0);
+  return (group.active ? 1 : 0) + (shown === 'play' ? 1 : 0);
 }
 
 function syncHistory() {
@@ -151,10 +157,10 @@ function goBack() {
     resumeGame();
   } else if (group.asking) {
     group.stay();
-  } else if (shown === 'play') {
+  } else if (shown === 'play' && game) {
     pauseGame();
-  } else if (shown === 'result') {
-    show(group.active ? group.homeScreen : 'setup');
+  } else if (shown === 'play') {
+    leaveScore();
   } else {
     group.back();
   }
@@ -487,6 +493,11 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
     together,
     along,
     confirming: false,
+    // The song score, once the last bar has ended, and whether the keys
+    // have started to sink since, and have sunk away.
+    score: null,
+    sinking: false,
+    keysGone: false,
   };
   otherVoices.clear();
   playSong.textContent = song.title;
@@ -501,6 +512,12 @@ function startGame({ song, partIndex, difficulty, autoplay, countInStart, device
     button.disabled = !rowShown;
   }
   labelModifiers(part);
+  // The score of the song before goes, with the end of its play screen.
+  cancelAnimationFrame(countUp);
+  scoreArea.hidden = true;
+  delete screens.play.dataset.ending;
+  delete screens.play.dataset.sinking;
+  delete screens.play.dataset.ended;
   show('play');
   roll.setPart(song, { ...part, notes }, difficulty);
   enableInput();
@@ -555,11 +572,27 @@ function frame() {
   if (game.intro) {
     showIntro(time);
   }
-  game.judge.update(time);
+  if (game.score === null) {
+    game.judge.update(time);
+    if (time >= game.song.length) {
+      endSong(time);
+    }
+  }
   roll.draw(time, game.judge.states);
-  if (time >= game.song.length + END_DELAY) {
-    finishGame(time);
-    return;
+  if (game.score !== null) {
+    const sinceEnd = time - game.song.length;
+    if (!game.sinking && sinceEnd >= SINK.delay) {
+      sinkKeys();
+    }
+    if (game.sinking && !game.keysGone && sinceEnd >= SINK.delay + game.sinkLength) {
+      // Taps go through to the score area.
+      game.keysGone = true;
+      screens.play.dataset.ended = '';
+    }
+    if (game.keysGone && roll.endScrollDone(time)) {
+      showScore();
+      return;
+    }
   }
   game.frame = requestAnimationFrame(frame);
 }
@@ -594,7 +627,7 @@ function askToQuit(kind) {
 // With several devices nothing pauses: the question is asked with the
 // music playing, and the song carries on behind it.
 function pauseGame() {
-  if (!game || game.paused || game.confirming) {
+  if (!game || game.paused || game.confirming || game.score !== null) {
     return;
   }
   if (game.together) {
@@ -703,14 +736,25 @@ function stopGroupSong() {
   show(group.homeScreen);
 }
 
-function finishGame(time) {
-  const { song, part, together, along } = game;
-  quitDialog.close();
-  input.disable();
+// The last bar has ended: the song is scored, and the score goes to the
+// group at once. Quit goes, and the roll scrolls on to the score area,
+// while shortly after the keys sink away (see js/ending.js). They still
+// sound until then, but are not scored.
+function endSong(time) {
+  const { song, part, together, along, difficulty } = game;
+  // A group's Quit question has nothing left to end.
+  if (game.confirming) {
+    quitDialog.close();
+    game.confirming = false;
+    enableInput();
+  }
+  // The keys are as the intro left them, and sink from there.
+  endIntro();
+  delete screens.play.dataset.intro;
   const { score } = game.judge.finish(time);
-  stopGame();
-  resultTitle.textContent = `${song.title} · ${part.label}`;
-  scoreText.textContent = String(Math.round(score));
+  game.score = score;
+  game.sinkLength = sinkLength({ difficulty, reducedMotion: reducedMotion.matches });
+  scoreTitle.textContent = `${song.title} · ${part.label}`;
   // An extra player's score is theirs alone, left out of the group score.
   const alongLine = document.getElementById('along-note');
   alongLine.hidden = !along;
@@ -731,7 +775,72 @@ function finishGame(time) {
   } else {
     group.songEnded();
   }
-  show('result');
+  screens.play.dataset.ending = '';
+}
+
+// The keys start to sink, and no longer sound, so that none lights up as
+// it goes.
+function sinkKeys() {
+  game.sinking = true;
+  input.disable();
+  screens.play.dataset.sinking = '';
+}
+
+// The roll has come to rest at the score area, which shows the score. The
+// song's sound is left to ring out.
+function showScore() {
+  const score = Math.round(game.score);
+  game.voice?.release();
+  for (const voice of otherVoices.values()) {
+    voice.release();
+  }
+  otherVoices.clear();
+  audio.endSong();
+  game = null;
+  scoreArea.hidden = false;
+  countUpScore(score);
+}
+
+// Change song, Continue or back, once the song is over.
+function leaveScore() {
+  show(group.active ? group.homeScreen : 'setup');
+}
+
+// The score counts up from 0, fast at first and slowing as it lands, with
+// a small bounce (see css/style.css). Setting data-reveal runs the bounce,
+// and removing it first, reading the layout between, runs it again after
+// Play again. A tap or key press shows the score at once.
+let countUp = 0;
+let finalScore = 0;
+
+function countUpScore(score) {
+  cancelAnimationFrame(countUp);
+  finalScore = score;
+  delete scoreArea.dataset.reveal;
+  scoreText.textContent = String(score);
+  if (reducedMotion.matches || score === 0) {
+    return;
+  }
+  void scoreArea.offsetWidth;
+  scoreArea.dataset.reveal = '';
+  scoreText.textContent = '0';
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / (COUNT_UP * 1000));
+    scoreText.textContent = String(Math.round(score * (1 - (1 - t) ** 3)));
+    countUp = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  countUp = requestAnimationFrame(step);
+}
+
+function showFinalScore() {
+  if (!('reveal' in scoreArea.dataset)) {
+    return;
+  }
+  cancelAnimationFrame(countUp);
+  countUp = 0;
+  scoreText.textContent = String(finalScore);
+  delete scoreArea.dataset.reveal;
 }
 
 function showGroupScore({ average, count }) {
@@ -906,9 +1015,10 @@ setupForm.addEventListener('submit', async (event) => {
 
 // iOS Safari shows its magnifier on a double tap and hold, which the CSS on
 // the play screen does not stop. Cancelling touchstart does. Quit is left
-// out, since cancelling also stops the click it listens for.
+// out, since cancelling also stops the click it listens for, and so is the
+// score area, for its buttons.
 screens.play.addEventListener('touchstart', (event) => {
-  if (!event.target.closest('#quit-button')) {
+  if (!event.target.closest('#quit-button, #score-area')) {
     event.preventDefault();
   }
 }, { passive: false });
@@ -927,8 +1037,14 @@ document.getElementById('again-button').addEventListener('click', () => {
   startGame(lastSettings);
 });
 
-document.getElementById('change-button').addEventListener('click', () => show('setup'));
-document.getElementById('continue-button').addEventListener('click', () => show(group.homeScreen));
+document.getElementById('change-button').addEventListener('click', leaveScore);
+scoreArea.addEventListener('pointerdown', showFinalScore);
+document.addEventListener('keydown', () => {
+  if (!scoreArea.hidden) {
+    showFinalScore();
+  }
+});
+document.getElementById('continue-button').addEventListener('click', leaveScore);
 
 // A reload away from the top screen comes back to it, on an entry that
 // back would then only step off.

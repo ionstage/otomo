@@ -175,6 +175,17 @@
         <span id="play-song" class="song"></span>
         <span id="play-part" class="part"></span>
       </div>
+      <section id="score-area" class="score-area" aria-labelledby="score-title" hidden>
+        <h2 id="score-title"></h2>
+        <p class="score"><span id="score"></span><span class="out-of"> / 100</span></p>
+        <p id="along-note" class="along-note" hidden></p>
+        <p id="group-score" class="group-score" aria-live="polite" hidden></p>
+        <div class="actions">
+          <button id="again-button" type="button" class="primary">Play again</button>
+          <button id="change-button" type="button">Change song</button>
+          <button id="continue-button" type="button" class="primary" hidden>Continue</button>
+        </div>
+      </section>
       <button id="quit-button" type="button" class="back-button" aria-label="Quit">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -216,16 +227,5 @@
     </div>
   </dialog>
 
-  <section id="result" class="screen result" hidden>
-    <h2 id="result-title"></h2>
-    <p class="score"><span id="score"></span><span class="out-of"> / 100</span></p>
-    <p id="along-note" class="along-note" hidden></p>
-    <p id="group-score" class="group-score" aria-live="polite" hidden></p>
-    <div class="actions">
-      <button id="again-button" type="button" class="primary">Play again</button>
-      <button id="change-button" type="button">Change song</button>
-      <button id="continue-button" type="button" class="primary" hidden>Continue</button>
-    </div>
-  </section>
 </body>
 </html>

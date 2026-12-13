@@ -1,6 +1,7 @@
 // The piano roll: one part laid out in rows like sheet music, with a moving
 // current-position line. See section 4 of docs/design.md.
 
+import { END_SCROLL, endScrollLength, endScrollOffset } from './ending.js';
 import { heldToEnd } from './judge.js';
 import { SIXTEENTH } from './song.js';
 
@@ -328,9 +329,15 @@ function topRoundedRect(context, x, y, width, height, leftRadius, rightRadius) {
 
 export class Roll {
   // `title` is the element above the first row, moved up with the rows.
-  constructor(canvas, title) {
+  // `scoreArea` is the element after the last row, where the roll comes to
+  // rest at the end of the song (see endScroll).
+  constructor(canvas, title, scoreArea) {
     this.canvas = canvas;
     this.title = title;
+    this.scoreArea = scoreArea;
+    // The time and states last drawn, drawn again when the size changes,
+    // as when the song is paused or over.
+    this.lastDraw = null;
     this.context = canvas.getContext('2d');
     this.song = null;
     this.effects = [];
@@ -381,6 +388,7 @@ export class Roll {
     this.difficulty = difficulty;
     this.effects = [];
     this.modifiers = { sharp: false, octave: false };
+    this.lastDraw = null;
     this.resize();
   }
 
@@ -393,6 +401,9 @@ export class Roll {
     this.canvas.height = Math.round(this.height * ratio);
     if (this.song) {
       this.layout();
+      if (this.lastDraw) {
+        this.draw(this.lastDraw.time, this.lastDraw.states);
+      }
     }
   }
 
@@ -523,6 +534,32 @@ export class Roll {
     return this.song.tempoMap.timeAt(beat - this.song.countIn.beats);
   }
 
+  // The scroll after the last bar: from where the view is as it ends to
+  // where the last row has just left the top, which brings the score area
+  // to the top. It starts at the speed the view had then, a row per bar
+  // group at the song's last tempo, and moves on at a row every
+  // END_SCROLL.rowTime (see js/ending.js). In pixels, and pixels per
+  // second.
+  endScroll() {
+    const lead = this.titleHeight / this.rowHeight;
+    const space = this.size(this.space.top);
+    const lengthBeats = this.song.lengthBeats;
+    const endTop = scrollRows(this.song.countIn.beats + lengthBeats, this.beatsPerRow, lead) * this.rowHeight - space;
+    const tempoMap = this.song.tempoMap;
+    const groupTime = tempoMap.timeAt(lengthBeats) - tempoMap.timeAt(lengthBeats - this.beatsPerRow);
+    return {
+      distance: this.rows * this.rowHeight - endTop,
+      speed: this.rowHeight / groupTime,
+      target: this.rowHeight / END_SCROLL.rowTime,
+    };
+  }
+
+  // Whether the scroll after the last bar has come to rest at `time`.
+  endScrollDone(time) {
+    const { distance, speed, target } = this.endScroll();
+    return time - this.song.length >= endScrollLength(distance, speed, target);
+  }
+
   // The beat of the song at point (x, y) on the canvas, in CSS pixels, as
   // last drawn, rounded down to a sixteenth note, or null outside the
   // song's rows, as in the count-in or beside the rows.
@@ -543,9 +580,13 @@ export class Roll {
     if (!this.song || !this.width || !this.height) {
       return;
     }
+    this.lastDraw = { time, states };
     const context = this.context;
     const now = performance.now();
     const { beat, row } = this.position(time);
+    // After the last bar the line goes, and the view scrolls on to the
+    // score area.
+    const ended = time >= this.song.length;
 
     context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     context.fillStyle = this.colors.background;
@@ -554,17 +595,24 @@ export class Roll {
     // moves.
     const lead = this.titleHeight / this.rowHeight;
     const space = this.size(this.space.top);
-    const scrolled = scrollRows(beat + this.song.countIn.beats, this.beatsPerRow, lead) * this.rowHeight - space;
+    let scrolled = scrollRows(beat + this.song.countIn.beats, this.beatsPerRow, lead) * this.rowHeight - space;
+    if (ended) {
+      const { distance, speed, target } = this.endScroll();
+      scrolled += endScrollOffset(time - this.song.length, distance, speed, target);
+    }
     const top = Math.round(scrolled * this.ratio) / this.ratio;
     // Kept for beatAt, which finds where a point on the roll is.
     this.top = top;
     context.translate(0, -top);
     // The title's bottom edge sits the top space above the first row.
     this.title.style.transform = `translateY(${-space - this.titleHeight - top}px)`;
+    this.scoreArea.style.transform = `translateY(${this.rows * this.rowHeight - top}px)`;
 
     const firstRow = Math.max(0, Math.floor(top / this.rowHeight));
     const lastRow = Math.min(this.rows - 1, Math.floor((top + this.height) / this.rowHeight));
-    this.drawCurrentBeat(beat, row);
+    if (!ended) {
+      this.drawCurrentBeat(beat, row);
+    }
     for (let r = firstRow; r <= lastRow; r++) {
       this.drawGrid(r);
     }
@@ -574,7 +622,9 @@ export class Roll {
       this.part.notes.forEach((note, index) => this.drawNote(note, states[index], beat, firstRow, lastRow));
     }
     this.drawTempoChanges(firstRow, lastRow, time);
-    this.drawLine(beat, row);
+    if (!ended) {
+      this.drawLine(beat, row);
+    }
     this.drawEffects(now);
   }
 
