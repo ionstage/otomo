@@ -10,8 +10,9 @@ document suggests how to build it and lists what is not yet decided.
 Everything already built must keep working: playing alone and together,
 scale, chord and drums parts, dynamics and the mix, the composition page,
 the converter and MIDI export. The seven built instruments must sound as
-they do now; only two labels change (`acoustic-bass` becomes "Acoustic
-bass" and `pop-kit` "Pop drums"). The song format stays at version 1, and
+they do now; only `acoustic-bass`'s label changes, to "Acoustic bass",
+and the drum kit's name and label, from `pop-kit` "Drum kit" to
+`pop-drums` "Pop drums". The song format stays at version 1, and
 every existing song stays valid. Sound settings and presets come after this
 plan. Where an earlier plan and the design differ, the design is current.
 
@@ -93,7 +94,7 @@ by ear.
    fixes each button's sound, two-letter name and label for every kit.
    Each kit's description instead gives, for each button, its sound, its
    two-letter name and its name, and which buttons slide and which sound
-   cuts off which. A kit that gives none keeps today's, so `pop-kit` and
+   cuts off which. A kit that gives none keeps today's, so the built kit and
    existing songs do not change. The notation reads and writes a drums
    part's names by its instrument, as its heading comes first; a name
    another kit has but this one does not is a mistake, saying which kit
@@ -101,9 +102,9 @@ by ear.
    and export writes each sound's note (see the technical notes). Colours
    stay with the buttons. Check: tests for each kit's names in the
    notation, the converter and the MIDI writer, and a song on each kit.
-5. **The kits.** `rock-kit`, `electronic-kit`, `synth-kit`, `jazz-kit`
+5. **The kits.** `rock-drums`, `electronic-drums`, `synth-drums`, `jazz-drums`
    from MuseScore General, with the replaced sounds and the joined
-   scratch, and `noise-kit` rendered by the tool from the NES noise
+   scratch, and `8-bit-drums` rendered by the tool from the NES noise
    settings below. Check, by the user: each kit in the game.
 6. **The percussion sets.** For each set, first find its sources: which
    sounds MuseScore General has (General MIDI notes, its Orchestra kit
@@ -114,8 +115,12 @@ by ear.
    The orchestral set is likely the easiest and the taiko set the
    hardest, as General MIDI has only one taiko sound. Check, by the user:
    each set on the listening page and in the game.
-7. **Labels and lists.** `acoustic-bass` becomes "Acoustic bass" and
-   `pop-kit` "Pop drums". The composition page's list of instruments and
+7. **Names, labels and lists.** `acoustic-bass` becomes "Acoustic bass",
+   and `pop-kit` is renamed `pop-drums`, labelled "Pop drums": its folder
+   in `sounds/`, its candidate, `js/instrument-list.js`, the default kit
+   for a drums part, "When the Saints" (JSON and text) and the tests.
+   `pop-kit` is not kept as an old name, as the game's users are still
+   only developers. The composition page's list of instruments and
    its guide, the instrument choosers and the converter's defaults show
    every instrument, ungrouped, in the design's order. Check: the
    project's songs still play with the same instruments, and the
@@ -132,7 +137,7 @@ This is a suggestion. Change it if a better split appears.
 tools/sound-candidates.js  the new candidates, their settings and CHOSEN
 tools/sound-prep.js        envelope, layer pitching, joining (pure)
 tools/sf2.js               volume envelope generators (pure)
-tools/nes-noise.js         the NES noise channel, for noise-kit (pure)
+tools/nes-noise.js         the NES noise channel, for 8-bit-drums (pure)
 js/instruments.js          read recipes and per-kit drum maps (pure)
 js/drums.js                a kit's map in place of the fixed DRUM_KIT
 js/audio.js                play recipes with oscillators
@@ -149,7 +154,7 @@ test/instruments.test.js   recipes and drum maps
   "release": 0.04 }`, with `wave` one of `sine`, `square`, `sawtooth`,
   `triangle`, `pulse` (with `width`) and `nes-triangle`, and an optional
   `punch` (a starting level and how long it takes to settle) for
-  `fat-lead`. Levels in the listening pages were set by ear against the
+  `supersaw`. Levels in the listening pages were set by ear against the
   samples (a plain square at 0.09 of full scale, a sawtooth at 0.12),
   then matched by the same loudness rule as the recordings: measure each
   recipe's note over its first second and scale it to −20 LUFS, so that
@@ -216,7 +221,7 @@ turns out to need more than that. Ask the user before anything larger.
 | Topic | Suggested default |
 |---|---|
 | Ranges | Each instrument's usual range in orchestration references, within what its samples cover. |
-| Descriptions in everyday words | One line each, as the built ones, such as "a bowed double bass" for `contrabass` and "a bass guitar played with a pick" for `pick-bass`. |
+| Descriptions in everyday words | One line each, as the built ones, such as "a bowed double bass" for `contrabass` and "a bass guitar played with a pick" for `picked-bass`. |
 | Two-letter names of the replaced kit sounds | As the design gives them: `RD`, `SC`, `BW`, `HS`. |
 | Where the jazz kit's brush swirl sounds when a song written for another kit plays on it | Its buttons, as for any kit: the JSON stores buttons, so Tom M and the tambourine play the swirl. |
 | A General MIDI drum note a kit does not have | Mapped to the nearest sound it has, as the converter does today, or dropped. |

@@ -813,9 +813,9 @@ later composition tool and MIDI converter will address.
 - A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
   has no `do` events.
 - `sound` names the part's instrument, such as `piano` or `acoustic-bass`,
-  or for a drums part its drum kit, such as `pop-kit` (see "Sounds" in
+  or for a drums part its drum kit, such as `pop-drums` (see "Sounds" in
   section 9). It is optional: a scale part plays `piano`, a chord part
-  `strings` and a drums part `pop-kit`.
+  `strings` and a drums part `pop-drums`.
 - `tempo` is the tempo at the start, in beats per minute. `tempoChanges`,
   which is optional, changes it in steps, such as
   `"tempoChanges": [{ "at": 64, "tempo": 96 }]`. Each change is at a
@@ -1592,7 +1592,7 @@ The song tools follow once the format has settled.
   - **Settings left unwritten.** `title:`, `tempo:` and `time:` are
     needed. `composer:` is optional, a heading with no instrument,
     `part:`, plays `piano` for a scale part, `strings` for a chord part
-    and `pop-kit` for a drums part, and the mix and velocity have the
+    and `pop-drums` for a drums part, and the mix and velocity have the
     format's defaults. The tool writes a drums part's kit only when the
     song names one.
   - **Comments** start with `//` and run to the end of the line, on a
@@ -1834,13 +1834,16 @@ The song tools follow once the format has settled.
     candidate into its folder: songs name the instrument, not the
     library, so no song changes.
   - **Instrument names** are common instrument names, not the library's,
-    so a recording can be replaced without changing any song. They follow
-    General MIDI's names, shortened to plain lowercase words with hyphens,
-    wherever General MIDI separates sounds that the game separates too:
-    `piano` (Acoustic Grand Piano), `strings` (String Ensemble 1),
-    `flute`, `trumpet`, `electric-bass` (Electric Bass, finger). So a
-    plucked double bass is `acoustic-bass` and a bowed one `contrabass`,
-    as in General MIDI, since they sound and play differently: the
+    so a recording can be replaced without changing any song. Each name
+    is its label, the name players see, in lowercase words with hyphens,
+    with no exceptions: `piano`, `electric-bass` for "Electric bass",
+    `pop-drums` for "Pop drums". (At first names followed General MIDI's
+    wording and kits ended in `-kit`; the user changed this when more
+    instruments were added, so that names and labels match.) The General
+    MIDI program in each description, not the name, ties an instrument to
+    General MIDI. A plucked double bass is `acoustic-bass` and a bowed one
+    `contrabass`, as General MIDI separates them, since they sound and
+    play differently: the
     plucked one fades and starts afresh on a slide, and the bowed one
     holds and bends. `contrabass` is among the instruments added next
     (see "More instruments"). Each
@@ -1848,18 +1851,16 @@ The song tools follow once the format has settled.
     import and export, and a one-line description in everyday words,
     such as "a plucked double bass, as in jazz", shown in the composition
     page's list of instruments and its guide, since a name such as
-    `acoustic-bass` can be read as an acoustic bass guitar. A drum kit is
-    named by its style with `-kit`, since it is a set of sounds rather
-    than one instrument, and more kits in other styles may come later.
+    `acoustic-bass` can be read as an acoustic bass guitar.
   - **Sound names.** `lead`, `soft` and `bass` are dropped, and every
     song names its instruments, chosen for each part of the project's
     songs by the user: "Ode to Joy" has a flute melody, piano harmony,
     strings for its chords and an acoustic bass; "Rondo alla Turca" and
     "Minuet in G" are piano throughout; and "When the Saints" has a
-    trumpet melody, piano chords, an acoustic bass and `pop-kit`. An
+    trumpet melody, piano chords, an acoustic bass and `pop-drums`. An
     unknown name does not stop a song: the game plays the part with a
     default instrument for its kind, `piano` for a scale part, `strings`
-    for a chord part and `pop-kit` for a drums part, also when a part
+    for a chord part and `pop-drums` for a drums part, also when a part
     names none, and says which name it did not know, and that the part
     plays as its label, in the line under the song choice while the song
     is chosen, whether one of Otomo's or one opened from a file, or to the
@@ -1941,17 +1942,16 @@ The song tools follow once the format has settled.
   - **Three kinds of source.** Most instruments are MuseScore General's,
     as before. Some are made in code: plain waveforms layered and
     detuned, played live by the engine from a recipe in their
-    description, and the NES-style noise drums, rendered into recordings
+    description, and the NES-style 8-bit drums, rendered into recordings
     when they are prepared. `rock-guitar` is FreePats' Electric Guitar
     FSBS dist1 (CC0). Some percussion set sounds need other sources (see
     below).
   - **No families in the game.** The instruments are listed without
     grouping in the instrument chooser, and their descriptions carry no
     family. The families below only organise this list.
-  - **Names and labels.** Names follow the rule in "Sounds": General
-    MIDI's names in plain lowercase words with hyphens, where General
-    MIDI separates the sounds. The label is the name shown to players,
-    in sentence case, as before. The General MIDI program is the one
+  - **Names and labels.** Names follow the rule in "Sounds": each name
+    is its label in lowercase words with hyphens. The label is the name
+    shown to players, in sentence case, as before. The General MIDI program is the one
     used for MIDI import and export, from 0. Where two instruments share
     a program, import picks the first listed.
 
@@ -1961,18 +1961,18 @@ The song tools follow once the format has settled.
     | Keyboard | Electric piano | `electric-piano` | 5 | MuseScore General, the bright FM sound of the 1980s |
     | Keyboard | Harpsichord | `harpsichord` | 6 | MuseScore General |
     | Keyboard | Rock organ | `rock-organ` | 18 | MuseScore General |
-    | Keyboard | Pipe organ | `church-organ` | 19 | MuseScore General |
+    | Keyboard | Pipe organ | `pipe-organ` | 19 | MuseScore General |
     | Keyboard | Accordion | `accordion` | 21 | MuseScore General |
-    | Guitar | Classical guitar | `nylon-guitar` | 24 | MuseScore General |
-    | Guitar | Folk guitar | `steel-guitar` | 25 | MuseScore General |
-    | Guitar | Electric guitar | `jazz-guitar` | 26 | MuseScore General |
+    | Guitar | Classical guitar | `classical-guitar` | 24 | MuseScore General |
+    | Guitar | Acoustic guitar | `acoustic-guitar` | 25 | MuseScore General |
+    | Guitar | Jazz guitar | `jazz-guitar` | 26 | MuseScore General |
     | Guitar | Clean guitar | `clean-guitar` | 27 | MuseScore General |
     | Guitar | Overdriven guitar | `overdriven-guitar` | 29 | MuseScore General |
     | Guitar | Distortion guitar | `distortion-guitar` | 30 | MuseScore General |
     | Guitar | Rock guitar | `rock-guitar` | 30 | FreePats FSBS dist1, as power chords |
     | Bass | Acoustic bass | `acoustic-bass` | 32 | MuseScore General (built) |
     | Bass | Electric bass | `electric-bass` | 33 | MuseScore General (built) |
-    | Bass | Picked bass | `pick-bass` | 34 | MuseScore General |
+    | Bass | Picked bass | `picked-bass` | 34 | MuseScore General |
     | Bass | Slap bass | `slap-bass` | 36 | MuseScore General |
     | Bass | Synth bass | `synth-bass` | 38 | MuseScore General, Synth Bass 1 |
     | Strings | Violin | `violin` | 40 | MuseScore General |
@@ -1995,7 +1995,7 @@ The song tools follow once the format has settled.
     | Ensemble | Strings | `strings` | 48 | MuseScore General (built) |
     | Ensemble | Pizzicato strings | `pizzicato-strings` | 45 | MuseScore General |
     | Ensemble | Brass section | `brass-section` | 61 | MuseScore General |
-    | Ensemble | Chorus | `choir` | 52 | MuseScore General |
+    | Ensemble | Choir | `choir` | 52 | MuseScore General |
     | Ensemble | Orchestra hit | `orchestra-hit` | 55 | MuseScore General |
     | Mallet percussion | Music box | `music-box` | 10 | MuseScore General |
     | Mallet percussion | Vibraphone | `vibraphone` | 11 | MuseScore General |
@@ -2010,11 +2010,11 @@ The song tools follow once the format has settled.
     | Ethnic | Shamisen | `shamisen` | 106 | MuseScore General |
     | Ethnic | Koto | `koto` | 107 | MuseScore General |
     | Synthesizer | Square lead | `square-lead` | 80 | Code: three square waves |
-    | Synthesizer | Sine wave synth | `sine-wave` | 80 | Code: a sine wave |
+    | Synthesizer | Sine wave synth | `sine-wave-synth` | 80 | Code: a sine wave |
     | Synthesizer | Synth lead | `synth-lead` | 81 | Code: three sawtooths |
-    | Synthesizer | Fat lead | `fat-lead` | 81 | Code: seven sawtooths |
+    | Synthesizer | Supersaw | `supersaw` | 81 | Code: seven sawtooths |
     | Synthesizer | 8-bit synth | `8-bit-synth` | 80 | Code: the NES pulse at 50% |
-    | Synthesizer | 8-bit synth bass | `8-bit-bass` | 38 | Code: the NES triangle |
+    | Synthesizer | 8-bit synth bass | `8-bit-synth-bass` | 38 | Code: the NES triangle |
     | Synthesizer | Synth bell | `synth-bell` | 88 | MuseScore General, Fantasia |
     | Synthesizer | Synth pad | `synth-pad` | 89 | MuseScore General, Warm Pad |
 
@@ -2024,7 +2024,7 @@ The song tools follow once the format has settled.
       cents at 70% of its level.
     - `synth-lead`: three sawtooths at −12, 0 and +12 cents, at equal
       levels.
-    - `fat-lead`: seven sawtooths at −15, −9.6, −3.1, 0, +2.9, +10.1 and
+    - `supersaw`: seven sawtooths at −15, −9.6, −3.1, 0, +2.9, +10.1 and
       +14.6 cents, the six outer ones at 30% of the middle one's level.
       The uneven spacing keeps their beating from settling into a
       regular wobble. It starts within 1 ms at 1.6 times its level and
@@ -2032,9 +2032,9 @@ The song tools follow once the format has settled.
       punch.
     - `8-bit-synth`: the NES pulse channel's wave at 50% width, starting
       and ending within about 1 ms.
-    - `8-bit-bass`: the NES triangle channel's wave, 32 steps of 4 bits,
+    - `8-bit-synth-bass`: the NES triangle channel's wave, 32 steps of 4 bits,
       starting and ending within about 1 ms.
-    - `sine-wave`: a plain sine.
+    - `sine-wave-synth`: a plain sine.
     - Sound settings later may change these one instrument at a time,
       such as the 8-bit synth's pulse width: the user would like each
       instrument to have its own settings.
@@ -2045,32 +2045,32 @@ The song tools follow once the format has settled.
     and no free multisampled power chords with a clear licence and a
     wide range were found: Ax_Grinder's on Freesound are CC BY 3.0 but
     cover only D2 to F3 and need a login to download.
-  - **Labels of the two built instruments change.** `acoustic-bass`,
-    labelled "Double bass" so it would not be read as an acoustic bass
-    guitar, becomes "Acoustic bass" beside the bowed "Contrabass", as the
-    user listed them; its description, "a plucked double bass, as in
-    jazz", still says what it is. `pop-kit` becomes "Pop drums" (see
-    "Drum kits" below).
+  - **Two built instruments change.** `acoustic-bass`, labelled "Double
+    bass" so it would not be read as an acoustic bass guitar, becomes
+    "Acoustic bass" beside the bowed "Contrabass", as the user listed
+    them; its description, "a plucked double bass, as in jazz", still
+    says what it is. The drum kit `pop-kit`, labelled "Drum kit", becomes
+    `pop-drums`, labelled "Pop drums", now that there are several kits.
+    `pop-kit` is not kept as an old name: the game's users are still
+    only developers, so the project's songs and tests change with it.
   - **Drum kits.** Each has the ten sounds of a drums part, from
     MuseScore General unless said, with some sounds replaced:
 
     | Label | Name | Program | Kit | In place of |
     |---|---|---|---|---|
-    | Pop drums | `pop-kit` | 0 | Standard (built) | — |
-    | Rock drums | `rock-kit` | 8 | Room | — |
-    | Electronic drums | `electronic-kit` | 24 | Electronic | rim: ride |
-    | Synth drums | `synth-kit` | 25 | TR-808 | rim: scratch |
-    | Jazz drums | `jazz-kit` | 40 | Brush | rim: ride; Tom M and tambourine: brush swirl |
-    | Noise drums | `noise-kit` | 0 | Code: NES noise | rim: a short hiss |
+    | Pop drums | `pop-drums` | 0 | Standard (built, as `pop-kit`) | — |
+    | Rock drums | `rock-drums` | 8 | Room | — |
+    | Electronic drums | `electronic-drums` | 24 | Electronic | rim: ride |
+    | Synth drums | `synth-drums` | 25 | TR-808 | rim: scratch |
+    | Jazz drums | `jazz-drums` | 40 | Brush | rim: ride; Tom M and tambourine: brush swirl |
+    | 8-bit drums | `8-bit-drums` | 0 | Code: NES noise | rim: a short hiss |
 
-    - `pop-kit`'s label changes from "Drum kit" to "Pop drums", now
-      that there are several.
     - The scratch is the TR-808 kit's scratch push with its scratch pull
       starting 100 ms later, joined into one recording.
     - The brush swirl is on Tom M (group A) and the tambourine (group B),
       so it can be played by either hand and paired with any sound of
       the other group. Its snare is the brush kit's brushed hit.
-    - The noise drums are the NES noise channel: its 15-bit shift
+    - The 8-bit drums are the NES noise channel: its 15-bit shift
       register at one of its 16 rates, the tambourine in its short,
       metallic mode, with volume stepped down in 16 steps. The hiss is
       rate 2 for 0.1 s. Tuned by ear on the listening page; the
@@ -2089,10 +2089,10 @@ The song tools follow once the format has settled.
 
     | Set | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
     |---|---|---|---|---|---|---|---|---|---|---|
-    | Orchestral percussion (`orchestral-set`) | Gong `GO` | Tambourine, shaken `TS` | Tambourine `TB` | Snare `SD` | Bass drum `BD` | Snare `SD` | Snare roll `SR` | Triangle, open `TO` | Cymbal roll `CR` | Cymbal `CY` |
+    | Orchestral percussion (`orchestral-percussion`) | Gong `GO` | Tambourine, shaken `TS` | Tambourine `TB` | Snare `SD` | Bass drum `BD` | Snare `SD` | Snare roll `SR` | Triangle, open `TO` | Cymbal roll `CR` | Cymbal `CY` |
     | Bongo set (`bongo-set`) | Hand clap `CP` | Claves `CV` | Tambourine `TB` | Cabasa `CA` | Bongo, low `LB` | Bongo, high `HB` | Triangle, muted `TM` | Triangle, open `TO` | Timbale, low `LI` | Timbale, high `HI` |
     | Conga set (`conga-set`) | Finger snap `FS` | Sleigh bells `SB` | Cowbell `CB` | Tube shaker `SH` | Conga, low `LC` | Conga, middle `MC` | Conga, high `HC` | Vibraslap `VS` | Wood block, low `LW` | Wood block, high `HW` |
-    | Japanese taiko set (`taiko-set`) | Hyoshigi `HY` | Shime-daiko `SM` | Ka `KA` | Don `DN` | Don `DN` | Ka `KA` | Tambourine `TB` | Gong, Chinese `GC` | Tsuzumi, low `LZ` | Tsuzumi, high `HZ` |
+    | Taiko set (`taiko-set`) | Hyoshigi `HY` | Shime-daiko `SM` | Ka `KA` | Don `DN` | Don `DN` | Ka `KA` | Tambourine `TB` | Gong, Chinese `GC` | Tsuzumi, low `LZ` | Tsuzumi, high `HZ` |
 
     - Don is the taiko struck in the middle, a deep sound, and ka its rim,
       a sharp one. Both hands play don with the index finger and ka with
@@ -2133,8 +2133,8 @@ The song tools follow once the format has settled.
     added to each instrument's description and written into
     `js/instrument-list.js` with the rest: Piano, Strings, Flute, Trumpet,
     Electric bass, Double bass (`acoustic-bass`, which could be read as an
-    acoustic bass guitar) and Drum kit (`pop-kit`), later renamed Acoustic
-    bass and Pop drums (see "More instruments"). Where several parts
+    acoustic bass guitar) and Drum kit (`pop-kit`), later Acoustic bass
+    and Pop drums (`pop-drums`) (see "More instruments"). Where several parts
     play the same instrument, each is numbered from 1 in the song's
     order, the melody included: Piano 1, Piano 2 and Piano 3. A part
     whose instrument the game does not know shows the instrument it
