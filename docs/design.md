@@ -657,7 +657,7 @@ the score at the end of the roll. There is no separate result screen.
 - As the last bar ends, the song is scored, and the line's triangles and
   the current-beat band go. Quit goes too: the song can no longer be
   quit.
-- Half a second later, the keys sink out of the bottom edge, as they rose
+- A second later, the keys sink out of the bottom edge, as they rose
   in at the start: in turn from 1 to 8, or together in beginner mode,
   with the modifier row going from the start. With reduced motion they
   fade out. Until they start to sink they still sound, but are not

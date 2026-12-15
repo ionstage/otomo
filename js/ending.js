@@ -11,7 +11,7 @@
 // The keys still sound until they start to sink, but are not scored, and
 // stop as they start, so that a key never lights up as it goes.
 export const SINK = {
-  delay: 0.5,
+  delay: 1,
   sink: 0.35,
   step: 0.05,
   fade: 0.3,
