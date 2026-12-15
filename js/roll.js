@@ -330,8 +330,9 @@ function topRoundedRect(context, x, y, width, height, leftRadius, rightRadius) {
 export class Roll {
   // `title` is the element above the first row, moved up with the rows.
   // `scoreArea` is the element after the last row, where the roll comes to
-  // rest at the end of the song (see endScroll).
-  constructor(canvas, title, scoreArea) {
+  // rest at the end of the song (see endScroll). Without one, as on the
+  // composition page, the roll stays at the end with its line.
+  constructor(canvas, title, scoreArea = null) {
     this.canvas = canvas;
     this.title = title;
     this.scoreArea = scoreArea;
@@ -585,8 +586,8 @@ export class Roll {
     const now = performance.now();
     const { beat, row } = this.position(time);
     // After the last bar the line goes, and the view scrolls on to the
-    // score area.
-    const ended = time >= this.song.length;
+    // score area, if there is one.
+    const ended = this.scoreArea !== null && time >= this.song.length;
 
     context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     context.fillStyle = this.colors.background;
@@ -606,7 +607,9 @@ export class Roll {
     context.translate(0, -top);
     // The title's bottom edge sits the top space above the first row.
     this.title.style.transform = `translateY(${-space - this.titleHeight - top}px)`;
-    this.scoreArea.style.transform = `translateY(${this.rows * this.rowHeight - top}px)`;
+    if (this.scoreArea) {
+      this.scoreArea.style.transform = `translateY(${this.rows * this.rowHeight - top}px)`;
+    }
 
     const firstRow = Math.max(0, Math.floor(top / this.rowHeight));
     const lastRow = Math.min(this.rows - 1, Math.floor((top + this.height) / this.rowHeight));
