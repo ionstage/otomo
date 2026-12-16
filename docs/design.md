@@ -759,7 +759,6 @@ later composition tool and MIDI converter will address.
 {
   "format": 1,
   "title": "Ode to Joy",
-  "composer": "Ludwig van Beethoven",
   "tempo": 120,
   "beatsPerBar": 4,
   "parts": [
@@ -807,6 +806,9 @@ later composition tool and MIDI converter will address.
   by their instruments" in section 9). A `name` in an older file is
   accepted and ignored. `"melody": true` marks the part that plays the
   song's tune, at most one part and a scale part.
+- The format has no `composer` for now. It may come back once metadata
+  is considered (see "Metadata" in section 9). Until then, a `composer`
+  in an older file is accepted and ignored.
 - A chord event has `at`, `length` and `notes`, a list of note names such as
   `["D3", "F#3", "A3"]` in any order, and no button or modifiers. A chord
   part has no `do` events. Its notes must not overlap.
@@ -1440,7 +1442,7 @@ The song tools follow once the format has settled.
     `node tools/midi-to-song.js file.mid` lists the tracks and channels.
     Adding `--part "2:scale"` for each part, where the source is a
     track or a track's channel such as `1/10`, and `--melody 2` for the
-    part that is the melody, converts, with `--title`, `--composer` and
+    part that is the melody, converts, with `--title` and
     `--do` where the file does not say, and writes the song named by
     `--out` with a report, each part's under its label. A part's
     instrument comes from its first program unless one is given, as in
@@ -1529,9 +1531,10 @@ The song tools follow once the format has settled.
   - **Parts** are written one after another, each part's whole music
     under its own heading.
   - **Headings** have a line for each setting, `name: value`. The song's
-    heading has `title:`, `composer:`, `tempo:` and `time:` (such as
-    `4/4`). A part starts with its instrument, `part: flute`, or `part:
-    flute, melody` for the song's melody, followed by the mix's
+    heading has `title:`, `tempo:` and `time:` (such as
+    `4/4`). A `composer:` line in an older file is accepted and
+    ignored. A part starts with its instrument, `part: flute`, or
+    `part: flute, melody` for the song's melody, followed by the mix's
     `volume:`, `pan:` and `reverb:`. Parts have no names. An older file
     named each part in its heading, as `part: Melody`, and its instrument
     with `sound:`, which it wrote for every part but a drums part on the
@@ -1590,7 +1593,7 @@ The song tools follow once the format has settled.
     of music holds any number of whole bars, starting and ending with
     `|`.
   - **Settings left unwritten.** `title:`, `tempo:` and `time:` are
-    needed. `composer:` is optional, a heading with no instrument,
+    needed. A heading with no instrument,
     `part:`, plays `piano` for a scale part, `strings` for a chord part
     and `pop-drums` for a drums part, and the mix and velocity have the
     format's defaults. The tool writes a drums part's kit only when the
@@ -2157,6 +2160,65 @@ The song tools follow once the format has settled.
   - A song played on one instrument loses the names that said which part
     is the bass line, as in Minuet in G's Piano 1, 2 and 3. This was
     accepted.
+- **A footer with the source and the credits.** A small footer with
+  two links: one to the repository on GitHub
+  (github.com/ionstage/otomo), and one to the sound credits,
+  `sounds/ATTRIBUTION.md` shown on its GitHub page, since GitHub Pages
+  would serve it as plain Markdown text. It replaces the sounds plan's
+  credits link beside the song list. It is on the setup screen, the
+  guest's screen and the composition page. Both links open in a new tab.
+  A song plays on its own screen, so the footer is out of sight while
+  playing.
+- **Dropping a song file.** A song file dropped anywhere on the setup
+  screen does what choosing it with "Play a song from a file…" does,
+  with the same checks and messages. The page is outlined while a file
+  is held over it. In a group, a drop works only for the player whose
+  turn it is, while the lobby shows that button, and is otherwise
+  ignored. Only the first of several dropped files is taken, with a
+  short message that the rest were ignored. Dropping adds to the button
+  rather than replacing it, since phones cannot drag files. The
+  composition page takes no drops.
+- **Other languages.** The game and the composition page in more
+  languages, starting with two or three and adding more over time. The
+  languages are still to be chosen, weighing both places where playing
+  an instrument is already widespread and places where the game could
+  help people become familiar with music. Agreed:
+  - Translated: the words on every screen, the messages (the
+    notation's mistakes included), the instruments' labels and
+    descriptions, and the drum sounds' names.
+  - Not translated: song titles, and the contents of song files. The
+    notation stays in English, its keywords and note names alike, so
+    that a song file works in every language.
+  - The browser's language chooses at first, and a setting changes it,
+    remembered on the device. When playing together, each player sees
+    their own language.
+  - Each language's text is a plain JavaScript module with no library.
+    Text with numbers in it is written as small functions, since word
+    order and plurals differ between languages.
+  - The design and the plans stay in English only.
+  - Translations are drafted and then reviewed by someone fluent in
+    each language.
+- **Staff notation** on the composition page, as a view that can be
+  switched with the roll. The game is for people without musical
+  knowledge, but people with it also write songs, and staff notation is
+  what they read. Agreed:
+  - It is only a view. Writing stays in the text, since other software
+    already edits music on a staff.
+  - It shows one part at a time, as the roll does.
+  - The roll stays the default. The page remembers the view chosen.
+  - It is not for printing or sharing.
+  - The key signature comes from the song's `do`, and notes are written
+    with the names the text gives them.
+  - A library may draw it, with the user's agreement once VexFlow and
+    abcjs (both MIT) are compared on one of the project's songs.
+  - Still to decide: whether chord parts show stacked notes, chord names
+    above the staff or both, and where each kit's and set's sounds sit
+    on the percussion staff.
+- **Metadata.** What a song and its file record beyond the title,
+  and how, is still to be considered. The format's `composer` was
+  dropped until then, since it covered only part of this and was shown
+  nowhere. MIDI has no field for such information but the title, only
+  free text and a copyright notice.
 - **Online play.** Deferred because of network latency.
 
 ## 10. Open questions
