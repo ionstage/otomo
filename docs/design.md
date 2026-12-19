@@ -1451,7 +1451,12 @@ The song tools follow once the format has settled.
     played alike (keyboards and plucked strings; organs, bowed strings,
     ensembles, choirs and pads; basses; brass; reeds, pipes and synth
     leads). A program like none of them, such as a sound effect, and a
-    part with no program, play the default for the part's kind. A part
+    part with no program, play the default for the part's kind. General
+    MIDI's ethnic programs (104 to 111, such as the sitar) and
+    percussive ones (112 to 119, such as the agogo) stay in no group,
+    by the user's choice, though the banjo, shamisen, koto and steel
+    drums were added, as more such instruments may come: a program
+    without its own instrument there plays the default. A part
     whose instrument is a bass, General MIDI's programs 32 to 39, keeps the
     bottom note of notes played together. MIDI export writes each part's
     instrument's program.
