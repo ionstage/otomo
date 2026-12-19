@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyEnvelope, attributionList, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
+  applyEnvelope, attributionList, envelope, evenOut, renderRecipe, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
@@ -434,4 +434,39 @@ test('the level of one stretch against another is measured in dB', () => {
   // Whole cycles: 100 samples each.
   assert.ok(Math.abs(levelDifference(tone, 0, RATE / 2, 4400) + 6.02) < 0.01);
   assert.ok(Math.abs(levelDifference(tone, 0, 4400, 4400)) < 0.01);
+});
+
+test('evenOut holds the level a falling recording had, from its point on', () => {
+  const rate = 1000;
+  // A tone falling by 10 dB a second for 3 seconds.
+  const samples = Float32Array.from({ length: 3 * rate }, (_, i) => Math.sin(i * 0.3) * 10 ** ((-10 * (i / rate)) / 20));
+  const { levels } = envelope(evenOut(samples, rate, { from: 1 }), rate);
+  const at = (t) => levels[Math.floor((t * rate) / 50)];
+  assert.ok(Math.abs(at(2) - at(1)) < 0.5);
+  assert.ok(Math.abs(at(2.8) - at(1)) < 0.5);
+  // Before the point it is untouched.
+  assert.ok(at(0.2) - at(0.8) > 5);
+  // And never raised by more than `most`.
+  const capped = envelope(evenOut(samples, rate, { from: 0, most: 6 }), rate).levels;
+  assert.ok(capped[0] - capped[50] > 15);
+});
+
+test('renderRecipe makes a note that repeats every cycle, in tune, softened and rising', () => {
+  // A rate at which A2's cycle is a whole 400 samples.
+  const rate = 44000;
+  const recipe = { oscillators: [{ wave: 'saw' }, { wave: 'pulse', width: 0.38, gain: 0.7 }], cutoff: 1200, attack: 0.03 };
+  const { samples, period } = renderRecipe(recipe, 45, 1, rate);
+  assert.equal(samples.length, rate);
+  assert.ok(Math.abs(period - rate / 110) < 1e-9);
+  // Each cycle is the same, once it has risen.
+  const at = Math.round(10 * period);
+  assert.ok(Math.abs(samples[at] - samples[at + 4 * period]) < 1e-4);
+  assert.ok(Math.abs(estimatePitch(samples.subarray(rate / 4), rate) - 45) < 0.05);
+  // It starts from silence.
+  assert.equal(samples[0], 0);
+  // A darker filter leaves less above the cutoff: a smaller step between samples.
+  const roughness = (s) => s.slice(1000, 5000).reduce((sum, v, i, a) => sum + (i ? Math.abs(v - a[i - 1]) : 0), 0);
+  const dark = renderRecipe({ ...recipe, cutoff: 300 }, 45, 1, rate).samples;
+  assert.ok(roughness(dark) < roughness(samples));
+  assert.throws(() => renderRecipe({ oscillators: [{ wave: 'noise' }] }, 45, 1, rate));
 });

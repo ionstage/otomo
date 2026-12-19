@@ -24,6 +24,9 @@
 //   with the reason.
 // - holdLayers: the starts of the names of samples whose layers hold
 //   their level once risen, rather than falling to their sustain level, as a pad does.
+// - evenOut: { from, fade }, a held note's fall evened out from `from`
+//   seconds, so that a recording that dies away holds its level there,
+//   and its loop crossfaded over up to `fade` seconds rather than 0.12.
 // - join: each note made of several, as [{ interval, gain }], such as a
 //   power chord: each other note is taken from the key `interval`
 //   semitones above the root's recording and pitched to fit. A drum kit's
@@ -44,6 +47,11 @@ export const STEP = 3;
 const CC0 = { licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', licenceMark: 'CC0 1.0 Universal' };
 
 const SOURCES = {
+  // The project's own sounds, made in code by the sound tool.
+  otomo: {
+    work: 'Otomo', author: 'The Otomo contributors', url: 'https://github.com/ionstage/otomo',
+    local: true, licenceFile: 'LICENSE', licence: 'MIT', licenceMark: 'The MIT License',
+  },
   vsco: {
     work: 'VS Chamber Orchestra: Community Edition (VSCO 2 CE)',
     author: 'Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler',
@@ -148,7 +156,7 @@ const INSTRUMENTS = {
   strings: { label: 'Strings', description: 'a string section: violins, violas and cellos', program: 48, range: [36, 100], slide: 'bend', release: 0.3, sustained: true },
   flute: { label: 'Flute', description: 'a concert flute', program: 73, range: [59, 98], slide: 'bend', release: 0.15, sustained: true },
   trumpet: { label: 'Trumpet', description: 'a trumpet', program: 56, range: [52, 86], slide: 'bend', release: 0.12, sustained: true },
-  'electric-bass': { label: 'Electric bass', description: 'a bass guitar, played with the fingers', program: 33, range: [28, 67], slide: 'bend', release: 0.1 },
+  'electric-bass': { label: 'Electric bass', description: 'an electronic bass with a steady, buzzing tone', program: 33, range: [28, 67], slide: 'bend', release: 0.1, sustained: true },
   'acoustic-bass': { label: 'Double bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15 },
   'pop-kit': { kind: 'drums', label: 'Drum kit', description: 'a drum kit for pop', program: 0 },
   // Added by docs/instruments-plan.md. Their settings are first tries,
@@ -156,8 +164,56 @@ const INSTRUMENTS = {
   // its steps 2 and 5.
   'synth-bass': { label: 'Synth bass', description: 'a synthesizer bass', program: 38, range: [28, 67], slide: 'afresh', release: 0.1 },
   'synth-bell': { label: 'Synth bell', description: 'a synthesizer bell over a soft pad', program: 88, range: [48, 96], slide: 'bend', release: 0.4, sustained: true },
-  'distortion-guitar': { label: 'Distortion guitar', description: 'an electric guitar through a distortion pedal', program: 30, range: [40, 86], slide: 'afresh', release: 0.15 },
-  'rock-guitar': { label: 'Rock guitar', description: 'a distorted electric guitar playing power chords', program: 30, range: [36, 85], slide: 'afresh', release: 0.15 },
+  'distortion-guitar': { label: 'Distortion guitar', description: 'an electric guitar through a distortion pedal', program: 30, range: [40, 86], slide: 'bend', release: 0.15, sustained: true },
+  'rock-guitar': { label: 'Rock guitar', description: 'a distorted electric guitar playing power chords', program: 30, range: [36, 85], slide: 'bend', release: 0.15, sustained: true },
+  // The MuseScore General instruments of step 2 of the plan. Held or
+  // fading by how each is played, held ones bending on a slide and fading
+  // ones starting afresh; the release is a stand-in, as each recording
+  // takes its own from MuseScore General.
+  'electric-piano': { label: 'Electric piano', description: 'the bright FM electric piano of the 1980s', program: 5, range: [28, 100], slide: 'afresh', release: 0.3 },
+  'harpsichord': { label: 'Harpsichord', description: 'a harpsichord', program: 6, range: [29, 89], slide: 'afresh', release: 0.3 },
+  'rock-organ': { label: 'Rock organ', description: 'an electric organ, as in rock', program: 18, range: [36, 96], slide: 'bend', release: 0.3, sustained: true },
+  'pipe-organ': { label: 'Pipe organ', description: 'a church pipe organ', program: 19, range: [24, 96], slide: 'bend', release: 0.3, sustained: true },
+  'accordion': { label: 'Accordion', description: 'an accordion', program: 21, range: [53, 93], slide: 'bend', release: 0.3, sustained: true },
+  'classical-guitar': { label: 'Classical guitar', description: 'a guitar with nylon strings', program: 24, range: [40, 83], slide: 'afresh', release: 0.3 },
+  'acoustic-guitar': { label: 'Acoustic guitar', description: 'a guitar with steel strings', program: 25, range: [40, 86], slide: 'afresh', release: 0.3 },
+  'jazz-guitar': { label: 'Jazz guitar', description: 'a warm electric guitar, as in jazz', program: 26, range: [40, 86], slide: 'afresh', release: 0.3 },
+  'clean-guitar': { label: 'Clean guitar', description: 'an electric guitar with no effects', program: 27, range: [40, 86], slide: 'afresh', release: 0.3 },
+  'overdriven-guitar': { label: 'Overdriven guitar', description: 'an electric guitar through an overdriven amplifier', program: 29, range: [40, 86], slide: 'bend', release: 0.3, sustained: true },
+  'picked-bass': { label: 'Picked bass', description: 'a bass guitar played with a pick', program: 34, range: [28, 67], slide: 'afresh', release: 0.3 },
+  'slap-bass': { label: 'Slap bass', description: 'a bass guitar played by slapping the strings', program: 36, range: [28, 67], slide: 'afresh', release: 0.3 },
+  'violin': { label: 'Violin', description: 'a solo violin', program: 40, range: [55, 100], slide: 'bend', release: 0.3, sustained: true },
+  'cello': { label: 'Cello', description: 'a solo cello', program: 42, range: [36, 81], slide: 'bend', release: 0.3, sustained: true },
+  'contrabass': { label: 'Contrabass', description: 'a bowed double bass', program: 43, range: [28, 60], slide: 'bend', release: 0.3, sustained: true },
+  'harp': { label: 'Harp', description: 'a concert harp', program: 46, range: [24, 103], slide: 'afresh', release: 0.3 },
+  'trombone': { label: 'Trombone', description: 'a trombone', program: 57, range: [40, 72], slide: 'bend', release: 0.3, sustained: true },
+  'tuba': { label: 'Tuba', description: 'a tuba', program: 58, range: [28, 65], slide: 'bend', release: 0.3, sustained: true },
+  'muted-trumpet': { label: 'Muted trumpet', description: 'a trumpet with a mute', program: 59, range: [52, 86], slide: 'bend', release: 0.3, sustained: true },
+  'french-horn': { label: 'French horn', description: 'a French horn', program: 60, range: [34, 77], slide: 'bend', release: 0.3, sustained: true },
+  'soprano-sax': { label: 'Soprano sax', description: 'a soprano saxophone', program: 64, range: [56, 88], slide: 'bend', release: 0.3, sustained: true },
+  'alto-sax': { label: 'Alto sax', description: 'an alto saxophone', program: 65, range: [49, 80], slide: 'bend', release: 0.3, sustained: true },
+  'tenor-sax': { label: 'Tenor sax', description: 'a tenor saxophone', program: 66, range: [44, 76], slide: 'bend', release: 0.3, sustained: true },
+  'oboe': { label: 'Oboe', description: 'an oboe', program: 68, range: [58, 91], slide: 'bend', release: 0.3, sustained: true },
+  'bassoon': { label: 'Bassoon', description: 'a bassoon', program: 70, range: [34, 75], slide: 'bend', release: 0.3, sustained: true },
+  'clarinet': { label: 'Clarinet', description: 'a clarinet', program: 71, range: [50, 91], slide: 'bend', release: 0.3, sustained: true },
+  'piccolo': { label: 'Piccolo', description: 'a piccolo, a small flute an octave higher', program: 72, range: [74, 108], slide: 'bend', release: 0.3, sustained: true },
+  'pizzicato-strings': { label: 'Pizzicato strings', description: 'a string section plucking', program: 45, range: [28, 96], slide: 'afresh', release: 0.3 },
+  'brass-section': { label: 'Brass section', description: 'trumpets, horns and trombones together', program: 61, range: [41, 84], slide: 'bend', release: 0.3, sustained: true },
+  'choir': { label: 'Choir', description: 'a choir singing "ah"', program: 52, range: [40, 81], slide: 'bend', release: 0.3, sustained: true },
+  'orchestra-hit': { label: 'Orchestra hit', description: 'a whole orchestra striking one chord', program: 55, range: [48, 84], slide: 'afresh', release: 0.3 },
+  'music-box': { label: 'Music box', description: 'a music box', program: 10, range: [60, 96], slide: 'afresh', release: 0.3 },
+  'vibraphone': { label: 'Vibraphone', description: 'a vibraphone', program: 11, range: [53, 89], slide: 'afresh', release: 0.3 },
+  'marimba': { label: 'Marimba', description: 'a marimba', program: 12, range: [36, 96], slide: 'afresh', release: 0.3 },
+  'timpani': { label: 'Timpani', description: 'orchestral kettle drums', program: 47, range: [38, 60], slide: 'afresh', release: 0.3 },
+  'steel-drums': { label: 'Steel drums', description: 'Caribbean steel pans', program: 114, range: [60, 88], slide: 'afresh', release: 0.3 },
+  'harmonica': { label: 'Harmonica', description: 'a harmonica', program: 22, range: [60, 96], slide: 'bend', release: 0.3, sustained: true },
+  'pan-flute': { label: 'Pan flute', description: 'pan pipes', program: 75, range: [60, 91], slide: 'bend', release: 0.3, sustained: true },
+  'shakuhachi': { label: 'Shakuhachi', description: 'a Japanese bamboo flute', program: 77, range: [62, 86], slide: 'bend', release: 0.3, sustained: true },
+  'ocarina': { label: 'Ocarina', description: 'an ocarina', program: 79, range: [69, 89], slide: 'bend', release: 0.3, sustained: true },
+  'banjo': { label: 'Banjo', description: 'a banjo', program: 105, range: [48, 84], slide: 'afresh', release: 0.3 },
+  'shamisen': { label: 'Shamisen', description: 'a Japanese three-stringed lute', program: 106, range: [47, 84], slide: 'afresh', release: 0.3 },
+  'koto': { label: 'Koto', description: 'a Japanese zither', program: 107, range: [50, 84], slide: 'afresh', release: 0.3 },
+  'synth-pad': { label: 'Synth pad', description: 'a warm synthesizer pad', program: 89, range: [36, 96], slide: 'bend', release: 0.3, sustained: true },
   'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s', program: 25 },
 };
 
@@ -166,6 +222,20 @@ const GM_KIT = {
   kick: 36, snare: 38, rim: 37, 'tom-low': 41, 'tom-mid': 45, 'tom-high': 48,
   hihat: 42, 'open-hihat': 46, cymbal: 49, tambourine: 54,
 };
+
+// The pitch check of an instrument whose recordings MuseScore General
+// maps rightly, but some of whose low or breathy notes have a fundamental
+// weaker than the octave above it, which the measure finds instead.
+const WEAK_FUNDAMENTAL = { mode: 'warn', reason: 'some notes\' fundamentals are weaker than the octave above, which the measure finds instead' };
+
+// A MuseScore General candidate for an instrument, by its preset, prepared
+// as MuseScore plays it.
+function musescore(instrument, program, extra = {}) {
+  return {
+    id: `${instrument}-musescore`, instrument, title: `MuseScore General ${INSTRUMENTS[instrument].label.toLowerCase()}`,
+    source: 'musescore', type: 'sf2', balance: 'source', attenuationScale: 0.4, bank: 0, program, ...extra,
+  };
+}
 
 const LIST = [
   { id: 'piano-vcsl-steinway', instrument: 'piano', title: 'VCSL Steinway B grand', source: 'vcsl', type: 'sfz',
@@ -207,11 +277,18 @@ const LIST = [
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 56, credit: 'uncredited, public domain' },
 
   // Growlybass and Sneakybass map each recording an octave above the note
-  // it sounds, as bass parts are written.
+  // it sounds, as bass parts are written. The two bass guitars fade, as
+  // they did when the electric bass was one.
   { id: 'electric-bass-growlybass', instrument: 'electric-bass', title: 'Karoryfer Growlybass (a Jazz Bass)', source: 'growlybass', type: 'sfz',
-    parts: [{ sfz: 'growlybass_clean.sfz', shift: -12 }] },
+    parts: [{ sfz: 'growlybass_clean.sfz', shift: -12 }], sustained: false },
   { id: 'electric-bass-musescore', instrument: 'electric-bass', title: 'MuseScore General fingered bass', source: 'musescore', type: 'sf2',
-    balance: 'source', attenuationScale: 0.4, bank: 0, program: 33 },
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 33, sustained: false },
+  // Made in code, after MuseScore General's Bass & Lead: a sawtooth and a
+  // pulse of 38% at 70%, in tune and in step, so the sound does not move,
+  // softened above 2400 Hz, with a soft rise. Chosen by ear over the
+  // fingered bass (see "More instruments" in section 9 of docs/design.md).
+  { id: 'electric-bass-code', instrument: 'electric-bass', title: 'Made in code: sawtooth and pulse', source: 'otomo', type: 'render', balance: 'match',
+    recipe: { oscillators: [{ wave: 'saw', gain: 1 }, { wave: 'pulse', width: 0.38, gain: 0.7 }], cutoff: 2400, slope: 2, attack: 0.03 } },
 
   { id: 'acoustic-bass-vsco', instrument: 'acoustic-bass', title: 'VSCO 2 CE double bass, plucked', source: 'vsco', type: 'sfz',
     parts: [{ sfz: 'ContrabassPizz.sfz' }] },
@@ -254,18 +331,69 @@ const LIST = [
   { id: 'synth-bell-musescore', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'],
     pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
-  { id: 'distortion-guitar-musescore', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar', source: 'musescore', type: 'sf2',
-    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30 },
+  // The distorted guitars are held at full level, rather than falling to
+  // MuseScore General's sustain level or dying away, as distortion
+  // sustains a note for as long as it is played.
+  { id: 'distortion-guitar-musescore', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, held at full level', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'] },
   // Power chords: each note with its fifth and octave, from the single
-  // notes of the normal layer's first take, each at 0.7.
-  { id: 'rock-guitar-fsbs', instrument: 'rock-guitar', title: 'FreePats FSBS dist1, as power chords', source: 'fsbsDist1', type: 'sfz',
+  // notes of the normal layer's first take, each at 0.7, its fall evened
+  // out so that it holds.
+  { id: 'rock-guitar-fsbs', instrument: 'rock-guitar', title: 'FreePats FSBS dist1, as power chords, held at full level', source: 'fsbsDist1', type: 'sfz',
     parts: [{ sfz: 'EGuitarFSBS-dist1 bridge 20220911.sfz' }],
-    join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }],
+    join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }], evenOut: { from: 0.3, fade: 1 },
     pitchCheck: { mode: 'skip', reason: 'a root and its fifth repeat together an octave below the root, so every chord measures an octave low, and distortion confuses the measure from C2 to A2; each note of the chord was measured alone instead, the fifths 7 and the octaves 12 semitones above their roots' } },
   // The TR-808 kit, its rim replaced by the scratch: the push, and the
   // pull 100 ms later.
   { id: 'synth-drums-musescore', instrument: 'synth-drums', title: 'MuseScore General TR-808 kit, with the scratch', source: 'musescore', type: 'sf2',
     bank: 128, program: 25, keys: { ...GM_KIT, rim: { join: [{ key: 29 }, { key: 30, at: 0.1 }] } }, balance: 'source', attenuationScale: 0.4 },
+  // Step 2 of the plan: each pitched instrument whose source is MuseScore
+  // General, by its preset.
+  musescore('electric-piano', 5, { layers: true }),
+  musescore('harpsichord', 6),
+  musescore('rock-organ', 18, { pitchCheck: { mode: 'warn', reason: 'its lowest drawbar sounds an octave below the note, so the measure often finds that octave' } }),
+  musescore('pipe-organ', 19, { pitchCheck: { mode: 'warn', reason: 'its lowest stop sounds an octave below the note, so the measure sometimes finds that octave' } }),
+  musescore('accordion', 21),
+  musescore('classical-guitar', 24),
+  musescore('acoustic-guitar', 25),
+  musescore('jazz-guitar', 26),
+  musescore('clean-guitar', 27),
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    title: 'MuseScore General overdriven guitar, held at full level' },
+  musescore('picked-bass', 34),
+  musescore('slap-bass', 36, { pitchCheck: { mode: 'warn', reason: 'a slap\'s click and its low notes\' weak fundamentals mislead the measure' } }),
+  musescore('violin', 40),
+  musescore('cello', 42, { layers: true }),
+  musescore('contrabass', 43, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('harp', 46, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('trombone', 57),
+  musescore('tuba', 58),
+  musescore('muted-trumpet', 59),
+  musescore('french-horn', 60),
+  musescore('soprano-sax', 64, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('alto-sax', 65),
+  musescore('tenor-sax', 66, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('oboe', 68),
+  musescore('bassoon', 70, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('clarinet', 71),
+  musescore('piccolo', 72),
+  musescore('pizzicato-strings', 45),
+  musescore('brass-section', 61),
+  musescore('choir', 52),
+  musescore('orchestra-hit', 55, { pitchCheck: { mode: 'skip', reason: 'it is a chord of the whole orchestra, with no one pitch to measure' } }),
+  musescore('music-box', 10, { layers: true }),
+  musescore('vibraphone', 11),
+  musescore('marimba', 12),
+  musescore('timpani', 47, { pitchCheck: { mode: 'skip', reason: 'a kettle drum\'s pitch is too blurred by its strike to measure' } }),
+  musescore('steel-drums', 114, { pitchCheck: { mode: 'warn', reason: 'a steel pan\'s octave partial is stronger than its fundamental' } }),
+  musescore('harmonica', 22, { layers: true }),
+  musescore('pan-flute', 75),
+  musescore('shakuhachi', 77),
+  musescore('ocarina', 79),
+  musescore('banjo', 105),
+  musescore('shamisen', 106, { pitchCheck: WEAK_FUNDAMENTAL }),
+  musescore('koto', 107),
+  musescore('synth-pad', 89),
 ];
 
 export const SOURCE_LIST = SOURCES;
@@ -281,7 +409,7 @@ export const CHOSEN = {
   strings: 'strings-musescore',
   flute: 'flute-musescore',
   trumpet: 'trumpet-musescore',
-  'electric-bass': 'electric-bass-musescore',
+  'electric-bass': 'electric-bass-code',
   'acoustic-bass': 'acoustic-bass-musescore',
   'pop-kit': 'pop-kit-musescore',
 };

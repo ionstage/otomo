@@ -199,12 +199,14 @@ test/instruments.test.js   recipes and drum maps
   to C#6, a soft and a normal layer, and four round-robin takes. Take the
   normal layer's first take. A power chord at note `n` mixes `n`, `n + 7`
   and `n + 12`, each at about 0.7, so the root's range is C2 to about C#5.
-  It fades, as a plucked guitar does, and starts afresh on a slide.
+  It is held, as the distorted guitars are (see below).
 - **Fading or held.** Each new instrument is held (looped, bends on a
   slide) or fading (starts afresh), by how it is played. Held: organs,
   accordion, strings, brass, woodwinds, choir, harmonica, the synth leads,
-  synth bell (its pad held, see section 9 of the design) and pad. Fading:
-  pianos, harpsichord, guitars, basses but
+  synth bell (its pad held, see section 9 of the design) and pad, and the
+  overdriven, distortion and rock guitars, whose distortion sustains a
+  note while it is held (see section 9 of the design). Fading: pianos,
+  harpsichord, the other guitars, basses but
   `contrabass`, harp, pizzicato strings, orchestra hit, the mallets,
   timpani, steel drums, banjo, shamisen, koto. `contrabass` is bowed, so
   held.

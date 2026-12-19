@@ -256,6 +256,72 @@ export function steadyPart(samples, rate, { settle = 0.15, longest = 2.5 } = {})
   return { from, to };
 }
 
+// A recording whose fall is evened out from `from` seconds on, so that it
+// holds the level it had there, as a held note of a sound that dies away.
+// Its level is measured every `window` seconds and the gain between is
+// eased, and is raised by at most `most` dB, so that a tail of noise is
+// not brought up.
+export function evenOut(samples, rate, { from, window = 0.05, most = 24 }) {
+  const { levels, size } = envelope(samples, rate, window);
+  const first = Math.min(levels.length - 1, Math.floor((from * rate) / size));
+  const target = levels[first];
+  const gains = levels.map((level, i) => (i <= first || !Number.isFinite(level) ? 0 : Math.min(most, target - level)));
+  const out = Float32Array.from(samples);
+  for (let i = 0; i < samples.length; i += 1) {
+    // Each window's gain sits at its middle, eased linearly between.
+    const position = Math.max(0, i / size - 0.5);
+    const a = Math.min(gains.length - 1, Math.floor(position));
+    const b = Math.min(gains.length - 1, a + 1);
+    const db = gains[a] + (gains[b] - gains[a]) * (position - a);
+    out[i] = samples[i] * dbToGain(db);
+  }
+  return out;
+}
+
+// A note made in code from a recipe, `seconds` long: its oscillators,
+// each a sawtooth or a pulse of a `width`, at a `gain`, all in tune and
+// in step, so the sound repeats exactly every cycle; their harmonics
+// softened above `cutoff` Hz as a filter of `slope` poles would; and a
+// rise over `attack` seconds. Each wave is summed from its harmonics below
+// the Nyquist frequency, so it does not alias. Returns its samples and its
+// period in samples.
+export function renderRecipe(recipe, midi, seconds, rate) {
+  const { oscillators, cutoff = Infinity, slope = 2, attack = 0.01 } = recipe;
+  const frequency = 440 * 2 ** ((midi - 69) / 12);
+  const period = rate / frequency;
+  // One cycle, from its harmonics, then repeated.
+  const harmonics = [];
+  for (let k = 1; k * frequency < rate / 2; k += 1) {
+    const filter = 1 / Math.sqrt(1 + ((k * frequency) / cutoff) ** (2 * slope));
+    let sine = 0;
+    let cosine = 0;
+    for (const { wave, width = 0.5, gain = 1 } of oscillators) {
+      if (wave === 'saw') {
+        sine += (gain * 2) / (Math.PI * k);
+      } else if (wave === 'pulse') {
+        cosine += (gain * 2 * Math.sin(Math.PI * k * width)) / (Math.PI * k);
+      } else {
+        throw new Error(`Unknown wave ${wave}.`);
+      }
+    }
+    harmonics.push({ k, sine: sine * filter, cosine: cosine * filter });
+  }
+  const length = Math.round(seconds * rate);
+  const out = new Float32Array(length);
+  const rise = Math.max(1, Math.round(attack * rate));
+  for (let i = 0; i < length; i += 1) {
+    const phase = (2 * Math.PI * i) / period;
+    let value = 0;
+    for (const { k, sine, cosine } of harmonics) {
+      value += sine * Math.sin(k * phase) + cosine * Math.cos(k * phase);
+    }
+    const level = i < rise ? 0.5 - 0.5 * Math.cos((Math.PI * i) / rise) : 1;
+    out[i] = value * level;
+  }
+  const loudest = peak(out);
+  return { samples: loudest > 0 ? out.map((v) => (v / loudest) * 0.5) : out, period };
+}
+
 // A recording that repeats a loop of its own, such as a SoundFont's,
 // written out until it is at least `length` samples long, so that it can
 // be resampled and looped afresh.

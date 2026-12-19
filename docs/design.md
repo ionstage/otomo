@@ -1976,7 +1976,7 @@ The song tools follow once the format has settled.
     | Guitar | Distortion guitar | `distortion-guitar` | 30 | MuseScore General |
     | Guitar | Rock guitar | `rock-guitar` | 30 | FreePats FSBS dist1, as power chords |
     | Bass | Acoustic bass | `acoustic-bass` | 32 | MuseScore General (built) |
-    | Bass | Electric bass | `electric-bass` | 33 | MuseScore General (built) |
+    | Bass | Electric bass | `electric-bass` | 33 | Code: a sawtooth and a pulse (built) |
     | Bass | Picked bass | `picked-bass` | 34 | MuseScore General |
     | Bass | Slap bass | `slap-bass` | 36 | MuseScore General |
     | Bass | Synth bass | `synth-bass` | 38 | MuseScore General, Synth Bass 1 |
@@ -2040,6 +2040,19 @@ The song tools follow once the format has settled.
     - `8-bit-synth-bass`: the NES triangle channel's wave, 32 steps of 4 bits,
       starting and ending within about 1 ms.
     - `sine-wave-synth`: a plain sine.
+    - `electric-bass`: an electronic bass with a steady, buzzing tone,
+      after MuseScore General's Bass & Lead, chosen by the user over the
+      fingered bass it was. A sawtooth and a pulse of 38% width at 70%
+      of its level, in tune and in step, so the sound does not move;
+      softened above 2400 Hz as a two-pole filter would; rising over
+      0.03 s, so the attack is soft. It is held, bending on a slide.
+      Until step 3 of `docs/instruments-plan.md` plays recipes live, the
+      sound tool makes each key's note from the recipe into a recording
+      (`type: 'render'`), credited to Otomo under its MIT licence. Its
+      General MIDI program stays 33, so a fingered bass in a MIDI file
+      plays it. Darker versions, softened above 1200 and 600 Hz, a square
+      wave, and MuseScore General's Synth Bass 2 to 4 and Bass & Lead
+      were tried too. No song used the fingered bass, so none changes.
     - Sound settings later may change these one instrument at a time,
       such as the 8-bit synth's pulse width: the user would like each
       instrument to have its own settings.
@@ -2253,6 +2266,54 @@ The song tools follow once the format has settled.
       offset. A power chord measures an octave low, as a root and its
       fifth repeat together an octave below the root, so the rock
       guitar's check is skipped; each note was measured alone instead.
+  - **The MuseScore General instruments** (step 2 of
+    `docs/instruments-plan.md`). The 44 pitched instruments whose source
+    is MuseScore General are candidates, each its preset prepared as
+    MuseScore plays it, on a listening page with a group per family.
+    The plan's defaults were used:
+    - Ranges are each instrument's usual range, cut to what its samples
+      cover; descriptions are one line in everyday words.
+    - Held or fading as the plan lists them. The pan flute, shakuhachi
+      and ocarina are winds, so held. A held instrument bends on a slide
+      and a fading one starts afresh.
+    - The overdriven, distortion and rock guitars are held, by the
+      user's choice, though the plan had all guitars fading: their
+      distortion sustains a note for as long as it is played. So they
+      loop while held and bend on a slide. Held as MuseScore General
+      plays them, they would fall to its sustain level, 16 dB down for
+      the overdriven guitar and 42 for the distortion guitar, and the
+      rock guitar's recordings die away. Compared by ear on trial copies,
+      they are held at full level instead:
+      - The two MuseScore General guitars hold their envelope at full
+        level (`holdLayers`), as the synth bell's pad does. They still
+        fall 3 to 10 dB as the recorded string decays before the
+        SoundFont's loop.
+      - The rock guitar's fall is evened out from 0.3 s (`evenOut`),
+        raising it by at most 24 dB so that noise is not brought up. Its
+        loop starts a second later, once the pick's attack is over, and
+        is crossfaded over 1 s rather than 0.12 s, as its tone still
+        dulls a little across the loop and a short crossfade made the
+        seam audible.
+      - A held note is fetched as far as its loop needs, and one that
+        settles far below its peak keeps its sound to its loop's end.
+    - The electric piano, cello, music box and harmonica have layers at
+      different roots, so they are made key by key (`layers`). The
+      cello's bow attack is a layer that does not loop: a held note
+      loops once it has ended, as one that dies away beside lasting
+      layers does.
+    - Some recordings measure an octave off, though MuseScore General
+      maps them as MuseScore plays them: the rock and pipe organs' lowest
+      drawbar or stop sounds an octave below the note, low or breathy
+      notes of the contrabass, harp, saxophones, bassoon and shamisen
+      have a weak fundamental, the steel pan's octave partial is
+      stronger, and a slap's click misleads the measure. Their check
+      only warns, and they are kept for the user to judge by ear. The
+      orchestra hit, a chord, and the timpani have no one pitch to
+      measure, so their check is skipped.
+    - On the listening page a song's passage moves by octaves into the
+      instrument's range, such as the piccolo two octaves up.
+    - Together they are about 41 MB, the largest the saxophones and the
+      jazz guitar at about 3 MB each.
 - **Parts named by their instruments.** Done, after the setup screen and
   lobby were redesigned, and recorded in `docs/part-labels-plan.md`. It
   changed the song format, the text notation, MIDI import and export and

@@ -15,22 +15,26 @@ const START_DELAY = 0.2;
 const SCHEDULE_AHEAD = 0.15;
 const TICK = 25;
 
-const INSTRUMENTS = {
-  piano: 'Piano',
-  strings: 'Strings',
-  flute: 'Flute',
-  trumpet: 'Trumpet',
-  'electric-bass': 'Electric bass',
-  'acoustic-bass': 'Acoustic bass',
-  'pop-kit': 'Drum kit',
-  'synth-bass': 'Synth bass',
-  'synth-bell': 'Synth bell',
-  'distortion-guitar': 'Distortion guitar',
-  'rock-guitar': 'Rock guitar',
-  'synth-drums': 'Synth drums',
-};
+// Each instrument's label, by family, as in the design's table under
+// "More instruments" in section 9 of docs/design.md, then the kits.
+const FAMILIES = [
+  ['keyboard', 'Keyboard', { piano: 'Piano', 'electric-piano': 'Electric piano', harpsichord: 'Harpsichord', 'rock-organ': 'Rock organ', 'pipe-organ': 'Pipe organ', accordion: 'Accordion' }],
+  ['guitar', 'Guitar', { 'classical-guitar': 'Classical guitar', 'acoustic-guitar': 'Acoustic guitar', 'jazz-guitar': 'Jazz guitar', 'clean-guitar': 'Clean guitar', 'overdriven-guitar': 'Overdriven guitar', 'distortion-guitar': 'Distortion guitar', 'rock-guitar': 'Rock guitar' }],
+  ['bass', 'Bass', { 'acoustic-bass': 'Acoustic bass', 'electric-bass': 'Electric bass', 'picked-bass': 'Picked bass', 'slap-bass': 'Slap bass', 'synth-bass': 'Synth bass' }],
+  ['strings', 'Strings', { violin: 'Violin', cello: 'Cello', contrabass: 'Contrabass', harp: 'Harp' }],
+  ['brass', 'Brass', { trumpet: 'Trumpet', trombone: 'Trombone', tuba: 'Tuba', 'muted-trumpet': 'Muted trumpet', 'french-horn': 'French horn' }],
+  ['woodwind', 'Woodwind', { 'soprano-sax': 'Soprano sax', 'alto-sax': 'Alto sax', 'tenor-sax': 'Tenor sax', oboe: 'Oboe', bassoon: 'Bassoon', clarinet: 'Clarinet', piccolo: 'Piccolo', flute: 'Flute' }],
+  ['ensemble', 'Ensemble', { strings: 'Strings', 'pizzicato-strings': 'Pizzicato strings', 'brass-section': 'Brass section', choir: 'Choir', 'orchestra-hit': 'Orchestra hit' }],
+  ['mallets', 'Mallet percussion', { 'music-box': 'Music box', vibraphone: 'Vibraphone', marimba: 'Marimba', timpani: 'Timpani', 'steel-drums': 'Steel drums' }],
+  ['ethnic', 'Ethnic', { harmonica: 'Harmonica', 'pan-flute': 'Pan flute', shakuhachi: 'Shakuhachi', ocarina: 'Ocarina', banjo: 'Banjo', shamisen: 'Shamisen', koto: 'Koto' }],
+  ['synth', 'Synthesizer', { 'synth-bell': 'Synth bell', 'synth-pad': 'Synth pad' }],
+  ['kit', 'Drum kit', { 'pop-kit': 'Drum kit' }],
+  ['synth-kit', 'Synth drums', { 'synth-drums': 'Synth drums' }],
+];
+const INSTRUMENTS = Object.assign({}, ...FAMILIES.map(([, , labels]) => labels));
 
-// The note held for eight seconds and the slide's first note.
+// The note held for eight seconds and the slide's first note, where the
+// middle of the instrument's range would not do.
 const HELD_NOTES = {
   piano: 60, strings: 67, flute: 79, trumpet: 67, 'electric-bass': 40, 'acoustic-bass': 40,
   'synth-bass': 40, 'synth-bell': 72, 'distortion-guitar': 52, 'rock-guitar': 45,
@@ -49,27 +53,31 @@ const held = { kind: 'held', title: 'A note held for 8 s' };
 const slide = { kind: 'slide', title: 'A slide' };
 const kit = { kind: 'kit', title: 'Each sound in turn' };
 
-// The instruments compared together, so that flute and trumpet, and the
-// two basses, can be chosen between as well.
-const GROUPS = [
-  { id: 'piano', title: 'Piano', instruments: ['piano'], passages: [ode('Melody'), rondo, range, held, slide] },
-  { id: 'strings', title: 'Strings', instruments: ['strings'], passages: [ode('Chords'), range, held, slide] },
-  { id: 'lead', title: 'Lead', instruments: ['flute', 'trumpet'], passages: [ode('Melody'), rondo, range, held, slide] },
-  { id: 'bass', title: 'Bass', instruments: ['electric-bass', 'acoustic-bass'], passages: [saints('Bass'), range, held, slide] },
-  { id: 'kit', title: 'Drum kit', instruments: ['pop-kit'], passages: [saints('Drums'), kit] },
-  // The sound tool's fixes in step 1 of docs/instruments-plan.md, until
-  // step 2 groups every instrument by family.
-  { id: 'synth-bass', title: 'Synth bass (envelope)', instruments: ['synth-bass'], passages: [saints('Bass'), range, held, slide] },
-  { id: 'synth-bell', title: 'Synth bell (layers)', instruments: ['synth-bell'], passages: [ode('Melody'), range, held, slide] },
-  { id: 'guitar', title: 'Distorted guitars (pitch check, joined chords)', instruments: ['distortion-guitar', 'rock-guitar'], passages: [ode('Melody'), range, held, slide] },
-  { id: 'synth-kit', title: 'Synth drums (joined scratch)', instruments: ['synth-drums'], passages: [saints('Drums'), kit] },
-];
+// A group per family, with passages suited to what its instruments
+// play: melodies, chords or a bass line. A song's passage is moved by
+// octaves into the instrument's range (see octaveShift).
+const PASSAGES = {
+  keyboard: [ode('Melody'), ode('Chords'), rondo, range, held, slide],
+  guitar: [ode('Chords'), ode('Melody'), range, held, slide],
+  bass: [saints('Bass'), range, held, slide],
+  strings: [ode('Melody'), saints('Bass'), ode('Chords'), range, held, slide],
+  brass: [ode('Melody'), saints('Bass'), range, held, slide],
+  woodwind: [ode('Melody'), rondo, saints('Bass'), range, held, slide],
+  ensemble: [ode('Chords'), ode('Melody'), range, held, slide],
+  mallets: [ode('Melody'), rondo, saints('Bass'), range, held, slide],
+  ethnic: [ode('Melody'), rondo, range, held, slide],
+  synth: [ode('Melody'), ode('Chords'), range, held, slide],
+  kit: [saints('Drums'), kit],
+  'synth-kit': [saints('Drums'), kit],
+};
+const GROUPS = FAMILIES.map(([id, title, labels]) => ({ id, title, instruments: Object.keys(labels), passages: PASSAGES[id] }));
 
 const PICKS_KEY = 'otomo-sounds-trial-picks';
 
 const groupsBox = document.getElementById('groups');
 const statusLine = document.getElementById('status');
 const blindBox = document.getElementById('blind');
+const gameOnlyBox = document.getElementById('game-only');
 const candidatesBox = document.getElementById('candidates');
 const revealButton = document.getElementById('reveal');
 const reshuffleButton = document.getElementById('reshuffle');
@@ -114,8 +122,10 @@ function candidate(id) {
   return index.find((c) => c.id === id);
 }
 
+// A group's candidates, without those the game did not choose if the
+// page is showing only the game's.
 function groupCandidates(g = group) {
-  return index.filter((c) => g.instruments.includes(c.name));
+  return index.filter((c) => g.instruments.includes(c.name) && !(gameOnlyBox.checked && c.chosen === false));
 }
 
 function shuffle(list) {
@@ -220,6 +230,9 @@ function facts(c) {
   if (c.range) {
     parts.push(`${noteName(c.range[0])} to ${noteName(c.range[1])}`);
   }
+  if (c.held !== null && c.held !== undefined) {
+    parts.push(c.held ? 'held' : 'fading');
+  }
   if (!state?.ready) {
     parts.push('loading…');
   }
@@ -286,9 +299,48 @@ function groupRange(g = group) {
 }
 
 // The note held and the slide's first: the one chosen for the group, or
-// the instrument's usual one.
+// the instrument's usual one, or the middle of its range.
 function heldNote(c) {
-  return heldNotes.get(group.id) ?? HELD_NOTES[c.name] ?? 60;
+  return heldNotes.get(group.id) ?? usualNote(c);
+}
+
+function usualNote(c) {
+  return HELD_NOTES[c.name] ?? (c.range ? Math.round((c.range[0] + c.range[1]) / 2) : 60);
+}
+
+// How many octaves a part moves to fit an instrument's range: the shift
+// that leaves fewest notes outside it, the smallest of those.
+function octaveShift(part, range) {
+  const midis = part.notes.flatMap((note) => note.midis ?? (note.midi !== undefined ? [note.midi] : []));
+  if (!range || midis.length === 0) {
+    return 0;
+  }
+  let best = 0;
+  let fewest = Infinity;
+  for (const shift of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
+    const outside = midis.filter((m) => m + shift * 12 < range[0] || m + shift * 12 > range[1]).length;
+    if (outside < fewest) {
+      best = shift;
+      fewest = outside;
+    }
+  }
+  return best;
+}
+
+// A part moved by octaves.
+function shifted(part, octaves) {
+  if (octaves === 0) {
+    return part;
+  }
+  const by = octaves * 12;
+  return {
+    ...part,
+    notes: part.notes.map((note) => ({
+      ...note,
+      ...(note.midi !== undefined ? { midi: note.midi + by } : {}),
+      ...(note.midis ? { midis: note.midis.map((m) => m + by) } : {}),
+    })),
+  };
 }
 
 function showPassages() {
@@ -301,7 +353,8 @@ function showPassages() {
     return button;
   });
   const range = groupRange();
-  const usual = HELD_NOTES[group.instruments[0]];
+  const first = groupCandidates().find((c) => c.name === group.instruments[0]);
+  const usual = first ? usualNote(first) : null;
   if (range && group.passages.some((p) => p.kind === 'held' || p.kind === 'slide')) {
     // Any note of the range can be held, to hear one recording's loop.
     const label = document.createElement('label');
@@ -413,8 +466,14 @@ async function playSongPassage(passage) {
   if (playing !== mine) {
     return;
   }
-  const part = song.parts[passage.part];
+  // Moved into the selected instrument's range, and kept there if another
+  // is chosen while it plays.
+  const octaves = octaveShift(song.parts[passage.part], candidate(selected)?.range);
+  const part = shifted(song.parts[passage.part], octaves);
   part.sound = selected;
+  if (octaves !== 0) {
+    playingLine.textContent = `Playing: ${passage.title}, ${Math.abs(octaves)} octave${Math.abs(octaves) > 1 ? 's' : ''} ${octaves > 0 ? 'up' : 'down'}`;
+  }
   const quiet = { ...song, countIn: { ...song.countIn, clicks: [] } };
   const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
   engine.startSong(quiet, [part], engine.now() + START_DELAY - countInLength);
@@ -600,6 +659,8 @@ async function stop() {
 }
 
 // --- Blind mode ---
+
+gameOnlyBox.addEventListener('change', () => chooseGroup(group));
 
 blindBox.addEventListener('change', () => {
   if (group) {

@@ -29,7 +29,7 @@ import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequ
 import {
   applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
   estimatePitch, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
-  recordingGains, soundBounds, steadyPart, unrollLoop,
+  recordingGains, renderRecipe, soundBounds, steadyPart, unrollLoop, evenOut,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -107,6 +107,10 @@ const HIGHEST_MEASURED = 96;
 
 const SECONDS_FETCHED_FOR_HELD_NOTES = 6;
 
+// How long after its fall is evened out a held note's loop starts (see
+// `evenOut` in tools/sound-candidates.js).
+const EVENED_LOOP_DELAY = 1;
+
 // A recording that never comes within 80 dB of full scale is silent.
 const SILENT = dbToGain(-80);
 
@@ -172,9 +176,10 @@ const licences = new Map();
 async function checkLicence(name) {
   if (!licences.has(name)) {
     const source = SOURCE_LIST[name];
-    const url = source.licenceFile.startsWith('https:') ? source.licenceFile : rawUrl(source, source.licenceFile);
+    // The project's own sounds, made in code, carry its own licence.
+    const url = source.local ? null : source.licenceFile.startsWith('https:') ? source.licenceFile : rawUrl(source, source.licenceFile);
     // Fetched afresh, not from the cache, so a changed licence is seen.
-    const text = (await download(url)).toString('utf8');
+    const text = source.local ? await fs.readFile(path.join(ROOT, source.licenceFile), 'utf8') : (await download(url)).toString('utf8');
     if (!text.includes(source.licenceMark)) {
       throw new Error(`The licence of ${source.work} at ${url} no longer says "${source.licenceMark}". Check it before going on.`);
     }
@@ -420,6 +425,11 @@ async function pitchedRecordings(candidate) {
         }
       }
     }
+  } else if (candidate.type === 'render') {
+    // A note made in code is made for every key.
+    for (let note = lowest; note <= highest; note += 1) {
+      add(note, { note, tune: 0 }, [{ type: 'render', url: `render:${note}`, recipe: candidate.recipe, note, gain: 0 }]);
+    }
   } else if (candidate.type === 'files') {
     const source = SOURCE_LIST[candidate.sourceName];
     const listing = JSON.parse(await fetchText(`https://api.github.com/repos/${source.repo}/contents/${candidate.folder}?ref=${source.branch}`));
@@ -456,7 +466,9 @@ function bytesFor(seconds) {
 async function decodeLayer(layer, seconds, unrollTo = 0) {
   const ratio = 2 ** ((layer.shift ?? 0) / 12);
   let decoded;
-  if (layer.type === 'file') {
+  if (layer.type === 'render') {
+    decoded = renderRecipe(layer.recipe, layer.note, seconds, RATE);
+  } else if (layer.type === 'file') {
     const { file } = await fetchBytes(layer.url, [0, bytesFor(seconds * ratio)]);
     decoded = { samples: await decodeFile(file, { from: layer.from, to: layer.to, ratio }), period: null };
   } else {
@@ -506,14 +518,21 @@ async function mixedRecording(layers, seconds, unrollTo = 0) {
 function soundFontLoopPlan(allLayers) {
   // A layer that dies away while held, beside others that last, such as a
   // bell's strike over a pad, is let fade first, FADED_BY dB, and the loop
-  // is made of the others.
-  const dies = (layer) => layer.envelope && layer.envelope.sustain >= SILENT_SUSTAIN;
+  // is made of the others. So is one that does not loop, such as a bow's
+  // attack over a looped note, which is let end.
+  const rateOf = (layer) => layer.rate * 2 ** ((layer.shift ?? 0) / 12);
+  const dies = (layer) => !layer.loop || (layer.envelope && layer.envelope.sustain >= SILENT_SUSTAIN);
   const lasting = allLayers.filter((layer) => !dies(layer));
   const layers = lasting.length > 0 ? lasting : allLayers;
-  const faded = lasting.length > 0
-    ? allLayers.filter(dies).map(({ at = 0, envelope: e }) => at + e.delay + e.attack + e.hold + (e.decay * FADED_BY) / 100)
-    : [];
-  const rateOf = (layer) => layer.rate * 2 ** ((layer.shift ?? 0) / 12);
+  const gone = (layer) => {
+    const at = layer.at ?? 0;
+    if (!layer.loop) {
+      return at + (layer.end - layer.start) / rateOf(layer);
+    }
+    const e = layer.envelope;
+    return at + e.delay + e.attack + e.hold + (e.decay * FADED_BY) / 100;
+  };
+  const faded = lasting.length > 0 ? allLayers.filter(dies).map(gone) : [];
   const looped = layers.filter((layer) => layer.loop);
   const starts = looped.map((layer) => (layer.at ?? 0) + layer.loop[0] / rateOf(layer));
   const periods = looped.map((layer) => (layer.loop[1] - layer.loop[0]) / rateOf(layer));
@@ -545,14 +564,15 @@ function plannedLoop(samples, plan, offset) {
 // any warnings.
 async function preparePitched(candidate, recording) {
   const warnings = [];
-  const seconds = candidate.sustained ? SECONDS_FETCHED_FOR_HELD_NOTES : LONGEST;
   const plan = candidate.type === 'sf2' ? soundFontLoopPlan(recording.layers) : null;
   // A held note's loops are written out past where it will loop, at least
   // to 4 s, and a SoundFont's fading note's to the longest a note may be,
-  // as it fades by its envelope.
+  // as it fades by its envelope. A held note is fetched that far too, if
+  // it settles late.
   const unrollTo = candidate.sustained
     ? Math.max(4, plan ? plan.from + plan.length + 1 : 0)
     : candidate.type === 'sf2' ? LONGEST : 0;
+  const seconds = candidate.sustained ? Math.max(SECONDS_FETCHED_FOR_HELD_NOTES, unrollTo) : LONGEST;
   const mix = await mixedRecording(recording.layers, seconds, unrollTo);
   const mixed = mix.samples;
   let period = mix.period;
@@ -561,7 +581,15 @@ async function preparePitched(candidate, recording) {
     return { dropped: true, warnings: [`${noteFileName(recording.note)}: silent, left out`] };
   }
   const bounds = soundBounds(mixed, { floor: -50, lead: Math.round(RATE * 0.002) });
+  // A held note that settles far below its peak keeps its sound to where
+  // its planned loop ends, though it is then quieter than the floor.
+  if (candidate.sustained && plan) {
+    bounds.end = Math.min(mixed.length, Math.max(bounds.end, Math.ceil((plan.from + plan.length + 0.5) * RATE)));
+  }
   let samples = mixed.subarray(bounds.start, bounds.end);
+  if (candidate.sustained && candidate.evenOut) {
+    samples = evenOut(samples, RATE, candidate.evenOut);
+  }
   let loop = null;
   const note = noteFileName(recording.note);
   // A loop is crossfaded into the sound just before its start, and the
@@ -596,6 +624,12 @@ async function preparePitched(candidate, recording) {
     join(chosen, Math.min(Math.round(LOOP_FADE * RATE), chosen.start), true);
   } else if (candidate.sustained) {
     const steady = steadyPart(samples, RATE);
+    // A note evened out loops well after its attack, where its tone has
+    // steadied too.
+    if (candidate.evenOut) {
+      steady.from = Math.max(steady.from, Math.round((candidate.evenOut.from + EVENED_LOOP_DELAY) * RATE));
+      steady.to = Math.min(samples.length - 2, steady.from + Math.round(RATE * 2));
+    }
     // A SoundFont's note loops only once its layers' loops have begun and
     // it has settled (see soundFontLoopPlan).
     if (plan) {
@@ -623,7 +657,13 @@ async function preparePitched(candidate, recording) {
       chosen = chooseLoop(samples, RATE, { ...steady, period, minimum: 0.2 });
       warnings.push(`${noteFileName(recording.note)}: the steady part is short, so its loop is ${((chosen.end - chosen.start) / RATE).toFixed(2)} s`);
     }
-    join(chosen, fade);
+    // A note evened out may crossfade for longer, up to half its loop, so
+    // that a tone that still changes is blended across the seam gradually.
+    // A note made in code repeats exactly, so its loop's ends are the same
+    // wave (see crossfadeLoop).
+    join(chosen, candidate.evenOut?.fade
+      ? Math.min(Math.round(candidate.evenOut.fade * RATE), chosen.start, Math.floor((chosen.end - chosen.start) / 2))
+      : fade, candidate.type === 'render');
   } else {
     // A fading note lasts until it has faded, 50 dB below its peak (see
     // soundBounds). A SoundFont's note that settles at its sustain level
@@ -811,6 +851,9 @@ async function hashFiles(folder, description) {
 
 // What was done to a candidate's recordings, for its credit.
 function changesMade(candidate) {
+  if (candidate.type === 'render') {
+    return 'made in code from its recipe, loudness matched, held notes looped, encoded as AAC';
+  }
   const changes = ['trimmed', 'mixed to mono'];
   if (candidate.type === 'sf2') {
     changes.push('played as a synth plays it, with its envelopes, filter, vibrato and tremolo');
@@ -823,6 +866,9 @@ function changesMade(candidate) {
   }
   if (candidate.join) {
     changes.push('notes joined into chords');
+  }
+  if (candidate.evenOut) {
+    changes.push(`each note's fall evened out from ${candidate.evenOut.from} s, so it holds`);
   }
   if (candidate.kind === 'drums' && Object.values(candidate.keys).some((spec) => spec.join)) {
     changes.push('sounds joined');
@@ -855,7 +901,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
     // A SoundFont keeps each of its zones' recordings, as it plays them;
     // a layered preset, made key by key, and the other sources keep one
     // every STEP semitones.
-    const step = candidate.type === 'sf2' && !candidate.layers ? 1 : STEP;
+    const step = (candidate.type === 'sf2' && !candidate.layers) || candidate.type === 'render' ? 1 : STEP;
     const chosen = chooseRecordings(available, covered, step);
     const results = await inTurn(chosen, (recording) => preparePitched(candidate, recording).catch((error) => {
       throw new Error(`${candidate.id}, ${noteFileName(recording.note)}: ${error.message}`);
@@ -996,6 +1042,12 @@ async function main() {
         licence: description.source.licence,
         range: description.range ?? null,
         bytes: await folderSize(folder),
+        // Whether the game uses it: true or false where its instrument has
+        // a chosen source, and null where none is chosen yet.
+        chosen: CHOSEN[candidate.instrument] ? CHOSEN[candidate.instrument] === candidate.id : null,
+        // Whether its notes are held, looping while the key is down, or
+        // fade; null for a kit.
+        held: candidate.kind === 'drums' ? null : Boolean(candidate.sustained),
       });
     } catch {
       // Not prepared yet.
