@@ -1813,8 +1813,8 @@ The song tools follow once the format has settled.
     4.5 MB for all seven, 2.5 MB of it the piano), so both of each are
     kept and songs can name either.
   - **More instruments later.** Each instrument is a folder of recordings
-    with a small description: which note each recording is, its loop,
-    how it fades on release, whether a slide bends it or starts it
+    with a small description: which note each recording is, the keys
+    it plays if its source says, its loop, how it fades on release, whether a slide bends it or starts it
     afresh, its range, and its source and licence. Adding an instrument
     is adding a folder.
   - **Licences.** CC0, MIT or CC BY. The attributions are gathered from
@@ -1918,10 +1918,12 @@ The song tools follow once the format has settled.
     G♯5 8.4 dB below G5 rather than 5.8. The user compared the two on the
     piano and chose FluidSynth's. A recording whose peak would pass the
     limit is held a little below it, and the tool says by how much. The
-    instruments keep their own envelopes rather than MuseScore General's:
-    the user compared the strings with its 0.3 s swell and 1.3 s release
-    and preferred them as they are, and its releases for the others are
-    close to the game's. The drum kit keeps MuseScore General's balance
+    instruments first kept their own envelopes rather than MuseScore
+    General's: the user compared the strings with its 0.3 s swell and
+    1.3 s release and preferred them as they are. That was replaced in
+    the instruments plan, where every instrument is played as MuseScore
+    plays it (see "The sound tool's four gaps" under "More
+    instruments"). The drum kit keeps MuseScore General's balance
     between its sounds too, as FluidSynth plays it, with one gain set so
     that the kick peaks where it did with the balance set for the
     synthesised kit. Compared with that balance on the listening page,
@@ -2125,6 +2127,119 @@ The song tools follow once the format has settled.
       TR-808 scratches, and a middle conga may be a tuned one. The rest
       need other CC0, MIT or CC BY sources (VSCO 2 CE has orchestral
       percussion), found before each set is built.
+  - **The sound tool's four gaps** (step 1 of
+    `docs/instruments-plan.md`). Decided while building them:
+    - Every MuseScore General instrument, fading, held or a kit, is
+      prepared as a synth plays it: its zones' loops written out to its
+      length and their volume envelope applied (generators 33 to 40), so
+      that all are prepared alike. MuseScore General's piano, basses and
+      kit loop their zones too, so the seven built instruments change
+      with it, which the user agreed to, to keep the processing the same
+      for every instrument. The user compared each with it as first built
+      on the listening page, and `sounds/` was prepared again.
+    - Held instruments keep both sides of a stereo pair, mixed to mono
+      as fading ones always were, each side's loop written out and the
+      mix looped afresh. Of the built instruments only the strings have
+      pairs.
+    - The SoundFont's modulators are read, and those that change the
+      volume envelope (generators 33 to 40) are applied at the game's
+      velocity, 102, and each note's key, as FluidSynth plays them. The
+      strings' velocity shortens its 0.3 s attack to 0.05 s, as
+      MuseScore plays it: the 0.3 s swell the user turned down earlier
+      had come back with the envelope. It also makes the trumpet's
+      attack 14 ms and the pop kit's hi-hat ring 0.4 s rather than
+      0.26 s. The other modulators, such as those of the filter and
+      attenuation, were not applied at first, nor the filter itself.
+    - Then every other setting was aligned with MuseScore General as
+      MuseScore plays it, with FluidSynth: the low-pass filter (cutoff,
+      resonance, its modulation envelope and LFO), vibrato and tremolo,
+      every modulator that reaches them or the attenuation, and
+      FluidSynth's default modulators (velocity to loudness and to the
+      filter's cutoff). All are applied when the instrument is prepared,
+      at one velocity, so a softer note is a quieter copy of the same
+      sound, not a darker one, and the game plays the same voices as
+      before. That velocity was the game's, 102, at first, and is now
+      80, as MuseScore plays a note with no dynamic (mf), which the user
+      chose. At 80 each instrument is about 3.5 dB quieter, which the
+      tool's loudness evens out, and darker: the piano's filter opens to
+      about 1.6 kHz rather than 5.4 kHz, the trumpet's to 5.4 rather than
+      10.7 kHz. Other sources are still chosen at 102. A held note's loop is a whole number of its LFO's cycles,
+      so its wobble carries on through it.
+    - Each zone's own recording is kept, rather than one every three
+      semitones: the piano has 40, not 29. A layered preset, made key by
+      key, and other sources still keep one every three semitones.
+    - Each of those recordings plays the keys MuseScore General's author
+      gave it, as the user chose, rather than the keys it is nearest:
+      before, 7 to 45% of an instrument's keys played a neighbouring
+      recording, the double bass's 18 of 40. A recording's description
+      may name its keys (`keys`, its lowest and highest); the game plays
+      a note on the recording whose keys include it, or else the
+      nearest, as before. A bend keeps the sounding recording within
+      three semitones, as before.
+    - Notes are not cut to a fixed length: a fading note lasts until it
+      has fallen 50 dB below its peak. A SoundFont note that settles at
+      its sustain level instead, as the distortion guitar does at 42 dB
+      below its peak, loops from when it has settled. Only one that
+      never fades or settles is cut, at 60 s, which the tool reports.
+    - Each recording fades on release in MuseScore General's time, read
+      from its zones with their modulators, and kept in the recording's
+      description (`release`); the instrument's `release` is the
+      typical one, for recordings without their own. The piano's runs
+      from 1.4 s in the bass to 0.8 s at D♯6, and from 26 s to 7.5 s
+      above, where a piano has no dampers. A release falls steadily in
+      dB, by 100 dB over its time, as a SoundFont's does, in place of the
+      game's earlier fade.
+    - The piano stays mono, and dynamics stay a matter of loudness, as
+      the user chose: MuseScore General's second set of piano recordings
+      for loud notes and a filter applied live were left out, as they
+      would double the piano's size and memory. Reverb and chorus
+      amounts belong with the sound settings.
+    - The cost is in size: the seven instruments grew from 4.4 MB to
+      10.6 MB, and from about 47 MB to 110 MB of memory once decoded, the
+      piano from 2.6 to 6.1 MB and 27 to 65 MB, as its low notes now ring
+      for up to 22 s. The game loads only a song's own instruments, and
+      plays no more voices or audio nodes than before.
+    - The user heard breaks in the flute's, trumpet's and synth bell's
+      held notes. The flute's and trumpet's loops began in the recorded
+      opening, before the SoundFont's own loop, and their crossfade
+      reached back into the attack, so each repeat blurred. A SoundFont
+      note now loops only after its layers' own loops have begun, with
+      room for the crossfade, after it has settled (the trumpet's filter
+      sweep takes 2.8 s) and after any LFO has begun. When all its layers
+      repeat loops of one length, as the flute's and trumpet's do, its
+      loop is a whole number of them, the number that comes nearest a
+      whole number of the LFO's cycles, so it joins exactly. Its
+      crossfade keeps the amplitude even rather than the power, as the
+      two ends are the same wave: equal power swelled the trumpet by
+      3 dB at each repeat, which the user heard. The
+      strings' two sides loop at different lengths, so theirs is still
+      found in the sound.
+    - The synth bell fades, as MuseScore General's dies away even while
+      held: looping it made it jump back up by about 10 dB at each
+      repeat. It still bends on a slide.
+    - The sound tool reports a loop whose level changes by more than
+      2 dB from its start to its end, or whose end is more than 15%
+      brighter or duller than its start. It reports 9 of the strings' 15
+      notes, as their two sides loop at different lengths and drift
+      against each other in the mono mix. A trial that searched for
+      better loops helped some notes and harmed others, and the user
+      heard no jumps in the strings as they are, so they stay as they
+      are and the reports are left as information.
+    - A layered preset (`layers`) is prepared key by key, as a synth
+      plays it: the recording's note is the key, and every layer is
+      pitched from its own root and tuning to it, with its own envelope,
+      then looped by the usual steady-part rule. Fantasia's first layer
+      has one root for the whole keyboard, so taking the first layer's
+      root, as for other presets, gave one recording.
+    - A candidate's pitch check may only warn or be skipped
+      (`pitchCheck`), with its reason beside the candidate, printed when
+      it is prepared.
+    - Joined recordings (`join`): a power chord's fifth and octave are
+      taken from the keys that far above the root's recording and
+      pitched to fit; a kit's sound joins keys, each starting at its own
+      offset. A power chord measures an octave low, as a root and its
+      fifth repeat together an octave below the root, so the rock
+      guitar's check is skipped; each note was measured alone instead.
 - **Parts named by their instruments.** Done, after the setup screen and
   lobby were redesigned, and recorded in `docs/part-labels-plan.md`. It
   changed the song format, the text notation, MIDI import and export and

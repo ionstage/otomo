@@ -43,6 +43,34 @@ test('a description is read with its recordings in order of note', () => {
   assert.equal(piano.source.licence, 'CC0 1.0');
 });
 
+test('a recording may fade on release in its own time, or else in the instrument\'s', () => {
+  const recordings = [{ ...PIANO.recordings[0], release: 0.55 }, PIANO.recordings[1]];
+  const piano = readInstrument({ ...PIANO, recordings });
+  assert.equal(piano.recordings.find((r) => r.note === 63).release, 0.55);
+  assert.equal(piano.recordings.find((r) => r.note === 60).release, 0.3);
+  assert.throws(() => readInstrument({ ...PIANO, recordings: [{ ...PIANO.recordings[0], release: -1 }] }), /recording 1's release/);
+});
+
+test('a recording with keys plays them, even where another is nearer', () => {
+  const recordings = [
+    { file: 'c2.m4a', note: 36, tune: 0, loop: null, keys: [28, 41] },
+    { file: 'a2.m4a', note: 45, tune: 0, loop: null, keys: [42, 50] },
+  ];
+  const bass = readInstrument({ ...PIANO, recordings });
+  assert.equal(chooseRecording(bass, 41).recording.note, 36);
+  assert.equal(chooseRecording(bass, 42).recording.note, 45);
+  // A key no recording claims plays the nearest.
+  assert.equal(chooseRecording(bass, 60).recording.note, 45);
+  // A short bend keeps the recording sounding; a long one moves to the
+  // recording that plays the new key.
+  assert.equal(bendRecording(bass, bass.recordings[0], 39).recording.note, 36);
+  assert.equal(bendRecording(bass, bass.recordings[0], 42).recording.note, 45);
+  assert.equal(bendRecording(bass, bass.recordings[1], 43).recording.note, 45);
+  assert.equal(bendRecording(bass, bass.recordings[1], 38).recording.note, 36);
+  assert.throws(() => readInstrument({ ...PIANO, recordings: [{ ...recordings[0], keys: [41, 28] }] }), /recording 1's keys/);
+  assert.equal(readInstrument(PIANO).recordings[0].keys, null);
+});
+
 test('a drum kit is read with its hits for each sound', () => {
   const kit = readInstrument(KIT);
   assert.equal(kit.kind, 'drums');

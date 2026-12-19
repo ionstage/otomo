@@ -108,11 +108,24 @@ export function readInstrument(json) {
     if (!isNote(recording?.note)) {
       fail(name, `${where} needs its note, from 0 to 127.`);
     }
+    if (recording.release !== undefined && (typeof recording.release !== 'number' || !(recording.release >= 0))) {
+      fail(name, `${where}'s release must be a number of seconds.`);
+    }
+    const keys = recording.keys;
+    if (keys !== undefined && !(Array.isArray(keys) && keys.length === 2 && isNote(keys[0]) && isNote(keys[1]) && keys[0] <= keys[1])) {
+      fail(name, `${where}'s keys must be its lowest and highest, from 0 to 127.`);
+    }
     return {
       file: readFile(name, recording.file, where),
       note: recording.note,
       tune: readTune(name, recording.tune, where),
       loop: readLoop(name, recording.loop, where),
+      // A recording may fade in its own time, as a SoundFont's zones do;
+      // otherwise in the instrument's.
+      release: recording.release ?? json.release,
+      // The keys it plays, as a SoundFont's author set them, or, without
+      // them, those it is nearest.
+      keys: keys ?? null,
     };
   }).sort((a, b) => a.note - b.note);
   return {
@@ -138,10 +151,14 @@ export function playbackRate(recording, midi) {
   return 2 ** ((midi - recording.note) / 12 + recording.tune / 1200);
 }
 
-// The recording nearest a note, and the rate it plays at. Of two as near,
-// the lower is taken, as a recording sounds more natural raised a little
-// than lowered.
+// The recording that plays a note, and the rate it plays at: the one whose
+// keys include it, or else the nearest. Of two as near, the lower is
+// taken, as a recording sounds more natural raised a little than lowered.
 export function chooseRecording(instrument, midi) {
+  const set = instrument.recordings.find((recording) => recording.keys && midi >= recording.keys[0] && midi <= recording.keys[1]);
+  if (set) {
+    return { recording: set, rate: playbackRate(set, midi) };
+  }
   let best = null;
   for (const recording of instrument.recordings) {
     const distance = Math.abs(recording.note - midi);
@@ -153,7 +170,8 @@ export function chooseRecording(instrument, midi) {
 }
 
 // The recording a bend to `midi` plays: the one already sounding while the
-// note is within BEND_REACH of it, and otherwise the nearest.
+// note is within BEND_REACH of it, and otherwise the one that plays it
+// (see chooseRecording).
 export function bendRecording(instrument, current, midi) {
   if (Math.abs(midi - current.note) <= BEND_REACH) {
     return { recording: current, rate: playbackRate(current, midi) };

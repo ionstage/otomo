@@ -9,49 +9,106 @@
     67
   ],
   "slide": "bend",
-  "release": 0.1,
+  "release": 0.20003624493065955,
   "recordings": [
     {
-      "file": "e1.33ac243f9e.m4a",
+      "file": "e1.dcaf692fb2.m4a",
       "note": 28,
       "tune": 0,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        28,
+        28
+      ]
     },
     {
-      "file": "gs1.4f7550f9e3.m4a",
+      "file": "fs1.aae09d4ce7.m4a",
+      "note": 30,
+      "tune": -4,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        29,
+        30
+      ]
+    },
+    {
+      "file": "gs1.8538999b43.m4a",
       "note": 32,
       "tune": -4,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        31,
+        32
+      ]
     },
     {
-      "file": "as1.6755d27194.m4a",
+      "file": "as1.1caf6e0190.m4a",
       "note": 34,
       "tune": 0,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        33,
+        34
+      ]
     },
     {
-      "file": "c2.6a0c67f561.m4a",
+      "file": "c2.e0c3b3b219.m4a",
       "note": 36,
       "tune": 0,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        35,
+        37
+      ]
     },
     {
-      "file": "f2.cb59f4f8a7.m4a",
+      "file": "ds2.e33a9956d4.m4a",
+      "note": 39,
+      "tune": 2,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        38,
+        39
+      ]
+    },
+    {
+      "file": "f2.8ee53d53ee.m4a",
       "note": 41,
       "tune": 1,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        40,
+        42
+      ]
     },
     {
-      "file": "g2.22db41730d.m4a",
+      "file": "g2.7aee8bfd97.m4a",
       "note": 43,
       "tune": 1,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        43,
+        47
+      ]
     },
     {
-      "file": "c3.143cafb364.m4a",
+      "file": "c3.4d183f1d21.m4a",
       "note": 48,
       "tune": 0,
-      "loop": null
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        48,
+        67
+      ]
     }
   ],
   "source": {
@@ -60,7 +117,7 @@
     "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
-    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
   "candidate": "electric-bass-musescore"
 }

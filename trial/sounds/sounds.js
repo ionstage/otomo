@@ -23,16 +23,27 @@ const INSTRUMENTS = {
   'electric-bass': 'Electric bass',
   'acoustic-bass': 'Acoustic bass',
   'pop-kit': 'Drum kit',
+  'synth-bass': 'Synth bass',
+  'synth-bell': 'Synth bell',
+  'distortion-guitar': 'Distortion guitar',
+  'rock-guitar': 'Rock guitar',
+  'synth-drums': 'Synth drums',
 };
 
 // The note held for eight seconds and the slide's first note.
 const HELD_NOTES = {
   piano: 60, strings: 67, flute: 79, trumpet: 67, 'electric-bass': 40, 'acoustic-bass': 40,
+  'synth-bass': 40, 'synth-bell': 72, 'distortion-guitar': 52, 'rock-guitar': 45,
 };
 
-const ode = (part) => ({ kind: 'song', title: `Ode to Joy: ${part.toLowerCase()}`, song: 'ode-to-joy.json', part, until: 32 });
-const rondo = { kind: 'song', title: 'Rondo alla Turca: melody', song: 'rondo-alla-turca.json', part: 'Melody', until: 32 };
-const saints = (part) => ({ kind: 'song', title: `When the Saints: ${part.toLowerCase()}`, song: 'when-the-saints.json', part, until: 36 });
+// A song's part is found by its place in the song, as parts have no
+// names: Ode to Joy's melody, piano, chords and bass, When the Saints'
+// melody, chords, bass and drums.
+const ODE_PARTS = { Melody: 0, Chords: 2, Bass: 3 };
+const SAINTS_PARTS = { Melody: 0, Chords: 1, Bass: 2, Drums: 3 };
+const ode = (name) => ({ kind: 'song', title: `Ode to Joy: ${name.toLowerCase()}`, song: 'ode-to-joy.json', name, part: ODE_PARTS[name], until: 32 });
+const rondo = { kind: 'song', title: 'Rondo alla Turca: melody', song: 'rondo-alla-turca.json', name: 'Melody', part: 0, until: 32 };
+const saints = (name) => ({ kind: 'song', title: `When the Saints: ${name.toLowerCase()}`, song: 'when-the-saints.json', name, part: SAINTS_PARTS[name], until: 36 });
 const range = { kind: 'range', title: 'Notes across the range' };
 const held = { kind: 'held', title: 'A note held for 8 s' };
 const slide = { kind: 'slide', title: 'A slide' };
@@ -46,6 +57,12 @@ const GROUPS = [
   { id: 'lead', title: 'Lead', instruments: ['flute', 'trumpet'], passages: [ode('Melody'), rondo, range, held, slide] },
   { id: 'bass', title: 'Bass', instruments: ['electric-bass', 'acoustic-bass'], passages: [saints('Bass'), range, held, slide] },
   { id: 'kit', title: 'Drum kit', instruments: ['pop-kit'], passages: [saints('Drums'), kit] },
+  // The sound tool's fixes in step 1 of docs/instruments-plan.md, until
+  // step 2 groups every instrument by family.
+  { id: 'synth-bass', title: 'Synth bass (envelope)', instruments: ['synth-bass'], passages: [saints('Bass'), range, held, slide] },
+  { id: 'synth-bell', title: 'Synth bell (layers)', instruments: ['synth-bell'], passages: [ode('Melody'), range, held, slide] },
+  { id: 'guitar', title: 'Distorted guitars (pitch check, joined chords)', instruments: ['distortion-guitar', 'rock-guitar'], passages: [ode('Melody'), range, held, slide] },
+  { id: 'synth-kit', title: 'Synth drums (joined scratch)', instruments: ['synth-drums'], passages: [saints('Drums'), kit] },
 ];
 
 const PICKS_KEY = 'otomo-sounds-trial-picks';
@@ -72,6 +89,8 @@ let revealed = true;
 let selected = null;
 let playing = null;
 let lastSong = new Map();
+// The note held, and the slide's first, chosen for each group.
+const heldNotes = new Map();
 const loadState = new Map();
 const songCache = new Map();
 let picks = {};
@@ -259,15 +278,49 @@ function showCandidates() {
   reshuffleButton.hidden = !blindBox.checked;
 }
 
+// The notes every candidate of a group's instruments covers between them,
+// lowest and highest.
+function groupRange(g = group) {
+  const ranges = groupCandidates(g).filter((c) => c.range).map((c) => c.range);
+  return ranges.length > 0 ? [Math.min(...ranges.map((r) => r[0])), Math.max(...ranges.map((r) => r[1]))] : null;
+}
+
+// The note held and the slide's first: the one chosen for the group, or
+// the instrument's usual one.
+function heldNote(c) {
+  return heldNotes.get(group.id) ?? HELD_NOTES[c.name] ?? 60;
+}
+
 function showPassages() {
-  passagesBox.replaceChildren(...group.passages.map((passage) => {
+  const buttons = group.passages.map((passage) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = passage.title;
     button.setAttribute('aria-pressed', String(playing?.passage === passage));
     button.addEventListener('click', () => play(passage));
     return button;
-  }));
+  });
+  const range = groupRange();
+  const usual = HELD_NOTES[group.instruments[0]];
+  if (range && group.passages.some((p) => p.kind === 'held' || p.kind === 'slide')) {
+    // Any note of the range can be held, to hear one recording's loop.
+    const label = document.createElement('label');
+    label.className = 'check';
+    label.append('Note held and slid from: ');
+    const choice = document.createElement('select');
+    choice.id = 'held-note';
+    for (let midi = range[0]; midi <= range[1]; midi += 1) {
+      const option = document.createElement('option');
+      option.value = String(midi);
+      option.textContent = midi === usual ? `${noteName(midi)} (usual)` : noteName(midi);
+      choice.append(option);
+    }
+    choice.value = String(heldNotes.get(group.id) ?? usual ?? range[0]);
+    choice.addEventListener('change', () => heldNotes.set(group.id, Number(choice.value)));
+    label.append(choice);
+    buttons.push(label);
+  }
+  passagesBox.replaceChildren(...buttons);
 }
 
 function showSummary() {
@@ -360,7 +413,7 @@ async function playSongPassage(passage) {
   if (playing !== mine) {
     return;
   }
-  const part = song.parts.find((p) => p.name === passage.part);
+  const part = song.parts[passage.part];
   part.sound = selected;
   const quiet = { ...song, countIn: { ...song.countIn, clicks: [] } };
   const countInLength = -song.tempoMap.timeAt(-song.countIn.beats);
@@ -384,17 +437,17 @@ async function playWholeSong(id) {
   stopButton.disabled = false;
   showPassages();
   const song = await loadSong(passage.song);
-  const others = song.parts.filter((p) => p.name !== passage.part).map((p) => soundForPart(p));
+  const others = song.parts.filter((p, i) => i !== passage.part).map((p) => soundForPart(p));
   playingLine.textContent = `Loading the other parts' instruments…`;
   await Promise.allSettled(others.filter(Boolean).map(load));
   if (playing !== mine) {
     return;
   }
-  for (const part of song.parts) {
-    part.sound = part.name === passage.part ? id : soundForPart(part);
+  for (const [i, part] of song.parts.entries()) {
+    part.sound = i === passage.part ? id : soundForPart(part);
   }
-  const own = song.parts.find((p) => p.name === passage.part);
-  playingLine.textContent = `Playing the whole of ${passage.song.replace('.json', '')}, ${passage.part.toLowerCase()} on ${label(id)}`;
+  const own = song.parts[passage.part];
+  playingLine.textContent = `Playing the whole of ${passage.song.replace('.json', '')}, ${passage.name.toLowerCase()} on ${label(id)}`;
   engine.startSong(song, song.parts);
   engine.fadeInBy(engine.now() + START_DELAY);
   mine.onSwitch = (newId) => {
@@ -437,7 +490,7 @@ function syntheticEvents(passage) {
   const ranges = index.filter((x) => x.name === c.name && x.range).map((x) => x.range);
   const lowest = Math.min(...ranges.map((r) => r[0]));
   const highest = Math.max(...ranges.map((r) => r[1]));
-  const base = HELD_NOTES[c.name] ?? 60;
+  const base = heldNote(c);
   if (passage.kind === 'range') {
     let at = 0;
     for (let midi = lowest; midi <= highest; midi += 2) {

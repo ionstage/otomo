@@ -142,18 +142,21 @@ export function nearestRisingZero(samples, at, reach) {
 // A loop for a held note: the recording up to the loop's end, with the
 // end crossfaded into the sound just before the loop's start, so that
 // jumping from the end back to the start is smooth. `start` and `end` are
-// in samples, and the fade, which must fit before the start, too. Returns
-// the new samples, ending where the loop ends.
-export function crossfadeLoop(samples, start, end, fade) {
+// in samples, and the fade, which must fit before the start, too. The
+// fade keeps the power even, as two different waves add by their power,
+// unless `same`, when the two ends are the same wave, which add by their
+// amplitude, so it keeps the amplitude even instead: equal power would
+// swell them by 3 dB halfway through. Returns the new samples, ending
+// where the loop ends.
+export function crossfadeLoop(samples, start, end, fade, { same = false } = {}) {
   if (fade > start || end - start < fade || end > samples.length) {
     throw new Error('The loop does not leave room for its crossfade.');
   }
   const out = Float32Array.from(samples.subarray(0, end));
   for (let i = 0; i < fade; i += 1) {
     const t = (i + 1) / fade;
-    // Equal power, as the two sounds are not the same wave.
-    const into = Math.sin((t * Math.PI) / 2);
-    const away = Math.cos((t * Math.PI) / 2);
+    const into = same ? t : Math.sin((t * Math.PI) / 2);
+    const away = same ? 1 - t : Math.cos((t * Math.PI) / 2);
     const at = end - fade + i;
     out[at] = samples[at] * away + samples[start - fade + i] * into;
   }
@@ -269,17 +272,302 @@ export function unrollLoop(samples, loopStart, loopEnd, length) {
 }
 
 // Layers of one note or hit added together, each at its gain in dB, as a
-// sampler plays several recordings at once, such as microphones.
+// sampler plays several recordings at once, such as microphones. A layer
+// may start `offset` samples after the others, which joins recordings
+// into one, such as a scratch's push and pull: it is added as it is, with
+// no fade.
 export function mixLayers(layers) {
-  const length = Math.max(0, ...layers.map((layer) => layer.samples.length));
+  const length = Math.max(0, ...layers.map((layer) => (layer.offset ?? 0) + layer.samples.length));
   const out = new Float32Array(length);
-  for (const { samples, gain = 0 } of layers) {
+  for (const { samples, gain = 0, offset = 0 } of layers) {
     const factor = dbToGain(gain);
     for (let i = 0; i < samples.length; i += 1) {
-      out[i] += samples[i] * factor;
+      out[offset + i] += samples[i] * factor;
     }
   }
   return out;
+}
+
+// How far a layer must be pitched, in semitones, to sit `interval`
+// semitones above the recording it is mixed into. Each is a root note
+// and a tuning in cents, as a recording's description has them: played
+// as it is, a recording sounds at its note less its tuning. A preset's
+// layers each have their own root and tuning, and a power chord's fifth
+// and octave are other recordings.
+export function layerShift(layer, reference, interval = 0) {
+  return reference.note - reference.tune / 100 + interval - (layer.note - layer.tune / 100);
+}
+
+// A SoundFont's volume envelope, from sf2Zones, applied to samples
+// starting with the note: silent through the delay, rising in amplitude
+// over the attack, full through the hold, then falling by 100 dB over each
+// `decay` seconds until it reaches the sustain level, where it stays. A
+// sustain of 100 dB falls to silence.
+export function applyEnvelope(samples, rate, envelope) {
+  const { delay, attack, hold, decay, sustain } = envelope;
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i += 1) {
+    const t = i / rate - delay;
+    let gain;
+    if (t < 0) {
+      gain = 0;
+    } else if (t < attack) {
+      gain = t / attack;
+    } else if (t < attack + hold) {
+      gain = 1;
+    } else {
+      const fall = Math.min(sustain, (100 * (t - attack - hold)) / decay);
+      gain = fall >= 100 ? 0 : dbToGain(-fall);
+    }
+    out[i] = samples[i] * gain;
+  }
+  return out;
+}
+
+// --- Playing a SoundFont zone as a synth does ---
+
+// The modulation envelope's level at `t` seconds, from 0 to 1: a delay, an
+// attack rising straight to 1, a hold, then a decay falling straight
+// towards the sustain level, `decay` being the time a fall from 1 to 0
+// takes, as FluidSynth has it.
+export function modEnvelopeAt(envelope, t) {
+  const { delay, attack, hold, decay, sustain } = envelope;
+  const at = t - delay;
+  if (at < 0) {
+    return 0;
+  }
+  if (at < attack) {
+    return at / attack;
+  }
+  if (at < attack + hold) {
+    return 1;
+  }
+  return Math.max(sustain, 1 - (at - attack - hold) / decay);
+}
+
+// An LFO's value at `t` seconds, from -1 to 1: silent through its delay,
+// then a triangle starting at 0 and rising, as FluidSynth's.
+export function lfoAt(lfo, t) {
+  const at = t - lfo.delay;
+  if (at < 0) {
+    return 0;
+  }
+  const phase = (at * lfo.frequency) % 1;
+  if (phase < 0.25) {
+    return phase * 4;
+  }
+  if (phase < 0.75) {
+    return 2 - phase * 4;
+  }
+  return phase * 4 - 4;
+}
+
+// Whether a zone's shaping moves the pitch or the volume at all, so that
+// a sound it does not change is left as it is.
+function moves(shaping) {
+  const { modEnvelope, modLfo, vibLfo } = shaping;
+  return {
+    pitch: modEnvelope.toPitch !== 0 || modLfo.toPitch !== 0 || vibLfo.toPitch !== 0,
+    volume: modLfo.toVolume !== 0,
+  };
+}
+
+// Whether a zone's shaping moves its pitch within `within` seconds, so
+// that its sound no longer repeats its sample's loop exactly.
+export function movesPitch(shaping, within) {
+  const { modEnvelope, modLfo, vibLfo } = shaping;
+  return modEnvelope.toPitch !== 0 || (modLfo.toPitch !== 0 && modLfo.delay < within)
+    || (vibLfo.toPitch !== 0 && vibLfo.delay < within);
+}
+
+// The pitch change at `t` seconds, in cents, from the modulation envelope
+// and both LFOs.
+function pitchAt(shaping, t) {
+  const { modEnvelope, modLfo, vibLfo } = shaping;
+  return modEnvelope.toPitch * modEnvelopeAt(modEnvelope, t)
+    + modLfo.toPitch * lfoAt(modLfo, t) + vibLfo.toPitch * lfoAt(vibLfo, t);
+}
+
+// The samples played at a pitch that changes over time, by `centsAt(t)`,
+// read between samples with a cubic curve.
+export function varyPitch(samples, rate, centsAt) {
+  const out = [];
+  const at = (i) => samples[Math.max(0, Math.min(samples.length - 1, i))];
+  let position = 0;
+  for (let n = 0; position < samples.length - 1; n += 1) {
+    const i = Math.floor(position);
+    const f = position - i;
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    // Catmull-Rom between b and c.
+    out.push(b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))));
+    position += 2 ** (centsAt(n / rate) / 1200);
+  }
+  return Float32Array.from(out);
+}
+
+// A SoundFont's low-pass filter, as FluidSynth makes it: two poles, its
+// cutoff in absolute cents given over time by `cutoffAt(t)`, kept between
+// 5 Hz and 0.45 of the rate, and its resonance in centibels, 3.01 dB less
+// as the specification asks, with the level lowered by half the
+// resonance's height in dB. The cutoff is updated every 64 samples, as
+// FluidSynth does.
+export function lowpass(samples, rate, cutoffAt, resonance) {
+  const out = new Float32Array(samples.length);
+  const q = 10 ** ((resonance / 10 - 3.01) / 20);
+  const gain = 1 / Math.sqrt(q);
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let block = 0; block < samples.length; block += 64) {
+    const hertz = Math.min(0.45 * rate, Math.max(5, 8.176 * 2 ** (cutoffAt(block / rate) / 1200)));
+    const w = (2 * Math.PI * hertz) / rate;
+    const alpha = Math.sin(w) / (2 * q);
+    const a0 = 1 + alpha;
+    const b0 = (1 - Math.cos(w)) / 2 / a0;
+    const b1 = (1 - Math.cos(w)) / a0;
+    const a1 = (-2 * Math.cos(w)) / a0;
+    const a2 = (1 - alpha) / a0;
+    for (let i = block; i < Math.min(samples.length, block + 64); i += 1) {
+      const x = samples[i];
+      const y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1;
+      x1 = x;
+      y2 = y1;
+      y1 = y;
+      out[i] = y * gain;
+    }
+  }
+  return out;
+}
+
+// A zone's sound shaped as a synth plays it, before its volume envelope:
+// its pitch moved by the modulation envelope and LFOs, then filtered,
+// then its volume moved by the modulation LFO. What the zone does not
+// move is left as it is.
+export function shapeSound(samples, rate, shaping) {
+  const { pitch, volume } = moves(shaping);
+  const { filter, modEnvelope, modLfo } = shaping;
+  let out = pitch ? varyPitch(samples, rate, (t) => pitchAt(shaping, t)) : samples;
+  out = lowpass(out, rate, (t) => filter.cutoff + modEnvelope.toFilter * modEnvelopeAt(modEnvelope, t)
+    + modLfo.toFilter * lfoAt(modLfo, t), filter.resonance);
+  if (volume) {
+    for (let i = 0; i < out.length; i += 1) {
+      out[i] *= 10 ** ((-modLfo.toVolume * lfoAt(modLfo, i / rate)) / 200);
+    }
+  }
+  return out;
+}
+
+// The LFO a held note's loop must repeat a whole number of times, so that
+// its wobble carries on smoothly, from a recording's layers' shaping: the
+// one that moves the sound most that starts within `within` seconds, or
+// null. A cent of pitch or filter counts as a centibel of volume.
+export function loopLfo(shapings, within) {
+  let best = null;
+  for (const shaping of shapings) {
+    const { modLfo, vibLfo } = shaping;
+    const candidates = [
+      { lfo: modLfo, depth: Math.abs(modLfo.toPitch) + Math.abs(modLfo.toFilter) / 10 + Math.abs(modLfo.toVolume) },
+      { lfo: vibLfo, depth: Math.abs(vibLfo.toPitch) },
+    ];
+    for (const { lfo, depth } of candidates) {
+      if (depth > 0 && lfo.delay < within && (!best || depth > best.depth)) {
+        best = { delay: lfo.delay, frequency: lfo.frequency, depth };
+      }
+    }
+  }
+  return best;
+}
+
+// How many times a held note's loop repeats its sample's own loop of
+// `period` seconds: a loop between `shortest` and `longest` seconds long
+// (or one period, if that is longer), as near as can be to a whole number
+// of cycles of an LFO at `frequency`, if one moves the sound, so that its
+// wobble carries on through the seam, or else as near to `target`
+// seconds as can be.
+export function loopRepeats(period, frequency = null, { shortest = 1, longest = 3, target = 2 } = {}) {
+  const lowest = Math.max(1, Math.ceil(shortest / period));
+  const highest = Math.max(lowest, Math.floor(longest / period));
+  let best = lowest;
+  let bestScore = Infinity;
+  for (let repeats = lowest; repeats <= highest; repeats += 1) {
+    const length = repeats * period;
+    const cycles = frequency ? length * frequency : 0;
+    const score = frequency
+      ? Math.abs(cycles - Math.round(cycles)) + (Math.round(cycles) === 0 ? 1 : 0)
+      : Math.abs(length - target);
+    if (score < bestScore - 1e-9) {
+      best = repeats;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+// How well a held note's loop joins, measured before its crossfade: how
+// much its level changes from its start to its end, in dB (negative if it
+// falls), and how much brighter, as a ratio, the sound just before its end
+// is than the sound just before its start, which the crossfade blends.
+// Brightness is the typical frequency the wave's steepness implies.
+export function loopJoin(samples, rate, start, end, fade) {
+  const span = Math.max(1, Math.min(Math.round(rate * 0.2), Math.floor((end - start - fade) / 3)));
+  const level = (from, to) => {
+    let sum = 0;
+    for (let i = from; i < to; i += 1) {
+      sum += samples[i] * samples[i];
+    }
+    return 10 * Math.log10(sum / (to - from) + 1e-20);
+  };
+  const near = Math.max(2, Math.min(Math.round(rate * 0.05), start));
+  const brightness = (to) => {
+    let steep = 0;
+    let sum = 0;
+    for (let i = to - near + 1; i < to; i += 1) {
+      steep += (samples[i] - samples[i - 1]) ** 2;
+      sum += samples[i] * samples[i];
+    }
+    return Math.asin(Math.min(1, Math.sqrt(steep / (sum + 1e-20)) / 2));
+  };
+  return {
+    level: level(end - fade - span, end - fade) - level(start, start + span),
+    brightness: brightness(end) / brightness(start),
+  };
+}
+
+// When a zone's sound has settled, in seconds: its volume envelope has
+// reached its sustain level and its modulation envelope, if it moves
+// anything, has too.
+export function settleTime(envelope, shaping = null) {
+  const volume = envelope.delay + envelope.attack + envelope.hold + (envelope.decay * Math.min(envelope.sustain, 100)) / 100;
+  const mod = shaping?.modEnvelope;
+  if (!mod || (mod.toPitch === 0 && mod.toFilter === 0)) {
+    return volume;
+  }
+  return Math.max(volume, mod.delay + mod.attack + mod.hold + mod.decay * (1 - mod.sustain));
+}
+
+// What the pitch check makes of a recording that should sound at
+// `expected` and was measured at `measured` (null if it could not be),
+// both MIDI numbers with fractions. A recording further off than `wrong`
+// semitones is the wrong note and dropped, and one further off than
+// `tolerance` is reported. A candidate whose recordings confuse the
+// measure, such as a distorted guitar or a bell, can have its check only
+// warn, keeping every recording, or be skipped, as `check.mode` says.
+export function pitchVerdict(measured, expected, { tolerance, wrong, check = null }) {
+  const mode = check?.mode ?? 'drop';
+  if (mode === 'skip') {
+    return { drop: false, warning: null };
+  }
+  if (measured === null) {
+    return { drop: false, warning: 'its pitch could not be measured' };
+  }
+  const off = Math.abs(measured - expected);
+  const said = `sounds at ${measured.toFixed(2)}, not ${expected.toFixed(2)}`;
+  if (off > wrong) {
+    return mode === 'warn' ? { drop: false, warning: `${said}, kept` } : { drop: true, warning: `${said}, left out` };
+  }
+  return { drop: false, warning: off > tolerance ? said : null };
 }
 
 // Rounds seconds to the microsecond, enough for a loop at 44.1 kHz.
@@ -315,6 +603,11 @@ export function describeInstrument(candidate, recordings, rate) {
       note: recording.note,
       tune: Math.round(recording.tune ?? 0),
       loop: recording.loop ? recording.loop.map((frame) => seconds(frame / rate)) : null,
+      // A recording may fade on release in its own time, as a
+      // SoundFont's zones do.
+      ...(recording.release !== undefined && recording.release !== null ? { release: seconds(recording.release) } : {}),
+      // The keys it plays, where the source sets them.
+      ...(recording.keys ? { keys: recording.keys } : {}),
     }));
   }
   description.source = { ...candidate.source };

@@ -57,6 +57,10 @@ const STAMP_LEAD_LIMIT = 1;
 // sounds they were mixed with (step 7 of docs/sounds-plan.md, with
 // trial/levels/), then checked by ear.
 const SAMPLE_LEVEL = 3;
+
+// The time constant of a release that falls by 100 dB over its time, as a
+// share of that time: 20 log10(e) / 100.
+const RELEASE_CONSTANT = (20 * Math.LOG10E) / 100;
 const DRUM_SAMPLE_LEVEL = 2.1;
 
 // A sampled note starts with this fade in, in seconds, so that starting
@@ -560,7 +564,7 @@ export class AudioEngine {
     gain.setValueAtTime(0, time);
     gain.linearRampToValueAtTime(level, time + SAMPLE_ATTACK);
     envelope.connect(destination);
-    const release = Math.max(instrument.release, 0.01);
+    const release = instrument.release;
 
     // Each recording sounding in the note, as a slide may overlap two.
     // `offset` is how far into the recording it was at `at`, playing at
@@ -662,8 +666,12 @@ export class AudioEngine {
           gain.cancelScheduledValues(at);
           gain.setValueAtTime(at <= context.currentTime ? gain.value : level, at);
         }
-        gain.setTargetAtTime(0, at, release / 4);
-        stopAll(at + release * 1.5);
+        // A SoundFont's release: the level falls steadily in dB, by
+        // 100 dB over the release time, as an exponential with this time
+        // constant does.
+        const fall = Math.max(current.recording.release ?? release, 0.01);
+        gain.setTargetAtTime(0, at, fall * RELEASE_CONSTANT);
+        stopAll(at + fall);
       },
       kill: () => {
         released = true;

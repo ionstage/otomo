@@ -10,9 +10,31 @@
 // - files: one file per note, named by note, as midi-js-soundfonts has.
 // Drum kits give, for each of the ten sounds in js/drums.js, the key that
 // plays it.
+//
+// Some SoundFont presets are synths, a short looped sample shaped by a
+// volume envelope, and others are several layers at once (see "What the
+// listening pages found" in docs/instruments-plan.md). A candidate may say:
+// Every SoundFont candidate is played as a synth plays it: each zone's
+// loop written out and its volume envelope applied, and both sides of a
+// stereo pair mixed, held or fading alike.
+// - layers: keep every layer of a held preset, not only the first, each
+//   pitched to the recording's note and with its own envelope.
+// - pitchCheck: { mode, reason }: a check that only warns, keeping every
+//   recording, or is skipped, for recordings that confuse the measure,
+//   with the reason.
+// - join: each note made of several, as [{ interval, gain }], such as a
+//   power chord: each other note is taken from the key `interval`
+//   semitones above the root's recording and pitched to fit. A drum kit's
+//   sound may instead be { join: [{ key, at }] }, keys joined into one
+//   recording, each starting `at` seconds in.
 
 // The velocity the recordings are chosen at: the game's default, 0.8.
 export const VELOCITY = 102;
+
+// The velocity a SoundFont is played at: MuseScore's for a note with no
+// dynamic, mf, as the SoundFonts are prepared as MuseScore plays them
+// (see "The sound tool's four gaps" in section 9 of docs/design.md).
+export const SOUNDFONT_VELOCITY = 80;
 
 // One recording every this many semitones.
 export const STEP = 3;
@@ -83,6 +105,12 @@ const SOURCES = {
     url: 'https://github.com/sfzinstruments/karoryfer.unruly-drums',
     repo: 'sfzinstruments/karoryfer.unruly-drums', branch: 'main', licenceFile: 'LICENSE', ...CC0,
   },
+  fsbsDist1: {
+    work: 'Electric Guitar FSBS bridge pickups (dist1), 2022-09-11',
+    author: 'FreePats',
+    url: 'https://github.com/freepats/electric-guitar-FSBS-dist1',
+    repo: 'freepats/electric-guitar-FSBS-dist1', branch: 'main', licenceFile: 'LICENSE.txt', ...CC0,
+  },
   musescore: {
     work: 'MuseScore_General.sf2 0.2',
     author: 'S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen',
@@ -110,15 +138,25 @@ const SOURCES = {
 // docs/design.md). The range is the
 // widest the instrument is used over, cut to what each candidate covers.
 // A sustained instrument is looped while held, and the others play their
-// recording once, up to `seconds` long.
+// recording once, until it has faded. The release is how long a released
+// note takes to fall by 100 dB, as a SoundFont's; a SoundFont's
+// candidate takes each recording's from its zones instead.
 const INSTRUMENTS = {
-  piano: { label: 'Piano', description: 'an acoustic grand piano', program: 0, range: [21, 108], slide: 'afresh', release: 0.3, seconds: 8 },
+  piano: { label: 'Piano', description: 'an acoustic grand piano', program: 0, range: [21, 108], slide: 'afresh', release: 0.3 },
   strings: { label: 'Strings', description: 'a string section: violins, violas and cellos', program: 48, range: [36, 100], slide: 'bend', release: 0.3, sustained: true },
   flute: { label: 'Flute', description: 'a concert flute', program: 73, range: [59, 98], slide: 'bend', release: 0.15, sustained: true },
   trumpet: { label: 'Trumpet', description: 'a trumpet', program: 56, range: [52, 86], slide: 'bend', release: 0.12, sustained: true },
-  'electric-bass': { label: 'Electric bass', description: 'a bass guitar, played with the fingers', program: 33, range: [28, 67], slide: 'bend', release: 0.1, seconds: 5 },
-  'acoustic-bass': { label: 'Double bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15, seconds: 5 },
-  'pop-kit': { kind: 'drums', label: 'Drum kit', description: 'a drum kit for pop', program: 0, seconds: 4 },
+  'electric-bass': { label: 'Electric bass', description: 'a bass guitar, played with the fingers', program: 33, range: [28, 67], slide: 'bend', release: 0.1 },
+  'acoustic-bass': { label: 'Double bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15 },
+  'pop-kit': { kind: 'drums', label: 'Drum kit', description: 'a drum kit for pop', program: 0 },
+  // Added by docs/instruments-plan.md. Their settings are first tries,
+  // to hear the sound tool's fixes, and are settled with the rest in
+  // its steps 2 and 5.
+  'synth-bass': { label: 'Synth bass', description: 'a synthesizer bass', program: 38, range: [28, 67], slide: 'afresh', release: 0.1 },
+  'synth-bell': { label: 'Synth bell', description: 'a synthesizer bell over a soft pad', program: 88, range: [48, 96], slide: 'bend', release: 0.4 },
+  'distortion-guitar': { label: 'Distortion guitar', description: 'an electric guitar through a distortion pedal', program: 30, range: [40, 86], slide: 'afresh', release: 0.15 },
+  'rock-guitar': { label: 'Rock guitar', description: 'a distorted electric guitar playing power chords', program: 30, range: [36, 85], slide: 'afresh', release: 0.15 },
+  'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s', program: 25 },
 };
 
 // The keys of General MIDI's percussion map for the ten sounds.
@@ -202,6 +240,26 @@ const LIST = [
   // ear to the synthesised kit's balance the other kits keep.
   { id: 'pop-kit-musescore', instrument: 'pop-kit', title: 'MuseScore General standard kit', source: 'musescore', type: 'sf2',
     bank: 128, program: 0, keys: GM_KIT, balance: 'source', attenuationScale: 0.4 },
+
+  // Synth Bass 1 is a short looped wave shaped by its envelope.
+  { id: 'synth-bass-musescore', instrument: 'synth-bass', title: 'MuseScore General Synth Bass 1', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 38 },
+  // Fantasia is three layers: a DX7 bell, a synth bell and a sawtooth pad.
+  { id: 'synth-bell-musescore', instrument: 'synth-bell', title: 'MuseScore General Fantasia', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true,
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  { id: 'distortion-guitar-musescore', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30 },
+  // Power chords: each note with its fifth and octave, from the single
+  // notes of the normal layer's first take, each at 0.7.
+  { id: 'rock-guitar-fsbs', instrument: 'rock-guitar', title: 'FreePats FSBS dist1, as power chords', source: 'fsbsDist1', type: 'sfz',
+    parts: [{ sfz: 'EGuitarFSBS-dist1 bridge 20220911.sfz' }],
+    join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }],
+    pitchCheck: { mode: 'skip', reason: 'a root and its fifth repeat together an octave below the root, so every chord measures an octave low, and distortion confuses the measure from C2 to A2; each note of the chord was measured alone instead, the fifths 7 and the octaves 12 semitones above their roots' } },
+  // The TR-808 kit, its rim replaced by the scratch: the push, and the
+  // pull 100 ms later.
+  { id: 'synth-drums-musescore', instrument: 'synth-drums', title: 'MuseScore General TR-808 kit, with the scratch', source: 'musescore', type: 'sf2',
+    bank: 128, program: 25, keys: { ...GM_KIT, rim: { join: [{ key: 29 }, { key: 30, at: 0.1 }] } }, balance: 'source', attenuationScale: 0.4 },
 ];
 
 export const SOURCE_LIST = SOURCES;

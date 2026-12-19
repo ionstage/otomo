@@ -9,181 +9,447 @@
     108
   ],
   "slide": "afresh",
-  "release": 0.3,
+  "release": 0.9944647834206584,
   "recordings": [
     {
-      "file": "b0.86805bba8d.m4a",
+      "file": "b0.8f8f311ebb.m4a",
       "note": 23,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.169555,
+      "keys": [
+        21,
+        24
+      ]
     },
     {
-      "file": "ds1.1be8636def.m4a",
+      "file": "ds1.2b90d3d842.m4a",
       "note": 27,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.13703,
+      "keys": [
+        25,
+        27
+      ]
     },
     {
-      "file": "f1.017689713f.m4a",
+      "file": "f1.2d3626c5c3.m4a",
       "note": 29,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.113231,
+      "keys": [
+        28,
+        30
+      ]
     },
     {
-      "file": "a1.e5a5ec5261.m4a",
+      "file": "g1.f0959537b0.m4a",
+      "note": 31,
+      "tune": -5,
+      "loop": null,
+      "release": 1.08993,
+      "keys": [
+        31,
+        32
+      ]
+    },
+    {
+      "file": "a1.b9b4bab6eb.m4a",
       "note": 33,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.074667,
+      "keys": [
+        33,
+        34
+      ]
     },
     {
-      "file": "b1.05114e1671.m4a",
+      "file": "b1.ac6f2b3643.m4a",
       "note": 35,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.059618,
+      "keys": [
+        35,
+        36
+      ]
     },
     {
-      "file": "e2.6c518d1624.m4a",
+      "file": "d2.543f973866.m4a",
+      "note": 38,
+      "tune": -5,
+      "loop": null,
+      "release": 1.04478,
+      "keys": [
+        37,
+        38
+      ]
+    },
+    {
+      "file": "e2.47d984cee1.m4a",
       "note": 40,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.03015,
+      "keys": [
+        39,
+        41
+      ]
     },
     {
-      "file": "g2.069dc5edbd.m4a",
+      "file": "g2.8f13bbd3ec.m4a",
       "note": 43,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 1.008588,
+      "keys": [
+        42,
+        43
+      ]
     },
     {
-      "file": "a2.12a1532529.m4a",
+      "file": "a2.7a63d37adf.m4a",
       "note": 45,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.994465,
+      "keys": [
+        44,
+        45
+      ]
     },
     {
-      "file": "c3.bcb71e2840.m4a",
+      "file": "b2.82ba3b3539.m4a",
+      "note": 47,
+      "tune": -5,
+      "loop": null,
+      "release": 0.980539,
+      "keys": [
+        46,
+        47
+      ]
+    },
+    {
+      "file": "c3.124202d754.m4a",
       "note": 48,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.966809,
+      "keys": [
+        48,
+        49
+      ]
     },
     {
-      "file": "d3.8a7169de66.m4a",
+      "file": "d3.70fb45a58c.m4a",
       "note": 50,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.95327,
+      "keys": [
+        50,
+        51
+      ]
     },
     {
-      "file": "g3.6c1427e906.m4a",
+      "file": "e3.089c7d5873.m4a",
+      "note": 52,
+      "tune": -5,
+      "loop": null,
+      "release": 0.939921,
+      "keys": [
+        52,
+        53
+      ]
+    },
+    {
+      "file": "g3.056fba9828.m4a",
       "note": 55,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.92676,
+      "keys": [
+        54,
+        55
+      ]
     },
     {
-      "file": "a3.67e7b3a7ff.m4a",
+      "file": "a3.6e03c51eea.m4a",
       "note": 57,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.913782,
+      "keys": [
+        56,
+        58
+      ]
     },
     {
-      "file": "c4.20ee899390.m4a",
+      "file": "b3.c3e5dee4e7.m4a",
+      "note": 59,
+      "tune": -5,
+      "loop": null,
+      "release": 0.894656,
+      "keys": [
+        59,
+        59
+      ]
+    },
+    {
+      "file": "c4.a589077cde.m4a",
       "note": 60,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.88837,
+      "keys": [
+        60,
+        61
+      ]
     },
     {
-      "file": "d4.d710c97430.m4a",
+      "file": "d4.3bf28d23c4.m4a",
       "note": 62,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.87593,
+      "keys": [
+        62,
+        63
+      ]
     },
     {
-      "file": "g4.6fcfa23645.m4a",
+      "file": "e4.7afeca0a82.m4a",
+      "note": 64,
+      "tune": -5,
+      "loop": null,
+      "release": 0.863664,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "g4.1b218af91b.m4a",
       "note": 67,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.85157,
+      "keys": [
+        66,
+        67
+      ]
     },
     {
-      "file": "a4.8582f2badf.m4a",
+      "file": "a4.a6d962d4ec.m4a",
       "note": 69,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.839645,
+      "keys": [
+        68,
+        69
+      ]
     },
     {
-      "file": "c5.c012b53757.m4a",
+      "file": "b4.d1d0c452e2.m4a",
+      "note": 71,
+      "tune": -5,
+      "loop": null,
+      "release": 0.827887,
+      "keys": [
+        70,
+        71
+      ]
+    },
+    {
+      "file": "c5.8b357ea9c5.m4a",
       "note": 72,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.816294,
+      "keys": [
+        72,
+        74
+      ]
     },
     {
-      "file": "e5.dd24ad87e0.m4a",
+      "file": "e5.fb873644d8.m4a",
       "note": 76,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.799209,
+      "keys": [
+        75,
+        77
+      ]
     },
     {
-      "file": "g5.a6a9e45202.m4a",
+      "file": "g5.bd80c984ce.m4a",
       "note": 79,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.78248,
+      "keys": [
+        78,
+        79
+      ]
     },
     {
-      "file": "gs5.657c104497.m4a",
+      "file": "gs5.f885d5b82a.m4a",
       "note": 80,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.771523,
+      "keys": [
+        80,
+        81
+      ]
     },
     {
-      "file": "cs6.5b1cdbfa61.m4a",
+      "file": "b5.0bd093da0a.m4a",
+      "note": 83,
+      "tune": -5,
+      "loop": null,
+      "release": 0.760719,
+      "keys": [
+        82,
+        83
+      ]
+    },
+    {
+      "file": "cs6.a83f71f798.m4a",
       "note": 85,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.750067,
+      "keys": [
+        84,
+        86
+      ]
     },
     {
-      "file": "ds6.6faf4d20a5.m4a",
+      "file": "ds6.c8eafa0f79.m4a",
       "note": 87,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 0.734367,
+      "keys": [
+        87,
+        88
+      ]
     },
     {
-      "file": "f6.9ba58ab1fa.m4a",
+      "file": "f6.02107c5067.m4a",
       "note": 89,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 24.661222,
+      "keys": [
+        89,
+        90
+      ]
     },
     {
-      "file": "a6.ecf73b0a2c.m4a",
+      "file": "g6.32f9eac15f.m4a",
+      "note": 91,
+      "tune": -5,
+      "loop": null,
+      "release": 21.950806,
+      "keys": [
+        91,
+        92
+      ]
+    },
+    {
+      "file": "a6.83fabcb86d.m4a",
       "note": 93,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 19.291565,
+      "keys": [
+        93,
+        94
+      ]
     },
     {
-      "file": "b6.8378c06f12.m4a",
+      "file": "b6.30ca754414.m4a",
       "note": 95,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 16.721062,
+      "keys": [
+        95,
+        96
+      ]
     },
     {
-      "file": "ds7.89bd33e641.m4a",
+      "file": "cs7.3df92cf578.m4a",
+      "note": 97,
+      "tune": -5,
+      "loop": null,
+      "release": 14.874723,
+      "keys": [
+        97,
+        98
+      ]
+    },
+    {
+      "file": "ds7.6049e36b4b.m4a",
       "note": 99,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 13.072717,
+      "keys": [
+        99,
+        100
+      ]
     },
     {
-      "file": "f7.84cd44fe10.m4a",
+      "file": "f7.9072a06133.m4a",
       "note": 101,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 11.337391,
+      "keys": [
+        101,
+        102
+      ]
     },
     {
-      "file": "a7.fd97aeca5b.m4a",
+      "file": "g7.c34db8418b.m4a",
+      "note": 103,
+      "tune": -5,
+      "loop": null,
+      "release": 9.946666,
+      "keys": [
+        103,
+        104
+      ]
+    },
+    {
+      "file": "a7.d1f6d957e0.m4a",
       "note": 105,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 8.586535,
+      "keys": [
+        105,
+        106
+      ]
     },
     {
-      "file": "b7.416b7e4963.m4a",
+      "file": "b7.30aacccf85.m4a",
       "note": 107,
       "tune": -5,
-      "loop": null
+      "loop": null,
+      "release": 7.28505,
+      "keys": [
+        107,
+        108
+      ]
     }
   ],
   "source": {
@@ -193,7 +459,7 @@
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
     "recordings": "\"Splendid Grand\" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain",
-    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
   "candidate": "piano-musescore"
 }

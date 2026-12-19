@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attributionList, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch, mixLayers,
-  hashedName, instrumentList, noteFileName, noteFromName, recordingGains, soundBounds, steadyPart, unrollLoop,
+  applyEnvelope, attributionList, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
+  hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
+  steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
 
 const RATE = 44100;
@@ -126,6 +127,60 @@ test('layers are added at their gains', () => {
   ]);
   assert.ok(Math.abs(out[0] - 1.5) < 1e-4);
   assert.ok(Math.abs(out[2] - 0.5) < 1e-4);
+});
+
+test('a layer can start later, joining two recordings into one with no fade', () => {
+  const out = mixLayers([
+    { samples: Float32Array.from([1, 1, 1]) },
+    { samples: Float32Array.from([0.5, 0.5, 0.5]), offset: 2 },
+  ]);
+  assert.deepEqual([...out], [1, 1, 1.5, 0.5, 0.5]);
+});
+
+test('a layer is pitched by its own root and tuning to the recording\'s', () => {
+  // The same root and tuning: nothing to do.
+  assert.equal(layerShift({ note: 60, tune: 0 }, { note: 60, tune: 0 }), 0);
+  // A layer rooted an octave higher is pitched down an octave.
+  assert.equal(layerShift({ note: 72, tune: 0 }, { note: 60, tune: 0 }), -12);
+  // A tuning of +50 cents corrects a recording that sounds 50 cents flat,
+  // so a layer with it already sits half a semitone lower.
+  assert.equal(layerShift({ note: 60, tune: 50 }, { note: 60, tune: 0 }), 0.5);
+  assert.equal(layerShift({ note: 60, tune: 0 }, { note: 60, tune: 50 }), -0.5);
+  // A power chord's fifth, from a recording two semitones above it.
+  assert.equal(layerShift({ note: 69, tune: 0 }, { note: 60, tune: 0 }, 7), -2);
+});
+
+test('a volume envelope rises over its attack, holds, and decays in dB to its sustain', () => {
+  const rate = 1000;
+  const ones = new Float32Array(rate * 3).fill(1);
+  const out = applyEnvelope(ones, rate, { delay: 0.1, attack: 0.2, hold: 0.1, decay: 1, sustain: 30 });
+  assert.equal(out[50], 0);
+  // Half way up the attack, half the amplitude.
+  assert.ok(Math.abs(out[200] - 0.5) < 1e-6);
+  assert.equal(out[350], 1);
+  // 0.1 s into a decay of 100 dB a second, 10 dB down.
+  assert.ok(Math.abs(out[500] - 10 ** (-10 / 20)) < 1e-6);
+  // The sustain is reached 0.3 s into the decay and kept.
+  assert.ok(Math.abs(out[2900] - 10 ** (-30 / 20)) < 1e-6);
+});
+
+test('a sustain of 100 dB decays to silence', () => {
+  const ones = new Float32Array(3000).fill(1);
+  const out = applyEnvelope(ones, 1000, { delay: 0, attack: 0, hold: 0, decay: 1, sustain: 100 });
+  assert.ok(out[500] > 0);
+  assert.equal(out[1500], 0);
+});
+
+test('the pitch check drops the wrong note, unless it only warns or is skipped', () => {
+  const limits = { tolerance: 0.4, wrong: 1 };
+  assert.deepEqual(pitchVerdict(60.1, 60, limits), { drop: false, warning: null });
+  assert.deepEqual(pitchVerdict(60.6, 60, limits), { drop: false, warning: 'sounds at 60.60, not 60.00' });
+  assert.deepEqual(pitchVerdict(72, 60, limits), { drop: true, warning: 'sounds at 72.00, not 60.00, left out' });
+  assert.deepEqual(pitchVerdict(null, 60, limits), { drop: false, warning: 'its pitch could not be measured' });
+  const warn = { ...limits, check: { mode: 'warn', reason: 'distortion confuses the measure' } };
+  assert.deepEqual(pitchVerdict(72, 60, warn), { drop: false, warning: 'sounds at 72.00, not 60.00, kept' });
+  const skip = { ...limits, check: { mode: 'skip', reason: 'a bell is inharmonic' } };
+  assert.deepEqual(pitchVerdict(72, 60, skip), { drop: false, warning: null });
 });
 
 test('a steady tone\'s pitch is found', () => {
@@ -264,3 +319,112 @@ test('with its library\'s balance, a sound peaking above the kick is held at the
   assert.ok(Math.abs(limited[0].by - 20 * Math.log10(2)) < 1e-9);
   assert.throws(() => drumGains({ kick: 1 }, 'loudest', { levels: LEVELS, peakLimit: 0.9 }), /No balance/);
 });
+
+const quiet = { delay: 0, attack: 0, hold: 0, decay: 1, sustain: 1, toPitch: 0, toFilter: 0 };
+const still = { delay: 0, frequency: 5, toPitch: 0, toFilter: 0, toVolume: 0 };
+const OPEN = { filter: { cutoff: 13500, resonance: 0 }, modEnvelope: quiet, modLfo: still, vibLfo: { delay: 0, frequency: 5, toPitch: 0 } };
+
+test('the modulation envelope rises, holds and falls straight to its sustain', () => {
+  const env = { delay: 0.1, attack: 0.2, hold: 0.1, decay: 1, sustain: 0.4 };
+  assert.equal(modEnvelopeAt(env, 0.05), 0);
+  assert.ok(Math.abs(modEnvelopeAt(env, 0.2) - 0.5) < 1e-9);
+  assert.equal(modEnvelopeAt(env, 0.35), 1);
+  // 0.3 s into the decay, which falls from 1 to 0 in 1 s.
+  assert.ok(Math.abs(modEnvelopeAt(env, 0.7) - 0.7) < 1e-9);
+  assert.equal(modEnvelopeAt(env, 5), 0.4);
+});
+
+test('an LFO waits for its delay, then is a triangle starting at 0 and rising', () => {
+  const lfo = { delay: 1, frequency: 1 };
+  assert.equal(lfoAt(lfo, 0.5), 0);
+  assert.ok(Math.abs(lfoAt(lfo, 1.25) - 1) < 1e-9);
+  assert.ok(Math.abs(lfoAt(lfo, 1.5)) < 1e-9);
+  assert.ok(Math.abs(lfoAt(lfo, 1.75) + 1) < 1e-9);
+});
+
+test('a pitch raised by 1200 cents plays an octave higher, in half the time', () => {
+  const tone = sine(220, 1);
+  const up = varyPitch(tone, RATE, () => 1200);
+  assert.ok(Math.abs(up.length - tone.length / 2) < 2);
+  assert.ok(Math.abs(estimatePitch(up, RATE) - estimatePitch(tone, RATE) - 12) < 0.05);
+});
+
+test('the low-pass filter keeps what is below its cutoff and lowers what is above', () => {
+  // A cutoff of 6900 cents is about 440 Hz.
+  const low = lowpass(sine(110, 0.5), RATE, () => 6900, 0);
+  const high = lowpass(sine(3520, 0.5), RATE, () => 6900, 0);
+  const level = (x) => Math.sqrt(x.slice(RATE * 0.1).reduce((sum, v) => sum + v * v, 0) / (x.length - RATE * 0.1));
+  assert.ok(level(low) > 0.3);
+  assert.ok(level(high) < 0.01);
+});
+
+test('a zone that moves nothing keeps its pitch and length, its filter open', () => {
+  const tone = sine(440, 0.5);
+  const out = shapeSound(tone, RATE, OPEN);
+  assert.equal(out.length, tone.length);
+  assert.ok(Math.abs(estimatePitch(out, RATE) - estimatePitch(tone, RATE)) < 0.02);
+});
+
+test('a tremolo moves the volume by its depth in centibels', () => {
+  const ones = new Float32Array(RATE).fill(1);
+  const out = shapeSound(ones, RATE, { ...OPEN, filter: { cutoff: 20000, resonance: 0 }, modLfo: { ...still, frequency: 1, toVolume: 60 } });
+  // At the LFO's peak, a quarter of a second in, 6 dB down.
+  const at = Math.round(RATE * 0.25);
+  assert.ok(Math.abs(out[at] / out[Math.round(RATE * 0.5)] - 10 ** (-6 / 20)) < 0.02);
+});
+
+test('a held note loops over the LFO that moves it most, if it starts in time', () => {
+  const vibrato = { ...OPEN, vibLfo: { delay: 0.5, frequency: 5, toPitch: 20 } };
+  const tremolo = { ...OPEN, modLfo: { ...still, delay: 0.2, frequency: 4, toVolume: 8 } };
+  assert.equal(loopLfo([OPEN], 2), null);
+  assert.equal(loopLfo([vibrato, tremolo], 2).frequency, 5);
+  assert.equal(loopLfo([{ ...OPEN, vibLfo: { delay: 30, frequency: 5, toPitch: 20 } }], 2), null);
+});
+
+test('a sound has settled when its envelopes reach their sustain', () => {
+  const envelope = { delay: 0, attack: 0.1, hold: 0.4, decay: 10, sustain: 40 };
+  assert.ok(Math.abs(settleTime(envelope) - 4.5) < 1e-9);
+  const filtered = { ...OPEN, modEnvelope: { ...quiet, hold: 1, decay: 10, sustain: 0.2, toFilter: 1200 } };
+  assert.ok(Math.abs(settleTime(envelope, filtered) - 9) < 1e-9);
+});
+
+test('a held loop repeats its sample\'s loop near a whole number of LFO cycles, or near 2 s', () => {
+  // The flute's: 0.2385 s loops and a 1.18 Hz tremolo; 7 loops are 1.97 cycles.
+  assert.equal(loopRepeats(0.2385, 1.18), 7);
+  assert.equal(loopRepeats(0.25), 8);
+  // A loop longer than the longest is repeated once.
+  assert.equal(loopRepeats(3.5), 1);
+});
+
+test('a loop\'s join reports a fall in level and a change in brightness', () => {
+  const falling = sine(440, 2).map((v, i) => v * 10 ** (-(6 * i) / RATE / 20));
+  const steady = sine(440, 2);
+  const start = Math.round(RATE * 0.5);
+  const end = Math.round(RATE * 1.5);
+  const fade = Math.round(RATE * 0.1);
+  // Its first 0.2 s and its last before the crossfade are 0.7 s apart.
+  assert.ok(Math.abs(loopJoin(falling, RATE, start, end, fade).level + 4.2) < 0.1);
+  const even = loopJoin(steady, RATE, start, end, fade);
+  assert.ok(Math.abs(even.level) < 0.1 && Math.abs(even.brightness - 1) < 0.01);
+  const brighter = Float32Array.from(steady.map((v, i) => (i < end - RATE * 0.06 ? v : Math.sin((2 * Math.PI * 880 * i) / RATE))));
+  assert.ok(Math.abs(loopJoin(brighter, RATE, start, end, fade).brightness - 2) < 0.05);
+});
+
+test('a zone moves its pitch only by what reaches it in time', () => {
+  assert.equal(movesPitch(OPEN, 10), false);
+  assert.equal(movesPitch({ ...OPEN, modLfo: { ...still, delay: 28, toPitch: 10 } }, 10), false);
+  assert.equal(movesPitch({ ...OPEN, vibLfo: { delay: 0.5, frequency: 5, toPitch: 10 } }, 10), true);
+});
+
+test('a loop whose ends are the same wave is crossfaded without a swell', () => {
+  // 100 cycles of 441 Hz in a second: the loop's ends are the same wave.
+  const tone = sine(441, 2);
+  const start = RATE / 2;
+  const end = start + RATE;
+  const fade = Math.round(RATE * 0.1);
+  const level = (x) => Math.max(...x.subarray(end - fade, end).map(Math.abs));
+  assert.ok(Math.abs(level(crossfadeLoop(tone, start, end, fade, { same: true })) - 0.5) < 0.001);
+  // Equal power swells it by about 3 dB halfway through.
+  assert.ok(Math.abs(level(crossfadeLoop(tone, start, end, fade)) - 0.5 * Math.SQRT2) < 0.01);
+});
+

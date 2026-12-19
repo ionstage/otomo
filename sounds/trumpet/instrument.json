@@ -9,51 +9,76 @@
     86
   ],
   "slide": "bend",
-  "release": 0.12,
+  "release": 0.2399545930168563,
   "recordings": [
     {
-      "file": "e4.3d240fa7bd.m4a",
+      "file": "e4.eff17798a3.m4a",
       "note": 64,
       "tune": 0,
       "loop": [
-        0.150567,
-        2.418118
+        2.861791,
+        4.877392
+      ],
+      "release": 0.239955,
+      "keys": [
+        52,
+        66
       ]
     },
     {
-      "file": "g4.c0c611ffd3.m4a",
+      "file": "g4.206e6713a1.m4a",
       "note": 67,
       "tune": 0,
       "loop": [
-        0.150249,
-        2.536145
+        2.862744,
+        4.850952
+      ],
+      "release": 0.239955,
+      "keys": [
+        67,
+        71
       ]
     },
     {
-      "file": "c5.bafecee521.m4a",
+      "file": "c5.83be51a9bb.m4a",
       "note": 72,
       "tune": 0,
       "loop": [
-        0.150136,
-        2.580567
+        2.862449,
+        4.887846
+      ],
+      "release": 0.239955,
+      "keys": [
+        72,
+        75
       ]
     },
     {
-      "file": "g5.b174a13357.m4a",
+      "file": "g5.6ebef1dc69.m4a",
       "note": 79,
       "tune": 0,
       "loop": [
-        0.150159,
-        2.452676
+        2.863016,
+        4.956213
+      ],
+      "release": 0.239955,
+      "keys": [
+        76,
+        83
       ]
     },
     {
-      "file": "e6.2692d4d5aa.m4a",
+      "file": "e6.648aacf16c.m4a",
       "note": 88,
       "tune": 0,
       "loop": [
-        0.150295,
-        2.581859
+        2.862222,
+        4.837868
+      ],
+      "release": 0.239955,
+      "keys": [
+        84,
+        86
       ]
     }
   ],
@@ -64,7 +89,7 @@
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
     "recordings": "uncredited, public domain",
-    "changes": "trimmed, mixed to mono, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
   "candidate": "trumpet-musescore"
 }

@@ -10,7 +10,8 @@ document suggests how to build it and lists what is not yet decided.
 Everything already built must keep working: playing alone and together,
 scale, chord and drums parts, dynamics and the mix, the composition page,
 the converter and MIDI export. The seven built instruments must sound as
-they do now; only `acoustic-bass`'s label changes, to "Acoustic bass",
+they do now, apart from the sound tool's fixes (see below); only
+`acoustic-bass`'s label changes, to "Acoustic bass",
 and the drum kit's name and label, from `pop-kit` "Drum kit" to
 `pop-drums` "Pop drums". The song format stays at version 1, and
 every existing song stays valid. Sound settings and presets come after this
@@ -60,9 +61,13 @@ tool. The scratch copy worked around each, and the tool needs them properly:
    are made into one recording when the instrument is prepared, so the
    engine plays them as it plays any recording.
 
-The seven built instruments must come out exactly as now when prepared
-again: none of them loops on a fading instrument, has layers it drops, or
-fails the pitch check, but check that their files' hashes do not change.
+The plan first said the seven built instruments must come out exactly as
+now when prepared again, assuming none of them loops on a fading
+instrument. They do: MuseScore General's piano, basses and kit loop
+their zones. The user then agreed that they change, so that every
+instrument is prepared alike, and after comparing each as built with it
+prepared by the fixed tool on the listening page, they were prepared
+again.
 
 ## Suggested order
 
@@ -71,8 +76,10 @@ by ear.
 
 1. **The sound tool.** Fix the four gaps above, with the pure parts
    (envelope, layer pitching, joining) in `tools/sound-prep.js` and
-   `tools/sf2.js`, and tests. Check: tests pass, and `node
-   tools/prepare-sounds.js --chosen` leaves `sounds/` unchanged.
+   `tools/sf2.js`, and tests. Check: tests pass, and the user compares
+   the seven built instruments as built and as now prepared, by ear,
+   before `node tools/prepare-sounds.js --chosen` prepares them again
+   (done).
 2. **The MuseScore General instruments.** Add a candidate for each pitched
    instrument in the design's table whose source is MuseScore General,
    with its settings (range, slide, release, held or fading), and extend
@@ -195,8 +202,10 @@ test/instruments.test.js   recipes and drum maps
   It fades, as a plucked guitar does, and starts afresh on a slide.
 - **Fading or held.** Each new instrument is held (looped, bends on a
   slide) or fading (starts afresh), by how it is played. Held: organs,
-  accordion, strings, brass, woodwinds, choir, harmonica, the synth leads,
-  synth bell and pad. Fading: pianos, harpsichord, guitars, basses but
+  accordion, strings, brass, woodwinds, choir, harmonica, the synth leads
+  and pad. Fading: the synth bell (which still bends on a slide), as
+  MuseScore General's dies away even while held, pianos, harpsichord,
+  guitars, basses but
   `contrabass`, harp, pizzicato strings, orchestra hit, the mallets,
   timpani, steel drums, banjo, shamisen, koto. `contrabass` is bowed, so
   held.
@@ -210,8 +219,12 @@ test/instruments.test.js   recipes and drum maps
   it has the sound, and otherwise the nearest, recorded in the
   description.
 - **Size.** About sixty instruments at 0.2 to 0.8 MB each, so 20 to 40 MB
-  in the repository. The game already loads only a chosen song's
-  instruments.
+  in the repository, was the first estimate. Since step 1 aligned every
+  setting with MuseScore General, notes ring until they fade and each
+  zone keeps its recording, so instruments are larger: the seven built
+  ones grew from 4.4 to 10.2 MB, the piano to 6.1 MB, the electric
+  bass to 1.9 MB. Expect 40 to 80 MB for all. The game already loads
+  only a chosen song's instruments.
 
 ## Not yet decided
 

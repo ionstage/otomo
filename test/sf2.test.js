@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from '../tools/sf2.js';
+import { modulatorValue, readMapping, sf2Layout, sf2ListSize, sf2Zones } from '../tools/sf2.js';
 
 // A small SoundFont, written as the specification lays it out.
 
@@ -43,23 +43,42 @@ function generators(list) {
   });
 }
 
-// Zones as lists of generators, written as bags and generators.
-function zoneChunks(prefix, zoneLists) {
+// Zones as lists of generators, written as bags, generators and
+// modulators. A zone's modulators, if any, are given by its index in
+// `modulatorLists`.
+function zoneChunks(prefix, zoneLists, modulatorLists = {}) {
   const bags = [];
   const all = [];
-  for (const zone of zoneLists) {
-    bags.push(all.length);
+  const mods = [];
+  zoneLists.forEach((zone, i) => {
+    bags.push([all.length, mods.length]);
     all.push(...zone);
-  }
-  bags.push(all.length);
+    mods.push(...(modulatorLists[i] ?? []));
+  });
+  bags.push([all.length, mods.length]);
   all.push(gen(0, 0));
-  const bagBytes = records(bags, (index) => {
+  mods.push({ source: 0, destination: 0, amount: 0, amountSource: 0, transform: 0 });
+  const bagBytes = records(bags, ([g, m]) => {
     const out = Buffer.alloc(4);
-    out.writeUInt16LE(index, 0);
+    out.writeUInt16LE(g, 0);
+    out.writeUInt16LE(m, 2);
     return out;
   });
-  return { bags: chunk(`${prefix}bag`, bagBytes), gens: chunk(`${prefix}gen`, generators(all)) };
+  const modBytes = records(mods, (mod) => {
+    const out = Buffer.alloc(10);
+    out.writeUInt16LE(mod.source, 0);
+    out.writeUInt16LE(mod.destination, 2);
+    out.writeInt16LE(mod.amount, 4);
+    out.writeUInt16LE(mod.amountSource, 6);
+    out.writeUInt16LE(mod.transform, 8);
+    return out;
+  });
+  return { bags: chunk(`${prefix}bag`, bagBytes), gens: chunk(`${prefix}gen`, generators(all)), mods: chunk(`${prefix}mod`, modBytes) };
 }
+
+// Velocity, linear and rising, to the attack: a modulator as MuseScore
+// General's strings have.
+const VELOCITY_TO_ATTACK = { source: 0x0002, destination: 34, amount: -1200, amountSource: 0, transform: 0 };
 
 function buildSoundFont() {
   // Two samples: a looped one with its root at 60 and a drum hit.
@@ -72,12 +91,13 @@ function buildSoundFont() {
     smpl.writeInt16LE(i, i * 2);
   }
   const instruments = [
-    // A global zone tuning the instrument, then two zones by key.
-    [[gen(52, 7)], [range(43, 0, 64), gen(54, 1), gen(53, 0)], [range(43, 65, 127), gen(58, 72), gen(0, 4), gen(53, 0)]],
+    // A global zone tuning the instrument and shaping its volume, then
+    // two zones by key.
+    [[gen(52, 7), gen(34, 0), gen(36, 1200), gen(37, 300), gen(40, 10)], [range(43, 0, 64), gen(54, 1), gen(53, 0)], [range(43, 65, 127), gen(58, 72), gen(0, 4), gen(53, 0)]],
     [[gen(48, 30), gen(53, 1)]],
   ];
   const presets = [
-    { name: 'Flute', program: 73, bank: 0, zones: [[gen(52, 3), gen(41, 0)]] },
+    { name: 'Flute', program: 73, bank: 0, zones: [[gen(52, 3), gen(34, 1200), gen(41, 0)]] },
     { name: 'Kit', program: 0, bank: 128, zones: [[range(43, 36, 36), gen(48, 10), gen(41, 1)]] },
   ];
   const instrumentZones = zoneChunks('i', instruments.flat());
@@ -88,7 +108,8 @@ function buildSoundFont() {
     bag += zones.length;
     return out;
   });
-  const presetZones = zoneChunks('p', presets.flatMap((preset) => preset.zones));
+  // The flute's preset zone shortens the attack with velocity.
+  const presetZones = zoneChunks('p', presets.flatMap((preset) => preset.zones), { 0: [VELOCITY_TO_ATTACK] });
   bag = 0;
   const phdr = records([...presets, { name: 'EOP', program: 0, bank: 0, zones: [] }], (preset) => {
     const out = Buffer.concat([name(preset.name), Buffer.alloc(18)]);
@@ -113,8 +134,8 @@ function buildSoundFont() {
   const info = list('INFO', [chunk('ifil', Buffer.from([2, 0, 1, 0]))]);
   const sdta = list('sdta', [chunk('smpl', smpl)]);
   const pdta = list('pdta', [
-    chunk('phdr', phdr), presetZones.bags, chunk('pmod', Buffer.alloc(10)), presetZones.gens,
-    chunk('inst', inst), instrumentZones.bags, chunk('imod', Buffer.alloc(10)), instrumentZones.gens,
+    chunk('phdr', phdr), presetZones.bags, presetZones.mods, presetZones.gens,
+    chunk('inst', inst), instrumentZones.bags, instrumentZones.mods, instrumentZones.gens,
     chunk('shdr', shdr),
   ]);
   const body = Buffer.concat([Buffer.from('sfbk', 'latin1'), info, sdta, pdta]);
@@ -174,4 +195,64 @@ test('key ranges of presets and instruments both apply, and attenuations add', (
   assert.equal(kick.sample.name, 'Kick');
   assert.equal(kick.attenuation, 4);
   assert.throws(() => sf2Zones(mapping, 0, 1, 60, 100), /No preset/);
+});
+
+test('a zone gives its volume envelope, the preset\'s times added to the instrument\'s', () => {
+  const { mapping } = mappingOf(font);
+  const [zone] = sf2Zones(mapping, 0, 73, 60, 0);
+  // The instrument's attack of 0 timecents, a second, and the preset's
+  // 1200 make 1200, which doubles it: 2 s. At velocity 0 its modulator
+  // adds nothing.
+  assert.equal(zone.envelope.attack, 2);
+  assert.equal(zone.envelope.decay, 2);
+  assert.equal(zone.envelope.sustain, 30);
+  // Times not given are -12000 timecents, about a millisecond.
+  assert.ok(Math.abs(zone.envelope.hold - 0.000977) < 1e-6);
+  assert.ok(Math.abs(zone.envelope.delay - 0.000977) < 1e-6);
+  // Lower keys decay more slowly, by 10 timecents a key below middle C.
+  const [low] = sf2Zones(mapping, 0, 73, 48, 100);
+  assert.ok(Math.abs(low.envelope.decay - 2 ** (1320 / 1200)) < 1e-9);
+});
+
+test('a zone with no envelope of its own sounds at once and holds its level', () => {
+  const { mapping } = mappingOf(font);
+  const [kick] = sf2Zones(mapping, 128, 0, 36, 100);
+  assert.ok(kick.envelope.attack < 0.001);
+  assert.equal(kick.envelope.sustain, 0);
+  assert.ok(Math.abs(kick.release - 0.000977) < 1e-6);
+});
+
+test('a modulator changes the envelope by the velocity, as the preset\'s does the attack', () => {
+  const { mapping } = mappingOf(font);
+  // At velocity 64, half of 128, the -1200 timecents add -600: the 2 s
+  // attack is shortened by half an octave of time.
+  const [zone] = sf2Zones(mapping, 0, 73, 60, 64);
+  assert.ok(Math.abs(zone.envelope.attack - 2 * 2 ** (-600 / 1200)) < 1e-9);
+  // The kit has no modulators.
+  const [kick] = sf2Zones(mapping, 128, 0, 36, 64);
+  assert.ok(kick.envelope.attack < 0.001);
+});
+
+test('a modulator\'s source follows its curve, direction and polarity', () => {
+  const mod = (source, amountSource = 0, transform = 0) => ({ source, destination: 34, amount: 1000, amountSource, transform });
+  // Velocity, linear: unipolar rising, falling, and bipolar.
+  assert.equal(modulatorValue(mod(0x0002), 60, 64), 500);
+  assert.equal(modulatorValue(mod(0x0102), 60, 32), 750);
+  assert.equal(modulatorValue(mod(0x0202), 60, 32), -500);
+  // The key, as a source.
+  assert.equal(modulatorValue(mod(0x0003), 64, 100), 500);
+  // Concave rises slowly, convex quickly; both reach 1 at the top.
+  assert.ok(modulatorValue(mod(0x0402), 60, 64) < 200);
+  assert.ok(modulatorValue(mod(0x0802), 60, 64) > 800);
+  assert.equal(modulatorValue(mod(0x0402), 60, 127.99), 1000);
+  // A switch is off below half way and on above.
+  assert.equal(modulatorValue(mod(0x0c02), 60, 32), 0);
+  assert.equal(modulatorValue(mod(0x0c02), 60, 100), 1000);
+  // No source adds nothing; an amount source scales it.
+  assert.equal(modulatorValue(mod(0x0000), 60, 100), 0);
+  assert.equal(modulatorValue(mod(0x0002, 0x0003), 64, 64), 250);
+  // A controller at its default: volume, CC7, is 100.
+  assert.ok(Math.abs(modulatorValue(mod(0x0087), 60, 100) - (1000 * 100) / 128) < 1e-9);
+  // The absolute value transform.
+  assert.equal(modulatorValue(mod(0x0202, 0, 2), 60, 32), 500);
 });
