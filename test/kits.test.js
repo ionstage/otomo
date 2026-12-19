@@ -1,14 +1,12 @@
 // Kits with sounds of their own: their buttons, slides and cut-offs, and
-// their names in the text and notes in MIDI. See steps 4 and 5 of
-// docs/instruments-plan.md. Until the percussion sets are built, these
-// tests add one like the conga set to the instrument list.
+// their names in the text and notes in MIDI. See steps 4 to 6 of
+// docs/instruments-plan.md.
 
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import { convertMidi, drumButtonFor } from '../js/convert.js';
 import { DEFAULT_KIT, DRUM_KIT, kitNamed, readKit } from '../js/drums.js';
 import { readInstrument } from '../js/instruments.js';
-import { INSTRUMENTS } from '../js/instrument-list.js';
 import { readMidi } from '../js/midi.js';
 import { writeMidi } from '../js/midi-write.js';
 import { readSong } from '../js/notation.js';
@@ -29,30 +27,6 @@ const JAZZ = {
   slides: [1, 3],
   cuts: { hihat: ['open-hihat'] },
 };
-// A set like the conga set: sliding across its congas, buttons 5 to 7,
-// and a sound that cuts off another.
-const CONGAS = {
-  buttons: {
-    1: { sound: 'finger-snap', code: 'FS', name: 'Finger snap', note: 27 },
-    2: { sound: 'sleigh-bells', code: 'SB', name: 'Sleigh bells', note: 83 },
-    3: { sound: 'cowbell', code: 'CB', name: 'Cowbell', note: 56 },
-    4: { sound: 'tube-shaker', code: 'SH', name: 'Tube shaker', note: 82 },
-    5: { sound: 'conga-low', code: 'LC', name: 'Low conga', note: 64 },
-    6: { sound: 'conga-middle', code: 'MC', name: 'Middle conga', note: 63 },
-    7: { sound: 'conga-high', code: 'HC', name: 'High conga', note: 62 },
-    8: { sound: 'vibraslap', code: 'VS', name: 'Vibraslap', note: 58 },
-    9: { sound: 'wood-block-low', code: 'LW', name: 'Low wood block', note: 77 },
-    0: { sound: 'wood-block-high', code: 'HW', name: 'High wood block', note: 76 },
-  },
-  slides: [5, 6, 7],
-  cuts: { 'wood-block-high': ['wood-block-low'] },
-};
-const ADDED = [
-  { name: 'test-conga-set', label: 'Test conga set', kind: 'drums', program: 0, description: 'a test set', kit: CONGAS },
-];
-INSTRUMENTS.push(...ADDED);
-after(() => INSTRUMENTS.splice(INSTRUMENTS.length - ADDED.length, ADDED.length));
-
 test('a kit that gives no buttons has the built kit\'s', () => {
   assert.equal(readKit('k', {}), DEFAULT_KIT);
   assert.equal(kitNamed('pop-kit'), DEFAULT_KIT);
@@ -67,7 +41,25 @@ test('a kit gives each button its sound, name in the text, name and note', () =>
   assert.deepEqual(kit.buttons[7], { sound: 'ride', code: 'RD', name: 'Ride', note: 51 });
   assert.equal(kit.buttons[2].code, 'BW');
   assert.equal(kit.buttons[8].code, 'BW');
-  assert.deepEqual(kitNamed('test-conga-set').slides, [5, 6, 7]);
+  assert.deepEqual(kitNamed('conga-set').slides, [5, 6, 7]);
+});
+
+test('each percussion set has the design\'s layout, slides and cut-offs', () => {
+  const codes = (name) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((button) => kitNamed(name).buttons[button].code).join(' ');
+  assert.equal(codes('orchestral-percussion'), 'GO TS TB SD BD SD SR TO CR CY');
+  assert.equal(codes('bongo-set'), 'CP CV TB CA LB HB TM TO LI HI');
+  assert.equal(codes('conga-set'), 'FS SB CB SH LC MC HC VS LW HW');
+  assert.deepEqual(kitNamed('orchestral-percussion').slides, []);
+  assert.deepEqual(kitNamed('bongo-set').slides, [5, 6]);
+  assert.deepEqual(kitNamed('conga-set').slides, [5, 6, 7]);
+  assert.deepEqual(kitNamed('orchestral-percussion').cuts, { cymbal: ['cymbal-roll'], snare: ['snare-roll'] });
+  assert.deepEqual(kitNamed('bongo-set').cuts, { 'triangle-muted': ['triangle-open'] });
+  assert.deepEqual(kitNamed('conga-set').cuts, {});
+  // The snare on buttons 4 and 6 is one sound, one in each group.
+  assert.equal(kitNamed('orchestral-percussion').buttons[4].sound, kitNamed('orchestral-percussion').buttons[6].sound);
+  // General MIDI's notes, or the nearest.
+  assert.deepEqual([1, 2, 7, 9].map((button) => kitNamed('orchestral-percussion').buttons[button].note), [52, 82, 40, 57]);
+  assert.deepEqual([5, 6, 7].map((button) => kitNamed('conga-set').buttons[button].note), [64, 63, 62]);
 });
 
 test('each kit has the built kit\'s sounds but those the design replaces', () => {
@@ -154,7 +146,7 @@ test('a name the part\'s kit does not have is a mistake that says which kit has 
   assert.deepEqual(mistakes('part: synth-drums\nA | HH HH HH HH |\nB | BD HS BD SD |\n'), ['HS is not in synth-drums: 8-bit-drums has it.']);
   // With no kit written, the part's kit is the default.
   assert.deepEqual(mistakes('part:\nA | HH HH HH HH |\nB | BD SC BD SD |\n'), ['SC is not in pop-kit: synth-drums has it.']);
-  assert.match(mistakes('part: test-conga-set\nA | FS . . . |\nB | LC RD . . |\n')[0], /RD is not in test-conga-set: electronic-drums and jazz-drums have it/);
+  assert.match(mistakes('part: conga-set\nA | FS . . . |\nB | LC RD . . |\n')[0], /RD is not in conga-set: electronic-drums and jazz-drums have it/);
   // In the other group, in lowercase, or in no kit.
   assert.deepEqual(mistakes('part: jazz-drums\nA | RD . . . |\nB | rd . . . |\n'), [
     'RD is in group B: write it on the B line.',
@@ -200,13 +192,13 @@ test('a General MIDI note plays the kit\'s sound with that note, or the nearest 
   assert.equal(drumButtonFor(DEFAULT_KIT, 37), 7);
   assert.equal(drumButtonFor(DEFAULT_KIT, 40), 6);
   assert.equal(drumButtonFor(DEFAULT_KIT, 56), undefined);
-  const congas = kitNamed('test-conga-set');
+  const congas = kitNamed('conga-set');
   assert.equal(drumButtonFor(congas, 63), 6);
   assert.equal(drumButtonFor(congas, 36), undefined);
 });
 
 test('a song plays on each kit, its buttons and groups the same', () => {
-  for (const name of ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'test-conga-set']) {
+  for (const name of ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set']) {
     const song = resolveSong({
       format: 1,
       title: 'Test',

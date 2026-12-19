@@ -120,6 +120,12 @@ const SOURCES = {
     url: 'https://github.com/sfzinstruments/karoryfer.unruly-drums',
     repo: 'sfzinstruments/karoryfer.unruly-drums', branch: 'main', licenceFile: 'LICENSE', ...CC0,
   },
+  body: {
+    work: 'Body percussion',
+    author: 'D. Smolken',
+    url: 'https://github.com/sfzinstruments/body_percussion',
+    repo: 'sfzinstruments/body_percussion', branch: 'main', licenceFile: 'LICENSE', ...CC0,
+  },
   fsbsDist1: {
     work: 'Electric Guitar FSBS bridge pickups (dist1), 2022-09-11',
     author: 'FreePats',
@@ -248,6 +254,55 @@ const INSTRUMENTS = {
     slides: [1, 3] },
   '8-bit-drums': { kind: 'drums', label: '8-bit drums', description: 'the noise drums of 8-bit game consoles', program: 0,
     buttons: { 7: { sound: 'hiss', code: 'HS', name: 'Hiss', note: 37 } } },
+  // The percussion sets give all ten buttons, by the design's layouts.
+  // Their notes follow General MIDI where it has the sound, and otherwise
+  // the nearest: the gong 52 (Chinese cymbal), the shaken tambourine and
+  // tube shaker 82 (Roland GS's shaker), the snare roll 40 (the second
+  // snare), the cymbal roll 57 (the second crash), the finger snap 39 (the
+  // hand clap), the sleigh bells 83 (Roland GS's jingle bell), and the
+  // congas 64, 63 and 62 (low, open high and muted high).
+  'orchestral-percussion': { kind: 'drums', label: 'Orchestral percussion', description: 'the percussion of an orchestra', program: 48,
+    buttons: {
+      1: { sound: 'gong', code: 'GO', name: 'Gong', note: 52 },
+      2: { sound: 'tambourine-shaken', code: 'TS', name: 'Shaken tambourine', note: 82 },
+      3: { sound: 'tambourine', code: 'TB', name: 'Tambourine', note: 54 },
+      4: { sound: 'snare', code: 'SD', name: 'Snare', note: 38 },
+      5: { sound: 'bass-drum', code: 'BD', name: 'Bass drum', note: 36 },
+      6: { sound: 'snare', code: 'SD', name: 'Snare', note: 38 },
+      7: { sound: 'snare-roll', code: 'SR', name: 'Snare roll', note: 40 },
+      8: { sound: 'triangle-open', code: 'TO', name: 'Open triangle', note: 81 },
+      9: { sound: 'cymbal-roll', code: 'CR', name: 'Cymbal roll', note: 57 },
+      0: { sound: 'cymbal', code: 'CY', name: 'Cymbal', note: 49 },
+    },
+    slides: [], cuts: { cymbal: ['cymbal-roll'], snare: ['snare-roll'] } },
+  'bongo-set': { kind: 'drums', label: 'Bongo set', description: 'bongos, timbales and small Latin percussion', program: 0,
+    buttons: {
+      1: { sound: 'hand-clap', code: 'CP', name: 'Hand clap', note: 39 },
+      2: { sound: 'claves', code: 'CV', name: 'Claves', note: 75 },
+      3: { sound: 'tambourine', code: 'TB', name: 'Tambourine', note: 54 },
+      4: { sound: 'cabasa', code: 'CA', name: 'Cabasa', note: 69 },
+      5: { sound: 'bongo-low', code: 'LB', name: 'Low bongo', note: 61 },
+      6: { sound: 'bongo-high', code: 'HB', name: 'High bongo', note: 60 },
+      7: { sound: 'triangle-muted', code: 'TM', name: 'Muted triangle', note: 80 },
+      8: { sound: 'triangle-open', code: 'TO', name: 'Open triangle', note: 81 },
+      9: { sound: 'timbale-low', code: 'LI', name: 'Low timbale', note: 66 },
+      0: { sound: 'timbale-high', code: 'HI', name: 'High timbale', note: 65 },
+    },
+    slides: [5, 6], cuts: { 'triangle-muted': ['triangle-open'] } },
+  'conga-set': { kind: 'drums', label: 'Conga set', description: 'congas and small Latin percussion', program: 0,
+    buttons: {
+      1: { sound: 'finger-snap', code: 'FS', name: 'Finger snap', note: 39 },
+      2: { sound: 'sleigh-bells', code: 'SB', name: 'Sleigh bells', note: 83 },
+      3: { sound: 'cowbell', code: 'CB', name: 'Cowbell', note: 56 },
+      4: { sound: 'tube-shaker', code: 'SH', name: 'Tube shaker', note: 82 },
+      5: { sound: 'conga-low', code: 'LC', name: 'Low conga', note: 64 },
+      6: { sound: 'conga-middle', code: 'MC', name: 'Middle conga', note: 63 },
+      7: { sound: 'conga-high', code: 'HC', name: 'High conga', note: 62 },
+      8: { sound: 'vibraslap', code: 'VS', name: 'Vibraslap', note: 58 },
+      9: { sound: 'wood-block-low', code: 'LW', name: 'Low wood block', note: 77 },
+      0: { sound: 'wood-block-high', code: 'HW', name: 'High wood block', note: 76 },
+    },
+    slides: [5, 6, 7], cuts: {} },
 };
 
 // The keys of General MIDI's percussion map for the ten sounds.
@@ -588,6 +643,86 @@ const LIST = [
   // loudness.
   { id: '8-bit-drums-code-even', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel, every sound at full volume', source: 'otomo', type: 'noise', balance: 'source',
     noise: NES_DRUMS },
+  // Step 6: the percussion sets, from MuseScore General's kits, and the
+  // sounds it lacks from VCSL and body percussion, each such sound's peak
+  // a share of the set's lead, its deep sound on button 5.
+  { id: 'orchestral-percussion-musescore', instrument: 'orchestral-percussion', title: 'MuseScore General orchestra kit, with VCSL\'s gong, shaken tambourine, snare roll and cymbal roll swelling', source: 'musescore', type: 'sf2',
+    bank: 128, program: 48, balance: 'source', lead: 'bass-drum', attenuationScale: 0.4,
+    keys: {
+      gong: { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Gong 1/gong_f.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_mf.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_fff.wav'], length: 6, fadeOut: 2, peak: 0.6 },
+      'tambourine-shaken': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav', 'Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav'], peak: 0.5 },
+      tambourine: 54, snare: 38, 'bass-drum': 36,
+      'snare-roll': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v5_rr2_Mid.wav'], length: 1.5, fadeOut: 0.3, peak: 0.6 },
+      'triangle-open': 81,
+      'cymbal-roll': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav'], length: 4, fadeOut: 1.5, peak: 0.5 },
+      cymbal: 57,
+    } },
+  // Trials: VCSL's other gong, its cymbal roll held level, or MuseScore
+  // General's marching cymbals' roll.
+  { id: 'orchestral-percussion-musescore-gong-2', instrument: 'orchestral-percussion', title: 'MuseScore General orchestra kit, with VCSL\'s other gong', source: 'musescore', type: 'sf2',
+    bank: 128, program: 48, balance: 'source', lead: 'bass-drum', attenuationScale: 0.4,
+    keys: {
+      gong: { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Gong 2/hit_full1.mp3', 'Idiophones/Struck Idiophones/Gong 2/hit_light1.mp3', 'Idiophones/Struck Idiophones/Gong 2/hit_full2_loudest_ST.mp3'], length: 6, fadeOut: 2, peak: 0.6 },
+      'tambourine-shaken': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav', 'Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav'], peak: 0.5 },
+      tambourine: 54, snare: 38, 'bass-drum': 36,
+      'snare-roll': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v5_rr2_Mid.wav'], length: 1.5, fadeOut: 0.3, peak: 0.6 },
+      'triangle-open': 81,
+      'cymbal-roll': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_2s.wav'], length: 4, fadeOut: 1.5, peak: 0.5 },
+      cymbal: 57,
+    } },
+  { id: 'orchestral-percussion-musescore-roll-level', instrument: 'orchestral-percussion', title: 'MuseScore General orchestra kit, its cymbal roll VCSL\'s held level', source: 'musescore', type: 'sf2',
+    bank: 128, program: 48, balance: 'source', lead: 'bass-drum', attenuationScale: 0.4,
+    keys: {
+      gong: { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Gong 1/gong_f.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_mf.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_fff.wav'], length: 6, fadeOut: 2, peak: 0.6 },
+      'tambourine-shaken': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav', 'Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav'], peak: 0.5 },
+      tambourine: 54, snare: 38, 'bass-drum': 36,
+      'snare-roll': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v5_rr2_Mid.wav'], length: 1.5, fadeOut: 0.3, peak: 0.6 },
+      'triangle-open': 81,
+      'cymbal-roll': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_roll_f1_nloop.wav'], length: 3, fadeOut: 1, peak: 0.5 },
+      cymbal: 57,
+    } },
+  { id: 'orchestral-percussion-musescore-roll-marching', instrument: 'orchestral-percussion', title: 'MuseScore General orchestra kit, its cymbal roll the marching cymbals\'', source: 'musescore', type: 'sf2',
+    bank: 128, program: 48, balance: 'source', lead: 'bass-drum', attenuationScale: 0.4,
+    keys: {
+      gong: { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Gong 1/gong_f.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_mf.wav', 'Idiophones/Struck Idiophones/Gong 1/gong_fff.wav'], length: 6, fadeOut: 2, peak: 0.6 },
+      'tambourine-shaken': { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr1_Mid.wav', 'Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Shake_rr2_Mid.wav'], peak: 0.5 },
+      tambourine: 54, snare: 38, 'bass-drum': 36,
+      'snare-roll': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v4_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_rollSN_v5_rr2_Mid.wav'], length: 1.5, fadeOut: 0.3, peak: 0.6 },
+      'triangle-open': 81,
+      'cymbal-roll': { bank: 128, program: 58, key: 93, length: 3, fadeOut: 1 },
+      cymbal: 57,
+    } },
+  { id: 'bongo-set-musescore', instrument: 'bongo-set', title: 'MuseScore General standard kit\'s bongos, timbales and small percussion', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'bongo-low', attenuationScale: 0.4,
+    keys: { 'hand-clap': 39, claves: 75, tambourine: 54, cabasa: 69, 'bongo-low': 61, 'bongo-high': 60, 'triangle-muted': 80, 'triangle-open': 81, 'timbale-low': 66, 'timbale-high': 65 } },
+  // Trial: VCSL's bongos.
+  { id: 'bongo-set-musescore-vcsl-bongos', instrument: 'bongo-set', title: 'MuseScore General standard kit, with VCSL\'s bongos', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'timbale-low', attenuationScale: 0.4,
+    keys: { 'hand-clap': 39, claves: 75, tambourine: 54, cabasa: 69,
+      'bongo-low': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr2_Mid.wav'], peak: 0.9 }, 'bongo-high': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav', 'Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr2_Mid.wav'], peak: 0.85 },
+      'triangle-muted': 80, 'triangle-open': 81, 'timbale-low': 66, 'timbale-high': 65 } },
+  { id: 'conga-set-musescore', instrument: 'conga-set', title: 'MuseScore General standard kit, with VCSL\'s three congas and a finger snap from body percussion', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'cowbell', attenuationScale: 0.4,
+    keys: {
+      'finger-snap': { source: 'body', files: ['Samples/body/snap_r_rr1.wav', 'Samples/body/snap_r_rr2.wav', 'Samples/body/snap_r_rr3.wav'], peak: 0.5 },
+      // The sleigh bells and vibraslap 6 dB below their place, by ear.
+      'sleigh-bells': { key: 83, level: -6 }, cowbell: 56, 'tube-shaker': 82,
+      'conga-low': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr2_Sum.wav'], peak: 0.9 },
+      'conga-middle': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr2_Sum.wav'], peak: 0.85 },
+      'conga-high': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Conga/Quinto_HitN_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Conga/Quinto_HitN_v2_rr2_Sum.wav'], peak: 0.8 },
+      vibraslap: { key: 58, level: -6 }, 'wood-block-low': 77, 'wood-block-high': 76,
+    } },
+  // Trial: MuseScore General's congas, the middle one its high conga
+  // three semitones down.
+  { id: 'conga-set-musescore-congas', instrument: 'conga-set', title: 'MuseScore General standard kit, its own congas, the middle one retuned', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'conga-low', attenuationScale: 0.4,
+    keys: {
+      'finger-snap': { source: 'body', files: ['Samples/body/snap_r_rr1.wav', 'Samples/body/snap_r_rr2.wav', 'Samples/body/snap_r_rr3.wav'], peak: 0.5 },
+      // The sleigh bells and vibraslap 6 dB below their place, by ear.
+      'sleigh-bells': { key: 83, level: -6 }, cowbell: 56, 'tube-shaker': 82,
+      'conga-low': 64, 'conga-middle': { key: 63, shift: -3 }, 'conga-high': 63,
+      vibraslap: { key: 58, level: -6 }, 'wood-block-low': 77, 'wood-block-high': 76,
+    } },
   // Step 2 of the plan: each pitched instrument whose source is MuseScore
   // General, by its preset.
   musescore('electric-piano', 5, { layers: true }),
@@ -743,6 +878,9 @@ export const CHOSEN = {
   'synth-drums': 'synth-drums-musescore',
   'jazz-drums': 'jazz-drums-musescore-stir-even-tone-fade04',
   '8-bit-drums': '8-bit-drums-code',
+  'orchestral-percussion': 'orchestral-percussion-musescore',
+  'bongo-set': 'bongo-set-musescore',
+  'conga-set': 'conga-set-musescore',
 };
 
 // Every candidate with its instrument's settings and its source.

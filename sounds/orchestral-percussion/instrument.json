@@ -1,0 +1,157 @@
+{
+  "name": "orchestral-percussion",
+  "label": "Orchestral percussion",
+  "title": "MuseScore General orchestra kit, with VCSL's gong, shaken tambourine, snare roll and cymbal roll swelling",
+  "description": "the percussion of an orchestra",
+  "program": 48,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "cymbal",
+      "code": "CY",
+      "name": "Cymbal",
+      "note": 49
+    },
+    "1": {
+      "sound": "gong",
+      "code": "GO",
+      "name": "Gong",
+      "note": 52
+    },
+    "2": {
+      "sound": "tambourine-shaken",
+      "code": "TS",
+      "name": "Shaken tambourine",
+      "note": 82
+    },
+    "3": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "4": {
+      "sound": "snare",
+      "code": "SD",
+      "name": "Snare",
+      "note": 38
+    },
+    "5": {
+      "sound": "bass-drum",
+      "code": "BD",
+      "name": "Bass drum",
+      "note": 36
+    },
+    "6": {
+      "sound": "snare",
+      "code": "SD",
+      "name": "Snare",
+      "note": 38
+    },
+    "7": {
+      "sound": "snare-roll",
+      "code": "SR",
+      "name": "Snare roll",
+      "note": 40
+    },
+    "8": {
+      "sound": "triangle-open",
+      "code": "TO",
+      "name": "Open triangle",
+      "note": 81
+    },
+    "9": {
+      "sound": "cymbal-roll",
+      "code": "CR",
+      "name": "Cymbal roll",
+      "note": 57
+    }
+  },
+  "slides": [],
+  "cuts": {
+    "cymbal": [
+      "cymbal-roll"
+    ],
+    "snare": [
+      "snare-roll"
+    ]
+  },
+  "sounds": {
+    "gong": [
+      {
+        "file": "gong-1.1d9b650bba.m4a"
+      },
+      {
+        "file": "gong-2.45464f0585.m4a"
+      },
+      {
+        "file": "gong-3.990a188b93.m4a"
+      }
+    ],
+    "tambourine-shaken": [
+      {
+        "file": "tambourine-shaken-1.098f0335e3.m4a"
+      },
+      {
+        "file": "tambourine-shaken-2.e88a762ec2.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.93222d0b58.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.b0aaf90504.m4a"
+      }
+    ],
+    "bass-drum": [
+      {
+        "file": "bass-drum-1.6ab9bf87bd.m4a"
+      }
+    ],
+    "snare-roll": [
+      {
+        "file": "snare-roll-1.110a0d6fa2.m4a"
+      },
+      {
+        "file": "snare-roll-2.18748a6743.m4a"
+      }
+    ],
+    "triangle-open": [
+      {
+        "file": "triangle-open-1.e98b27e302.m4a"
+      }
+    ],
+    "cymbal-roll": [
+      {
+        "file": "cymbal-roll-1.937e474b4f.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.22b15a1b4f.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "otherSources": [
+    {
+      "work": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios",
+      "url": "https://github.com/sgossner/VCSL",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "trimmed, mixed to mono, shortened with a fade, balanced with the set, its loudness set, encoded as AAC"
+    }
+  ],
+  "candidate": "orchestral-percussion-musescore"
+}

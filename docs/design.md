@@ -2255,6 +2255,40 @@ The song tools follow once the format has settled.
       TR-808 scratches, and a middle conga may be a tuned one. The rest
       need other CC0, MIT or CC BY sources (VSCO 2 CE has orchestral
       percussion), found before each set is built.
+    - **Building the sets** (step 6). The sources found, reported
+      before building:
+      - MuseScore General has, beyond General MIDI, Roland GS's sleigh
+        bells (83), small shaker (82), castanets and two taiko hits
+        (86, 87); an orchestra kit (bank 128, program 48) with
+        orchestral snare, bass drum and clash cymbals; marching
+        cymbals with a roll; and a melodic taiko drum.
+      - VCSL (CC0) has the gongs, a shaken tambourine, snare rolls,
+        suspended cymbal rolls, sleigh bells, shakers, bongos, and
+        three congas: quinto, conga and tumba.
+      - Body percussion (D. Smolken, CC0, sfzinstruments) has finger
+        snaps.
+      - No source under CC0, MIT or CC BY has a shime-daiko, ka,
+        tsuzumi or hyoshigi. SCC Taiko Drums is CC BY-SA. The user
+        chose to build the other three sets first.
+    - The orchestral set is MuseScore General's orchestra kit, with
+      VCSL's gong (6 s, faded over its last 2 s), shaken tambourine,
+      snare roll (1.5 s, faded over its last 0.3 s, chosen by ear over
+      2 s and 1.2 s) and a suspended cymbal roll that swells (4 s).
+      The bongo set is all MuseScore General's standard kit. The conga
+      set is its standard kit with VCSL's three congas and a body
+      percussion finger snap.
+    - A set's own sounds keep MuseScore General's balance, the loudest
+      peaking at the limit before the set is brought to the kits'
+      loudness. A borrowed sound peaks at a share of the lead, the
+      set's deep sound on button 5 (the conga set's, being borrowed,
+      leads by the cowbell), first set by estimate and then by ear.
+      The conga set's sleigh bells and vibraslap are 6 dB below their
+      place in MuseScore General's balance, chosen by ear over 3 dB.
+    - MIDI notes follow General MIDI, or the nearest: the gong 52
+      (Chinese cymbal), the shaken tambourine and tube shaker 82
+      (Roland GS's shaker), the snare roll 40, the cymbal roll 57, the
+      finger snap 39 (hand clap), the sleigh bells 83, and the congas
+      64, 63 and 62.
   - **The sound tool's four gaps** (step 1 of
     `docs/instruments-plan.md`). Decided while building them:
     - Every MuseScore General instrument, fading, held or a kit, is

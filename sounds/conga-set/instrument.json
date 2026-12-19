@@ -1,0 +1,170 @@
+{
+  "name": "conga-set",
+  "label": "Conga set",
+  "title": "MuseScore General standard kit, with VCSL's three congas and a finger snap from body percussion",
+  "description": "congas and small Latin percussion",
+  "program": 0,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "wood-block-high",
+      "code": "HW",
+      "name": "High wood block",
+      "note": 76
+    },
+    "1": {
+      "sound": "finger-snap",
+      "code": "FS",
+      "name": "Finger snap",
+      "note": 39
+    },
+    "2": {
+      "sound": "sleigh-bells",
+      "code": "SB",
+      "name": "Sleigh bells",
+      "note": 83
+    },
+    "3": {
+      "sound": "cowbell",
+      "code": "CB",
+      "name": "Cowbell",
+      "note": 56
+    },
+    "4": {
+      "sound": "tube-shaker",
+      "code": "SH",
+      "name": "Tube shaker",
+      "note": 82
+    },
+    "5": {
+      "sound": "conga-low",
+      "code": "LC",
+      "name": "Low conga",
+      "note": 64
+    },
+    "6": {
+      "sound": "conga-middle",
+      "code": "MC",
+      "name": "Middle conga",
+      "note": 63
+    },
+    "7": {
+      "sound": "conga-high",
+      "code": "HC",
+      "name": "High conga",
+      "note": 62
+    },
+    "8": {
+      "sound": "vibraslap",
+      "code": "VS",
+      "name": "Vibraslap",
+      "note": 58
+    },
+    "9": {
+      "sound": "wood-block-low",
+      "code": "LW",
+      "name": "Low wood block",
+      "note": 77
+    }
+  },
+  "slides": [
+    5,
+    6,
+    7
+  ],
+  "cuts": {},
+  "sounds": {
+    "finger-snap": [
+      {
+        "file": "finger-snap-1.ab7425579f.m4a"
+      },
+      {
+        "file": "finger-snap-2.56fade2ca4.m4a"
+      },
+      {
+        "file": "finger-snap-3.fe50df0f99.m4a"
+      }
+    ],
+    "sleigh-bells": [
+      {
+        "file": "sleigh-bells-1.7a17bc4d59.m4a"
+      }
+    ],
+    "cowbell": [
+      {
+        "file": "cowbell-1.3c409e0ae9.m4a"
+      }
+    ],
+    "tube-shaker": [
+      {
+        "file": "tube-shaker-1.f41726b3a5.m4a"
+      }
+    ],
+    "conga-low": [
+      {
+        "file": "conga-low-1.723abfd3f4.m4a"
+      },
+      {
+        "file": "conga-low-2.ee408bdb2f.m4a"
+      }
+    ],
+    "conga-middle": [
+      {
+        "file": "conga-middle-1.a195ba14d8.m4a"
+      },
+      {
+        "file": "conga-middle-2.8aa5b44e5f.m4a"
+      }
+    ],
+    "conga-high": [
+      {
+        "file": "conga-high-1.8861ea1881.m4a"
+      },
+      {
+        "file": "conga-high-2.6a96d78f27.m4a"
+      }
+    ],
+    "vibraslap": [
+      {
+        "file": "vibraslap-1.8a79402050.m4a"
+      }
+    ],
+    "wood-block-low": [
+      {
+        "file": "wood-block-low-1.a917dc9bac.m4a"
+      }
+    ],
+    "wood-block-high": [
+      {
+        "file": "wood-block-high-1.d3db27dd2b.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "otherSources": [
+    {
+      "work": "Body percussion",
+      "author": "D. Smolken",
+      "url": "https://github.com/sfzinstruments/body_percussion",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "trimmed, mixed to mono, balanced with the set, its loudness set, encoded as AAC"
+    },
+    {
+      "work": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios",
+      "url": "https://github.com/sgossner/VCSL",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "trimmed, mixed to mono, balanced with the set, its loudness set, encoded as AAC"
+    }
+  ],
+  "candidate": "conga-set-musescore"
+}

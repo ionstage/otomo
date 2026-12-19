@@ -789,13 +789,25 @@ async function drumHits(candidate) {
       hits[sound] = { layers: list, tune: 0, excerpt: setting.excerpt };
       continue;
     }
+    if (setting.files) {
+      // Whole recordings from another source, a hit from each file, such
+      // as VCSL's congas in a set of MuseScore General's sounds, cut to
+      // `length` seconds if it says, and pitched by `shift` semitones.
+      for (const file of setting.files) {
+        list.push([{ type: 'file', url: rawUrl(SOURCE_LIST[setting.source], file), from: 0, to: null, gain: 0, shift: setting.shift ?? 0 }]);
+      }
+      hits[sound] = { layers: list.slice(0, HITS), tune: 0, length: setting.length, fadeOut: setting.fadeOut };
+      continue;
+    }
     if (candidate.type === 'sf2') {
       // A sound may join several keys into one recording, each starting
       // `at` seconds in, as the scratch is a push and then a pull.
       const font = await loadSf2(candidate.sourceName);
       const layers = [];
       for (const part of setting.join ?? [setting]) {
-        const zones = sf2Zones(font.mapping, candidate.bank, candidate.program, part.key, SOUNDFONT_VELOCITY);
+        // A sound may come from another of the font's kits, as a set's
+        // cymbal roll from its marching cymbals.
+        const zones = sf2Zones(font.mapping, setting.bank ?? candidate.bank, setting.program ?? candidate.program, part.key, SOUNDFONT_VELOCITY);
         if (zones.length === 0) {
           throw new Error(`${candidate.id}: nothing plays ${sound} at key ${part.key}.`);
         }
@@ -806,7 +818,9 @@ async function drumHits(candidate) {
         layers.push(...sf2Layers(font, zones, candidate.attenuationScale).map((layer, i) => ({
           ...layer,
           at: part.at ?? 0,
-          shift: ((part.key - zones[i].note) * zones[i].scaleTuning + zones[i].tune) / 100,
+          // A sound may be pitched by `shift` semitones, as a middle
+          // conga from a high one.
+          shift: ((part.key - zones[i].note) * zones[i].scaleTuning + zones[i].tune) / 100 + (setting.shift ?? 0),
         })));
       }
       list.push(layers);
@@ -834,7 +848,7 @@ async function drumHits(candidate) {
     if (list.length === 0) {
       throw new Error(`${candidate.id}: nothing plays ${sound} at key ${setting.key}.`);
     }
-    hits[sound] = { layers: list.slice(0, HITS), tune: setting.tune ?? 0 };
+    hits[sound] = { layers: list.slice(0, HITS), tune: setting.tune ?? 0, length: setting.length, fadeOut: setting.fadeOut };
   }
   return hits;
 }
@@ -881,20 +895,30 @@ async function prepareDrums(candidate, folder) {
       }
       const { samples: mixed } = await mixedRecording(hit, LONGEST, candidate.type === 'sf2' ? LONGEST : 0);
       const bounds = soundBounds(mixed, { floor: -60, lead: Math.round(RATE * 0.001) });
-      const longest = Math.round(LONGEST * RATE);
-      if (bounds.end - bounds.start > longest) {
+      // A sound that gives its length, as a long roll or a gong, is cut
+      // there and faded over its last `fadeOut` seconds.
+      const { length: given, fadeOut } = hits[sound];
+      const longest = Math.round((given ?? LONGEST) * RATE);
+      if (bounds.end - bounds.start > longest && given === undefined) {
         warnings.push(`${sound}: it does not fade, so it is cut at ${LONGEST} s`);
       }
       const end = Math.min(bounds.end, bounds.start + longest);
       prepared[sound].push(cut(mixed, bounds.start, end, {
-        fadeOut: Math.round(RATE * (bounds.end - bounds.start > longest ? 0.5 : 0.01)),
+        fadeOut: Math.round(RATE * (bounds.end - bounds.start > longest ? (given !== undefined ? fadeOut ?? 0.5 : 0.5) : 0.01)),
       }));
     }
   }
   // One gain for all of a sound's hits, so they keep their differences,
   // by the kit's balance between its sounds (see drumGains).
   const peaks = Object.fromEntries(Object.entries(prepared).map(([sound, list]) => [sound, Math.max(...list.map((samples) => peak(samples)))]));
-  const { gains, limited } = drumGains(peaks, candidate.balance ?? 'match', { levels: DRUM_LEVELS, peakLimit: PEAK_LIMIT });
+  const shares = Object.fromEntries(Object.entries(candidate.keys ?? {}).filter(([, spec]) => spec?.peak !== undefined).map(([sound, spec]) => [sound, spec.peak]));
+  const { gains, limited } = drumGains(peaks, candidate.balance ?? 'match', { levels: DRUM_LEVELS, peakLimit: PEAK_LIMIT, lead: candidate.lead ?? 'kick', shares });
+  // A sound may be set `level` dB from its place in the balance, by ear.
+  for (const [sound, spec] of Object.entries(candidate.keys ?? {})) {
+    if (spec?.level !== undefined) {
+      gains[sound] *= dbToGain(spec.level);
+    }
+  }
   // The whole kit to KIT_LOUDNESS, no louder than its peaks allow, measured
   // without the sounds that set their own loudness.
   const own = (sound) => hits[sound]?.excerpt?.loudness !== undefined;
@@ -1166,7 +1190,11 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
       // Stretches of its recordings, as a stirred brush, say what was done
       // to them rather than to the kit's own.
       const excerpts = Object.values(candidate.keys ?? {}).filter((spec) => spec.excerpt?.source === other).map((spec) => spec.excerpt);
-      const changes = excerpts.length > 0
+      const whole = Object.values(candidate.keys ?? {}).filter((spec) => spec.files && spec.source === other);
+      const changes = whole.length > 0
+        ? ['trimmed', 'mixed to mono', ...(whole.some((spec) => spec.length !== undefined) ? ['shortened with a fade'] : []),
+          ...(whole.some((spec) => spec.shift) ? ['retuned'] : []), 'balanced with the set', 'its loudness set', 'encoded as AAC'].join(', ')
+        : excerpts.length > 0
         ? ['a stretch of each recording taken', ...(excerpts.some((e) => e.steadiest) ? ['its steadiest'] : []),
           ...(excerpts.some((e) => e.even) ? ['held at one level'] : []), ...(excerpts.some((e) => e.tone) ? ['its tone kept'] : []),
           'faded in and out', 'its loudness set', 'encoded as AAC'].join(', ')

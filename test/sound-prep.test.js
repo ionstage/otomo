@@ -592,3 +592,12 @@ test('a sound held at its median level stops swelling', () => {
   assert.ok(swing(samples) > 10);
   assert.ok(swing(evenLevel(samples, RATE)) < 1.5, String(swing(evenLevel(samples, RATE))));
 });
+
+test('a set keeps its library\'s balance from its loudest sound, and a borrowed sound peaks at its share of the lead', () => {
+  const peaks = { conga: 0.4, cowbell: 0.8, snap: 0.3 };
+  const { gains, limited } = drumGains(peaks, 'source', { levels: {}, peakLimit: 0.9, lead: 'conga', shares: { snap: 0.5 } });
+  assert.ok(Math.abs(peaks.cowbell * gains.cowbell - 0.9) < 1e-9);
+  assert.ok(Math.abs(gains.conga - gains.cowbell) < 1e-9);
+  assert.ok(Math.abs(peaks.snap * gains.snap - 0.5 * peaks.conga * gains.conga) < 1e-9);
+  assert.deepEqual(limited, []);
+});

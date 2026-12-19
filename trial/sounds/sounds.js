@@ -36,6 +36,7 @@ const FAMILIES = [
     'pop-kit': 'Drum kit', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
     'jazz-drums': 'Jazz drums', '8-bit-drums': '8-bit drums',
   }],
+  ['sets', 'Percussion sets', { 'orchestral-percussion': 'Orchestral percussion', 'bongo-set': 'Bongo set', 'conga-set': 'Conga set' }],
 ];
 const INSTRUMENTS = Object.assign({}, ...FAMILIES.map(([, , labels]) => labels));
 
@@ -74,6 +75,8 @@ const PASSAGES = {
   ethnic: [ode('Melody'), rondo, range, held, slide],
   synth: [ode('Melody'), ode('Chords'), range, held, slide],
   kit: [saints('Drums'), kit],
+  // The drums part on a set plays the set's sounds on the kit's buttons.
+  sets: [saints('Drums'), kit],
 };
 const GROUPS = FAMILIES.map(([id, title, labels]) => ({ id, title, instruments: Object.keys(labels), passages: PASSAGES[id] }));
 

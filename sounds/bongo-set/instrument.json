@@ -1,0 +1,140 @@
+{
+  "name": "bongo-set",
+  "label": "Bongo set",
+  "title": "MuseScore General standard kit's bongos, timbales and small percussion",
+  "description": "bongos, timbales and small Latin percussion",
+  "program": 0,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "timbale-high",
+      "code": "HI",
+      "name": "High timbale",
+      "note": 65
+    },
+    "1": {
+      "sound": "hand-clap",
+      "code": "CP",
+      "name": "Hand clap",
+      "note": 39
+    },
+    "2": {
+      "sound": "claves",
+      "code": "CV",
+      "name": "Claves",
+      "note": 75
+    },
+    "3": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "4": {
+      "sound": "cabasa",
+      "code": "CA",
+      "name": "Cabasa",
+      "note": 69
+    },
+    "5": {
+      "sound": "bongo-low",
+      "code": "LB",
+      "name": "Low bongo",
+      "note": 61
+    },
+    "6": {
+      "sound": "bongo-high",
+      "code": "HB",
+      "name": "High bongo",
+      "note": 60
+    },
+    "7": {
+      "sound": "triangle-muted",
+      "code": "TM",
+      "name": "Muted triangle",
+      "note": 80
+    },
+    "8": {
+      "sound": "triangle-open",
+      "code": "TO",
+      "name": "Open triangle",
+      "note": 81
+    },
+    "9": {
+      "sound": "timbale-low",
+      "code": "LI",
+      "name": "Low timbale",
+      "note": 66
+    }
+  },
+  "slides": [
+    5,
+    6
+  ],
+  "cuts": {
+    "triangle-muted": [
+      "triangle-open"
+    ]
+  },
+  "sounds": {
+    "hand-clap": [
+      {
+        "file": "hand-clap-1.372ae3b420.m4a"
+      }
+    ],
+    "claves": [
+      {
+        "file": "claves-1.3bcae73030.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.fc299ef58f.m4a"
+      }
+    ],
+    "cabasa": [
+      {
+        "file": "cabasa-1.433002941b.m4a"
+      }
+    ],
+    "bongo-low": [
+      {
+        "file": "bongo-low-1.3066b1e628.m4a"
+      }
+    ],
+    "bongo-high": [
+      {
+        "file": "bongo-high-1.e78f8cd5b0.m4a"
+      }
+    ],
+    "triangle-muted": [
+      {
+        "file": "triangle-muted-1.60ae9386ae.m4a"
+      }
+    ],
+    "triangle-open": [
+      {
+        "file": "triangle-open-1.cdfd71d780.m4a"
+      }
+    ],
+    "timbale-low": [
+      {
+        "file": "timbale-low-1.73e1e91d52.m4a"
+      }
+    ],
+    "timbale-high": [
+      {
+        "file": "timbale-high-1.a295dd7006.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "bongo-set-musescore"
+}

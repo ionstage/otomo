@@ -995,14 +995,22 @@ export function recordingGains(measures, balance, { loudness, peakLimit }) {
 //   balance of the synthesised kit, the kick at the limit.
 // - source: one gain for them all, keeping the balance the library gave
 //   the sounds, set so that the kick peaks at the limit as in `match`.
-export function drumGains(peaks, balance, { levels, peakLimit }) {
+// A set leads with its own deep sound, `lead`, in place of the kick, and
+// a sound from another library, in `shares`, peaks at its share of the
+// lead's peak, as it has no place in the library's balance. A set's
+// library sounds share one gain, set so that the loudest of them peaks at
+// the limit, as the set is lowered to the kits' loudness after.
+export function drumGains(peaks, balance, { levels, peakLimit, lead = 'kick', shares = {} }) {
   const gains = {};
   const limited = [];
+  const own = Object.keys(peaks).filter((sound) => shares[sound] === undefined);
+  const shared = peakLimit / (lead === 'kick' ? peaks.kick : Math.max(...own.map((sound) => peaks[sound])));
   for (const [sound, loudest] of Object.entries(peaks)) {
-    if (balance === 'match') {
-      gains[sound] = (peakLimit * levels[sound]) / levels.kick / loudest;
+    if (shares[sound] !== undefined) {
+      gains[sound] = Math.min(shared * peaks[lead] * shares[sound], peakLimit) / loudest;
+    } else if (balance === 'match') {
+      gains[sound] = (peakLimit * levels[sound]) / levels[lead] / loudest;
     } else if (balance === 'source') {
-      const shared = peakLimit / peaks.kick;
       gains[sound] = Math.min(shared, peakLimit / loudest);
       if (gains[sound] < shared) {
         limited.push({ sound, by: gainToDb(shared / gains[sound]) });

@@ -203,7 +203,7 @@ test('the instrument list matches the instruments in sounds/', async () => {
 });
 
 test('each kind of part names its own instruments, and has a default among them', () => {
-  assert.deepEqual(instrumentsFor('drums').map((i) => i.name), ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums']);
+  assert.deepEqual(instrumentsFor('drums').map((i) => i.name), ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set']);
   assert.ok(instrumentsFor('scale').some((i) => i.name === 'piano'));
   assert.ok(!instrumentsFor('chords').some((i) => i.name === 'pop-kit'));
   for (const [kind, name] of Object.entries(DEFAULT_INSTRUMENTS)) {
