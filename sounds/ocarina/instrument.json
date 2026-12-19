@@ -1,0 +1,38 @@
+{
+  "name": "ocarina",
+  "label": "Ocarina",
+  "title": "MuseScore General ocarina",
+  "description": "an ocarina",
+  "program": 79,
+  "range": [
+    69,
+    89
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "e5.64d011336b.m4a",
+      "note": 76,
+      "tune": 0,
+      "loop": [
+        1.033696,
+        2.826621
+      ],
+      "release": 0.300062,
+      "keys": [
+        69,
+        89
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "ocarina-musescore"
+}

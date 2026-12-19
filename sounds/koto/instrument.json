@@ -1,0 +1,57 @@
+{
+  "name": "koto",
+  "label": "Koto",
+  "title": "MuseScore General koto",
+  "description": "a Japanese zither",
+  "program": 107,
+  "range": [
+    50,
+    84
+  ],
+  "slide": "afresh",
+  "release": 2.4004973333305357,
+  "recordings": [
+    {
+      "file": "c4.f4df61ee6c.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": null,
+      "release": 2.7007,
+      "keys": [
+        50,
+        60
+      ]
+    },
+    {
+      "file": "fs4.1bd01d3a3d.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null,
+      "release": 2.400497,
+      "keys": [
+        61,
+        66
+      ]
+    },
+    {
+      "file": "fs5.ca9dd113c8.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": null,
+      "release": 1.700352,
+      "keys": [
+        67,
+        84
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "koto-musescore"
+}

@@ -1,0 +1,220 @@
+{
+  "name": "soprano-sax",
+  "label": "Soprano sax",
+  "title": "MuseScore General soprano sax",
+  "description": "a soprano saxophone",
+  "program": 64,
+  "range": [
+    56,
+    88
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "a3.a38d0559f8.m4a",
+      "note": 57,
+      "tune": 3,
+      "loop": [
+        11.320544,
+        13.370567
+      ],
+      "release": 0.300062,
+      "keys": [
+        56,
+        57
+      ]
+    },
+    {
+      "file": "as3.19493bf391.m4a",
+      "note": 58,
+      "tune": -2,
+      "loop": [
+        11.321723,
+        13.403265
+      ],
+      "release": 0.300062,
+      "keys": [
+        58,
+        59
+      ]
+    },
+    {
+      "file": "c4.b675f12541.m4a",
+      "note": 60,
+      "tune": -1,
+      "loop": [
+        11.320499,
+        13.214512
+      ],
+      "release": 0.300062,
+      "keys": [
+        60,
+        61
+      ]
+    },
+    {
+      "file": "ds4.78c309fb8d.m4a",
+      "note": 63,
+      "tune": -2,
+      "loop": [
+        11.32254,
+        13.340794
+      ],
+      "release": 0.300062,
+      "keys": [
+        62,
+        63
+      ]
+    },
+    {
+      "file": "e4.936aa5b680.m4a",
+      "note": 64,
+      "tune": -3,
+      "loop": [
+        11.322653,
+        13.337528
+      ],
+      "release": 0.300062,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "fs4.69f4dac7f8.m4a",
+      "note": 66,
+      "tune": 3,
+      "loop": [
+        11.321361,
+        13.395283
+      ],
+      "release": 0.300062,
+      "keys": [
+        66,
+        67
+      ]
+    },
+    {
+      "file": "a4.0205990ea2.m4a",
+      "note": 69,
+      "tune": 1,
+      "loop": [
+        11.320612,
+        13.355442
+      ],
+      "release": 0.300062,
+      "keys": [
+        68,
+        69
+      ]
+    },
+    {
+      "file": "as4.d9d3b7ee1c.m4a",
+      "note": 70,
+      "tune": 0,
+      "loop": [
+        11.321111,
+        13.384921
+      ],
+      "release": 0.300062,
+      "keys": [
+        70,
+        71
+      ]
+    },
+    {
+      "file": "c5.532de9cf3c.m4a",
+      "note": 72,
+      "tune": 2,
+      "loop": [
+        11.320794,
+        13.394172
+      ],
+      "release": 0.300062,
+      "keys": [
+        72,
+        73
+      ]
+    },
+    {
+      "file": "ds5.b8bbf25894.m4a",
+      "note": 75,
+      "tune": -3,
+      "loop": [
+        11.321497,
+        13.30093
+      ],
+      "release": 0.300062,
+      "keys": [
+        74,
+        76
+      ]
+    },
+    {
+      "file": "fs5.b16cad853c.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        11.32102,
+        13.33449
+      ],
+      "release": 0.300062,
+      "keys": [
+        77,
+        78
+      ]
+    },
+    {
+      "file": "g5.a7c91f62a9.m4a",
+      "note": 79,
+      "tune": 0,
+      "loop": [
+        11.321293,
+        13.330272
+      ],
+      "release": 0.300062,
+      "keys": [
+        79,
+        80
+      ]
+    },
+    {
+      "file": "as5.e5c4c7d4c2.m4a",
+      "note": 82,
+      "tune": 0,
+      "loop": [
+        11.32059,
+        13.342449
+      ],
+      "release": 0.300062,
+      "keys": [
+        81,
+        83
+      ]
+    },
+    {
+      "file": "cs6.a4dc05bc9e.m4a",
+      "note": 85,
+      "tune": 0,
+      "loop": [
+        11.321043,
+        13.399478
+      ],
+      "release": 0.300062,
+      "keys": [
+        84,
+        88
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "soprano-sax-musescore"
+}

@@ -1,0 +1,123 @@
+{
+  "name": "classical-guitar",
+  "label": "Classical guitar",
+  "title": "MuseScore General classical guitar",
+  "description": "a guitar with nylon strings",
+  "program": 24,
+  "range": [
+    40,
+    83
+  ],
+  "slide": "afresh",
+  "release": 0.6001243333326338,
+  "recordings": [
+    {
+      "file": "e2.99dc758880.m4a",
+      "note": 40,
+      "tune": -5,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        40,
+        43
+      ]
+    },
+    {
+      "file": "a2.fdd99bf00a.m4a",
+      "note": 45,
+      "tune": 6,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        44,
+        48
+      ]
+    },
+    {
+      "file": "d3.2b0e9549fe.m4a",
+      "note": 50,
+      "tune": 0,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        49,
+        53
+      ]
+    },
+    {
+      "file": "g3.e7748ec1c4.m4a",
+      "note": 55,
+      "tune": 12,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        54,
+        58
+      ]
+    },
+    {
+      "file": "b3.42156ea24f.m4a",
+      "note": 59,
+      "tune": -3,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        59,
+        62
+      ]
+    },
+    {
+      "file": "e4.fc7859ff53.m4a",
+      "note": 64,
+      "tune": 2,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        63,
+        67
+      ]
+    },
+    {
+      "file": "a4.ff5a1c77bd.m4a",
+      "note": 69,
+      "tune": -8,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        68,
+        70
+      ]
+    },
+    {
+      "file": "b4.80ea9361f8.m4a",
+      "note": 71,
+      "tune": -10,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        71,
+        75
+      ]
+    },
+    {
+      "file": "e5.57b03031b9.m4a",
+      "note": 76,
+      "tune": -13,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        76,
+        83
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "classical-guitar-musescore"
+}

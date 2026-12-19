@@ -1,0 +1,122 @@
+{
+  "name": "oboe",
+  "label": "Oboe",
+  "title": "MuseScore General oboe",
+  "description": "an oboe",
+  "program": 68,
+  "range": [
+    58,
+    91
+  ],
+  "slide": "bend",
+  "release": 0.4000724898613191,
+  "recordings": [
+    {
+      "file": "ds4.6681c6fb89.m4a",
+      "note": 63,
+      "tune": -8,
+      "loop": [
+        0.786122,
+        2.835782
+      ],
+      "release": 0.400072,
+      "keys": [
+        58,
+        63
+      ]
+    },
+    {
+      "file": "e4.b1603c19ff.m4a",
+      "note": 64,
+      "tune": -27,
+      "loop": [
+        0.593628,
+        2.598163
+      ],
+      "release": 0.400072,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "g4.ebb2989fef.m4a",
+      "note": 67,
+      "tune": -26,
+      "loop": [
+        0.579433,
+        2.488957
+      ],
+      "release": 0.400072,
+      "keys": [
+        66,
+        68
+      ]
+    },
+    {
+      "file": "as4.6831fe1fe7.m4a",
+      "note": 70,
+      "tune": -17,
+      "loop": [
+        0.805737,
+        2.776939
+      ],
+      "release": 0.400072,
+      "keys": [
+        69,
+        71
+      ]
+    },
+    {
+      "file": "d5.9097b62692.m4a",
+      "note": 74,
+      "tune": -26,
+      "loop": [
+        0.550431,
+        2.525692
+      ],
+      "release": 0.400072,
+      "keys": [
+        72,
+        75
+      ]
+    },
+    {
+      "file": "g5.9a685d3e74.m4a",
+      "note": 79,
+      "tune": -32,
+      "loop": [
+        0.560975,
+        2.539887
+      ],
+      "release": 0.400072,
+      "keys": [
+        76,
+        79
+      ]
+    },
+    {
+      "file": "as5.4d64698694.m4a",
+      "note": 82,
+      "tune": 2,
+      "loop": [
+        0.567823,
+        2.650363
+      ],
+      "release": 0.400072,
+      "keys": [
+        80,
+        91
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "oboe-musescore"
+}

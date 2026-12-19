@@ -29,7 +29,7 @@ import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequ
 import {
   applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
   estimatePitch, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
-  recordingGains, renderRecipe, soundBounds, steadyPart, unrollLoop, evenOut,
+  recordingGains, renderRecipe, rollNote, seededRandom, soundBounds, steadyPart, unrollLoop, evenOut,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -565,14 +565,17 @@ function plannedLoop(samples, plan, offset) {
 async function preparePitched(candidate, recording) {
   const warnings = [];
   const plan = candidate.type === 'sf2' ? soundFontLoopPlan(recording.layers) : null;
+  // A note that rolls is made from its strike, which is fetched as a
+  // fading note is.
+  const holds = candidate.sustained && !candidate.roll;
   // A held note's loops are written out past where it will loop, at least
   // to 4 s, and a SoundFont's fading note's to the longest a note may be,
   // as it fades by its envelope. A held note is fetched that far too, if
   // it settles late.
-  const unrollTo = candidate.sustained
+  const unrollTo = holds
     ? Math.max(4, plan ? plan.from + plan.length + 1 : 0)
     : candidate.type === 'sf2' ? LONGEST : 0;
-  const seconds = candidate.sustained ? Math.max(SECONDS_FETCHED_FOR_HELD_NOTES, unrollTo) : LONGEST;
+  const seconds = holds ? Math.max(SECONDS_FETCHED_FOR_HELD_NOTES, unrollTo) : LONGEST;
   const mix = await mixedRecording(recording.layers, seconds, unrollTo);
   const mixed = mix.samples;
   let period = mix.period;
@@ -583,7 +586,7 @@ async function preparePitched(candidate, recording) {
   const bounds = soundBounds(mixed, { floor: -50, lead: Math.round(RATE * 0.002) });
   // A held note that settles far below its peak keeps its sound to where
   // its planned loop ends, though it is then quieter than the floor.
-  if (candidate.sustained && plan) {
+  if (holds && plan) {
     bounds.end = Math.min(mixed.length, Math.max(bounds.end, Math.ceil((plan.from + plan.length + 0.5) * RATE)));
   }
   let samples = mixed.subarray(bounds.start, bounds.end);
@@ -617,7 +620,13 @@ async function preparePitched(candidate, recording) {
     samples = crossfadeLoop(samples, chosen.start, chosen.end, fade, { same });
     loop = [chosen.start, chosen.end];
   };
-  if (candidate.sustained && plan?.period) {
+  if (candidate.roll) {
+    // A held note rolls: its strike, then the strike repeated, which
+    // repeats exactly once it has risen (see rollNote).
+    const rolled = rollNote(samples, RATE, candidate.roll, seededRandom(recording.note), LOOP_FADE);
+    samples = rolled.samples;
+    join({ start: rolled.start, end: rolled.end }, Math.round(LOOP_FADE * RATE), true);
+  } else if (candidate.sustained && plan?.period) {
     // A SoundFont's note that repeats its loops exactly loops a whole
     // number of them, once it has settled.
     const chosen = plannedLoop(samples, plan, bounds.start);
@@ -713,8 +722,10 @@ async function preparePitched(candidate, recording) {
   const measures = { level, peak: peak(samples) };
   // A SoundFont's note fades on release as its zones say, the longest of
   // its layers'.
+  // A roll stops on release, its last strikes ringing over the roll's own
+  // release.
   const releases = recording.layers.map((layer) => layer.release).filter((r) => r !== undefined);
-  const release = releases.length > 0 ? Math.max(...releases) : null;
+  const release = candidate.roll ? candidate.roll.release : releases.length > 0 ? Math.max(...releases) : null;
   return { samples, measures, description: { note: recording.note, tune: recording.tune, loop, release }, warnings };
 }
 
@@ -866,6 +877,9 @@ function changesMade(candidate) {
   }
   if (candidate.join) {
     changes.push('notes joined into chords');
+  }
+  if (candidate.roll) {
+    changes.push(`a held note rolls, its strike repeated from ${candidate.roll.from} s`);
   }
   if (candidate.evenOut) {
     changes.push(`each note's fall evened out from ${candidate.evenOut.from} s, so it holds`);

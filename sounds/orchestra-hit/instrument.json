@@ -1,0 +1,46 @@
+{
+  "name": "orchestra-hit",
+  "label": "Orchestra hit",
+  "title": "MuseScore General orchestra hit",
+  "description": "a whole orchestra striking one chord",
+  "program": 55,
+  "range": [
+    48,
+    84
+  ],
+  "slide": "afresh",
+  "release": 17.03976263001394,
+  "recordings": [
+    {
+      "file": "gs4.cc3a1bcfbf.m4a",
+      "note": 68,
+      "tune": 0,
+      "loop": null,
+      "release": 17.039763,
+      "keys": [
+        48,
+        68
+      ]
+    },
+    {
+      "file": "gs5.26275797ae.m4a",
+      "note": 80,
+      "tune": 0,
+      "loop": null,
+      "release": 17.039763,
+      "keys": [
+        69,
+        84
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "orchestra-hit-musescore"
+}

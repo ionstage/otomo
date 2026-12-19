@@ -322,6 +322,75 @@ export function renderRecipe(recipe, midi, seconds, rate) {
   return { samples: loudest > 0 ? out.map((v) => (v / loudest) * 0.5) : out, period };
 }
 
+// A held note of a struck instrument that rolls: its strike as it is,
+// then from `from` seconds the strike repeated `speed` times a second,
+// each cut to `cut` seconds, rising over `rise` seconds until the roll is
+// `level` dB quieter than the strike's first quarter second, as measured,
+// since its strikes overlap. The first strike fades over `cut` once the roll begins.
+// Each strike is off its beat by up to `timing` of the gap between them
+// and off its level by up to `spread` dB, as two hands are, and every
+// other one is 0.5 dB softer. The variations repeat every `loop`
+// seconds, so once the roll has risen the sound repeats exactly, and its
+// loop is that stretch, with room for a crossfade of `fade` seconds
+// before it. `random` gives numbers from 0 to 1. Returns the samples, up
+// to the loop's end, and the loop's start and end in samples.
+export function rollNote(strike, rate, { from, speed, level, rise, cut, loop, timing = 0.1, spread = 1.5 }, random, fade = 0.12) {
+  const gap = Math.round(rate / speed);
+  const count = Math.max(2, Math.round(loop * speed));
+  const pattern = Array.from({ length: count }, (_, j) => ({
+    shift: Math.round((random() * 2 - 1) * timing * gap),
+    gain: dbToGain((random() * 2 - 1) * spread - (j % 2 ? 0.5 : 0)),
+  }));
+  const start = Math.round(from * rate);
+  const length = Math.round(cut * rate);
+  const settled = start + Math.round(rise * rate) + length + gap + Math.round(fade * rate);
+  const end = settled + count * gap;
+  const out = new Float32Array(end);
+  const rolled = new Float32Array(end);
+  // A strike cut to its length, faded out over the last third of it.
+  const tail = Math.max(1, Math.round(length / 3));
+  const shape = (i) => (i < length - tail ? 1 : Math.max(0, (length - i) / tail));
+  for (let i = 0; i < Math.min(strike.length, end); i += 1) {
+    out[i] = strike[i] * (i < start ? 1 : shape(i - start));
+  }
+  for (let n = 0; ; n += 1) {
+    const { shift, gain } = pattern[n % count];
+    const at = start + n * gap + shift;
+    if (at >= end) {
+      break;
+    }
+    // The roll rises from half its level.
+    const rising = Math.min(1, 0.5 + (0.5 * n * gap) / Math.max(1, rise * rate));
+    for (let i = 0; i < length && i < strike.length && at + i < end; i += 1) {
+      if (at + i >= 0) {
+        rolled[at + i] += strike[i] * shape(i) * gain * rising;
+      }
+    }
+  }
+  // The roll at its level, by its loudness over the loop against the
+  // strike's; the pattern's own variations stay as they are.
+  const struck = rms(strike, 0, Math.min(strike.length, Math.round(0.25 * rate)));
+  const steady = rms(rolled, settled, end);
+  const scale = steady > 0 ? (struck / steady) * dbToGain(-level) : 0;
+  for (let i = 0; i < end; i += 1) {
+    out[i] += rolled[i] * scale;
+  }
+  return { samples: out, start: settled, end };
+}
+
+// Numbers from 0 to 1 that are the same for the same seed, so that a
+// note is made alike each time (mulberry32).
+export function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // A recording that repeats a loop of its own, such as a SoundFont's,
 // written out until it is at least `length` samples long, so that it can
 // be resampled and looped afresh.

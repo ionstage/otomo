@@ -1,0 +1,122 @@
+{
+  "name": "tuba",
+  "label": "Tuba",
+  "title": "MuseScore General tuba",
+  "description": "a tuba",
+  "program": 58,
+  "range": [
+    28,
+    65
+  ],
+  "slide": "bend",
+  "release": 0.4000724898613191,
+  "recordings": [
+    {
+      "file": "f1.a2780c6964.m4a",
+      "note": 29,
+      "tune": 20,
+      "loop": [
+        0.504467,
+        2.499433
+      ],
+      "release": 0.400072,
+      "keys": [
+        28,
+        29
+      ]
+    },
+    {
+      "file": "as1.bd1f53b9ca.m4a",
+      "note": 34,
+      "tune": 13,
+      "loop": [
+        0.315057,
+        2.322041
+      ],
+      "release": 0.400072,
+      "keys": [
+        30,
+        34
+      ]
+    },
+    {
+      "file": "ds2.e8057c2788.m4a",
+      "note": 39,
+      "tune": 1,
+      "loop": [
+        0.302993,
+        2.310476
+      ],
+      "release": 0.400072,
+      "keys": [
+        35,
+        39
+      ]
+    },
+    {
+      "file": "gs2.03eafdec00.m4a",
+      "note": 44,
+      "tune": 16,
+      "loop": [
+        0.255238,
+        2.249456
+      ],
+      "release": 0.400072,
+      "keys": [
+        40,
+        44
+      ]
+    },
+    {
+      "file": "cs3.6872d00990.m4a",
+      "note": 49,
+      "tune": 8,
+      "loop": [
+        0.22517,
+        2.227891
+      ],
+      "release": 0.400072,
+      "keys": [
+        45,
+        49
+      ]
+    },
+    {
+      "file": "fs3.45d835f99f.m4a",
+      "note": 54,
+      "tune": -15,
+      "loop": [
+        0.24932,
+        2.244286
+      ],
+      "release": 0.400072,
+      "keys": [
+        50,
+        54
+      ]
+    },
+    {
+      "file": "b3.aa72d111cc.m4a",
+      "note": 59,
+      "tune": -16,
+      "loop": [
+        0.275873,
+        2.274649
+      ],
+      "release": 0.400072,
+      "keys": [
+        55,
+        65
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "tuba-musescore"
+}

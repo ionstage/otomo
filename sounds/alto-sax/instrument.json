@@ -1,0 +1,248 @@
+{
+  "name": "alto-sax",
+  "label": "Alto sax",
+  "title": "MuseScore General alto sax",
+  "description": "an alto saxophone",
+  "program": 65,
+  "range": [
+    49,
+    80
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "d3.16b289dcc7.m4a",
+      "note": 50,
+      "tune": 25,
+      "loop": [
+        9.76059,
+        11.696848
+      ],
+      "release": 0.300062,
+      "keys": [
+        49,
+        51
+      ]
+    },
+    {
+      "file": "e3.4d035914b7.m4a",
+      "note": 52,
+      "tune": 30,
+      "loop": [
+        9.760317,
+        11.704875
+      ],
+      "release": 0.300062,
+      "keys": [
+        52,
+        53
+      ]
+    },
+    {
+      "file": "fs3.989d9dd98e.m4a",
+      "note": 54,
+      "tune": 27,
+      "loop": [
+        9.760726,
+        11.651723
+      ],
+      "release": 0.300062,
+      "keys": [
+        54,
+        55
+      ]
+    },
+    {
+      "file": "gs3.586ce68873.m4a",
+      "note": 56,
+      "tune": 27,
+      "loop": [
+        9.761179,
+        11.785896
+      ],
+      "release": 0.300062,
+      "keys": [
+        56,
+        57
+      ]
+    },
+    {
+      "file": "as3.c1b3f5cb70.m4a",
+      "note": 58,
+      "tune": 15,
+      "loop": [
+        9.761973,
+        11.749274
+      ],
+      "release": 0.300062,
+      "keys": [
+        58,
+        59
+      ]
+    },
+    {
+      "file": "c4.35d8bbb148.m4a",
+      "note": 60,
+      "tune": 17,
+      "loop": [
+        9.761655,
+        11.813673
+      ],
+      "release": 0.300062,
+      "keys": [
+        60,
+        61
+      ]
+    },
+    {
+      "file": "d4.efd1300c73.m4a",
+      "note": 62,
+      "tune": 32,
+      "loop": [
+        9.761927,
+        11.759637
+      ],
+      "release": 0.300062,
+      "keys": [
+        62,
+        63
+      ]
+    },
+    {
+      "file": "e4.212547c7a6.m4a",
+      "note": 64,
+      "tune": 25,
+      "loop": [
+        9.761769,
+        11.794898
+      ],
+      "release": 0.300062,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "g4.4a2baec448.m4a",
+      "note": 67,
+      "tune": -8,
+      "loop": [
+        9.761474,
+        11.704059
+      ],
+      "release": 0.300062,
+      "keys": [
+        66,
+        67
+      ]
+    },
+    {
+      "file": "gs4.eb3f96698a.m4a",
+      "note": 68,
+      "tune": 4,
+      "loop": [
+        9.760703,
+        11.80678
+      ],
+      "release": 0.300062,
+      "keys": [
+        68,
+        69
+      ]
+    },
+    {
+      "file": "as4.a30c89285c.m4a",
+      "note": 70,
+      "tune": 14,
+      "loop": [
+        9.76093,
+        11.726599
+      ],
+      "release": 0.300062,
+      "keys": [
+        70,
+        71
+      ]
+    },
+    {
+      "file": "c5.d3633e594f.m4a",
+      "note": 72,
+      "tune": 2,
+      "loop": [
+        9.760794,
+        11.7939
+      ],
+      "release": 0.300062,
+      "keys": [
+        72,
+        73
+      ]
+    },
+    {
+      "file": "d5.64532be7ec.m4a",
+      "note": 74,
+      "tune": 8,
+      "loop": [
+        9.761134,
+        11.686576
+      ],
+      "release": 0.300062,
+      "keys": [
+        74,
+        75
+      ]
+    },
+    {
+      "file": "e5.6e705404d8.m4a",
+      "note": 76,
+      "tune": 0,
+      "loop": [
+        9.760771,
+        11.831179
+      ],
+      "release": 0.300062,
+      "keys": [
+        76,
+        77
+      ]
+    },
+    {
+      "file": "fs5.722ae282b0.m4a",
+      "note": 78,
+      "tune": 5,
+      "loop": [
+        9.760408,
+        11.829161
+      ],
+      "release": 0.300062,
+      "keys": [
+        78,
+        79
+      ]
+    },
+    {
+      "file": "gs5.969d99707f.m4a",
+      "note": 80,
+      "tune": 23,
+      "loop": [
+        9.760567,
+        11.826825
+      ],
+      "release": 0.300062,
+      "keys": [
+        80,
+        80
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "alto-sax-musescore"
+}

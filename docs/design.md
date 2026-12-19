@@ -1963,65 +1963,65 @@ The song tools follow once the format has settled.
     | Family | Label | Name | Program | Source |
     |---|---|---|---|---|
     | Keyboard | Piano | `piano` | 0 | MuseScore General (built) |
-    | Keyboard | Electric piano | `electric-piano` | 5 | MuseScore General, the bright FM sound of the 1980s |
-    | Keyboard | Harpsichord | `harpsichord` | 6 | MuseScore General |
-    | Keyboard | Rock organ | `rock-organ` | 18 | MuseScore General |
-    | Keyboard | Pipe organ | `pipe-organ` | 19 | MuseScore General |
-    | Keyboard | Accordion | `accordion` | 21 | MuseScore General |
-    | Guitar | Classical guitar | `classical-guitar` | 24 | MuseScore General |
-    | Guitar | Acoustic guitar | `acoustic-guitar` | 25 | MuseScore General |
-    | Guitar | Jazz guitar | `jazz-guitar` | 26 | MuseScore General |
-    | Guitar | Clean guitar | `clean-guitar` | 27 | MuseScore General |
-    | Guitar | Overdriven guitar | `overdriven-guitar` | 29 | MuseScore General |
-    | Guitar | Distortion guitar | `distortion-guitar` | 30 | MuseScore General |
-    | Guitar | Rock guitar | `rock-guitar` | 30 | FreePats FSBS dist1, as power chords |
+    | Keyboard | Electric piano | `electric-piano` | 5 | MuseScore General, the bright FM sound of the 1980s (built) |
+    | Keyboard | Harpsichord | `harpsichord` | 6 | MuseScore General (built) |
+    | Keyboard | Rock organ | `rock-organ` | 18 | MuseScore General (built) |
+    | Keyboard | Pipe organ | `pipe-organ` | 19 | MuseScore General (built) |
+    | Keyboard | Accordion | `accordion` | 21 | MuseScore General (built) |
+    | Guitar | Classical guitar | `classical-guitar` | 24 | MuseScore General (built) |
+    | Guitar | Acoustic guitar | `acoustic-guitar` | 25 | MuseScore General (built) |
+    | Guitar | Jazz guitar | `jazz-guitar` | 26 | MuseScore General (built) |
+    | Guitar | Clean guitar | `clean-guitar` | 27 | MuseScore General (built) |
+    | Guitar | Overdriven guitar | `overdriven-guitar` | 29 | MuseScore General (built) |
+    | Guitar | Distortion guitar | `distortion-guitar` | 30 | MuseScore General (built) |
+    | Guitar | Rock guitar | `rock-guitar` | 30 | FreePats FSBS dist1, as power chords (built) |
     | Bass | Acoustic bass | `acoustic-bass` | 32 | MuseScore General (built) |
     | Bass | Electric bass | `electric-bass` | 33 | Code: a sawtooth and a pulse (built) |
-    | Bass | Picked bass | `picked-bass` | 34 | MuseScore General |
-    | Bass | Slap bass | `slap-bass` | 36 | MuseScore General |
-    | Bass | Synth bass | `synth-bass` | 38 | MuseScore General, Synth Bass 1 |
-    | Strings | Violin | `violin` | 40 | MuseScore General |
-    | Strings | Cello | `cello` | 42 | MuseScore General |
-    | Strings | Contrabass | `contrabass` | 43 | MuseScore General, bowed |
-    | Strings | Harp | `harp` | 46 | MuseScore General |
+    | Bass | Picked bass | `picked-bass` | 34 | MuseScore General (built) |
+    | Bass | Slap bass | `slap-bass` | 36 | MuseScore General (built) |
+    | Bass | Synth bass | `synth-bass` | 38 | MuseScore General, Synth Bass 1 (built) |
+    | Strings | Violin | `violin` | 40 | MuseScore General (built) |
+    | Strings | Cello | `cello` | 42 | MuseScore General (built) |
+    | Strings | Contrabass | `contrabass` | 43 | MuseScore General, bowed (built) |
+    | Strings | Harp | `harp` | 46 | MuseScore General (built) |
     | Brass | Trumpet | `trumpet` | 56 | MuseScore General (built) |
-    | Brass | Trombone | `trombone` | 57 | MuseScore General |
-    | Brass | Tuba | `tuba` | 58 | MuseScore General |
-    | Brass | Muted trumpet | `muted-trumpet` | 59 | MuseScore General |
-    | Brass | French horn | `french-horn` | 60 | MuseScore General |
-    | Woodwind | Soprano sax | `soprano-sax` | 64 | MuseScore General |
-    | Woodwind | Alto sax | `alto-sax` | 65 | MuseScore General |
-    | Woodwind | Tenor sax | `tenor-sax` | 66 | MuseScore General |
-    | Woodwind | Oboe | `oboe` | 68 | MuseScore General |
-    | Woodwind | Bassoon | `bassoon` | 70 | MuseScore General |
-    | Woodwind | Clarinet | `clarinet` | 71 | MuseScore General |
-    | Woodwind | Piccolo | `piccolo` | 72 | MuseScore General |
+    | Brass | Trombone | `trombone` | 57 | MuseScore General (built) |
+    | Brass | Tuba | `tuba` | 58 | MuseScore General (built) |
+    | Brass | Muted trumpet | `muted-trumpet` | 59 | MuseScore General (built) |
+    | Brass | French horn | `french-horn` | 60 | MuseScore General (built) |
+    | Woodwind | Soprano sax | `soprano-sax` | 64 | MuseScore General (built) |
+    | Woodwind | Alto sax | `alto-sax` | 65 | MuseScore General (built) |
+    | Woodwind | Tenor sax | `tenor-sax` | 66 | MuseScore General (built) |
+    | Woodwind | Oboe | `oboe` | 68 | MuseScore General (built) |
+    | Woodwind | Bassoon | `bassoon` | 70 | MuseScore General (built) |
+    | Woodwind | Clarinet | `clarinet` | 71 | MuseScore General (built) |
+    | Woodwind | Piccolo | `piccolo` | 72 | MuseScore General (built) |
     | Woodwind | Flute | `flute` | 73 | MuseScore General (built) |
     | Ensemble | Strings | `strings` | 48 | MuseScore General (built) |
-    | Ensemble | Pizzicato strings | `pizzicato-strings` | 45 | MuseScore General |
-    | Ensemble | Brass section | `brass-section` | 61 | MuseScore General |
-    | Ensemble | Choir | `choir` | 52 | MuseScore General |
-    | Ensemble | Orchestra hit | `orchestra-hit` | 55 | MuseScore General |
-    | Mallet percussion | Music box | `music-box` | 10 | MuseScore General |
-    | Mallet percussion | Vibraphone | `vibraphone` | 11 | MuseScore General |
-    | Mallet percussion | Marimba | `marimba` | 12 | MuseScore General |
-    | Mallet percussion | Timpani | `timpani` | 47 | MuseScore General |
-    | Mallet percussion | Steel drums | `steel-drums` | 114 | MuseScore General |
-    | Ethnic | Harmonica | `harmonica` | 22 | MuseScore General |
-    | Ethnic | Pan flute | `pan-flute` | 75 | MuseScore General |
-    | Ethnic | Shakuhachi | `shakuhachi` | 77 | MuseScore General |
-    | Ethnic | Ocarina | `ocarina` | 79 | MuseScore General |
-    | Ethnic | Banjo | `banjo` | 105 | MuseScore General |
-    | Ethnic | Shamisen | `shamisen` | 106 | MuseScore General |
-    | Ethnic | Koto | `koto` | 107 | MuseScore General |
+    | Ensemble | Pizzicato strings | `pizzicato-strings` | 45 | MuseScore General (built) |
+    | Ensemble | Brass section | `brass-section` | 61 | MuseScore General (built) |
+    | Ensemble | Choir | `choir` | 52 | MuseScore General (built) |
+    | Ensemble | Orchestra hit | `orchestra-hit` | 55 | MuseScore General (built) |
+    | Mallet percussion | Music box | `music-box` | 10 | MuseScore General (built) |
+    | Mallet percussion | Vibraphone | `vibraphone` | 11 | MuseScore General (built) |
+    | Mallet percussion | Marimba | `marimba` | 12 | MuseScore General (built) |
+    | Mallet percussion | Timpani | `timpani` | 47 | MuseScore General (built) |
+    | Mallet percussion | Steel drums | `steel-drums` | 114 | MuseScore General (built) |
+    | Ethnic | Harmonica | `harmonica` | 22 | MuseScore General (built) |
+    | Ethnic | Pan flute | `pan-flute` | 75 | MuseScore General (built) |
+    | Ethnic | Shakuhachi | `shakuhachi` | 77 | MuseScore General (built) |
+    | Ethnic | Ocarina | `ocarina` | 79 | MuseScore General (built) |
+    | Ethnic | Banjo | `banjo` | 105 | MuseScore General (built) |
+    | Ethnic | Shamisen | `shamisen` | 106 | MuseScore General (built) |
+    | Ethnic | Koto | `koto` | 107 | MuseScore General (built) |
     | Synthesizer | Square lead | `square-lead` | 80 | Code: three square waves |
     | Synthesizer | Sine wave synth | `sine-wave-synth` | 80 | Code: a sine wave |
     | Synthesizer | Synth lead | `synth-lead` | 81 | Code: three sawtooths |
     | Synthesizer | Supersaw | `supersaw` | 81 | Code: seven sawtooths |
     | Synthesizer | 8-bit synth | `8-bit-synth` | 80 | Code: the NES pulse at 50% |
     | Synthesizer | 8-bit synth bass | `8-bit-synth-bass` | 38 | Code: the NES triangle |
-    | Synthesizer | Synth bell | `synth-bell` | 88 | MuseScore General, Fantasia |
-    | Synthesizer | Synth pad | `synth-pad` | 89 | MuseScore General, Warm Pad |
+    | Synthesizer | Synth bell | `synth-bell` | 88 | MuseScore General, Fantasia (built) |
+    | Synthesizer | Synth pad | `synth-pad` | 89 | MuseScore General, Warm Pad (built) |
 
   - **The code-made recipes,** as chosen by ear. Each oscillator starts
     with the note and ends 0.04 s after it, so the wave itself is heard.
@@ -2276,6 +2276,51 @@ The song tools follow once the format has settled.
     - Held or fading as the plan lists them. The pan flute, shakuhachi
       and ocarina are winds, so held. A held instrument bends on a slide
       and a fading one starts afresh.
+    - The balance was checked across every instrument. Each one's
+      typical note is within about 1 dB of the −20 LUFS target over its
+      first second, except the shamisen, koto and timpani, which their
+      peaks hold 1 to 3 dB below. Over the first 0.4 s plucked and struck
+      instruments start louder and bowed or swelling ones softer, the
+      synth pad most of all, as their sounds do; the song's mixer can
+      make up for it. Within an instrument, notes keep MuseScore
+      General's own balance, though some are uneven: the vibraphone is
+      about 10 dB quieter from A5 up than to F#5, the piano's G#5
+      recording is about 7 dB below its neighbours, the trombone's and
+      banjo's lowest recordings are 5 to 6 dB below the next, and the
+      classical guitar, harp, electric piano and synth bell grow quieter
+      towards the top. The user chose to keep MuseScore General's
+      balance for now; any of these can later be evened out recording
+      by recording.
+    - The marimba, timpani and steel drums roll when held, by the
+      user's choice, though the plan had them fading. MuseScore General
+      has no rolls for them, so the sound tool makes one (`roll`, see
+      `rollNote`): a held note starts with its strike, as before, and
+      from a set time the strike repeats, each cut short and faded,
+      rising over a quarter second or so until the roll is 4 dB
+      quieter than the strike's first quarter second. Each strike is
+      off its beat by up to a tenth of the gap and off its level by up
+      to 1.5 dB, and every other one is 0.5 dB softer, as two hands
+      are. The variations repeat every 2 s, so the roll repeats exactly
+      and loops with an equal-gain crossfade. On release the roll
+      stops, its last strikes ringing over the roll's own release. A
+      shorter note sounds as it did, a single strike, and a slide starts
+      afresh.
+      - Set by ear: the marimba rolls from 0.42 s at 11 strikes a
+        second, each ringing 0.6 s, released over 0.5 s; the timpani
+        from 0.6 s at 13, ringing 1 s, released over 0.8 s; the steel
+        drums from 0.4 s at 11, ringing 0.5 s, released over 0.4 s.
+      - They are made key by key every 3 semitones (`layers`), the strike
+        pitched to each key before it rolls, as the game pitching one
+        recording across many keys would speed up or slow down its roll
+        too: by up to 2.67 times on the timpani's two recordings. Now a
+        roll is pitched by at most 1.5 semitones, its timing by at most
+        9%. Together they are 2.4 MB.
+      - The timpani's low notes come out up to 4.5 dB quieter than
+        MuseScore General's balance, as their peaks hold them back.
+      - The listening page moves a held note or slide by octaves into
+        each candidate's range, as one far outside it was heard several
+        times too fast, and its picker shows the selected candidate's
+        note.
     - The overdriven, distortion and rock guitars are held, by the
       user's choice, though the plan had all guitars fading: their
       distortion sustains a note for as long as it is played. So they

@@ -1,0 +1,134 @@
+{
+  "name": "clean-guitar",
+  "label": "Clean guitar",
+  "title": "MuseScore General clean guitar",
+  "description": "an electric guitar with no effects",
+  "program": 27,
+  "range": [
+    40,
+    86
+  ],
+  "slide": "afresh",
+  "release": 0.6001243333326338,
+  "recordings": [
+    {
+      "file": "e2.e566c97484.m4a",
+      "note": 40,
+      "tune": -24,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        40,
+        44
+      ]
+    },
+    {
+      "file": "a2.b7ab1ba59f.m4a",
+      "note": 45,
+      "tune": -13,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        45,
+        49
+      ]
+    },
+    {
+      "file": "d3.0e02e05d3a.m4a",
+      "note": 50,
+      "tune": -10,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        50,
+        54
+      ]
+    },
+    {
+      "file": "g3.d74b9f7d48.m4a",
+      "note": 55,
+      "tune": -6,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        55,
+        58
+      ]
+    },
+    {
+      "file": "b3.b0ae6bc7a3.m4a",
+      "note": 59,
+      "tune": -15,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        59,
+        63
+      ]
+    },
+    {
+      "file": "e4.16706de038.m4a",
+      "note": 64,
+      "tune": -14,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "a4.0e56d48da1.m4a",
+      "note": 69,
+      "tune": -14,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        66,
+        69
+      ]
+    },
+    {
+      "file": "b4.f22250c7b1.m4a",
+      "note": 71,
+      "tune": -12,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        70,
+        71
+      ]
+    },
+    {
+      "file": "e5.3aef3919ad.m4a",
+      "note": 76,
+      "tune": -9,
+      "loop": null,
+      "release": 0.600124,
+      "keys": [
+        72,
+        76
+      ]
+    },
+    {
+      "file": "g5.bd7d4ad746.m4a",
+      "note": 79,
+      "tune": -8,
+      "loop": null,
+      "release": 0.450105,
+      "keys": [
+        77,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "clean-guitar-musescore"
+}

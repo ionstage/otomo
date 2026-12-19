@@ -1,0 +1,101 @@
+{
+  "name": "shamisen",
+  "label": "Shamisen",
+  "title": "MuseScore General shamisen",
+  "description": "a Japanese three-stringed lute",
+  "program": 106,
+  "range": [
+    47,
+    84
+  ],
+  "slide": "afresh",
+  "release": 1.249773510228908,
+  "recordings": [
+    {
+      "file": "c3.c2c4495650.m4a",
+      "note": 48,
+      "tune": -1,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        47,
+        53
+      ]
+    },
+    {
+      "file": "fs3.d7c9f85737.m4a",
+      "note": 54,
+      "tune": 1,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        54,
+        59
+      ]
+    },
+    {
+      "file": "c4.2d9542742f.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        60,
+        65
+      ]
+    },
+    {
+      "file": "fs4.ddd4cec3a6.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        66,
+        71
+      ]
+    },
+    {
+      "file": "c5.3af76b782f.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        72,
+        77
+      ]
+    },
+    {
+      "file": "fs5.eac85745a4.m4a",
+      "note": 78,
+      "tune": 1,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        78,
+        83
+      ]
+    },
+    {
+      "file": "c6.6cd98c5663.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": null,
+      "release": 1.249774,
+      "keys": [
+        84,
+        84
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "shamisen-musescore"
+}

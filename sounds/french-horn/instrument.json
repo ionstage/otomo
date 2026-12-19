@@ -1,0 +1,122 @@
+{
+  "name": "french-horn",
+  "label": "French horn",
+  "title": "MuseScore General french horn",
+  "description": "a French horn",
+  "program": 60,
+  "range": [
+    34,
+    77
+  ],
+  "slide": "bend",
+  "release": 0.6001243333326338,
+  "recordings": [
+    {
+      "file": "ds2.06c277aa13.m4a",
+      "note": 39,
+      "tune": 0,
+      "loop": [
+        4.117279,
+        5.604014
+      ],
+      "release": 0.600124,
+      "keys": [
+        34,
+        40
+      ]
+    },
+    {
+      "file": "a2.4e4df521be.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": [
+        4.114671,
+        5.89585
+      ],
+      "release": 0.600124,
+      "keys": [
+        41,
+        46
+      ]
+    },
+    {
+      "file": "ds3.949c43ab08.m4a",
+      "note": 51,
+      "tune": 0,
+      "loop": [
+        4.117959,
+        7.042789
+      ],
+      "release": 0.600124,
+      "keys": [
+        47,
+        52
+      ]
+    },
+    {
+      "file": "a3.c7512c1442.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        4.116576,
+        5.916032
+      ],
+      "release": 0.600124,
+      "keys": [
+        53,
+        58
+      ]
+    },
+    {
+      "file": "ds4.66ef0c0fd6.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        4.117982,
+        7.041905
+      ],
+      "release": 0.600124,
+      "keys": [
+        59,
+        64
+      ]
+    },
+    {
+      "file": "a4.320a02c014.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        4.116599,
+        5.596372
+      ],
+      "release": 0.600124,
+      "keys": [
+        65,
+        70
+      ]
+    },
+    {
+      "file": "ds5.1f8807e680.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        4.117778,
+        6.497868
+      ],
+      "release": 0.600124,
+      "keys": [
+        71,
+        77
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "french-horn-musescore"
+}

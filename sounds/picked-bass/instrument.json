@@ -1,0 +1,123 @@
+{
+  "name": "picked-bass",
+  "label": "Picked bass",
+  "title": "MuseScore General picked bass",
+  "description": "a bass guitar played with a pick",
+  "program": 34,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "afresh",
+  "release": 0.20003624493065955,
+  "recordings": [
+    {
+      "file": "e1.aa368e03f8.m4a",
+      "note": 28,
+      "tune": -8,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        28,
+        28
+      ]
+    },
+    {
+      "file": "fs1.bf858a54ea.m4a",
+      "note": 30,
+      "tune": -10,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        29,
+        30
+      ]
+    },
+    {
+      "file": "gs1.807d50bbe3.m4a",
+      "note": 32,
+      "tune": -9,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        31,
+        32
+      ]
+    },
+    {
+      "file": "as1.fdccb184a9.m4a",
+      "note": 34,
+      "tune": 0,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        33,
+        34
+      ]
+    },
+    {
+      "file": "c2.b793f1a367.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        35,
+        37
+      ]
+    },
+    {
+      "file": "ds2.a5c2fb2e6b.m4a",
+      "note": 39,
+      "tune": 1,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        38,
+        39
+      ]
+    },
+    {
+      "file": "f2.6d454b3b88.m4a",
+      "note": 41,
+      "tune": 1,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        40,
+        42
+      ]
+    },
+    {
+      "file": "g2.2255ee369e.m4a",
+      "note": 43,
+      "tune": 0,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        43,
+        47
+      ]
+    },
+    {
+      "file": "c3.c4026f7854.m4a",
+      "note": 48,
+      "tune": -3,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        48,
+        67
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "picked-bass-musescore"
+}

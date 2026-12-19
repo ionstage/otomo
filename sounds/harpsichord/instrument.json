@@ -1,0 +1,134 @@
+{
+  "name": "harpsichord",
+  "label": "Harpsichord",
+  "title": "MuseScore General harpsichord",
+  "description": "a harpsichord",
+  "program": 6,
+  "range": [
+    29,
+    89
+  ],
+  "slide": "afresh",
+  "release": 0.270118932573803,
+  "recordings": [
+    {
+      "file": "d2.cda04b3e47.m4a",
+      "note": 38,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        29,
+        39
+      ]
+    },
+    {
+      "file": "g2.592dc73f67.m4a",
+      "note": 43,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        40,
+        44
+      ]
+    },
+    {
+      "file": "c3.5dd9b40c19.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        45,
+        48
+      ]
+    },
+    {
+      "file": "f3.4c3c9b5245.m4a",
+      "note": 53,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        49,
+        54
+      ]
+    },
+    {
+      "file": "c4.0a33039b0d.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        55,
+        61
+      ]
+    },
+    {
+      "file": "f4.64af82203d.m4a",
+      "note": 65,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        62,
+        65
+      ]
+    },
+    {
+      "file": "b4.9a5a9cb57f.m4a",
+      "note": 71,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        66,
+        71
+      ]
+    },
+    {
+      "file": "f5.646fcd170e.m4a",
+      "note": 77,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        72,
+        77
+      ]
+    },
+    {
+      "file": "d6.80e8824d3f.m4a",
+      "note": 86,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        78,
+        86
+      ]
+    },
+    {
+      "file": "b6.6522cda440.m4a",
+      "note": 95,
+      "tune": 0,
+      "loop": null,
+      "release": 0.270119,
+      "keys": [
+        87,
+        89
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "harpsichord-musescore"
+}

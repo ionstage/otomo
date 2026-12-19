@@ -88,7 +88,7 @@ by ear.
    the first choice, so the page is a check, not a comparison: an
    instrument that sounds wrong is reported to the user, who may ask for
    another source. Then add them to `CHOSEN`. Check, by the user: every
-   instrument on the listening page, then a few in the game.
+   instrument on the listening page, then a few in the game (done).
 3. **Instruments made in code.** A third kind of instrument beside
    recordings and drums: its `instrument.json` has a recipe instead of
    recordings, and `audio.js` plays it live with oscillators. The recipes
@@ -205,10 +205,12 @@ test/instruments.test.js   recipes and drum maps
   accordion, strings, brass, woodwinds, choir, harmonica, the synth leads,
   synth bell (its pad held, see section 9 of the design) and pad, and the
   overdriven, distortion and rock guitars, whose distortion sustains a
-  note while it is held (see section 9 of the design). Fading: pianos,
-  harpsichord, the other guitars, basses but
-  `contrabass`, harp, pizzicato strings, orchestra hit, the mallets,
-  timpani, steel drums, banjo, shamisen, koto. `contrabass` is bowed, so
+  note while it is held (see section 9 of the design). The marimba,
+  timpani and steel drums roll when held: a strike, then the strike
+  repeated, starting afresh on a slide (see section 9 of the design).
+  Fading: pianos, harpsichord, the other guitars, basses but
+  `contrabass`, harp, pizzicato strings, orchestra hit, the music box
+  and vibraphone, banjo, shamisen, koto. `contrabass` is bowed, so
   held.
 - **MIDI.** Import maps a program to the first instrument in the design's
   table with that program, so 30 becomes `distortion-guitar`, not
@@ -224,8 +226,9 @@ test/instruments.test.js   recipes and drum maps
   setting with MuseScore General, notes ring until they fade and each
   zone keeps its recording, so instruments are larger: the seven built
   ones grew from 4.4 to 10.2 MB, the piano to 6.1 MB, the electric
-  bass to 1.9 MB. Expect 40 to 80 MB for all. The game already loads
-  only a chosen song's instruments.
+  bass to 1.9 MB. Expect 40 to 80 MB for all. After step 2 the 55
+  built instruments are 58.3 MB. The game already loads only a chosen
+  song's instruments.
 
 ## Not yet decided
 

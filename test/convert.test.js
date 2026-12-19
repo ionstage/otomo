@@ -261,7 +261,9 @@ test('a part plays the instrument of its program, or the nearest in its group', 
   const programmed = (program) => convert(midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, program]] }] }), [melody()]);
   assert.equal(programmed(73).song.parts[0].sound, 'flute');
   assert.match(programmed(73).report.Flute.join(' '), /Program 73 plays as "flute"\./);
-  assert.equal(programmed(40).song.parts[0].sound, 'strings');
+  assert.equal(programmed(40).song.parts[0].sound, 'violin');
+  // A viola has no instrument of its own: the nearest in its group.
+  assert.equal(programmed(41).song.parts[0].sound, 'violin');
   // A program like none of the instruments plays the default for its kind.
   assert.equal(programmed(118).song.parts[0].sound, 'piano');
   assert.match(programmed(118).report.Piano.join(' '), /Program 118 is like none of the instruments, so the part plays "piano"\./);

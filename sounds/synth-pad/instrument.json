@@ -1,0 +1,234 @@
+{
+  "name": "synth-pad",
+  "label": "Synth pad",
+  "title": "MuseScore General synth pad",
+  "description": "a warm synthesizer pad",
+  "program": 89,
+  "range": [
+    36,
+    96
+  ],
+  "slide": "bend",
+  "release": 4.531535541183195,
+  "recordings": [
+    {
+      "file": "cs2.c70e2ef075.m4a",
+      "note": 37,
+      "tune": -3,
+      "loop": [
+        9.74898,
+        12.042948
+      ],
+      "release": 4.531536,
+      "keys": [
+        36,
+        37
+      ]
+    },
+    {
+      "file": "e2.bc62d00107.m4a",
+      "note": 40,
+      "tune": -1,
+      "loop": [
+        9.754331,
+        11.714354
+      ],
+      "release": 4.531536,
+      "keys": [
+        38,
+        40
+      ]
+    },
+    {
+      "file": "g2.3a4781e004.m4a",
+      "note": 43,
+      "tune": -3,
+      "loop": [
+        9.743197,
+        11.335556
+      ],
+      "release": 4.531536,
+      "keys": [
+        41,
+        43
+      ]
+    },
+    {
+      "file": "b2.5b1d09e488.m4a",
+      "note": 47,
+      "tune": -3,
+      "loop": [
+        9.743719,
+        11.399773
+      ],
+      "release": 4.531536,
+      "keys": [
+        44,
+        47
+      ]
+    },
+    {
+      "file": "cs3.b988a44a1f.m4a",
+      "note": 49,
+      "tune": -3,
+      "loop": [
+        9.732562,
+        11.189796
+      ],
+      "release": 4.531536,
+      "keys": [
+        48,
+        51
+      ]
+    },
+    {
+      "file": "e3.858c40df43.m4a",
+      "note": 52,
+      "tune": -3,
+      "loop": [
+        9.740113,
+        12.596145
+      ],
+      "release": 4.531536,
+      "keys": [
+        52,
+        54
+      ]
+    },
+    {
+      "file": "as3.846729a65a.m4a",
+      "note": 58,
+      "tune": 3,
+      "loop": [
+        9.755714,
+        12.690748
+      ],
+      "release": 4.531536,
+      "keys": [
+        55,
+        59
+      ]
+    },
+    {
+      "file": "cs4.a64e15a876.m4a",
+      "note": 61,
+      "tune": -3,
+      "loop": [
+        9.736213,
+        11.663968
+      ],
+      "release": 4.531536,
+      "keys": [
+        60,
+        62
+      ]
+    },
+    {
+      "file": "e4.b545fc9478.m4a",
+      "note": 64,
+      "tune": -3,
+      "loop": [
+        9.740839,
+        11.966621
+      ],
+      "release": 4.531536,
+      "keys": [
+        63,
+        65
+      ]
+    },
+    {
+      "file": "g4.c8f4de6f74.m4a",
+      "note": 67,
+      "tune": -3,
+      "loop": [
+        9.733424,
+        12.025556
+      ],
+      "release": 4.531536,
+      "keys": [
+        66,
+        68
+      ]
+    },
+    {
+      "file": "as4.67cc163b54.m4a",
+      "note": 70,
+      "tune": 2,
+      "loop": [
+        9.747687,
+        11.699433
+      ],
+      "release": 4.531536,
+      "keys": [
+        69,
+        71
+      ]
+    },
+    {
+      "file": "cs5.160d34c46a.m4a",
+      "note": 73,
+      "tune": -3,
+      "loop": [
+        9.741043,
+        11.681859
+      ],
+      "release": 4.531536,
+      "keys": [
+        72,
+        74
+      ]
+    },
+    {
+      "file": "e5.3326217e9d.m4a",
+      "note": 76,
+      "tune": -3,
+      "loop": [
+        9.741723,
+        11.461361
+      ],
+      "release": 4.531536,
+      "keys": [
+        75,
+        77
+      ]
+    },
+    {
+      "file": "g5.932814a2b0.m4a",
+      "note": 79,
+      "tune": -5,
+      "loop": [
+        9.725941,
+        11.440726
+      ],
+      "release": 4.531536,
+      "keys": [
+        78,
+        81
+      ]
+    },
+    {
+      "file": "b5.e1ae75d673.m4a",
+      "note": 83,
+      "tune": -1,
+      "loop": [
+        9.747732,
+        11.93059
+      ],
+      "release": 4.531536,
+      "keys": [
+        82,
+        96
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "synth-pad-musescore"
+}

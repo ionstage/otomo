@@ -1,0 +1,318 @@
+{
+  "name": "pipe-organ",
+  "label": "Pipe organ",
+  "title": "MuseScore General pipe organ",
+  "description": "a church pipe organ",
+  "program": 19,
+  "range": [
+    24,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.7261468961291555,
+  "recordings": [
+    {
+      "file": "c2.46657231fb.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": [
+        1.233265,
+        2.898844
+      ],
+      "release": 0.726147,
+      "keys": [
+        24,
+        36
+      ]
+    },
+    {
+      "file": "ds2.060431e1d1.m4a",
+      "note": 39,
+      "tune": 0,
+      "loop": [
+        2.101587,
+        3.895737
+      ],
+      "release": 0.726147,
+      "keys": [
+        37,
+        39
+      ]
+    },
+    {
+      "file": "fs2.112b96d7c0.m4a",
+      "note": 42,
+      "tune": 0,
+      "loop": [
+        2.219841,
+        4.282381
+      ],
+      "release": 0.726147,
+      "keys": [
+        40,
+        42
+      ]
+    },
+    {
+      "file": "a2.07c7ad94f1.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": [
+        1.557574,
+        4.302744
+      ],
+      "release": 0.726147,
+      "keys": [
+        43,
+        45
+      ]
+    },
+    {
+      "file": "c3.88ba0a394e.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        2.721723,
+        5.108707
+      ],
+      "release": 0.726147,
+      "keys": [
+        46,
+        48
+      ]
+    },
+    {
+      "file": "ds3.1a346b9a51.m4a",
+      "note": 51,
+      "tune": 0,
+      "loop": [
+        2.254059,
+        4.559728
+      ],
+      "release": 0.726147,
+      "keys": [
+        49,
+        51
+      ]
+    },
+    {
+      "file": "fs3.7636269310.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        1.512971,
+        4.363537
+      ],
+      "release": 0.726147,
+      "keys": [
+        52,
+        54
+      ]
+    },
+    {
+      "file": "a3.e6790ddd75.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        2.335601,
+        4.283311
+      ],
+      "release": 0.726147,
+      "keys": [
+        55,
+        57
+      ]
+    },
+    {
+      "file": "c4.27eb192a00.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        2.182608,
+        4.219252
+      ],
+      "release": 0.726147,
+      "keys": [
+        58,
+        60
+      ]
+    },
+    {
+      "file": "ds4.cb5bb81b33.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        1.149025,
+        3.253243
+      ],
+      "release": 0.726147,
+      "keys": [
+        61,
+        63
+      ]
+    },
+    {
+      "file": "fs4.9e79b0ddb4.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        1.077937,
+        2.628367
+      ],
+      "release": 0.726147,
+      "keys": [
+        64,
+        66
+      ]
+    },
+    {
+      "file": "a4.8e2d995647.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        2.293288,
+        3.693107
+      ],
+      "release": 0.726147,
+      "keys": [
+        67,
+        69
+      ]
+    },
+    {
+      "file": "c5.2c6e31bb47.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        0.743991,
+        2.750204
+      ],
+      "release": 0.726147,
+      "keys": [
+        70,
+        72
+      ]
+    },
+    {
+      "file": "ds5.b68be3ed34.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        1.704082,
+        4.197868
+      ],
+      "release": 0.726147,
+      "keys": [
+        73,
+        75
+      ]
+    },
+    {
+      "file": "fs5.bc5c6ea099.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        1.384014,
+        2.914807
+      ],
+      "release": 0.726147,
+      "keys": [
+        76,
+        78
+      ]
+    },
+    {
+      "file": "a5.3a7548d561.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        1.302449,
+        2.985125
+      ],
+      "release": 0.726147,
+      "keys": [
+        79,
+        81
+      ]
+    },
+    {
+      "file": "c6.2dd41b2116.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        0.738685,
+        2.613651
+      ],
+      "release": 0.726147,
+      "keys": [
+        82,
+        84
+      ]
+    },
+    {
+      "file": "ds6.ed16a04653.m4a",
+      "note": 87,
+      "tune": 0,
+      "loop": [
+        1.567256,
+        3.340317
+      ],
+      "release": 0.726147,
+      "keys": [
+        85,
+        87
+      ]
+    },
+    {
+      "file": "fs6.4d4e5fa4f3.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": [
+        0.805374,
+        3.327007
+      ],
+      "release": 0.726147,
+      "keys": [
+        88,
+        90
+      ]
+    },
+    {
+      "file": "a6.f10a985cfb.m4a",
+      "note": 93,
+      "tune": 0,
+      "loop": [
+        0.762245,
+        3.29517
+      ],
+      "release": 0.726147,
+      "keys": [
+        91,
+        93
+      ]
+    },
+    {
+      "file": "c7.644ef75b16.m4a",
+      "note": 96,
+      "tune": 0,
+      "loop": [
+        0.931859,
+        2.446372
+      ],
+      "release": 0.726147,
+      "keys": [
+        94,
+        96
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "pipe-organ-musescore"
+}

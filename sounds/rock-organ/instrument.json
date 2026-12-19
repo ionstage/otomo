@@ -1,0 +1,262 @@
+{
+  "name": "rock-organ",
+  "label": "Rock organ",
+  "title": "MuseScore General rock organ",
+  "description": "an electric organ, as in rock",
+  "program": 18,
+  "range": [
+    36,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "gs2.26035f5b28.m4a",
+      "note": 44,
+      "tune": 0,
+      "loop": [
+        0.853764,
+        2.374286
+      ],
+      "release": 0.300062,
+      "keys": [
+        36,
+        44
+      ]
+    },
+    {
+      "file": "b2.5ba6e06263.m4a",
+      "note": 47,
+      "tune": 0,
+      "loop": [
+        1.834921,
+        3.380227
+      ],
+      "release": 0.300062,
+      "keys": [
+        45,
+        47
+      ]
+    },
+    {
+      "file": "cs3.d3bbb5fe1c.m4a",
+      "note": 49,
+      "tune": 0,
+      "loop": [
+        1.579456,
+        3.065918
+      ],
+      "release": 0.300062,
+      "keys": [
+        48,
+        49
+      ]
+    },
+    {
+      "file": "e3.4f6405b8f6.m4a",
+      "note": 52,
+      "tune": 0,
+      "loop": [
+        1.59517,
+        3.159478
+      ],
+      "release": 0.300062,
+      "keys": [
+        50,
+        52
+      ]
+    },
+    {
+      "file": "fs3.cc93aaf164.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        1.363379,
+        2.898254
+      ],
+      "release": 0.300062,
+      "keys": [
+        53,
+        55
+      ]
+    },
+    {
+      "file": "a3.a82829505f.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        1.197324,
+        2.71551
+      ],
+      "release": 0.300062,
+      "keys": [
+        56,
+        58
+      ]
+    },
+    {
+      "file": "c4.c6bf4cbda7.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        2.202245,
+        3.856644
+      ],
+      "release": 0.300062,
+      "keys": [
+        59,
+        60
+      ]
+    },
+    {
+      "file": "ds4.3ffd964b9f.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        1.575624,
+        2.982948
+      ],
+      "release": 0.300062,
+      "keys": [
+        61,
+        63
+      ]
+    },
+    {
+      "file": "f4.1c1c09fffa.m4a",
+      "note": 65,
+      "tune": 0,
+      "loop": [
+        1.682608,
+        3.240204
+      ],
+      "release": 0.300062,
+      "keys": [
+        64,
+        66
+      ]
+    },
+    {
+      "file": "a4.0cdc84a8b5.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        0.799728,
+        2.197279
+      ],
+      "release": 0.300062,
+      "keys": [
+        67,
+        70
+      ]
+    },
+    {
+      "file": "cs5.1305c4753c.m4a",
+      "note": 73,
+      "tune": 0,
+      "loop": [
+        1.584739,
+        3.07161
+      ],
+      "release": 0.300062,
+      "keys": [
+        71,
+        73
+      ]
+    },
+    {
+      "file": "ds5.c47dcfe794.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        1.767937,
+        3.162245
+      ],
+      "release": 0.300062,
+      "keys": [
+        74,
+        76
+      ]
+    },
+    {
+      "file": "g5.06b024194a.m4a",
+      "note": 79,
+      "tune": 0,
+      "loop": [
+        0.328571,
+        2.528345
+      ],
+      "release": 0.300062,
+      "keys": [
+        77,
+        79
+      ]
+    },
+    {
+      "file": "a5.cc9c2b4340.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        2.617166,
+        5.510975
+      ],
+      "release": 0.300062,
+      "keys": [
+        80,
+        82
+      ]
+    },
+    {
+      "file": "b5.ce1e22c26d.m4a",
+      "note": 83,
+      "tune": 0,
+      "loop": [
+        0.592676,
+        2.087891
+      ],
+      "release": 0.300062,
+      "keys": [
+        83,
+        86
+      ]
+    },
+    {
+      "file": "f6.b0b064ca6b.m4a",
+      "note": 89,
+      "tune": 0,
+      "loop": [
+        0.488617,
+        2.031088
+      ],
+      "release": 0.300062,
+      "keys": [
+        87,
+        89
+      ]
+    },
+    {
+      "file": "g6.c4c4f86e63.m4a",
+      "note": 91,
+      "tune": 0,
+      "loop": [
+        0.504014,
+        2.023152
+      ],
+      "release": 0.300062,
+      "keys": [
+        90,
+        96
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "rock-organ-musescore"
+}

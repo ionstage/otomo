@@ -1,0 +1,178 @@
+{
+  "name": "harp",
+  "label": "Harp",
+  "title": "MuseScore General harp",
+  "description": "a concert harp",
+  "program": 46,
+  "range": [
+    24,
+    103
+  ],
+  "slide": "afresh",
+  "release": 9.601989333322141,
+  "recordings": [
+    {
+      "file": "as1.360dbc8a4f.m4a",
+      "note": 34,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        24,
+        39
+      ]
+    },
+    {
+      "file": "gs2.7266b25e50.m4a",
+      "note": 44,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        40,
+        46
+      ]
+    },
+    {
+      "file": "cs3.d1e0e5cc6d.m4a",
+      "note": 49,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        47,
+        50
+      ]
+    },
+    {
+      "file": "fs3.d49f43bb2c.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        51,
+        55
+      ]
+    },
+    {
+      "file": "gs3.7f2164f04f.m4a",
+      "note": 56,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        56,
+        59
+      ]
+    },
+    {
+      "file": "cs4.debf81d28d.m4a",
+      "note": 61,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        60,
+        62
+      ]
+    },
+    {
+      "file": "ds4.32723e3ffe.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        63,
+        65
+      ]
+    },
+    {
+      "file": "gs4.6f2ce37041.m4a",
+      "note": 68,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        66,
+        68
+      ]
+    },
+    {
+      "file": "as4.8539941146.m4a",
+      "note": 70,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        69,
+        71
+      ]
+    },
+    {
+      "file": "cs5.19dbab48c8.m4a",
+      "note": 73,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        72,
+        75
+      ]
+    },
+    {
+      "file": "fs5.ee5aa51239.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        76,
+        81
+      ]
+    },
+    {
+      "file": "b5.87ca01412d.m4a",
+      "note": 83,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        82,
+        98
+      ]
+    },
+    {
+      "file": "ds7.4e82991bfe.m4a",
+      "note": 99,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        99,
+        101
+      ]
+    },
+    {
+      "file": "fs7.098732e456.m4a",
+      "note": 102,
+      "tune": 0,
+      "loop": null,
+      "release": 9.601989,
+      "keys": [
+        102,
+        103
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "harp-musescore"
+}

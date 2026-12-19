@@ -1,0 +1,108 @@
+{
+  "name": "muted-trumpet",
+  "label": "Muted trumpet",
+  "title": "MuseScore General muted trumpet",
+  "description": "a trumpet with a mute",
+  "program": 59,
+  "range": [
+    52,
+    86
+  ],
+  "slide": "bend",
+  "release": 0.2399545930168563,
+  "recordings": [
+    {
+      "file": "fs3.79c02cf309.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        2.979093,
+        4.986122
+      ],
+      "release": 0.239955,
+      "keys": [
+        52,
+        59
+      ]
+    },
+    {
+      "file": "c4.a527ce77e8.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        2.982358,
+        4.970385
+      ],
+      "release": 0.239955,
+      "keys": [
+        60,
+        65
+      ]
+    },
+    {
+      "file": "fs4.074a5122e3.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        2.982245,
+        4.982426
+      ],
+      "release": 0.239955,
+      "keys": [
+        66,
+        70
+      ]
+    },
+    {
+      "file": "c5.136c7735e0.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        2.982993,
+        4.987279
+      ],
+      "release": 0.239955,
+      "keys": [
+        71,
+        74
+      ]
+    },
+    {
+      "file": "fs5.2e205bb129.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        2.983152,
+        4.97644
+      ],
+      "release": 0.239955,
+      "keys": [
+        75,
+        78
+      ]
+    },
+    {
+      "file": "c6.57cc8aa24e.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        2.982562,
+        5.032177
+      ],
+      "release": 0.239955,
+      "keys": [
+        79,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "muted-trumpet-musescore"
+}

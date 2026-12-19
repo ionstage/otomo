@@ -1,0 +1,220 @@
+{
+  "name": "choir",
+  "label": "Choir",
+  "title": "MuseScore General choir",
+  "description": "a choir singing \"ah\"",
+  "program": 52,
+  "range": [
+    40,
+    81
+  ],
+  "slide": "bend",
+  "release": 1.7003518764300594,
+  "recordings": [
+    {
+      "file": "fs2.cf902600a2.m4a",
+      "note": 42,
+      "tune": 19,
+      "loop": [
+        0.789093,
+        2.399478
+      ],
+      "release": 1.700352,
+      "keys": [
+        40,
+        42
+      ]
+    },
+    {
+      "file": "a2.cd07ee7d4c.m4a",
+      "note": 45,
+      "tune": 12,
+      "loop": [
+        1.022132,
+        2.89898
+      ],
+      "release": 1.700352,
+      "keys": [
+        43,
+        45
+      ]
+    },
+    {
+      "file": "c3.e62daf12ff.m4a",
+      "note": 48,
+      "tune": 20,
+      "loop": [
+        1.541882,
+        3.132902
+      ],
+      "release": 1.700352,
+      "keys": [
+        46,
+        48
+      ]
+    },
+    {
+      "file": "ds3.a0fa83dacc.m4a",
+      "note": 51,
+      "tune": 39,
+      "loop": [
+        1.494195,
+        3.262834
+      ],
+      "release": 1.700352,
+      "keys": [
+        49,
+        51
+      ]
+    },
+    {
+      "file": "fs3.33c5902e92.m4a",
+      "note": 54,
+      "tune": 28,
+      "loop": [
+        1.187029,
+        3.152744
+      ],
+      "release": 1.700352,
+      "keys": [
+        52,
+        54
+      ]
+    },
+    {
+      "file": "a3.347048ae06.m4a",
+      "note": 57,
+      "tune": 33,
+      "loop": [
+        1.033197,
+        2.727778
+      ],
+      "release": 1.700352,
+      "keys": [
+        55,
+        57
+      ]
+    },
+    {
+      "file": "c4.546ae4d04c.m4a",
+      "note": 60,
+      "tune": 12,
+      "loop": [
+        1.417211,
+        3.929342
+      ],
+      "release": 1.700352,
+      "keys": [
+        58,
+        60
+      ]
+    },
+    {
+      "file": "ds4.6142e59453.m4a",
+      "note": 63,
+      "tune": 19,
+      "loop": [
+        1.144467,
+        2.552971
+      ],
+      "release": 1.700352,
+      "keys": [
+        61,
+        63
+      ]
+    },
+    {
+      "file": "fs4.21100cf579.m4a",
+      "note": 66,
+      "tune": 12,
+      "loop": [
+        0.679206,
+        2.869138
+      ],
+      "release": 1.700352,
+      "keys": [
+        64,
+        66
+      ]
+    },
+    {
+      "file": "a4.0bb9c0516a.m4a",
+      "note": 69,
+      "tune": -3,
+      "loop": [
+        0.773107,
+        2.540771
+      ],
+      "release": 1.700352,
+      "keys": [
+        67,
+        69
+      ]
+    },
+    {
+      "file": "c5.1e8fe90fbc.m4a",
+      "note": 72,
+      "tune": 3,
+      "loop": [
+        0.679887,
+        2.875828
+      ],
+      "release": 1.700352,
+      "keys": [
+        70,
+        72
+      ]
+    },
+    {
+      "file": "ds5.a66f3aa65a.m4a",
+      "note": 75,
+      "tune": 28,
+      "loop": [
+        0.851383,
+        2.41102
+      ],
+      "release": 1.700352,
+      "keys": [
+        73,
+        75
+      ]
+    },
+    {
+      "file": "fs5.9b596627ae.m4a",
+      "note": 78,
+      "tune": 10,
+      "loop": [
+        0.584671,
+        3.097664
+      ],
+      "release": 1.700352,
+      "keys": [
+        76,
+        78
+      ]
+    },
+    {
+      "file": "a5.e2df433535.m4a",
+      "note": 81,
+      "tune": 14,
+      "loop": [
+        0.947279,
+        2.436621
+      ],
+      "release": 1.700352,
+      "keys": [
+        79,
+        81
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "choir-musescore"
+}

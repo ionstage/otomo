@@ -1,0 +1,234 @@
+{
+  "name": "marimba",
+  "label": "Marimba",
+  "title": "MuseScore General marimba, rolling when held",
+  "description": "a marimba",
+  "program": 12,
+  "range": [
+    36,
+    96
+  ],
+  "slide": "afresh",
+  "release": 0.5,
+  "recordings": [
+    {
+      "file": "c2.46a211de2e.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "ds2.382705dafb.m4a",
+      "note": 39,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "fs2.0b80520cf5.m4a",
+      "note": 42,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "a2.6c371fa046.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "c3.9c300d32e2.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "ds3.5a6618141b.m4a",
+      "note": 51,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "fs3.2ebaf99417.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "a3.f31fbc2a9b.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "c4.617a22ce7f.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "ds4.81bcdc957c.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "fs4.e8754a4b0c.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "a4.736b7e11a3.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "c5.b9516031de.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "ds5.e3adc0254d.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "fs5.3f73e53f4e.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "a5.27ddbc9f85.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "c6.09037d73be.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "ds6.270132e2f7.m4a",
+      "note": 87,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "fs6.e1462a60ac.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "a6.7ef213cea4.m4a",
+      "note": 93,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    },
+    {
+      "file": "c7.10a4569ffd.m4a",
+      "note": 96,
+      "tune": 0,
+      "loop": [
+        1.480907,
+        3.480862
+      ],
+      "release": 0.5
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, a held note rolls, its strike repeated from 0.42 s, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "marimba-musescore"
+}

@@ -1,0 +1,192 @@
+{
+  "name": "trombone",
+  "label": "Trombone",
+  "title": "MuseScore General trombone",
+  "description": "a trombone",
+  "program": 57,
+  "range": [
+    40,
+    72
+  ],
+  "slide": "bend",
+  "release": 0.4000724898613191,
+  "recordings": [
+    {
+      "file": "g2.8a9259e0c8.m4a",
+      "note": 43,
+      "tune": 10,
+      "loop": [
+        3.068095,
+        5.071156
+      ],
+      "release": 0.400072,
+      "keys": [
+        40,
+        43
+      ]
+    },
+    {
+      "file": "as2.18d8643bc6.m4a",
+      "note": 46,
+      "tune": -4,
+      "loop": [
+        3.058639,
+        5.062585
+      ],
+      "release": 0.400072,
+      "keys": [
+        44,
+        46
+      ]
+    },
+    {
+      "file": "c3.814fcecd25.m4a",
+      "note": 48,
+      "tune": 16,
+      "loop": [
+        3.067596,
+        5.075079
+      ],
+      "release": 0.400072,
+      "keys": [
+        47,
+        48
+      ]
+    },
+    {
+      "file": "ds3.63097f3bc3.m4a",
+      "note": 51,
+      "tune": 8,
+      "loop": [
+        3.066304,
+        5.063243
+      ],
+      "release": 0.400072,
+      "keys": [
+        49,
+        51
+      ]
+    },
+    {
+      "file": "f3.2ce28424f2.m4a",
+      "note": 53,
+      "tune": -5,
+      "loop": [
+        3.065601,
+        5.065601
+      ],
+      "release": 0.400072,
+      "keys": [
+        52,
+        54
+      ]
+    },
+    {
+      "file": "as3.ffc25d23d0.m4a",
+      "note": 58,
+      "tune": -6,
+      "loop": [
+        3.067732,
+        5.069909
+      ],
+      "release": 0.400072,
+      "keys": [
+        55,
+        58
+      ]
+    },
+    {
+      "file": "c4.0a787eb18b.m4a",
+      "note": 60,
+      "tune": -11,
+      "loop": [
+        3.064966,
+        5.062812
+      ],
+      "release": 0.400072,
+      "keys": [
+        59,
+        60
+      ]
+    },
+    {
+      "file": "ds4.debc352eb1.m4a",
+      "note": 63,
+      "tune": 8,
+      "loop": [
+        3.067846,
+        5.069841
+      ],
+      "release": 0.400072,
+      "keys": [
+        61,
+        63
+      ]
+    },
+    {
+      "file": "f4.0c724997ba.m4a",
+      "note": 65,
+      "tune": 2,
+      "loop": [
+        3.066508,
+        5.068707
+      ],
+      "release": 0.400072,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "g4.b6df3f06ac.m4a",
+      "note": 67,
+      "tune": 3,
+      "loop": [
+        3.064467,
+        5.059569
+      ],
+      "release": 0.400072,
+      "keys": [
+        66,
+        67
+      ]
+    },
+    {
+      "file": "as4.f4e09739a7.m4a",
+      "note": 70,
+      "tune": -6,
+      "loop": [
+        3.064603,
+        5.06678
+      ],
+      "release": 0.400072,
+      "keys": [
+        68,
+        70
+      ]
+    },
+    {
+      "file": "c5.cf8aada57f.m4a",
+      "note": 72,
+      "tune": 8,
+      "loop": [
+        3.066485,
+        5.065125
+      ],
+      "release": 0.400072,
+      "keys": [
+        71,
+        72
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "trombone-musescore"
+}

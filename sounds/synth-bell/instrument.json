@@ -1,0 +1,194 @@
+{
+  "name": "synth-bell",
+  "label": "Synth bell",
+  "title": "MuseScore General Fantasia, pad held",
+  "description": "a synthesizer bell over a soft pad",
+  "program": 88,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 4.999094040915632,
+  "recordings": [
+    {
+      "file": "c3.aa6a0509c3.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        8.123243,
+        12.576395
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "ds3.031e50b641.m4a",
+      "note": 51,
+      "tune": 0,
+      "loop": [
+        8.124195,
+        11.868798
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "fs3.41508663bd.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        8.124444,
+        11.27322
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "a3.0b7cc6cb72.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        8.120023,
+        12.078095
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "c4.956e47a19f.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        8.121293,
+        11.44966
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "ds4.643298ebf9.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        8.122585,
+        10.921383
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "fs4.47f4873d1f.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        8.120408,
+        10.473878
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "a4.fc32f30d73.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        8.120431,
+        12.701791
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "c5.183fae143e.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        8.119909,
+        11.972381
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "ds5.e900515c50.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        8.121088,
+        11.360635
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "fs5.c28832c8b4.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        8.120408,
+        10.84449
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "a5.6bc072e339.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        8.12059,
+        14.180703
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "c6.6eca244c2e.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        8.120227,
+        13.216168
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "ds6.017f267ffa.m4a",
+      "note": 87,
+      "tune": 0,
+      "loop": [
+        8.119683,
+        12.404853
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "fs6.ba56bdf3b7.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": [
+        8.252698,
+        11.856032
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "a6.1251c4f64d.m4a",
+      "note": 93,
+      "tune": 0,
+      "loop": [
+        8.119569,
+        12.469683
+      ],
+      "release": 4.999094
+    },
+    {
+      "file": "c7.0b72d9f91d.m4a",
+      "note": 96,
+      "tune": 0,
+      "loop": [
+        8.119569,
+        11.777574
+      ],
+      "release": 4.999094
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, sawstack layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "synth-bell-musescore"
+}

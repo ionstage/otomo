@@ -1,0 +1,164 @@
+{
+  "name": "brass-section",
+  "label": "Brass section",
+  "title": "MuseScore General brass section",
+  "description": "trumpets, horns and trombones together",
+  "program": 61,
+  "range": [
+    41,
+    84
+  ],
+  "slide": "bend",
+  "release": 0.5,
+  "recordings": [
+    {
+      "file": "f2.87802dc545.m4a",
+      "note": 41,
+      "tune": 0,
+      "loop": [
+        3.6522,
+        5.392653
+      ],
+      "release": 0.5,
+      "keys": [
+        41,
+        41
+      ]
+    },
+    {
+      "file": "c3.052dd32522.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        2.26966,
+        5.043696
+      ],
+      "release": 0.5,
+      "keys": [
+        42,
+        48
+      ]
+    },
+    {
+      "file": "fs3.1d41e763a8.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        2.082336,
+        5.147755
+      ],
+      "release": 0.5,
+      "keys": [
+        49,
+        54
+      ]
+    },
+    {
+      "file": "as3.fd91b75982.m4a",
+      "note": 58,
+      "tune": 0,
+      "loop": [
+        1.745578,
+        4.531701
+      ],
+      "release": 0.5,
+      "keys": [
+        55,
+        58
+      ]
+    },
+    {
+      "file": "c4.f793c7cc98.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        1.444898,
+        3.824399
+      ],
+      "release": 0.5,
+      "keys": [
+        59,
+        60
+      ]
+    },
+    {
+      "file": "f4.541c3adc5e.m4a",
+      "note": 65,
+      "tune": 0,
+      "loop": [
+        1.596327,
+        4.205941
+      ],
+      "release": 0.5,
+      "keys": [
+        61,
+        65
+      ]
+    },
+    {
+      "file": "a4.d10639b46a.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        1.22458,
+        3.53254
+      ],
+      "release": 0.5,
+      "keys": [
+        66,
+        69
+      ]
+    },
+    {
+      "file": "c5.b7b36018d4.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        0.584354,
+        2.383447
+      ],
+      "release": 0.5,
+      "keys": [
+        70,
+        72
+      ]
+    },
+    {
+      "file": "f5.b4a2391fe2.m4a",
+      "note": 77,
+      "tune": 0,
+      "loop": [
+        1.584263,
+        3.684036
+      ],
+      "release": 0.5,
+      "keys": [
+        73,
+        77
+      ]
+    },
+    {
+      "file": "c6.b2d371c5db.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        1.327279,
+        3.79966
+      ],
+      "release": 0.5,
+      "keys": [
+        78,
+        84
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "brass-section-musescore"
+}

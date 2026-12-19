@@ -1,0 +1,234 @@
+{
+  "name": "tenor-sax",
+  "label": "Tenor sax",
+  "title": "MuseScore General tenor sax",
+  "description": "a tenor saxophone",
+  "program": 66,
+  "range": [
+    44,
+    76
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "b2.48809af17e.m4a",
+      "note": 47,
+      "tune": 0,
+      "loop": [
+        11.321769,
+        13.367302
+      ],
+      "release": 0.300062,
+      "keys": [
+        44,
+        47
+      ]
+    },
+    {
+      "file": "cs3.d2bae233e3.m4a",
+      "note": 49,
+      "tune": 0,
+      "loop": [
+        11.320975,
+        13.399138
+      ],
+      "release": 0.300062,
+      "keys": [
+        48,
+        49
+      ]
+    },
+    {
+      "file": "ds3.dd75f6eb8a.m4a",
+      "note": 51,
+      "tune": -5,
+      "loop": [
+        11.321474,
+        13.398798
+      ],
+      "release": 0.300062,
+      "keys": [
+        50,
+        51
+      ]
+    },
+    {
+      "file": "e3.2a70cfcab4.m4a",
+      "note": 52,
+      "tune": -10,
+      "loop": [
+        11.320771,
+        13.221746
+      ],
+      "release": 0.300062,
+      "keys": [
+        52,
+        53
+      ]
+    },
+    {
+      "file": "g3.a5778db204.m4a",
+      "note": 55,
+      "tune": -5,
+      "loop": [
+        11.323197,
+        13.428639
+      ],
+      "release": 0.300062,
+      "keys": [
+        54,
+        55
+      ]
+    },
+    {
+      "file": "gs3.872accdb30.m4a",
+      "note": 56,
+      "tune": -4,
+      "loop": [
+        11.32093,
+        13.244172
+      ],
+      "release": 0.300062,
+      "keys": [
+        56,
+        57
+      ]
+    },
+    {
+      "file": "as3.c5ae7f8bac.m4a",
+      "note": 58,
+      "tune": -2,
+      "loop": [
+        11.320862,
+        13.376871
+      ],
+      "release": 0.300062,
+      "keys": [
+        58,
+        59
+      ]
+    },
+    {
+      "file": "c4.cd3dd0f28a.m4a",
+      "note": 60,
+      "tune": -15,
+      "loop": [
+        11.320862,
+        13.401837
+      ],
+      "release": 0.300062,
+      "keys": [
+        60,
+        61
+      ]
+    },
+    {
+      "file": "d4.5ba2adb5f2.m4a",
+      "note": 62,
+      "tune": -13,
+      "loop": [
+        11.321043,
+        13.297302
+      ],
+      "release": 0.300062,
+      "keys": [
+        62,
+        63
+      ]
+    },
+    {
+      "file": "f4.6d015a19a7.m4a",
+      "note": 65,
+      "tune": -8,
+      "loop": [
+        11.320635,
+        13.345646
+      ],
+      "release": 0.300062,
+      "keys": [
+        64,
+        65
+      ]
+    },
+    {
+      "file": "fs4.b6c0182dfb.m4a",
+      "note": 66,
+      "tune": -13,
+      "loop": [
+        11.321701,
+        13.275828
+      ],
+      "release": 0.300062,
+      "keys": [
+        66,
+        67
+      ]
+    },
+    {
+      "file": "a4.a5ef0bdf0f.m4a",
+      "note": 69,
+      "tune": -6,
+      "loop": [
+        11.32059,
+        13.219569
+      ],
+      "release": 0.300062,
+      "keys": [
+        68,
+        69
+      ]
+    },
+    {
+      "file": "b4.d4b0a50b05.m4a",
+      "note": 71,
+      "tune": -3,
+      "loop": [
+        11.320522,
+        13.280771
+      ],
+      "release": 0.300062,
+      "keys": [
+        70,
+        71
+      ]
+    },
+    {
+      "file": "cs5.293166cced.m4a",
+      "note": 73,
+      "tune": -2,
+      "loop": [
+        11.320884,
+        13.251882
+      ],
+      "release": 0.300062,
+      "keys": [
+        72,
+        73
+      ]
+    },
+    {
+      "file": "ds5.6690da655f.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        11.321587,
+        13.365102
+      ],
+      "release": 0.300062,
+      "keys": [
+        74,
+        76
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "tenor-sax-musescore"
+}

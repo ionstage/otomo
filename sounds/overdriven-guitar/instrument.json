@@ -1,0 +1,164 @@
+{
+  "name": "overdriven-guitar",
+  "label": "Overdriven guitar",
+  "title": "MuseScore General overdriven guitar, held at full level",
+  "description": "an electric guitar through an overdriven amplifier",
+  "program": 29,
+  "range": [
+    40,
+    86
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "e2.0d7a25aad5.m4a",
+      "note": 40,
+      "tune": -5,
+      "loop": [
+        11.277891,
+        13.265601
+      ],
+      "release": 0.300062,
+      "keys": [
+        40,
+        43
+      ]
+    },
+    {
+      "file": "a2.ef82e99f81.m4a",
+      "note": 45,
+      "tune": -6,
+      "loop": [
+        13.050408,
+        15.065692
+      ],
+      "release": 0.300062,
+      "keys": [
+        44,
+        48
+      ]
+    },
+    {
+      "file": "d3.bc5fce1585.m4a",
+      "note": 50,
+      "tune": 0,
+      "loop": [
+        10.941769,
+        12.934785
+      ],
+      "release": 0.300062,
+      "keys": [
+        49,
+        53
+      ]
+    },
+    {
+      "file": "g3.191a8f997b.m4a",
+      "note": 55,
+      "tune": 6,
+      "loop": [
+        7.353991,
+        9.35263
+      ],
+      "release": 0.300062,
+      "keys": [
+        54,
+        57
+      ]
+    },
+    {
+      "file": "b3.5d1f0b7e98.m4a",
+      "note": 59,
+      "tune": 5,
+      "loop": [
+        6.777143,
+        8.768254
+      ],
+      "release": 0.300062,
+      "keys": [
+        58,
+        60
+      ]
+    },
+    {
+      "file": "e4.5c34fde041.m4a",
+      "note": 64,
+      "tune": 10,
+      "loop": [
+        3.558866,
+        5.566757
+      ],
+      "release": 0.300062,
+      "keys": [
+        61,
+        65
+      ]
+    },
+    {
+      "file": "a4.8c4e9cdc12.m4a",
+      "note": 69,
+      "tune": 13,
+      "loop": [
+        3.129116,
+        5.130703
+      ],
+      "release": 0.300062,
+      "keys": [
+        66,
+        69
+      ]
+    },
+    {
+      "file": "b4.c627e9cfcc.m4a",
+      "note": 71,
+      "tune": 16,
+      "loop": [
+        3.17068,
+        5.17068
+      ],
+      "release": 0.300062,
+      "keys": [
+        70,
+        72
+      ]
+    },
+    {
+      "file": "e5.abaa481cd7.m4a",
+      "note": 76,
+      "tune": 18,
+      "loop": [
+        3.311769,
+        5.312177
+      ],
+      "release": 0.300062,
+      "keys": [
+        73,
+        76
+      ]
+    },
+    {
+      "file": "g5.6f68320ede.m4a",
+      "note": 79,
+      "tune": 19,
+      "loop": [
+        2.621678,
+        4.551293
+      ],
+      "release": 0.300062,
+      "keys": [
+        77,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "overdriven-guitar-musescore"
+}

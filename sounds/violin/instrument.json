@@ -1,0 +1,220 @@
+{
+  "name": "violin",
+  "label": "Violin",
+  "title": "MuseScore General violin",
+  "description": "a solo violin",
+  "program": 40,
+  "range": [
+    55,
+    100
+  ],
+  "slide": "bend",
+  "release": 0.6001243333326338,
+  "recordings": [
+    {
+      "file": "gs3.1b7d740caa.m4a",
+      "note": 56,
+      "tune": 15,
+      "loop": [
+        1.389252,
+        3.420385
+      ],
+      "release": 0.600124,
+      "keys": [
+        55,
+        58
+      ]
+    },
+    {
+      "file": "b3.1a86326002.m4a",
+      "note": 59,
+      "tune": 12,
+      "loop": [
+        0.926281,
+        2.86263
+      ],
+      "release": 0.600124,
+      "keys": [
+        59,
+        61
+      ]
+    },
+    {
+      "file": "d4.4c11d30747.m4a",
+      "note": 62,
+      "tune": -3,
+      "loop": [
+        0.858027,
+        2.796803
+      ],
+      "release": 0.600124,
+      "keys": [
+        62,
+        64
+      ]
+    },
+    {
+      "file": "f4.d5d3d60d0e.m4a",
+      "note": 65,
+      "tune": 0,
+      "loop": [
+        1.271451,
+        3.34898
+      ],
+      "release": 0.600124,
+      "keys": [
+        65,
+        67
+      ]
+    },
+    {
+      "file": "gs4.2d923c6fe3.m4a",
+      "note": 68,
+      "tune": -5,
+      "loop": [
+        1.228844,
+        3.157959
+      ],
+      "release": 0.600124,
+      "keys": [
+        68,
+        71
+      ]
+    },
+    {
+      "file": "d5.cba7ab5c01.m4a",
+      "note": 74,
+      "tune": -2,
+      "loop": [
+        1.654467,
+        3.735828
+      ],
+      "release": 0.600124,
+      "keys": [
+        72,
+        74
+      ]
+    },
+    {
+      "file": "f5.52d2fdbc87.m4a",
+      "note": 77,
+      "tune": -3,
+      "loop": [
+        1.116961,
+        3.174286
+      ],
+      "release": 0.600124,
+      "keys": [
+        75,
+        77
+      ]
+    },
+    {
+      "file": "gs5.03518e1123.m4a",
+      "note": 80,
+      "tune": 4,
+      "loop": [
+        1.101043,
+        3.021927
+      ],
+      "release": 0.600124,
+      "keys": [
+        78,
+        80
+      ]
+    },
+    {
+      "file": "b5.6b6dd27e61.m4a",
+      "note": 83,
+      "tune": 5,
+      "loop": [
+        1.445896,
+        3.412426
+      ],
+      "release": 0.600124,
+      "keys": [
+        81,
+        83
+      ]
+    },
+    {
+      "file": "d6.caa5c4329b.m4a",
+      "note": 86,
+      "tune": -14,
+      "loop": [
+        1.426145,
+        3.36449
+      ],
+      "release": 0.600124,
+      "keys": [
+        84,
+        86
+      ]
+    },
+    {
+      "file": "f6.7c0aa2f990.m4a",
+      "note": 89,
+      "tune": -9,
+      "loop": [
+        1.269274,
+        3.3539
+      ],
+      "release": 0.600124,
+      "keys": [
+        87,
+        89
+      ]
+    },
+    {
+      "file": "gs6.d0b466f3a8.m4a",
+      "note": 92,
+      "tune": -12,
+      "loop": [
+        1.079524,
+        3.024603
+      ],
+      "release": 0.600124,
+      "keys": [
+        90,
+        93
+      ]
+    },
+    {
+      "file": "b6.e3f7bc0e77.m4a",
+      "note": 95,
+      "tune": 33,
+      "loop": [
+        0.949705,
+        2.890794
+      ],
+      "release": 0.600124,
+      "keys": [
+        94,
+        96
+      ]
+    },
+    {
+      "file": "d7.b3374fdc06.m4a",
+      "note": 98,
+      "tune": 0,
+      "loop": [
+        0.695646,
+        2.73127
+      ],
+      "release": 0.600124,
+      "keys": [
+        97,
+        100
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "violin-musescore"
+}

@@ -1,0 +1,156 @@
+{
+  "name": "jazz-guitar",
+  "label": "Jazz guitar",
+  "title": "MuseScore General jazz guitar",
+  "description": "a warm electric guitar, as in jazz",
+  "program": 26,
+  "range": [
+    40,
+    86
+  ],
+  "slide": "afresh",
+  "release": 0.06002330906568776,
+  "recordings": [
+    {
+      "file": "e2.d677362ad8.m4a",
+      "note": 40,
+      "tune": -12,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        40,
+        40
+      ]
+    },
+    {
+      "file": "g2.eee0f37fd5.m4a",
+      "note": 43,
+      "tune": -25,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        41,
+        43
+      ]
+    },
+    {
+      "file": "a2.f14e73d0c6.m4a",
+      "note": 45,
+      "tune": -26,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        44,
+        45
+      ]
+    },
+    {
+      "file": "c3.e7f6a285f2.m4a",
+      "note": 48,
+      "tune": -28,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        46,
+        48
+      ]
+    },
+    {
+      "file": "d3.4f032844bb.m4a",
+      "note": 50,
+      "tune": -22,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        49,
+        50
+      ]
+    },
+    {
+      "file": "fs3.b13029f72c.m4a",
+      "note": 54,
+      "tune": -22,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        51,
+        54
+      ]
+    },
+    {
+      "file": "g3.543227a9a1.m4a",
+      "note": 55,
+      "tune": -18,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        55,
+        55
+      ]
+    },
+    {
+      "file": "b3.747c0d60e1.m4a",
+      "note": 59,
+      "tune": -25,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        56,
+        60
+      ]
+    },
+    {
+      "file": "e4.ffd854ed7e.m4a",
+      "note": 64,
+      "tune": -44,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        61,
+        64
+      ]
+    },
+    {
+      "file": "a4.9563447021.m4a",
+      "note": 69,
+      "tune": -45,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        65,
+        69
+      ]
+    },
+    {
+      "file": "d5.7a5b541fb0.m4a",
+      "note": 74,
+      "tune": -40,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        70,
+        74
+      ]
+    },
+    {
+      "file": "g5.df59d6ba74.m4a",
+      "note": 79,
+      "tune": -42,
+      "loop": null,
+      "release": 0.060023,
+      "keys": [
+        75,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "jazz-guitar-musescore"
+}

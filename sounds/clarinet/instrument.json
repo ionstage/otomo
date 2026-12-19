@@ -1,0 +1,220 @@
+{
+  "name": "clarinet",
+  "label": "Clarinet",
+  "title": "MuseScore General clarinet",
+  "description": "a clarinet",
+  "program": 71,
+  "range": [
+    50,
+    91
+  ],
+  "slide": "bend",
+  "release": 0.30006216666631697,
+  "recordings": [
+    {
+      "file": "e3.a8441ce259.m4a",
+      "note": 52,
+      "tune": -4,
+      "loop": [
+        4.076395,
+        5.909592
+      ],
+      "release": 0.300062,
+      "keys": [
+        50,
+        53
+      ]
+    },
+    {
+      "file": "gs3.a6319e73a2.m4a",
+      "note": 56,
+      "tune": -13,
+      "loop": [
+        4.076304,
+        5.909501
+      ],
+      "release": 0.300062,
+      "keys": [
+        54,
+        56
+      ]
+    },
+    {
+      "file": "b3.7e46d277fc.m4a",
+      "note": 59,
+      "tune": -9,
+      "loop": [
+        4.073855,
+        5.907098
+      ],
+      "release": 0.300062,
+      "keys": [
+        57,
+        59
+      ]
+    },
+    {
+      "file": "cs4.c737476a75.m4a",
+      "note": 61,
+      "tune": -13,
+      "loop": [
+        4.074966,
+        5.908163
+      ],
+      "release": 0.300062,
+      "keys": [
+        60,
+        62
+      ]
+    },
+    {
+      "file": "f4.fe67311ef9.m4a",
+      "note": 65,
+      "tune": -18,
+      "loop": [
+        4.076349,
+        5.909524
+      ],
+      "release": 0.300062,
+      "keys": [
+        63,
+        65
+      ]
+    },
+    {
+      "file": "gs4.a1a99bd909.m4a",
+      "note": 68,
+      "tune": -1,
+      "loop": [
+        4.074943,
+        5.908141
+      ],
+      "release": 0.300062,
+      "keys": [
+        66,
+        68
+      ]
+    },
+    {
+      "file": "as4.bad2f96533.m4a",
+      "note": 70,
+      "tune": -12,
+      "loop": [
+        4.076689,
+        5.909887
+      ],
+      "release": 0.300062,
+      "keys": [
+        69,
+        70
+      ]
+    },
+    {
+      "file": "c5.0e8416120a.m4a",
+      "note": 72,
+      "tune": -22,
+      "loop": [
+        4.076054,
+        5.909252
+      ],
+      "release": 0.300062,
+      "keys": [
+        71,
+        72
+      ]
+    },
+    {
+      "file": "d5.75c76545ac.m4a",
+      "note": 74,
+      "tune": -16,
+      "loop": [
+        4.076259,
+        5.909501
+      ],
+      "release": 0.300062,
+      "keys": [
+        73,
+        74
+      ]
+    },
+    {
+      "file": "e5.e6fac141bb.m4a",
+      "note": 76,
+      "tune": -17,
+      "loop": [
+        4.076145,
+        5.909342
+      ],
+      "release": 0.300062,
+      "keys": [
+        75,
+        76
+      ]
+    },
+    {
+      "file": "fs5.ff865f126d.m4a",
+      "note": 78,
+      "tune": 11,
+      "loop": [
+        4.07542,
+        5.908617
+      ],
+      "release": 0.300062,
+      "keys": [
+        77,
+        78
+      ]
+    },
+    {
+      "file": "gs5.ce4c7cca21.m4a",
+      "note": 80,
+      "tune": -4,
+      "loop": [
+        4.07576,
+        5.908957
+      ],
+      "release": 0.300062,
+      "keys": [
+        79,
+        80
+      ]
+    },
+    {
+      "file": "as5.c8ce265fc9.m4a",
+      "note": 82,
+      "tune": -12,
+      "loop": [
+        4.075805,
+        5.909002
+      ],
+      "release": 0.300062,
+      "keys": [
+        81,
+        82
+      ]
+    },
+    {
+      "file": "c6.b2aa8044d7.m4a",
+      "note": 84,
+      "tune": 4,
+      "loop": [
+        4.075578,
+        5.908776
+      ],
+      "release": 0.300062,
+      "keys": [
+        83,
+        91
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "clarinet-musescore"
+}

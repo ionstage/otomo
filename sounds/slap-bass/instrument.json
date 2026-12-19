@@ -1,0 +1,123 @@
+{
+  "name": "slap-bass",
+  "label": "Slap bass",
+  "title": "MuseScore General slap bass",
+  "description": "a bass guitar played by slapping the strings",
+  "program": 36,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "afresh",
+  "release": 0.20003624493065955,
+  "recordings": [
+    {
+      "file": "e1.9fc371c117.m4a",
+      "note": 28,
+      "tune": 2,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        28,
+        28
+      ]
+    },
+    {
+      "file": "fs1.7904be56d5.m4a",
+      "note": 30,
+      "tune": -4,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        29,
+        30
+      ]
+    },
+    {
+      "file": "gs1.f6374e2e87.m4a",
+      "note": 32,
+      "tune": -4,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        31,
+        32
+      ]
+    },
+    {
+      "file": "b1.598df8c8bd.m4a",
+      "note": 35,
+      "tune": 0,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        33,
+        35
+      ]
+    },
+    {
+      "file": "c2.d67daec62b.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        36,
+        37
+      ]
+    },
+    {
+      "file": "ds2.433122778b.m4a",
+      "note": 39,
+      "tune": 2,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        38,
+        39
+      ]
+    },
+    {
+      "file": "f2.0ae8d7f3e0.m4a",
+      "note": 41,
+      "tune": 4,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        40,
+        42
+      ]
+    },
+    {
+      "file": "g2.0d4f428af4.m4a",
+      "note": 43,
+      "tune": 1,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        43,
+        45
+      ]
+    },
+    {
+      "file": "c3.e6ffd4901d.m4a",
+      "note": 48,
+      "tune": -2,
+      "loop": null,
+      "release": 0.200036,
+      "keys": [
+        46,
+        67
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "slap-bass-musescore"
+}

@@ -1,0 +1,114 @@
+{
+  "name": "timpani",
+  "label": "Timpani",
+  "title": "MuseScore General timpani, rolling when held",
+  "description": "orchestral kettle drums",
+  "program": 47,
+  "range": [
+    38,
+    60
+  ],
+  "slide": "afresh",
+  "release": 0.8,
+  "recordings": [
+    {
+      "file": "d2.34e00dfb9c.m4a",
+      "note": 38,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "f2.a7e2ce7c1d.m4a",
+      "note": 41,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "gs2.daad155822.m4a",
+      "note": 44,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "b2.47a73f0b2c.m4a",
+      "note": 47,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "d3.78284603ef.m4a",
+      "note": 50,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "f3.3f3b27e864.m4a",
+      "note": 53,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "gs3.4fd30ae085.m4a",
+      "note": 56,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "b3.1114da27a5.m4a",
+      "note": 59,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    },
+    {
+      "file": "c4.6671f6004b.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        2.096916,
+        4.096735
+      ],
+      "release": 0.8
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, a held note rolls, its strike repeated from 0.6 s, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "timpani-musescore"
+}

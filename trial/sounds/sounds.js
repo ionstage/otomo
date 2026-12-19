@@ -125,7 +125,11 @@ function candidate(id) {
 // A group's candidates, without those the game did not choose if the
 // page is showing only the game's.
 function groupCandidates(g = group) {
-  return index.filter((c) => g.instruments.includes(c.name) && !(gameOnlyBox.checked && c.chosen === false));
+  // In the order of the group's instruments, each instrument's candidates
+  // in the order they are listed.
+  return index
+    .filter((c) => g.instruments.includes(c.name) && !(gameOnlyBox.checked && c.chosen === false))
+    .sort((a, b) => g.instruments.indexOf(a.name) - g.instruments.indexOf(b.name));
 }
 
 function shuffle(list) {
@@ -308,6 +312,24 @@ function usualNote(c) {
   return HELD_NOTES[c.name] ?? (c.range ? Math.round((c.range[0] + c.range[1]) / 2) : 60);
 }
 
+// How many semitones a held note or slide moves, by octaves, to fit a
+// candidate's range, so that switching to an instrument whose range it
+// is outside plays it within that range rather than far from its
+// recordings.
+function fitShift(c, midi) {
+  if (!c?.range) {
+    return 0;
+  }
+  let fitted = midi;
+  while (fitted < c.range[0]) {
+    fitted += 12;
+  }
+  while (fitted > c.range[1]) {
+    fitted -= 12;
+  }
+  return fitted - midi;
+}
+
 // How many octaves a part moves to fit an instrument's range: the shift
 // that leaves fewest notes outside it, the smallest of those.
 function octaveShift(part, range) {
@@ -353,8 +375,10 @@ function showPassages() {
     return button;
   });
   const range = groupRange();
-  const first = groupCandidates().find((c) => c.name === group.instruments[0]);
-  const usual = first ? usualNote(first) : null;
+  // The usual note is the selected candidate's, as the held note starts
+  // on it unless another is chosen.
+  const current = candidate(selected);
+  const usual = current ? usualNote(current) : null;
   if (range && group.passages.some((p) => p.kind === 'held' || p.kind === 'slide')) {
     // Any note of the range can be held, to hear one recording's loop.
     const label = document.createElement('label');
@@ -401,6 +425,7 @@ function chooseGroup(g) {
 function select(id) {
   selected = id;
   showCandidates();
+  showPassages();
   if (playing?.onSwitch) {
     playing.onSwitch(id);
   }
@@ -559,11 +584,11 @@ function syntheticEvents(passage) {
     return { events, length: at + 1.5 };
   }
   if (passage.kind === 'held') {
-    events.push({ at: 0, midi: base, length: 8 });
+    events.push({ at: 0, midi: base, length: 8, fit: true });
     return { events, length: 9.5 };
   }
   // A slide: within reach of the recording, then beyond it, then back.
-  events.push({ at: 0, midi: base, length: 4.5, slides: [[1, base + 2], [2, base + 7], [3, base]] });
+  events.push({ at: 0, midi: base, length: 4.5, slides: [[1, base + 2], [2, base + 7], [3, base]], fit: true });
   return { events, length: 6 };
 }
 
@@ -588,7 +613,8 @@ function playSynthetic(passage) {
       engine.drumHit(event.drum, time, LEVEL, 'trial', engine.output, selected);
       return;
     }
-    const voice = engine.startVoice(selected, event.midi, time, LEVEL);
+    const by = shiftFor(event);
+    const voice = engine.startVoice(selected, event.midi + by, time, LEVEL);
     const entry = { voice, event };
     sounding.add(entry);
     voice.release(start + event.at + event.length);
@@ -596,11 +622,24 @@ function playSynthetic(passage) {
     for (const [offset, midi] of event.slides ?? []) {
       later(() => {
         if (sounding.has(entry)) {
-          voice.setPitch(midi);
+          voice.setPitch(midi + by);
         }
       }, start + event.at + offset);
     }
   };
+  // A held note or slide is moved by octaves into the selected
+  // candidate's range, and the line says which note it plays.
+  const shiftFor = (event) => (event.fit ? fitShift(candidate(selected), event.midi) : 0);
+  const say = () => {
+    const held = events.find((event) => event.fit);
+    if (held) {
+      const by = shiftFor(held);
+      const name = INSTRUMENTS[candidate(selected).name].toLowerCase();
+      const whose = revealed ? `the ${name}${name.endsWith('s') ? '\'' : '\'s'}` : 'this candidate\'s';
+      playingLine.textContent = `Playing: ${passage.title}, on ${noteName(held.midi + by)}${by ? `, moved ${Math.abs(by / 12)} octave${Math.abs(by) > 12 ? 's' : ''} ${by > 0 ? 'up' : 'down'} into ${whose} range` : ''}`;
+    }
+  };
+  say();
   mine.timer = setInterval(() => {
     const until = engine.now() + SCHEDULE_AHEAD;
     while (next < events.length && start + events[next].at <= until) {
@@ -615,6 +654,7 @@ function playSynthetic(passage) {
   // again on the new one: a held note for what is left of it, a slide from
   // its beginning.
   mine.onSwitch = () => {
+    say();
     const now = engine.now();
     for (const entry of [...sounding]) {
       entry.voice.release(now);
@@ -626,7 +666,7 @@ function playSynthetic(passage) {
       } else if (event.length > 1) {
         const left = start + event.at + event.length - now;
         if (left > 0.3) {
-          const voice = engine.startVoice(selected, event.midi, now + 0.02, LEVEL);
+          const voice = engine.startVoice(selected, event.midi + shiftFor(event), now + 0.02, LEVEL);
           voice.release(now + left);
           const replaced = { voice, event };
           sounding.add(replaced);

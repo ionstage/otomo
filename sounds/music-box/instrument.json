@@ -1,0 +1,115 @@
+{
+  "name": "music-box",
+  "label": "Music box",
+  "title": "MuseScore General music box",
+  "description": "a music box",
+  "program": 10,
+  "range": [
+    60,
+    96
+  ],
+  "slide": "afresh",
+  "release": 3.250886829070097,
+  "recordings": [
+    {
+      "file": "c4.d7cd91cb75.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "ds4.3e14bfe0bd.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "fs4.eb9e9a64f2.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "a4.530b8a38b8.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "c5.14a021c8cc.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "ds5.954aae69c1.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "fs5.5490882964.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "a5.51c9251600.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "c6.8a68b2e54c.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "ds6.b3ba822ebb.m4a",
+      "note": 87,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "fs6.69dacae485.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "a6.6a5c61fd8f.m4a",
+      "note": 93,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    },
+    {
+      "file": "c7.33d781c314.m4a",
+      "note": 96,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "music-box-musescore"
+}

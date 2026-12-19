@@ -1,0 +1,178 @@
+{
+  "name": "contrabass",
+  "label": "Contrabass",
+  "title": "MuseScore General contrabass",
+  "description": "a bowed double bass",
+  "program": 43,
+  "range": [
+    28,
+    60
+  ],
+  "slide": "bend",
+  "release": 0.7202984309158765,
+  "recordings": [
+    {
+      "file": "f1.8976d2d5e7.m4a",
+      "note": 29,
+      "tune": 11,
+      "loop": [
+        1.087029,
+        3.162948
+      ],
+      "release": 0.720298,
+      "keys": [
+        28,
+        29
+      ]
+    },
+    {
+      "file": "gs1.ac2371e221.m4a",
+      "note": 32,
+      "tune": 6,
+      "loop": [
+        0.893175,
+        2.983379
+      ],
+      "release": 0.720298,
+      "keys": [
+        30,
+        32
+      ]
+    },
+    {
+      "file": "b1.6f52e41fff.m4a",
+      "note": 35,
+      "tune": -7,
+      "loop": [
+        0.946553,
+        2.883424
+      ],
+      "release": 0.720298,
+      "keys": [
+        33,
+        35
+      ]
+    },
+    {
+      "file": "d2.08fa43f0c4.m4a",
+      "note": 38,
+      "tune": 22,
+      "loop": [
+        1.024467,
+        3.010998
+      ],
+      "release": 0.720298,
+      "keys": [
+        36,
+        38
+      ]
+    },
+    {
+      "file": "f2.209b82ac90.m4a",
+      "note": 41,
+      "tune": 14,
+      "loop": [
+        0.83093,
+        2.863764
+      ],
+      "release": 0.720298,
+      "keys": [
+        39,
+        41
+      ]
+    },
+    {
+      "file": "gs2.92727ffeb6.m4a",
+      "note": 44,
+      "tune": 14,
+      "loop": [
+        1.042676,
+        3.081723
+      ],
+      "release": 0.720298,
+      "keys": [
+        42,
+        44
+      ]
+    },
+    {
+      "file": "b2.445f91eb1a.m4a",
+      "note": 47,
+      "tune": 13,
+      "loop": [
+        0.890703,
+        2.947234
+      ],
+      "release": 0.720298,
+      "keys": [
+        45,
+        48
+      ]
+    },
+    {
+      "file": "d3.161dd713a4.m4a",
+      "note": 50,
+      "tune": 6,
+      "loop": [
+        0.784603,
+        2.767596
+      ],
+      "release": 0.720298,
+      "keys": [
+        49,
+        51
+      ]
+    },
+    {
+      "file": "e3.71e03f9acf.m4a",
+      "note": 52,
+      "tune": 10,
+      "loop": [
+        0.974376,
+        3.057143
+      ],
+      "release": 0.720298,
+      "keys": [
+        52,
+        54
+      ]
+    },
+    {
+      "file": "g3.49e77c5a0a.m4a",
+      "note": 55,
+      "tune": 3,
+      "loop": [
+        1.371179,
+        3.306893
+      ],
+      "release": 0.720298,
+      "keys": [
+        55,
+        57
+      ]
+    },
+    {
+      "file": "as3.70a28daf05.m4a",
+      "note": 58,
+      "tune": 0,
+      "loop": [
+        1.316621,
+        3.286417
+      ],
+      "release": 0.720298,
+      "keys": [
+        58,
+        60
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "contrabass-musescore"
+}

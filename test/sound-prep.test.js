@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyEnvelope, attributionList, envelope, evenOut, renderRecipe, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
+  applyEnvelope, attributionList, peak, rms, envelope, evenOut, renderRecipe, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
@@ -469,4 +469,30 @@ test('renderRecipe makes a note that repeats every cycle, in tune, softened and 
   const dark = renderRecipe({ ...recipe, cutoff: 300 }, 45, 1, rate).samples;
   assert.ok(roughness(dark) < roughness(samples));
   assert.throws(() => renderRecipe({ oscillators: [{ wave: 'noise' }] }, 45, 1, rate));
+});
+
+test('rollNote keeps the strike, then repeats it in a roll that loops exactly', () => {
+  const rate = 1000;
+  // A strike: a click falling over a second.
+  const strike = Float32Array.from({ length: rate }, (_, i) => Math.sin(i * 0.9) * (1 - i / rate));
+  const roll = { from: 0.5, speed: 10, level: 6, rise: 0.2, cut: 0.3, loop: 1 };
+  const { samples, start, end } = rollNote(strike, rate, roll, seededRandom(1), 0.05);
+  // Untouched before the roll.
+  assert.deepEqual([...samples.subarray(0, 500)], [...strike.subarray(0, 500)]);
+  // The loop is ten strikes, after the rise, the strikes' length and room
+  // for the crossfade, and the sound repeats across it.
+  assert.equal(end - start, 1000);
+  assert.ok(start >= 500 + 200 + 300 + 50);
+  assert.equal(samples.length, end);
+  // The stretch the crossfade blends, before the start, is the same as
+  // the one before the end.
+  for (let k = 1; k <= 50; k += 1) {
+    assert.ok(Math.abs(samples[start - k] - samples[end - k]) < 1e-6);
+  }
+  // The roll is `level` dB quieter than the strike's first quarter second.
+  const struck = 20 * Math.log10(rms(strike, 0, 250));
+  const rolled = 20 * Math.log10(rms(samples, start, end));
+  assert.ok(Math.abs(struck - rolled - 6) < 0.5);
+  // The same seed makes the same note.
+  assert.deepEqual([...rollNote(strike, rate, roll, seededRandom(1), 0.05).samples], [...samples]);
 });

@@ -24,6 +24,9 @@
 //   with the reason.
 // - holdLayers: the starts of the names of samples whose layers hold
 //   their level once risen, rather than falling to their sustain level, as a pad does.
+// - roll: { from, speed, level, rise, cut, loop, release }, a held note
+//   of a struck instrument rolling from `from` seconds (see rollNote in
+//   tools/sound-prep.js), stopping on release over `release` seconds.
 // - evenOut: { from, fade }, a held note's fall evened out from `from`
 //   seconds, so that a recording that dies away holds its level there,
 //   and its loop crossfaded over up to `fade` seconds rather than 0.12.
@@ -203,9 +206,13 @@ const INSTRUMENTS = {
   'orchestra-hit': { label: 'Orchestra hit', description: 'a whole orchestra striking one chord', program: 55, range: [48, 84], slide: 'afresh', release: 0.3 },
   'music-box': { label: 'Music box', description: 'a music box', program: 10, range: [60, 96], slide: 'afresh', release: 0.3 },
   'vibraphone': { label: 'Vibraphone', description: 'a vibraphone', program: 11, range: [53, 89], slide: 'afresh', release: 0.3 },
-  'marimba': { label: 'Marimba', description: 'a marimba', program: 12, range: [36, 96], slide: 'afresh', release: 0.3 },
-  'timpani': { label: 'Timpani', description: 'orchestral kettle drums', program: 47, range: [38, 60], slide: 'afresh', release: 0.3 },
-  'steel-drums': { label: 'Steel drums', description: 'Caribbean steel pans', program: 114, range: [60, 88], slide: 'afresh', release: 0.3 },
+  // The marimba, timpani and steel drums roll when held: a held note
+  // starts with its strike, and then the strike repeats, as a player's
+  // roll, which stops on release (see rollNote in tools/sound-prep.js).
+  // Each roll's start and speed were set by ear.
+  'marimba': { label: 'Marimba', description: 'a marimba', program: 12, range: [36, 96], slide: 'afresh', release: 0.3, sustained: true },
+  'timpani': { label: 'Timpani', description: 'orchestral kettle drums', program: 47, range: [38, 60], slide: 'afresh', release: 0.3, sustained: true },
+  'steel-drums': { label: 'Steel drums', description: 'Caribbean steel pans', program: 114, range: [60, 88], slide: 'afresh', release: 0.3, sustained: true },
   'harmonica': { label: 'Harmonica', description: 'a harmonica', program: 22, range: [60, 96], slide: 'bend', release: 0.3, sustained: true },
   'pan-flute': { label: 'Pan flute', description: 'pan pipes', program: 75, range: [60, 91], slide: 'bend', release: 0.3, sustained: true },
   'shakuhachi': { label: 'Shakuhachi', description: 'a Japanese bamboo flute', program: 77, range: [62, 86], slide: 'bend', release: 0.3, sustained: true },
@@ -383,9 +390,17 @@ const LIST = [
   musescore('orchestra-hit', 55, { pitchCheck: { mode: 'skip', reason: 'it is a chord of the whole orchestra, with no one pitch to measure' } }),
   musescore('music-box', 10, { layers: true }),
   musescore('vibraphone', 11),
-  musescore('marimba', 12),
-  musescore('timpani', 47, { pitchCheck: { mode: 'skip', reason: 'a kettle drum\'s pitch is too blurred by its strike to measure' } }),
-  musescore('steel-drums', 114, { pitchCheck: { mode: 'warn', reason: 'a steel pan\'s octave partial is stronger than its fundamental' } }),
+  // The rolls are made key by key (`layers`), the strike pitched to each
+  // before it rolls, so that the game pitches a roll by at most 1.5
+  // semitones, and its start and speed by at most 9%.
+  { ...musescore('marimba', 12, { layers: true, roll: { from: 0.42, speed: 11, level: 4, rise: 0.25, cut: 0.6, loop: 2, release: 0.5 } }),
+    title: 'MuseScore General marimba, rolling when held' },
+  { ...musescore('timpani', 47, { layers: true, roll: { from: 0.6, speed: 13, level: 4, rise: 0.3, cut: 1, loop: 2, release: 0.8 },
+    pitchCheck: { mode: 'skip', reason: 'a kettle drum\'s pitch is too blurred by its strike to measure' } }),
+  title: 'MuseScore General timpani, rolling when held' },
+  { ...musescore('steel-drums', 114, { layers: true, roll: { from: 0.4, speed: 11, level: 4, rise: 0.25, cut: 0.5, loop: 2, release: 0.4 },
+    pitchCheck: { mode: 'warn', reason: 'a steel pan\'s octave partial is stronger than its fundamental' } }),
+  title: 'MuseScore General steel drums, rolling when held' },
   musescore('harmonica', 22, { layers: true }),
   musescore('pan-flute', 75),
   musescore('shakuhachi', 77),
@@ -405,12 +420,61 @@ export const SOURCE_LIST = SOURCES;
 // source, change its candidate here and run
 // node tools/prepare-sounds.js --chosen.
 export const CHOSEN = {
-  piano: 'piano-musescore',
-  strings: 'strings-musescore',
-  flute: 'flute-musescore',
-  trumpet: 'trumpet-musescore',
-  'electric-bass': 'electric-bass-code',
+  // In the order of the design's table, which the game's list follows.
+  'piano': 'piano-musescore',
+  'electric-piano': 'electric-piano-musescore',
+  'harpsichord': 'harpsichord-musescore',
+  'rock-organ': 'rock-organ-musescore',
+  'pipe-organ': 'pipe-organ-musescore',
+  'accordion': 'accordion-musescore',
+  'classical-guitar': 'classical-guitar-musescore',
+  'acoustic-guitar': 'acoustic-guitar-musescore',
+  'jazz-guitar': 'jazz-guitar-musescore',
+  'clean-guitar': 'clean-guitar-musescore',
+  'overdriven-guitar': 'overdriven-guitar-musescore',
+  'distortion-guitar': 'distortion-guitar-musescore',
+  'rock-guitar': 'rock-guitar-fsbs',
   'acoustic-bass': 'acoustic-bass-musescore',
+  'electric-bass': 'electric-bass-code',
+  'picked-bass': 'picked-bass-musescore',
+  'slap-bass': 'slap-bass-musescore',
+  'synth-bass': 'synth-bass-musescore',
+  'violin': 'violin-musescore',
+  'cello': 'cello-musescore',
+  'contrabass': 'contrabass-musescore',
+  'harp': 'harp-musescore',
+  'trumpet': 'trumpet-musescore',
+  'trombone': 'trombone-musescore',
+  'tuba': 'tuba-musescore',
+  'muted-trumpet': 'muted-trumpet-musescore',
+  'french-horn': 'french-horn-musescore',
+  'soprano-sax': 'soprano-sax-musescore',
+  'alto-sax': 'alto-sax-musescore',
+  'tenor-sax': 'tenor-sax-musescore',
+  'oboe': 'oboe-musescore',
+  'bassoon': 'bassoon-musescore',
+  'clarinet': 'clarinet-musescore',
+  'piccolo': 'piccolo-musescore',
+  'flute': 'flute-musescore',
+  'strings': 'strings-musescore',
+  'pizzicato-strings': 'pizzicato-strings-musescore',
+  'brass-section': 'brass-section-musescore',
+  'choir': 'choir-musescore',
+  'orchestra-hit': 'orchestra-hit-musescore',
+  'music-box': 'music-box-musescore',
+  'vibraphone': 'vibraphone-musescore',
+  'marimba': 'marimba-musescore',
+  'timpani': 'timpani-musescore',
+  'steel-drums': 'steel-drums-musescore',
+  'harmonica': 'harmonica-musescore',
+  'pan-flute': 'pan-flute-musescore',
+  'shakuhachi': 'shakuhachi-musescore',
+  'ocarina': 'ocarina-musescore',
+  'banjo': 'banjo-musescore',
+  'shamisen': 'shamisen-musescore',
+  'koto': 'koto-musescore',
+  'synth-bell': 'synth-bell-musescore',
+  'synth-pad': 'synth-pad-musescore',
   'pop-kit': 'pop-kit-musescore',
 };
 

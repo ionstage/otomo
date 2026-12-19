@@ -1,0 +1,108 @@
+{
+  "name": "accordion",
+  "label": "Accordion",
+  "title": "MuseScore General accordion",
+  "description": "an accordion",
+  "program": 21,
+  "range": [
+    53,
+    93
+  ],
+  "slide": "bend",
+  "release": 0.4000724898613191,
+  "recordings": [
+    {
+      "file": "c4.ef0d7b9153.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        1.781361,
+        8.384898
+      ],
+      "release": 0.400072,
+      "keys": [
+        53,
+        60
+      ]
+    },
+    {
+      "file": "fs4.741798c5ed.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        2.102063,
+        6.518209
+      ],
+      "release": 0.400072,
+      "keys": [
+        61,
+        66
+      ]
+    },
+    {
+      "file": "c5.b017ed2b7e.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        1.724354,
+        4.636916
+      ],
+      "release": 0.400072,
+      "keys": [
+        67,
+        72
+      ]
+    },
+    {
+      "file": "fs5.8dd5e9ebc3.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        1.196395,
+        3.383741
+      ],
+      "release": 0.400072,
+      "keys": [
+        73,
+        78
+      ]
+    },
+    {
+      "file": "c6.2d7db3a97c.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        0.478209,
+        2.815941
+      ],
+      "release": 0.400072,
+      "keys": [
+        79,
+        84
+      ]
+    },
+    {
+      "file": "fs6.900d73ef11.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": [
+        0.274875,
+        2.213923
+      ],
+      "release": 0.400072,
+      "keys": [
+        85,
+        93
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "accordion-musescore"
+}

@@ -1,0 +1,134 @@
+{
+  "name": "steel-drums",
+  "label": "Steel drums",
+  "title": "MuseScore General steel drums, rolling when held",
+  "description": "Caribbean steel pans",
+  "program": 114,
+  "range": [
+    60,
+    88
+  ],
+  "slide": "afresh",
+  "release": 0.4,
+  "recordings": [
+    {
+      "file": "c4.9b4e4e0b05.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "ds4.0e044eb3fc.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "fs4.1fca50c925.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "a4.e64fbe3682.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "c5.1f7c57dfb6.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "ds5.1e5d39fa75.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "fs5.c84571292e.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "a5.524e4c23f6.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "c6.4f1f60dd33.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "ds6.b263f344ed.m4a",
+      "note": 87,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    },
+    {
+      "file": "e6.0013e90eef.m4a",
+      "note": 88,
+      "tune": 0,
+      "loop": [
+        1.360907,
+        3.360862
+      ],
+      "release": 0.4
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, a held note rolls, its strike repeated from 0.4 s, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "steel-drums-musescore"
+}

@@ -1,0 +1,184 @@
+{
+  "name": "cello",
+  "label": "Cello",
+  "title": "MuseScore General cello",
+  "description": "a solo cello",
+  "program": 42,
+  "range": [
+    36,
+    81
+  ],
+  "slide": "bend",
+  "release": 0.6001243333326338,
+  "recordings": [
+    {
+      "file": "c2.0912f5acbe.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": [
+        1.247551,
+        3.321293
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "ds2.8468816b92.m4a",
+      "note": 39,
+      "tune": 0,
+      "loop": [
+        1.214467,
+        3.264467
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "fs2.d41f924641.m4a",
+      "note": 42,
+      "tune": 0,
+      "loop": [
+        0.917256,
+        2.851111
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "a2.4cb8d9c7c1.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": [
+        1.06805,
+        3.039229
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "c3.31ddd91c05.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        0.940023,
+        2.931474
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "ds3.ad00a2a6a2.m4a",
+      "note": 51,
+      "tune": 0,
+      "loop": [
+        1.011383,
+        3.002132
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "fs3.845cca5097.m4a",
+      "note": 54,
+      "tune": 0,
+      "loop": [
+        1.017755,
+        3.00542
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "a3.df41623f28.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": [
+        1.242971,
+        3.165488
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "c4.cc9f4d9c8e.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        1.064286,
+        3.040136
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "ds4.304b79582b.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": [
+        0.887392,
+        2.866077
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "fs4.31ae781810.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        0.66907,
+        2.760952
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "a4.8a2540ec17.m4a",
+      "note": 69,
+      "tune": 0,
+      "loop": [
+        0.914717,
+        2.849796
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "c5.80fb75c3bd.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        0.888435,
+        2.913107
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "ds5.2cf9ac2679.m4a",
+      "note": 75,
+      "tune": 0,
+      "loop": [
+        1.055397,
+        2.993991
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "fs5.faa984e15a.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        0.907166,
+        2.863379
+      ],
+      "release": 0.600124
+    },
+    {
+      "file": "a5.1ac19426b9.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": [
+        0.781859,
+        2.83805
+      ],
+      "release": 0.600124
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "cello-musescore"
+}

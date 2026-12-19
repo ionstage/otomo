@@ -1,0 +1,68 @@
+{
+  "name": "synth-bass",
+  "label": "Synth bass",
+  "title": "MuseScore General Synth Bass 1",
+  "description": "a synthesizer bass",
+  "program": 38,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "afresh",
+  "release": 0.5,
+  "recordings": [
+    {
+      "file": "fs1.abe3428b77.m4a",
+      "note": 30,
+      "tune": -3,
+      "loop": null,
+      "release": 0.5,
+      "keys": [
+        28,
+        31
+      ]
+    },
+    {
+      "file": "fs2.902fad4608.m4a",
+      "note": 42,
+      "tune": -3,
+      "loop": null,
+      "release": 0.5,
+      "keys": [
+        32,
+        43
+      ]
+    },
+    {
+      "file": "fs3.c0acef6120.m4a",
+      "note": 54,
+      "tune": -3,
+      "loop": null,
+      "release": 0.5,
+      "keys": [
+        44,
+        55
+      ]
+    },
+    {
+      "file": "fs4.f279a9054d.m4a",
+      "note": 66,
+      "tune": -3,
+      "loop": null,
+      "release": 0.5,
+      "keys": [
+        56,
+        67
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "synth-bass-musescore"
+}

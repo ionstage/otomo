@@ -1,0 +1,141 @@
+{
+  "name": "rock-guitar",
+  "label": "Rock guitar",
+  "title": "FreePats FSBS dist1, as power chords, held at full level",
+  "description": "a distorted electric guitar playing power chords",
+  "program": 30,
+  "range": [
+    36,
+    75
+  ],
+  "slide": "bend",
+  "release": 0.15,
+  "recordings": [
+    {
+      "file": "c2.9393cb3aef.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": [
+        1.301361,
+        3.299206
+      ]
+    },
+    {
+      "file": "e2.3c98bbd9df.m4a",
+      "note": 40,
+      "tune": 0,
+      "loop": [
+        1.30322,
+        3.300249
+      ]
+    },
+    {
+      "file": "f2.5c25f380af.m4a",
+      "note": 41,
+      "tune": 0,
+      "loop": [
+        1.302834,
+        3.300113
+      ]
+    },
+    {
+      "file": "a2.058439334e.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": [
+        1.300862,
+        3.300023
+      ]
+    },
+    {
+      "file": "c3.6b04963826.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": [
+        1.300952,
+        3.300249
+      ]
+    },
+    {
+      "file": "d3.ce0de8951c.m4a",
+      "note": 50,
+      "tune": 0,
+      "loop": [
+        1.30034,
+        3.299819
+      ]
+    },
+    {
+      "file": "g3.9aa87391db.m4a",
+      "note": 55,
+      "tune": 0,
+      "loop": [
+        1.30059,
+        3.299887
+      ]
+    },
+    {
+      "file": "b3.bb7ef344f6.m4a",
+      "note": 59,
+      "tune": 0,
+      "loop": [
+        1.300091,
+        3.299819
+      ]
+    },
+    {
+      "file": "cs4.98102aceb9.m4a",
+      "note": 61,
+      "tune": 0,
+      "loop": [
+        1.300204,
+        3.300113
+      ]
+    },
+    {
+      "file": "e4.4b0fcc04ec.m4a",
+      "note": 64,
+      "tune": 0,
+      "loop": [
+        1.300295,
+        3.299864
+      ]
+    },
+    {
+      "file": "g4.5d1e6a77f9.m4a",
+      "note": 67,
+      "tune": 0,
+      "loop": [
+        1.300136,
+        3.300159
+      ]
+    },
+    {
+      "file": "c5.081c931cb2.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        1.300091,
+        3.300227
+      ]
+    },
+    {
+      "file": "d5.b801e146a5.m4a",
+      "note": 74,
+      "tune": 0,
+      "loop": [
+        1.300204,
+        3.300068
+      ]
+    }
+  ],
+  "source": {
+    "work": "Electric Guitar FSBS bridge pickups (dist1), 2022-09-11",
+    "author": "FreePats",
+    "url": "https://github.com/freepats/electric-guitar-FSBS-dist1",
+    "licence": "CC0 1.0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "trimmed, mixed to mono, notes joined into chords, each note's fall evened out from 0.3 s, so it holds, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "rock-guitar-fsbs"
+}

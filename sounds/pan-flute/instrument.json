@@ -1,0 +1,108 @@
+{
+  "name": "pan-flute",
+  "label": "Pan flute",
+  "title": "MuseScore General pan flute",
+  "description": "pan pipes",
+  "program": 75,
+  "range": [
+    60,
+    91
+  ],
+  "slide": "bend",
+  "release": 0.20003624493065955,
+  "recordings": [
+    {
+      "file": "c4.8790569de2.m4a",
+      "note": 60,
+      "tune": 0,
+      "loop": [
+        0.603923,
+        3.440975
+      ],
+      "release": 0.200036,
+      "keys": [
+        60,
+        61
+      ]
+    },
+    {
+      "file": "fs4.77e0577402.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": [
+        0.399683,
+        1.819184
+      ],
+      "release": 0.200036,
+      "keys": [
+        62,
+        67
+      ]
+    },
+    {
+      "file": "c5.f76c4d6014.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        0.496735,
+        3.34644
+      ],
+      "release": 0.200036,
+      "keys": [
+        68,
+        73
+      ]
+    },
+    {
+      "file": "fs5.35d96acb10.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": [
+        0.494263,
+        2.203469
+      ],
+      "release": 0.200036,
+      "keys": [
+        74,
+        79
+      ]
+    },
+    {
+      "file": "c6.b2e05f1dce.m4a",
+      "note": 84,
+      "tune": 0,
+      "loop": [
+        0.443107,
+        1.843424
+      ],
+      "release": 0.200036,
+      "keys": [
+        80,
+        85
+      ]
+    },
+    {
+      "file": "fs6.eb678f5a95.m4a",
+      "note": 90,
+      "tune": 0,
+      "loop": [
+        0.322608,
+        2.568753
+      ],
+      "release": 0.200036,
+      "keys": [
+        86,
+        91
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "pan-flute-musescore"
+}

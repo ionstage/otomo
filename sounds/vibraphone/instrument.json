@@ -1,0 +1,123 @@
+{
+  "name": "vibraphone",
+  "label": "Vibraphone",
+  "title": "MuseScore General vibraphone",
+  "description": "a vibraphone",
+  "program": 11,
+  "range": [
+    53,
+    89
+  ],
+  "slide": "afresh",
+  "release": 1,
+  "recordings": [
+    {
+      "file": "a3.d1cfbdcb6c.m4a",
+      "note": 57,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        53,
+        57
+      ]
+    },
+    {
+      "file": "ds4.c3e6e6a9b5.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        58,
+        63
+      ]
+    },
+    {
+      "file": "fs4.0ff6989903.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        64,
+        66
+      ]
+    },
+    {
+      "file": "b4.e41ebc753c.m4a",
+      "note": 71,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        67,
+        71
+      ]
+    },
+    {
+      "file": "fs5.4c63a9fb17.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        72,
+        78
+      ]
+    },
+    {
+      "file": "a5.dfed956901.m4a",
+      "note": 81,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        79,
+        81
+      ]
+    },
+    {
+      "file": "cs6.9d9ea9b534.m4a",
+      "note": 85,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        82,
+        85
+      ]
+    },
+    {
+      "file": "e6.b9de184e50.m4a",
+      "note": 88,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        86,
+        88
+      ]
+    },
+    {
+      "file": "as6.f733ae9f27.m4a",
+      "note": 94,
+      "tune": 0,
+      "loop": null,
+      "release": 1,
+      "keys": [
+        89,
+        89
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "vibraphone-musescore"
+}

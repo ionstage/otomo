@@ -1,0 +1,38 @@
+{
+  "name": "shakuhachi",
+  "label": "Shakuhachi",
+  "title": "MuseScore General shakuhachi",
+  "description": "a Japanese bamboo flute",
+  "program": 77,
+  "range": [
+    62,
+    86
+  ],
+  "slide": "bend",
+  "release": 0.4000724898613191,
+  "recordings": [
+    {
+      "file": "c5.42d43d1743.m4a",
+      "note": 72,
+      "tune": 0,
+      "loop": [
+        6.963129,
+        8.762744
+      ],
+      "release": 0.400072,
+      "keys": [
+        62,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "shakuhachi-musescore"
+}

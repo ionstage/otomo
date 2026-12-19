@@ -1,0 +1,164 @@
+{
+  "name": "distortion-guitar",
+  "label": "Distortion guitar",
+  "title": "MuseScore General distortion guitar, held at full level",
+  "description": "an electric guitar through a distortion pedal",
+  "program": 30,
+  "range": [
+    40,
+    86
+  ],
+  "slide": "bend",
+  "release": 0.3886832026771237,
+  "recordings": [
+    {
+      "file": "e2.0c2b1ba36d.m4a",
+      "note": 40,
+      "tune": 0,
+      "loop": [
+        11.273447,
+        13.384649
+      ],
+      "release": 0.388683,
+      "keys": [
+        40,
+        43
+      ]
+    },
+    {
+      "file": "a2.370457b3e3.m4a",
+      "note": 45,
+      "tune": -4,
+      "loop": [
+        4.193741,
+        5.600113
+      ],
+      "release": 0.388683,
+      "keys": [
+        44,
+        48
+      ]
+    },
+    {
+      "file": "d3.22113fafb6.m4a",
+      "note": 50,
+      "tune": 0,
+      "loop": [
+        4.03415,
+        5.7978
+      ],
+      "release": 0.388683,
+      "keys": [
+        49,
+        53
+      ]
+    },
+    {
+      "file": "g3.f3e9781722.m4a",
+      "note": 55,
+      "tune": -1,
+      "loop": [
+        4.083696,
+        5.139388
+      ],
+      "release": 0.388683,
+      "keys": [
+        54,
+        57
+      ]
+    },
+    {
+      "file": "b3.33b6df69af.m4a",
+      "note": 59,
+      "tune": -2,
+      "loop": [
+        2.886463,
+        4.646757
+      ],
+      "release": 0.388683,
+      "keys": [
+        58,
+        60
+      ]
+    },
+    {
+      "file": "e4.6d76af4224.m4a",
+      "note": 64,
+      "tune": -1,
+      "loop": [
+        2.621814,
+        4.381134
+      ],
+      "release": 0.388683,
+      "keys": [
+        61,
+        65
+      ]
+    },
+    {
+      "file": "a4.bf6425f20e.m4a",
+      "note": 69,
+      "tune": 1,
+      "loop": [
+        2.622721,
+        3.678322
+      ],
+      "release": 0.388683,
+      "keys": [
+        66,
+        69
+      ]
+    },
+    {
+      "file": "b4.f3ccd875f4.m4a",
+      "note": 71,
+      "tune": 4,
+      "loop": [
+        2.622562,
+        4.029569
+      ],
+      "release": 0.388683,
+      "keys": [
+        70,
+        72
+      ]
+    },
+    {
+      "file": "e5.d931218e5d.m4a",
+      "note": 76,
+      "tune": 5,
+      "loop": [
+        2.621791,
+        5.0878
+      ],
+      "release": 0.388683,
+      "keys": [
+        73,
+        76
+      ]
+    },
+    {
+      "file": "g5.21b47372a0.m4a",
+      "note": 79,
+      "tune": 10,
+      "loop": [
+        2.622336,
+        4.033991
+      ],
+      "release": 0.388683,
+      "keys": [
+        77,
+        86
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "distortion-guitar-musescore"
+}

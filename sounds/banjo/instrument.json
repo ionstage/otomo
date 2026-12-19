@@ -1,0 +1,90 @@
+{
+  "name": "banjo",
+  "label": "Banjo",
+  "title": "MuseScore General banjo",
+  "description": "a banjo",
+  "program": 105,
+  "range": [
+    48,
+    84
+  ],
+  "slide": "afresh",
+  "release": 9.998188081831264,
+  "recordings": [
+    {
+      "file": "d3.e5fd05e63c.m4a",
+      "note": 50,
+      "tune": -13,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        48,
+        52
+      ]
+    },
+    {
+      "file": "g3.d90b16524f.m4a",
+      "note": 55,
+      "tune": -13,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        53,
+        58
+      ]
+    },
+    {
+      "file": "b3.57d8a3b5c9.m4a",
+      "note": 59,
+      "tune": -8,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        59,
+        62
+      ]
+    },
+    {
+      "file": "d4.47d870e6d9.m4a",
+      "note": 62,
+      "tune": -21,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        70,
+        73
+      ]
+    },
+    {
+      "file": "fs4.634933974a.m4a",
+      "note": 66,
+      "tune": -32,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        63,
+        69
+      ]
+    },
+    {
+      "file": "d5.e4f921e456.m4a",
+      "note": 74,
+      "tune": -21,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        74,
+        84
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "banjo-musescore"
+}

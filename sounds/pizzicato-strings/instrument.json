@@ -1,0 +1,178 @@
+{
+  "name": "pizzicato-strings",
+  "label": "Pizzicato strings",
+  "title": "MuseScore General pizzicato strings",
+  "description": "a string section plucking",
+  "program": 45,
+  "range": [
+    28,
+    96
+  ],
+  "slide": "afresh",
+  "release": 7.2594324983379375,
+  "recordings": [
+    {
+      "file": "c2.721ab2b181.m4a",
+      "note": 36,
+      "tune": 0,
+      "loop": null,
+      "release": 11.19305,
+      "keys": [
+        28,
+        37
+      ]
+    },
+    {
+      "file": "ds2.a591ff4147.m4a",
+      "note": 39,
+      "tune": 0,
+      "loop": null,
+      "release": 9.413045,
+      "keys": [
+        38,
+        41
+      ]
+    },
+    {
+      "file": "a2.ecf7fd4461.m4a",
+      "note": 45,
+      "tune": 0,
+      "loop": null,
+      "release": 8.782998,
+      "keys": [
+        42,
+        45
+      ]
+    },
+    {
+      "file": "c3.14ed8a23de.m4a",
+      "note": 48,
+      "tune": 0,
+      "loop": null,
+      "release": 8.195123,
+      "keys": [
+        46,
+        48
+      ]
+    },
+    {
+      "file": "e3.645b01f9b5.m4a",
+      "note": 52,
+      "tune": 0,
+      "loop": null,
+      "release": 7.780186,
+      "keys": [
+        49,
+        52
+      ]
+    },
+    {
+      "file": "gs3.1002fca9b1.m4a",
+      "note": 56,
+      "tune": 0,
+      "loop": null,
+      "release": 7.259432,
+      "keys": [
+        53,
+        56
+      ]
+    },
+    {
+      "file": "b3.614a408076.m4a",
+      "note": 59,
+      "tune": 0,
+      "loop": null,
+      "release": 6.773535,
+      "keys": [
+        57,
+        59
+      ]
+    },
+    {
+      "file": "ds4.2a8db70e92.m4a",
+      "note": 63,
+      "tune": 0,
+      "loop": null,
+      "release": 6.430576,
+      "keys": [
+        60,
+        63
+      ]
+    },
+    {
+      "file": "fs4.dc2cb02572.m4a",
+      "note": 66,
+      "tune": 0,
+      "loop": null,
+      "release": 6.000156,
+      "keys": [
+        64,
+        66
+      ]
+    },
+    {
+      "file": "as4.a3c56fe908.m4a",
+      "note": 70,
+      "tune": 0,
+      "loop": null,
+      "release": 5.696355,
+      "keys": [
+        67,
+        70
+      ]
+    },
+    {
+      "file": "d5.fc90af6bbf.m4a",
+      "note": 74,
+      "tune": 0,
+      "loop": null,
+      "release": 5.315079,
+      "keys": [
+        71,
+        74
+      ]
+    },
+    {
+      "file": "fs5.bebdc971b8.m4a",
+      "note": 78,
+      "tune": 0,
+      "loop": null,
+      "release": 4.959323,
+      "keys": [
+        75,
+        78
+      ]
+    },
+    {
+      "file": "b5.60dbbf8e7d.m4a",
+      "note": 83,
+      "tune": 0,
+      "loop": null,
+      "release": 4.627379,
+      "keys": [
+        79,
+        83
+      ]
+    },
+    {
+      "file": "e6.6e4aa481f2.m4a",
+      "note": 88,
+      "tune": 0,
+      "loop": null,
+      "release": 9.998188,
+      "keys": [
+        84,
+        96
+      ]
+    }
+  ],
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "pizzicato-strings-musescore"
+}

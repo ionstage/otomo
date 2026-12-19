@@ -355,7 +355,7 @@ test('an unknown chord name', () => {
 });
 
 test('an unknown instrument is a mistake', () => {
-  hasMistake(`${HEAD}part: P\nsound: lead\n| C4 D4 E4 F4 |\n`, 5, null, /"lead" is not an instrument. The instruments are piano, strings, flute, trumpet, electric-bass and acoustic-bass/);
+  hasMistake(`${HEAD}part: P\nsound: lead\n| C4 D4 E4 F4 |\n`, 5, null, /"lead" is not an instrument. The instruments are piano, electric-piano, harpsichord, /);
   hasMistake(`${HEAD}part: P\nsound: Piano\n| C4 D4 E4 F4 |\n`, 5, null, /lowercase: "piano"/);
   hasMistake(`${HEAD}part: P\nsound: pop-kit\n| C4 D4 E4 F4 |\n`, 5, null, /"pop-kit" is not an instrument/);
   hasMistake(`${HEAD}part: D\nsound: piano\nB | BD SD BD SD |\n`, 5, null, /"piano" is not a drum kit. The kit is pop-kit\./);
