@@ -124,7 +124,9 @@ by ear.
    as a kit with its layout, names, sliding and cut-offs from the design.
    The orchestral set is likely the easiest and the taiko set the
    hardest, as General MIDI has only one taiko sound. Check, by the user:
-   each set on the listening page and in the game.
+   each set on the listening page and in the game (done; the taiko set
+   uses stand-ins, as no allowed source has most of its sounds, and
+   real recordings may replace them later).
 7. **Names, labels and lists.** `acoustic-bass` becomes "Acoustic bass",
    and `pop-kit` is renamed `pop-drums`, labelled "Pop drums": its folder
    in `sounds/`, its candidate, `js/instrument-list.js`, the default kit
