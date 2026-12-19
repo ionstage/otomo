@@ -1,0 +1,33 @@
+{
+  "name": "8-bit-synth",
+  "label": "8-bit synth",
+  "title": "Made in code: the NES pulse at 50%",
+  "description": "the square-wave lead of 1980s game consoles",
+  "program": 80,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.001,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "pulse",
+        "width": 0.5
+      }
+    ],
+    "attack": 0.001,
+    "release": 0.001,
+    "gain": 0.1995
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "8-bit-synth-code"
+}

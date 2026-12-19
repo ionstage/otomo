@@ -1,7 +1,7 @@
 {
   "name": "overdriven-guitar",
   "label": "Overdriven guitar",
-  "title": "MuseScore General overdriven guitar, held at full level",
+  "title": "MuseScore General overdriven guitar, its body and tone kept",
   "description": "an electric guitar through an overdriven amplifier",
   "program": 29,
   "range": [
@@ -12,12 +12,12 @@
   "release": 0.30006216666631697,
   "recordings": [
     {
-      "file": "e2.0d7a25aad5.m4a",
+      "file": "e2.caa6693557.m4a",
       "note": 40,
       "tune": -5,
       "loop": [
-        11.277891,
-        13.265601
+        11.276032,
+        13.263741
       ],
       "release": 0.300062,
       "keys": [
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "file": "a2.ef82e99f81.m4a",
+      "file": "a2.08b3fff04d.m4a",
       "note": 45,
       "tune": -6,
       "loop": [
@@ -40,12 +40,12 @@
       ]
     },
     {
-      "file": "d3.bc5fce1585.m4a",
+      "file": "d3.578fe73c1d.m4a",
       "note": 50,
       "tune": 0,
       "loop": [
-        10.941769,
-        12.934785
+        10.940181,
+        12.933197
       ],
       "release": 0.300062,
       "keys": [
@@ -54,12 +54,12 @@
       ]
     },
     {
-      "file": "g3.191a8f997b.m4a",
+      "file": "g3.832b8a3cfd.m4a",
       "note": 55,
       "tune": 6,
       "loop": [
-        7.353991,
-        9.35263
+        7.353379,
+        9.352018
       ],
       "release": 0.300062,
       "keys": [
@@ -68,12 +68,12 @@
       ]
     },
     {
-      "file": "b3.5d1f0b7e98.m4a",
+      "file": "b3.83e7f70a6a.m4a",
       "note": 59,
       "tune": 5,
       "loop": [
-        6.777143,
-        8.768254
+        6.773583,
+        8.764694
       ],
       "release": 0.300062,
       "keys": [
@@ -82,12 +82,12 @@
       ]
     },
     {
-      "file": "e4.5c34fde041.m4a",
+      "file": "e4.9511932d53.m4a",
       "note": 64,
       "tune": 10,
       "loop": [
-        3.558866,
-        5.566757
+        3.558005,
+        5.565896
       ],
       "release": 0.300062,
       "keys": [
@@ -96,7 +96,7 @@
       ]
     },
     {
-      "file": "a4.8c4e9cdc12.m4a",
+      "file": "a4.40486bf9ac.m4a",
       "note": 69,
       "tune": 13,
       "loop": [
@@ -110,12 +110,12 @@
       ]
     },
     {
-      "file": "b4.c627e9cfcc.m4a",
+      "file": "b4.be565d22a7.m4a",
       "note": 71,
       "tune": 16,
       "loop": [
-        3.17068,
-        5.17068
+        3.170703,
+        5.170703
       ],
       "release": 0.300062,
       "keys": [
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "file": "e5.abaa481cd7.m4a",
+      "file": "e5.5d25475511.m4a",
       "note": 76,
       "tune": 18,
       "loop": [
@@ -138,7 +138,7 @@
       ]
     },
     {
-      "file": "g5.6f68320ede.m4a",
+      "file": "g5.51af561991.m4a",
       "note": 79,
       "tune": 19,
       "loop": [
@@ -158,7 +158,7 @@
     "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
-    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, each note's body, below 1.5 times its pitch, kept at its share from 0 s, raised where it sags, each note's tone kept as it is at 0.3 s, its part above 2000 Hz raised as it dulls, each note's fall evened out from 0.3 s, so it holds, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
-  "candidate": "overdriven-guitar-musescore"
+  "candidate": "overdriven-guitar-musescore-body"
 }

@@ -1,0 +1,42 @@
+{
+  "name": "square-lead",
+  "label": "Square lead",
+  "title": "Made in code: three square waves",
+  "description": "a synthesizer lead of square waves",
+  "program": 80,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.04,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "square"
+      },
+      {
+        "wave": "square",
+        "detune": -8,
+        "level": 0.7
+      },
+      {
+        "wave": "square",
+        "detune": 8,
+        "level": 0.7
+      }
+    ],
+    "attack": 0.004,
+    "release": 0.04,
+    "gain": 0.1413
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "square-lead-code"
+}

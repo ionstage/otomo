@@ -1,0 +1,66 @@
+{
+  "name": "supersaw",
+  "label": "Supersaw",
+  "title": "Made in code: seven sawtooths",
+  "description": "a wide, rich synthesizer lead, as in dance music",
+  "program": 81,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.04,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "sawtooth",
+        "detune": -15,
+        "level": 0.3
+      },
+      {
+        "wave": "sawtooth",
+        "detune": -9.6,
+        "level": 0.3
+      },
+      {
+        "wave": "sawtooth",
+        "detune": -3.1,
+        "level": 0.3
+      },
+      {
+        "wave": "sawtooth"
+      },
+      {
+        "wave": "sawtooth",
+        "detune": 2.9,
+        "level": 0.3
+      },
+      {
+        "wave": "sawtooth",
+        "detune": 10.1,
+        "level": 0.3
+      },
+      {
+        "wave": "sawtooth",
+        "detune": 14.6,
+        "level": 0.3
+      }
+    ],
+    "attack": 0.001,
+    "release": 0.04,
+    "punch": {
+      "level": 1.6,
+      "settle": 0.08
+    },
+    "gain": 0.1413
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "supersaw-code"
+}

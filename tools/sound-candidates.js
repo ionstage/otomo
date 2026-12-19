@@ -221,6 +221,15 @@ const INSTRUMENTS = {
   'shamisen': { label: 'Shamisen', description: 'a Japanese three-stringed lute', program: 106, range: [47, 84], slide: 'afresh', release: 0.3 },
   'koto': { label: 'Koto', description: 'a Japanese zither', program: 107, range: [50, 84], slide: 'afresh', release: 0.3 },
   'synth-pad': { label: 'Synth pad', description: 'a warm synthesizer pad', program: 89, range: [36, 96], slide: 'bend', release: 0.3, sustained: true },
+  // Made in code, step 3 of the plan: held while the key is down, bending
+  // on a slide, each oscillator ending its release after the note (see
+  // "The code-made recipes" in section 9 of docs/design.md).
+  'square-lead': { label: 'Square lead', description: 'a synthesizer lead of square waves', program: 80, range: [48, 96], slide: 'bend', release: 0.04, sustained: true },
+  'sine-wave-synth': { label: 'Sine wave synth', description: 'a pure, soft synthesizer tone', program: 80, range: [48, 96], slide: 'bend', release: 0.04, sustained: true },
+  'synth-lead': { label: 'Synth lead', description: 'a bright synthesizer lead of sawtooth waves', program: 81, range: [48, 96], slide: 'bend', release: 0.04, sustained: true },
+  'supersaw': { label: 'Supersaw', description: 'a wide, rich synthesizer lead, as in dance music', program: 81, range: [48, 96], slide: 'bend', release: 0.04, sustained: true },
+  '8-bit-synth': { label: '8-bit synth', description: 'the square-wave lead of 1980s game consoles', program: 80, range: [48, 96], slide: 'bend', release: 0.001, sustained: true },
+  '8-bit-synth-bass': { label: '8-bit synth bass', description: 'the triangle-wave bass of 1980s game consoles', program: 38, range: [28, 67], slide: 'bend', release: 0.001, sustained: true },
   'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s', program: 25 },
 };
 
@@ -294,8 +303,8 @@ const LIST = [
   // pulse of 38% at 70%, in tune and in step, so the sound does not move,
   // softened above 2400 Hz, with a soft rise. Chosen by ear over the
   // fingered bass (see "More instruments" in section 9 of docs/design.md).
-  { id: 'electric-bass-code', instrument: 'electric-bass', title: 'Made in code: sawtooth and pulse', source: 'otomo', type: 'render', balance: 'match',
-    recipe: { oscillators: [{ wave: 'saw', gain: 1 }, { wave: 'pulse', width: 0.38, gain: 0.7 }], cutoff: 2400, slope: 2, attack: 0.03 } },
+  { id: 'electric-bass-code', instrument: 'electric-bass', title: 'Made in code: sawtooth and pulse', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'sawtooth' }, { wave: 'pulse', width: 0.38, level: 0.7 }], filter: { cutoff: 2400, slope: 2 }, attack: 0.03 } },
 
   { id: 'acoustic-bass-vsco', instrument: 'acoustic-bass', title: 'VSCO 2 CE double bass, plucked', source: 'vsco', type: 'sfz',
     parts: [{ sfz: 'ContrabassPizz.sfz' }] },
@@ -330,6 +339,53 @@ const LIST = [
   // Synth Bass 1 is a short looped wave shaped by its envelope.
   { id: 'synth-bass-musescore', instrument: 'synth-bass', title: 'MuseScore General Synth Bass 1', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 38 },
+  // The instruments made in code, by the design's recipes.
+  { id: 'square-lead-code', instrument: 'square-lead', title: 'Made in code: three square waves', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'square' }, { wave: 'square', detune: -8, level: 0.7 }, { wave: 'square', detune: 8, level: 0.7 }], attack: 0.004 } },
+  { id: 'sine-wave-synth-code', instrument: 'sine-wave-synth', title: 'Made in code: a sine wave', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'sine' }], attack: 0.004 } },
+  // Trials: the sine, heard as quieter than its measure, raised.
+  { id: 'sine-wave-synth-code-3db', instrument: 'sine-wave-synth', title: 'Made in code: a sine wave, 3 dB louder', source: 'otomo', type: 'synth', louder: 3,
+    recipe: { oscillators: [{ wave: 'sine' }], attack: 0.004 } },
+  { id: 'sine-wave-synth-code-6db', instrument: 'sine-wave-synth', title: 'Made in code: a sine wave, 6 dB louder', source: 'otomo', type: 'synth', louder: 6,
+    recipe: { oscillators: [{ wave: 'sine' }], attack: 0.004 } },
+  { id: 'sine-wave-synth-code-9db', instrument: 'sine-wave-synth', title: 'Made in code: a sine wave, 9 dB louder', source: 'otomo', type: 'synth', louder: 9,
+    recipe: { oscillators: [{ wave: 'sine' }], attack: 0.004 } },
+  { id: 'synth-lead-code', instrument: 'synth-lead', title: 'Made in code: three sawtooths', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'sawtooth', detune: -12 }, { wave: 'sawtooth' }, { wave: 'sawtooth', detune: 12 }], attack: 0.004 } },
+  // Seven sawtooths, unevenly spread so their beating does not settle into
+  // a regular wobble, the outer six at 30%, starting at 1.6 times the level
+  // and settling to it, which gives the attack its punch.
+  { id: 'supersaw-code', instrument: 'supersaw', title: 'Made in code: seven sawtooths', source: 'otomo', type: 'synth',
+    recipe: {
+      oscillators: [-15, -9.6, -3.1, 0, 2.9, 10.1, 14.6].map((detune) => ({ wave: 'sawtooth', detune, level: detune === 0 ? 1 : 0.3 })),
+      attack: 0.001, punch: { level: 1.6, settle: 0.08 },
+    } },
+  // Trials: the detuned copies started part way into their cycle, so a
+  // note no longer starts with every copy in step, at the loudest point of
+  // their beating, and falls from it. The starting points were chosen by
+  // measuring quarter notes from C3 to C6 for the smallest swing in level.
+  // The second of each also detunes the copies unevenly.
+  { id: 'square-lead-code-offset', instrument: 'square-lead', title: 'Made in code: three square waves, copies out of step', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'square' }, { wave: 'square', detune: -8, level: 0.7, phase: 0.4167 }, { wave: 'square', detune: 8, level: 0.7, phase: 0.0833 }], attack: 0.004 } },
+  { id: 'square-lead-code-uneven', instrument: 'square-lead', title: 'Made in code: three square waves, copies out of step at −7 and +5 cents', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'square' }, { wave: 'square', detune: -7, level: 0.7, phase: 0.4167 }, { wave: 'square', detune: 5, level: 0.7, phase: 0.3333 }], attack: 0.004 } },
+  { id: 'synth-lead-code-offset', instrument: 'synth-lead', title: 'Made in code: three sawtooths, copies out of step', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'sawtooth', detune: -12, phase: 0.6667 }, { wave: 'sawtooth' }, { wave: 'sawtooth', detune: 12, phase: 0.8333 }], attack: 0.004 } },
+  { id: 'synth-lead-code-uneven', instrument: 'synth-lead', title: 'Made in code: three sawtooths, copies out of step at −12 and +8 cents', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'sawtooth', detune: -12, phase: 0.5833 }, { wave: 'sawtooth' }, { wave: 'sawtooth', detune: 8, phase: 0.25 }], attack: 0.004 } },
+  { id: 'supersaw-code-offset', instrument: 'supersaw', title: 'Made in code: seven sawtooths, copies out of step', source: 'otomo', type: 'synth',
+    recipe: {
+      oscillators: [[-15, 0.4167], [-9.6, 0.4167], [-3.1, 0.5833], [0, 0], [2.9, 0], [10.1, 0], [14.6, 0.0833]]
+        .map(([detune, phase]) => ({ wave: 'sawtooth', detune, level: detune === 0 ? 1 : 0.3, phase })),
+      attack: 0.001, punch: { level: 1.6, settle: 0.08 },
+    } },
+  // The NES's pulse and triangle channels, starting and ending within
+  // about a millisecond, as the NES does.
+  { id: '8-bit-synth-code', instrument: '8-bit-synth', title: 'Made in code: the NES pulse at 50%', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'pulse', width: 0.5 }], attack: 0.001 } },
+  { id: '8-bit-synth-bass-code', instrument: '8-bit-synth-bass', title: 'Made in code: the NES triangle', source: 'otomo', type: 'synth',
+    recipe: { oscillators: [{ wave: 'nes-triangle' }], attack: 0.001 } },
   // Fantasia is three layers: a DX7 bell, a synth bell and a sawtooth pad.
   // Fantasia's pad, its sawstack recordings, is held rather than fading,
   // so that a held note lasts, its bells ringing out over it, as the user
@@ -338,17 +394,63 @@ const LIST = [
   { id: 'synth-bell-musescore', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'],
     pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  // Trials: the pad's filter, which MuseScore General opens as a note
+  // starts and closes over 1.2 s, to a cutoff near 290 Hz, held open, or
+  // closing only halfway, so that higher notes do not fall 10 to 17 dB
+  // once the bell has faded.
+  { id: 'synth-bell-musescore-open', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held, its filter held open', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 1 },
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  { id: 'synth-bell-musescore-half', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held, its filter closing halfway', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 0.5 },
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
   // The distorted guitars are held at full level, rather than falling to
   // MuseScore General's sustain level or dying away, as distortion
   // sustains a note for as long as it is played.
   { id: 'distortion-guitar-musescore', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, held at full level', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'] },
+  // Trial: its lower recordings dull for about 4 s before the SoundFont's
+  // loops begin, so it loops early, from its own sound, kept at its level
+  // from 0.3 s.
+  { id: 'distortion-guitar-musescore-early', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, held at its level and tone from 0.3 s', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenOut: { from: 0.3, fade: 1 }, loopEarly: true },
+  // Trials: the early loop still pulses, as the tone dulls across it, by
+  // up to 9 dB above 2 kHz at each repeat, so the tone is kept as it is at
+  // 0.3 s too (see evenTone), split at 1 kHz, or at 2 kHz, which raises
+  // E2's upper part so far that the pitch measure is misled.
+  { id: 'distortion-guitar-musescore-tone1k', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, its level and tone kept from 0.3 s, above 1 kHz', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenTone: { from: 0.3, split: 1000 }, evenOut: { from: 0.3, fade: 1 }, loopEarly: true },
+  { id: 'distortion-guitar-musescore-tone2k', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, its level and tone kept from 0.3 s, above 2 kHz', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenTone: { from: 0.3, split: 2000 }, evenOut: { from: 0.3, fade: 1 }, loopEarly: true,
+    pitchCheck: { mode: 'warn', reason: 'its lowest note\'s upper part, raised as it dulls, misleads the measure' } },
+  // Trials: the tone kept from 0.3 s, by up to 48 dB, until the
+  // SoundFont's own loops begin, which repeat exactly, so the note loops
+  // there with no crossfade to pulse, rather than early.
+  { id: 'distortion-guitar-musescore-own1k', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, its tone kept above 1 kHz to its own loop', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenTone: { from: 0.3, split: 1000, most: 48 }, evenOut: { from: 0.3 },
+    pitchCheck: { mode: 'warn', reason: 'its lowest note\'s upper part, raised as it dulls, misleads the measure' } },
+  { id: 'distortion-guitar-musescore-own2k', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, its tone kept above 2 kHz to its own loop', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenTone: { from: 0.3, split: 2000, most: 48 }, evenOut: { from: 0.3 },
+    pitchCheck: { mode: 'warn', reason: 'its lowest note\'s upper part, raised as it dulls, misleads the measure' } },
+  // Its body, sagging up to about 10 dB for a moment after the attack,
+  // kept at its share from the start, as the overdriven guitar's is.
+  { id: 'distortion-guitar-musescore-body', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar, its body and tone kept', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 30, holdLayers: ['Distortion'], evenBody: { from: 0, most: 12 }, evenTone: { from: 0.3, split: 2000, most: 48 }, evenOut: { from: 0.3 },
+    pitchCheck: { mode: 'warn', reason: 'its lowest note\'s upper part, raised as it dulls, misleads the measure' } },
   // Power chords: each note with its fifth and octave, from the single
   // notes of the normal layer's first take, each at 0.7, its fall evened
   // out so that it holds.
   { id: 'rock-guitar-fsbs', instrument: 'rock-guitar', title: 'FreePats FSBS dist1, as power chords, held at full level', source: 'fsbsDist1', type: 'sfz',
     parts: [{ sfz: 'EGuitarFSBS-dist1 bridge 20220911.sfz' }],
     join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }], evenOut: { from: 0.3, fade: 1 },
+    pitchCheck: { mode: 'skip', reason: 'a root and its fifth repeat together an octave below the root, so every chord measures an octave low, and distortion confuses the measure from C2 to A2; each note of the chord was measured alone instead, the fifths 7 and the octaves 12 semitones above their roots' } },
+  // Trial: its loop's crossfade blends one chord partly in step with
+  // itself, which dips its level by up to 5 dB at each repeat, so the
+  // blend is kept at the level of what it blends, and its tone, which
+  // dulls a little across the loop, is kept from 0.3 s.
+  { id: 'rock-guitar-fsbs-even', instrument: 'rock-guitar', title: 'FreePats FSBS dist1, as power chords, held at full level, its crossfade and tone kept level', source: 'fsbsDist1', type: 'sfz',
+    parts: [{ sfz: 'EGuitarFSBS-dist1 bridge 20220911.sfz' }],
+    join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }], evenTone: { from: 0.3, split: 2000 }, evenOut: { from: 0.3, fade: 1 }, levelFade: true,
     pitchCheck: { mode: 'skip', reason: 'a root and its fifth repeat together an octave below the root, so every chord measures an octave low, and distortion confuses the measure from C2 to A2; each note of the chord was measured alone instead, the fifths 7 and the octaves 12 semitones above their roots' } },
   // The TR-808 kit, its rim replaced by the scratch: the push, and the
   // pull 100 ms later.
@@ -367,6 +469,28 @@ const LIST = [
   musescore('clean-guitar', 27),
   { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
     title: 'MuseScore General overdriven guitar, held at full level' },
+  // Trial: its recordings fade 8 to 10 dB over their first 3 s from about
+  // E4 up, so its held notes are kept at their level from 0.3 s.
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], evenOut: { from: 0.3, fade: 1 }, pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    id: 'overdriven-guitar-musescore-even03', title: 'MuseScore General overdriven guitar, held at its level from 0.3 s' },
+  // Trial: its recordings fade 8 to 10 dB over their first 3 s from about
+  // E4 up, so its held notes are kept at their level from 0.5 s.
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], evenOut: { from: 0.5, fade: 1 }, pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    id: 'overdriven-guitar-musescore-even05', title: 'MuseScore General overdriven guitar, held at its level from 0.5 s' },
+  // Its tone kept above 2 kHz from 0.3 s, by up to 48 dB, until the
+  // SoundFont's own loops, as the distortion guitar's is.
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], evenTone: { from: 0.3, split: 2000, most: 48 }, evenOut: { from: 0.3 },
+    pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    id: 'overdriven-guitar-musescore-own2k', title: 'MuseScore General overdriven guitar, its tone kept above 2 kHz to its own loop' },
+  // Trial: its body, sagging up to 12 dB for a moment after the attack in
+  // most of its recordings, kept at its share from the start, by at most
+  // 12 dB, before its tone is kept as above.
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], evenBody: { from: 0, most: 12 }, evenTone: { from: 0.3, split: 2000, most: 48 }, evenOut: { from: 0.3 },
+    pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    id: 'overdriven-guitar-musescore-body', title: 'MuseScore General overdriven guitar, its body and tone kept' },
+  // Trial: as dull late as the distortion guitar, looping early too.
+  { ...musescore('overdriven-guitar', 29, { holdLayers: ['Distortion'], evenOut: { from: 0.3, fade: 1 }, loopEarly: true, pitchCheck: { mode: 'warn', reason: 'the overdrive hides its lowest note\'s fundamental' } }),
+    id: 'overdriven-guitar-musescore-early', title: 'MuseScore General overdriven guitar, held at its level and tone from 0.3 s' },
   musescore('picked-bass', 34),
   musescore('slap-bass', 36, { pitchCheck: { mode: 'warn', reason: 'a slap\'s click and its low notes\' weak fundamentals mislead the measure' } }),
   musescore('violin', 40),
@@ -431,8 +555,8 @@ export const CHOSEN = {
   'acoustic-guitar': 'acoustic-guitar-musescore',
   'jazz-guitar': 'jazz-guitar-musescore',
   'clean-guitar': 'clean-guitar-musescore',
-  'overdriven-guitar': 'overdriven-guitar-musescore',
-  'distortion-guitar': 'distortion-guitar-musescore',
+  'overdriven-guitar': 'overdriven-guitar-musescore-body',
+  'distortion-guitar': 'distortion-guitar-musescore-body',
   'rock-guitar': 'rock-guitar-fsbs',
   'acoustic-bass': 'acoustic-bass-musescore',
   'electric-bass': 'electric-bass-code',
@@ -473,7 +597,13 @@ export const CHOSEN = {
   'banjo': 'banjo-musescore',
   'shamisen': 'shamisen-musescore',
   'koto': 'koto-musescore',
-  'synth-bell': 'synth-bell-musescore',
+  'square-lead': 'square-lead-code',
+  'sine-wave-synth': 'sine-wave-synth-code',
+  'synth-lead': 'synth-lead-code',
+  'supersaw': 'supersaw-code',
+  '8-bit-synth': '8-bit-synth-code',
+  '8-bit-synth-bass': '8-bit-synth-bass-code',
+  'synth-bell': 'synth-bell-musescore-open',
   'synth-pad': 'synth-pad-musescore',
   'pop-kit': 'pop-kit-musescore',
 };

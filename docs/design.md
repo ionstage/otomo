@@ -2019,12 +2019,12 @@ The song tools follow once the format has settled.
     | Ethnic | Banjo | `banjo` | 105 | MuseScore General (built) |
     | Ethnic | Shamisen | `shamisen` | 106 | MuseScore General (built) |
     | Ethnic | Koto | `koto` | 107 | MuseScore General (built) |
-    | Synthesizer | Square lead | `square-lead` | 80 | Code: three square waves |
-    | Synthesizer | Sine wave synth | `sine-wave-synth` | 80 | Code: a sine wave |
-    | Synthesizer | Synth lead | `synth-lead` | 81 | Code: three sawtooths |
-    | Synthesizer | Supersaw | `supersaw` | 81 | Code: seven sawtooths |
-    | Synthesizer | 8-bit synth | `8-bit-synth` | 80 | Code: the NES pulse at 50% |
-    | Synthesizer | 8-bit synth bass | `8-bit-synth-bass` | 38 | Code: the NES triangle |
+    | Synthesizer | Square lead | `square-lead` | 80 | Code: three square waves (built) |
+    | Synthesizer | Sine wave synth | `sine-wave-synth` | 80 | Code: a sine wave (built) |
+    | Synthesizer | Synth lead | `synth-lead` | 81 | Code: three sawtooths (built) |
+    | Synthesizer | Supersaw | `supersaw` | 81 | Code: seven sawtooths (built) |
+    | Synthesizer | 8-bit synth | `8-bit-synth` | 80 | Code: the NES pulse at 50% (built) |
+    | Synthesizer | 8-bit synth bass | `8-bit-synth-bass` | 38 | Code: the NES triangle (built) |
     | Synthesizer | Synth bell | `synth-bell` | 88 | MuseScore General, Fantasia (built) |
     | Synthesizer | Synth pad | `synth-pad` | 89 | MuseScore General, Warm Pad (built) |
 
@@ -2050,14 +2050,55 @@ The song tools follow once the format has settled.
       fingered bass it was. A sawtooth and a pulse of 38% width at 70%
       of its level, in tune and in step, so the sound does not move;
       softened above 2400 Hz as a two-pole filter would; rising over
-      0.03 s, so the attack is soft. It is held, bending on a slide.
-      Until step 3 of `docs/instruments-plan.md` plays recipes live, the
-      sound tool makes each key's note from the recipe into a recording
-      (`type: 'render'`), credited to Otomo under its MIT licence. Its
-      General MIDI program stays 33, so a fingered bass in a MIDI file
+      0.03 s, so the attack is soft. It is held, bending on a slide, and
+      fades over 0.1 s when released. It was first built as a recording
+      of each key made from the recipe, until step 3 played recipes live.
+      Its General MIDI program stays 33, so a fingered bass in a MIDI file
       plays it. Darker versions, softened above 1200 and 600 Hz, a square
       wave, and MuseScore General's Synth Bass 2 to 4 and Bass & Lead
       were tried too. No song used the fingered bass, so none changes.
+    - **How they are built** (step 3 of `docs/instruments-plan.md`). An
+      instrument made in code has a recipe in its `instrument.json`
+      (`synth`) in place of recordings, and the game plays it live with
+      oscillators, so it needs no files. `js/synth.js` reads the recipe
+      and makes each wave from its harmonics: the sound tool renders
+      the same notes from them to set the level, and the game gives the
+      same harmonics to its oscillators as a PeriodicWave. Rendered in
+      the browser, the two agree within 0.2%. A wave leaves out the
+      harmonics above half the sample rate, so high notes do not alias.
+      A note rises over its attack with an eased curve: 4 ms for the
+      leads and the sine, 1 ms for the supersaw and the 8-bit sounds,
+      30 ms for the electric bass. Released, it falls from the level it
+      has then, all but silent after 0.04 s, 1 ms for the 8-bit sounds
+      and 0.1 s for the electric bass.
+    - **Their copies start in step.** The detuned copies of the square
+      lead, synth lead and supersaw beat against each other, so a held
+      note swings in level, by up to about 13 dB for the square lead,
+      and every note starts at the top of a swing. Starting the copies
+      part way into their cycle (an oscillator's `phase`) measured
+      shallower swings, as did detuning them unevenly, but the user
+      preferred the copies in step by ear. The trial versions stay
+      among the sound tool's candidates.
+    - **Their level** is set as the recordings' is: notes every three
+      semitones across the range rendered, each measured over its first
+      second, one gain bringing the middle one to −20 LUFS, lowered if
+      a peak would pass −1 dBFS. The supersaw's punch is in that first
+      second, as a recording's attack is.
+    - The sine wave synth sounded quiet to the user at first, as a pure
+      tone is heard as quieter than its measured loudness. Trials 3, 6
+      and 9 dB louder (`louder`) were tried, and the user kept it as it
+      was.
+    - **Their settings,** defaults of this step: all are held and bend
+      on a slide. The leads, the sine and the 8-bit synth range from C3
+      to C7; the 8-bit synth bass, like the electric bass, from E1 to G4.
+      They are credited to Otomo under its MIT licence. Descriptions:
+      "a synthesizer lead of square waves", "a pure, soft synthesizer
+      tone", "a bright synthesizer lead of sawtooth waves", "a wide,
+      rich synthesizer lead, as in dance music", "the square-wave lead
+      of 1980s game consoles" and "the triangle-wave bass of 1980s game
+      consoles". In a MIDI file, program 80 plays the square lead and
+      81 the synth lead, the first of each in the table; 38 stays the
+      synth bass.
     - Sound settings later may change these one instrument at a time,
       such as the 8-bit synth's pulse width: the user would like each
       instrument to have its own settings.
@@ -2244,6 +2285,15 @@ The song tools follow once the format has settled.
       lasting ones is let fall 40 dB before the note loops, about 8 s
       in, and the loop is a whole number of the pad's own. Short notes
       sound as before. It is held again, and bends on a slide.
+    - The synth bell's held sound was then about 9 dB quieter than other
+      held instruments, which the user heard. Fantasia passes its pad
+      through a low-pass filter that opens as a note starts, to about
+      680 Hz, and closes over 1.2 s, to about 290 Hz, so from about C5
+      up the pad fell 10 to 17 dB once the bell had faded, while its
+      level was set by its first second. The user chose, over the filter
+      closing halfway, the pad's filter held open (`filterSustain`):
+      held at C5 it is −21.4 dB rather than −29.1, at C6 −25.2 rather
+      than −35.0, and the pad keeps the brighter tone it starts with.
     - The sound tool reports a loop whose level changes by more than
       2 dB from its start to its end, or whose end is more than 15%
       brighter or duller than its start. A loop that repeats its
@@ -2337,7 +2387,55 @@ The song tools follow once the format has settled.
       - The two MuseScore General guitars hold their envelope at full
         level (`holdLayers`), as the synth bell's pad does. They still
         fall 3 to 10 dB as the recorded string decays before the
-        SoundFont's loop.
+        SoundFont's loop. The overdriven guitar's fall, 8 to 10 dB from
+        about E4 up, left its held notes about 9 dB quieter than other
+        held instruments, which the user heard, so it too is evened
+        out from 0.3 s with a 1 s crossfade, chosen by ear over 0.5 s.
+      - The distortion guitar's level falls only 2 to 3 dB, but its
+        lower recordings dull for seconds: on D3 the part above 2 kHz
+        falls from −7.5 to −36 dB of the whole by 4 s, where the
+        SoundFont's loops begin, which the user heard as its volume
+        dropping. Looping early, from 1.3 s with a 1 s crossfade, as the
+        rock guitar does (`loopEarly`), made the tone pulse at each
+        repeat, by up to 9 dB, as it still dulled across the loop, and
+        later or longer loops pulsed more. So its tone is kept as it is
+        at 0.3 s (`evenTone`): the sound is split at 2 kHz and the upper
+        part raised as it dulls, by at most 48 dB, until the SoundFont's
+        own loops, which repeat exactly, so nothing pulses: within a
+        repeat its level moves 0.2 dB and its tone under 1 dB. Its level
+        is kept from 0.3 s too. Chosen by ear over a split at 1 kHz and
+        over crossfaded early loops. It keeps the brighter tone of a
+        note's start, and the pitch check, misled by E2's raised upper
+        part, only warns.
+      - The overdriven guitar's tone dulled the same way, on D3 from
+        −4.6 to −27.6 dB above 2 kHz over 8 s, as its loops begin only
+        about 11 s in. At the user's request it is kept the same way:
+        its level and its tone above 2 kHz from 0.3 s, by at most 48 dB,
+        to the SoundFont's own loops. Over 8 s its tone now moves 3 to
+        4 dB, and within a repeat under 1 dB.
+      - The user then heard the overdriven guitar swell as a note
+        settled. Its level held, but in most of its recordings the
+        fundamental sags after the pick's attack, by up to 12 dB at 0.1
+        to 0.6 s, and fills in by about 1.4 s, so a note starts thin.
+        Its body, below 1.5 times each note's pitch, is now kept at its
+        share from the start, raised by at most 12 dB where it sags
+        (`evenBody`), before its tone is kept: the sag is 2 to 5 dB on
+        most notes. Chosen by ear over the tone kept alone. Just above
+        the body, 400 Hz to 1 kHz on D♯4, the sound still grows about
+        6 dB over the first 1.5 s, as in the recording.
+      - At the user's request the distortion guitar's body is kept the
+        same way, before its tone: its sag after the attack, up to 9 or
+        10 dB on D3, B3 and B4, is now 5 dB or less.
+      - The user then asked for the rock guitar's held notes to waver
+        less. Its loop's 1 s crossfade blends one chord partly in step
+        with itself, which dips the level by up to 5 dB at each 2 s
+        repeat, and its tone dulls a little across the loop. A trial
+        kept the crossfade at the level of the two stretches it blends
+        (`levelFade`) and the tone above 2 kHz from 0.3 s: at each repeat
+        the level moved 0.2 to 0.6 dB rather than 0.9 to 4.9, and the
+        tone 1 to 4 dB rather than 2 to 6.5. By ear the user preferred
+        the rock guitar as it was, which is kept; the trial stays among
+        the sound tool's candidates.
       - The rock guitar's fall is evened out from 0.3 s (`evenOut`),
         raising it by at most 24 dB so that noise is not brought up. Its
         loop starts a second later, once the pick's attack is over, and

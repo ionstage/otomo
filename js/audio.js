@@ -13,6 +13,7 @@ import {
   bendRecording, chooseHit, chooseRecording, instrumentFiles, playbackRate, readInstrument, takeOverOffset,
 } from './instruments.js';
 import { midiToFrequency } from './pitch.js';
+import { attackCurve, oscillatorHarmonics } from './synth.js';
 import { fetchWithRetry } from './retry.js';
 
 const SCHEDULE_AHEAD = 0.15;
@@ -124,6 +125,8 @@ export class AudioEngine {
     this.pausing = null;
     this.stopping = null;
     this.voices = new Set();
+    // Each recipe's oscillator waves, by instrument (see recipeWave).
+    this.recipeWaves = new WeakMap();
     this.timer = null;
     this.queue = [];
     this.queueIndex = 0;
@@ -546,6 +549,9 @@ export class AudioEngine {
   // instrument loaded as `soundName`, or the fallback.
   startVoice(soundName, midi, time, level, destination = this.output) {
     const loaded = this.instruments.get(soundName);
+    if (loaded?.instrument.synth) {
+      return this.startRecipeVoice(loaded.instrument, midi, time, level * SAMPLE_LEVEL, destination);
+    }
     if (loaded?.instrument.kind === 'pitched') {
       return this.startSampledVoice(loaded, midi, time, level * SAMPLE_LEVEL, destination);
     }
@@ -679,6 +685,112 @@ export class AudioEngine {
         finish();
       },
     };
+    this.voices.add(voice);
+    return voice;
+  }
+
+  // The wave an oscillator of a recipe plays for a note: its harmonics,
+  // with the recipe's filter for that note, kept for the next note alike.
+  recipeWave(instrument, index, midi) {
+    const recipe = instrument.synth;
+    const key = `${instrument.name} ${index} ${recipe.filter ? midi : ''}`;
+    let waves = this.recipeWaves.get(instrument);
+    if (!waves) {
+      waves = new Map();
+      this.recipeWaves.set(instrument, waves);
+    }
+    let wave = waves.get(key);
+    if (!wave) {
+      const { real, imag } = oscillatorHarmonics(recipe, recipe.oscillators[index], midiToFrequency(midi));
+      wave = this.context.createPeriodicWave(Float32Array.from(real), Float32Array.from(imag), { disableNormalization: true });
+      waves.set(key, wave);
+    }
+    return wave;
+  }
+
+  // A note of an instrument made in code: its oscillators, all starting
+  // together, at the recipe's gain, rising over its attack and settling
+  // from any punch. A slide bends them. Releasing ends the note over the
+  // recipe's release. See js/synth.js, which renders the same notes.
+  startRecipeVoice(instrument, midi, time, level, destination) {
+    const context = this.context;
+    const recipe = instrument.synth;
+    const peak = level * recipe.gain;
+    const envelope = context.createGain();
+    const gain = envelope.gain;
+    gain.setValueAtTime(0, time);
+    if (recipe.attack > 0) {
+      gain.setValueCurveAtTime(attackCurve(recipe).map((value) => value * peak), time, recipe.attack);
+    } else {
+      gain.setValueAtTime(peak * (recipe.punch?.level ?? 1), time);
+    }
+    if (recipe.punch) {
+      gain.setTargetAtTime(peak, time + recipe.attack, recipe.punch.settle / 3);
+    }
+    envelope.connect(destination);
+    const frequency = midiToFrequency(midi);
+    const oscillators = recipe.oscillators.map((oscillator, i) => {
+      const node = context.createOscillator();
+      node.setPeriodicWave(this.recipeWave(instrument, i, midi));
+      node.frequency.value = frequency;
+      node.detune.value = oscillator.detune;
+      node.connect(envelope);
+      node.start(time);
+      return node;
+    });
+
+    let released = false;
+    let finished = false;
+    const finish = () => {
+      if (!finished) {
+        finished = true;
+        envelope.disconnect();
+        this.voices.delete(voice);
+      }
+    };
+    const stopAll = (at) => {
+      for (const node of oscillators) {
+        try {
+          node.stop(at);
+        } catch {
+          // Already stopped.
+        }
+      }
+    };
+    const voice = {
+      // Changes the pitch of a sounding voice now: the oscillators bend.
+      setPitch: (newMidi) => {
+        const now = Math.max(context.currentTime, time);
+        for (const node of oscillators) {
+          node.frequency.setValueAtTime(midiToFrequency(newMidi), now);
+        }
+      },
+      release: (at = context.currentTime) => {
+        if (released) {
+          return;
+        }
+        released = true;
+        // The fall starts from whatever level the note has then, as a
+        // release is often set when the note starts, long before it. (A
+        // straight ramp would start from the last change scheduled, the
+        // end of the attack, and fade over the whole note.) It is all but
+        // silent after the recipe's release.
+        const end = Math.max(at, time + recipe.attack);
+        if (gain.cancelAndHoldAtTime) {
+          gain.cancelAndHoldAtTime(end);
+        } else {
+          gain.cancelScheduledValues(end);
+        }
+        gain.setTargetAtTime(0, end, Math.max(recipe.release, 0.001) / 5);
+        stopAll(end + recipe.release + 0.01);
+      },
+      kill: () => {
+        released = true;
+        stopAll(0);
+        finish();
+      },
+    };
+    oscillators[0].onended = finish;
     this.voices.add(voice);
     return voice;
   }

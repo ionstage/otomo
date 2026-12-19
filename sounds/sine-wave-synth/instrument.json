@@ -1,0 +1,32 @@
+{
+  "name": "sine-wave-synth",
+  "label": "Sine wave synth",
+  "title": "Made in code: a sine wave",
+  "description": "a pure, soft synthesizer tone",
+  "program": 80,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.04,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "sine"
+      }
+    ],
+    "attack": 0.004,
+    "release": 0.04,
+    "gain": 0.1514
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "sine-wave-synth-code"
+}

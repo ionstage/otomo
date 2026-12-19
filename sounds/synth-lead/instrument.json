@@ -1,0 +1,40 @@
+{
+  "name": "synth-lead",
+  "label": "Synth lead",
+  "title": "Made in code: three sawtooths",
+  "description": "a bright synthesizer lead of sawtooth waves",
+  "program": 81,
+  "range": [
+    48,
+    96
+  ],
+  "slide": "bend",
+  "release": 0.04,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "sawtooth",
+        "detune": -12
+      },
+      {
+        "wave": "sawtooth"
+      },
+      {
+        "wave": "sawtooth",
+        "detune": 12
+      }
+    ],
+    "attack": 0.004,
+    "release": 0.04,
+    "gain": 0.09661
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "synth-lead-code"
+}

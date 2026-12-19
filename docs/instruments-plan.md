@@ -96,7 +96,7 @@ by ear.
    reads a description today. Slides bend the oscillators. The engine's
    hidden fallback voice stays as it is. Check: tests read the recipes,
    and the user compares each instrument in the game with the listening
-   pages.
+   pages (done).
 4. **Drum kits with their own sounds.** Today `DRUM_KIT` in `js/drums.js`
    fixes each button's sound, two-letter name and label for every kit.
    Each kit's description instead gives, for each button, its sound, its
@@ -227,7 +227,8 @@ test/instruments.test.js   recipes and drum maps
   zone keeps its recording, so instruments are larger: the seven built
   ones grew from 4.4 to 10.2 MB, the piano to 6.1 MB, the electric
   bass to 1.9 MB. Expect 40 to 80 MB for all. After step 2 the 55
-  built instruments are 58.3 MB. The game already loads only a chosen
+  built instruments are 58.3 MB; after step 3 the 61 are 56.6 MB, the
+  electric bass now made in code. The game already loads only a chosen
   song's instruments.
 
 ## Not yet decided

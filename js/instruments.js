@@ -9,10 +9,13 @@
 // It also gives the instrument's range, whether a slide bends a sounding
 // note or starts it afresh, and how long a released note takes to fade.
 // A drum kit gives a list of hits for each of the ten sounds, by their
-// names in js/drums.js, each with its tuning.
+// names in js/drums.js, each with its tuning. An instrument made in code
+// gives a recipe (`synth`, see js/synth.js) in place of recordings, and
+// the game plays it with oscillators.
 
 import { DRUM_KIT } from './drums.js';
 import { INSTRUMENTS } from './instrument-list.js';
+import { readRecipe } from './synth.js';
 
 const SLIDES = ['bend', 'afresh'];
 
@@ -100,6 +103,20 @@ export function readInstrument(json) {
   if (!Array.isArray(json.range) || json.range.length !== 2 || !json.range.every(isNote) || json.range[0] > json.range[1]) {
     fail(name, 'its range must be a lowest and a highest note.');
   }
+  if (json.synth !== undefined) {
+    if (json.recordings !== undefined) {
+      fail(name, 'it has a recipe or recordings, not both.');
+    }
+    return {
+      ...common,
+      kind: 'pitched',
+      range: [json.range[0], json.range[1]],
+      slide: json.slide,
+      release: json.release,
+      recordings: [],
+      synth: readRecipe(name, json.synth),
+    };
+  }
   if (!Array.isArray(json.recordings) || json.recordings.length === 0) {
     fail(name, 'it needs at least one recording.');
   }
@@ -135,6 +152,7 @@ export function readInstrument(json) {
     slide: json.slide,
     release: json.release,
     recordings,
+    synth: null,
   };
 }
 

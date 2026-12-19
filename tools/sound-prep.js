@@ -148,7 +148,7 @@ export function nearestRisingZero(samples, at, reach) {
 // amplitude, so it keeps the amplitude even instead: equal power would
 // swell them by 3 dB halfway through. Returns the new samples, ending
 // where the loop ends.
-export function crossfadeLoop(samples, start, end, fade, { same = false } = {}) {
+export function crossfadeLoop(samples, start, end, fade, { same = false, level = null } = {}) {
   if (fade > start || end - start < fade || end > samples.length) {
     throw new Error('The loop does not leave room for its crossfade.');
   }
@@ -159,6 +159,48 @@ export function crossfadeLoop(samples, start, end, fade, { same = false } = {}) 
     const away = same ? 1 - t : Math.cos((t * Math.PI) / 2);
     const at = end - fade + i;
     out[at] = samples[at] * away + samples[start - fade + i] * into;
+  }
+  // Two stretches of one sound, partly in step, cancel or add as they
+  // blend, so the seam dips or swells. With `level`, a window's length in
+  // samples, the blend is kept, window by window, at the level the two
+  // stretches have alone, eased from the one to the other, its gains eased
+  // between windows' middles and limited to 12 dB.
+  if (level) {
+    const rms = (from, length, source) => {
+      let total = 0;
+      for (let i = from; i < from + length; i += 1) {
+        total += source[i] * source[i];
+      }
+      return Math.sqrt(total / length);
+    };
+    const count = Math.max(1, Math.floor(fade / level));
+    const size = fade / count;
+    const gains = Array.from({ length: count }, (_, w) => {
+      const from = Math.round(w * size);
+      const length = Math.max(1, Math.round((w + 1) * size) - from);
+      const t = (w + 0.5) / count;
+      const away = rms(end - fade + from, length, samples);
+      const into = rms(start - fade + from, length, samples);
+      const want = Math.exp(Math.log(Math.max(away, 1e-9)) * (1 - t) + Math.log(Math.max(into, 1e-9)) * t);
+      const has = rms(end - fade + from, length, out);
+      return has > 0 ? Math.min(Math.max(want / has, 10 ** (-12 / 20)), 10 ** (12 / 20)) : 1;
+    });
+    // Eased to 1 at the blend's two ends, so that it joins the sound.
+    const at = (position) => {
+      const p = position / size - 0.5;
+      if (p < 0) {
+        return 1 + (gains[0] - 1) * Math.max(0, 1 + p * 2);
+      }
+      if (p > count - 1) {
+        return gains[count - 1] + (1 - gains[count - 1]) * Math.min(1, (p - count + 1) * 2);
+      }
+      const a = Math.floor(p);
+      const b = Math.min(count - 1, a + 1);
+      return gains[a] + (gains[b] - gains[a]) * (p - a);
+    };
+    for (let i = 0; i < fade; i += 1) {
+      out[end - fade + i] *= at(i);
+    }
   }
   return out;
 }
@@ -278,48 +320,70 @@ export function evenOut(samples, rate, { from, window = 0.05, most = 24 }) {
   return out;
 }
 
-// A note made in code from a recipe, `seconds` long: its oscillators,
-// each a sawtooth or a pulse of a `width`, at a `gain`, all in tune and
-// in step, so the sound repeats exactly every cycle; their harmonics
-// softened above `cutoff` Hz as a filter of `slope` poles would; and a
-// rise over `attack` seconds. Each wave is summed from its harmonics below
-// the Nyquist frequency, so it does not alias. Returns its samples and its
-// period in samples.
-export function renderRecipe(recipe, midi, seconds, rate) {
-  const { oscillators, cutoff = Infinity, slope = 2, attack = 0.01 } = recipe;
-  const frequency = 440 * 2 ** ((midi - 69) / 12);
-  const period = rate / frequency;
-  // One cycle, from its harmonics, then repeated.
-  const harmonics = [];
-  for (let k = 1; k * frequency < rate / 2; k += 1) {
-    const filter = 1 / Math.sqrt(1 + ((k * frequency) / cutoff) ** (2 * slope));
-    let sine = 0;
-    let cosine = 0;
-    for (const { wave, width = 0.5, gain = 1 } of oscillators) {
-      if (wave === 'saw') {
-        sine += (gain * 2) / (Math.PI * k);
-      } else if (wave === 'pulse') {
-        cosine += (gain * 2 * Math.sin(Math.PI * k * width)) / (Math.PI * k);
-      } else {
-        throw new Error(`Unknown wave ${wave}.`);
-      }
+// A sound's tone kept as it is at `from` seconds: split at `split` Hz into
+// a lower and an upper part that add back to it, the upper part is raised
+// window by window, by at most `most` dB, so that its share of the sound
+// stays what it was, as a recording that dulls while held would not. The
+// share is measured over `window` seconds, each window's gain eased into
+// the next. A tone that brightens is left. With `raise: 'lower'`, the
+// lower part is kept at its share instead, as a note's body that sags for
+// a moment after its attack.
+export function evenTone(samples, rate, { from, split = 2000, window = 0.1, most = 24, raise = 'upper' }) {
+  // Two poles, run forward and back, so that the parts line up in time.
+  const lowpassOnce = (x) => {
+    const w = (2 * Math.PI * split) / rate;
+    const alpha = Math.sin(w) / Math.SQRT2;
+    const a0 = 1 + alpha;
+    const b0 = (1 - Math.cos(w)) / 2 / a0;
+    const b1 = (1 - Math.cos(w)) / a0;
+    const a1 = (-2 * Math.cos(w)) / a0;
+    const a2 = (1 - alpha) / a0;
+    const y = new Float32Array(x.length);
+    let x1 = 0;
+    let x2 = 0;
+    let y1 = 0;
+    let y2 = 0;
+    for (let i = 0; i < x.length; i += 1) {
+      const v = b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1;
+      x1 = x[i];
+      y2 = y1;
+      y1 = v;
+      y[i] = v;
     }
-    harmonics.push({ k, sine: sine * filter, cosine: cosine * filter });
-  }
-  const length = Math.round(seconds * rate);
-  const out = new Float32Array(length);
-  const rise = Math.max(1, Math.round(attack * rate));
-  for (let i = 0; i < length; i += 1) {
-    const phase = (2 * Math.PI * i) / period;
-    let value = 0;
-    for (const { k, sine, cosine } of harmonics) {
-      value += sine * Math.sin(k * phase) + cosine * Math.cos(k * phase);
+    return y;
+  };
+  const low = lowpassOnce(lowpassOnce(samples).reverse()).reverse();
+  const rest = samples.map((value, i) => value - low[i]);
+  const [kept, other] = raise === 'lower' ? [low, rest] : [rest, low];
+  const size = Math.max(1, Math.round(window * rate));
+  const count = Math.ceil(samples.length / size);
+  const energy = (part, w) => {
+    let total = 0;
+    for (let i = w * size; i < Math.min(samples.length, (w + 1) * size); i += 1) {
+      total += part[i] * part[i];
     }
-    const level = i < rise ? 0.5 - 0.5 * Math.cos((Math.PI * i) / rise) : 1;
-    out[i] = value * level;
+    return total;
+  };
+  const first = Math.min(count - 1, Math.floor((from * rate) / size));
+  const share = (w) => energy(kept, w) / Math.max(1e-20, energy(other, w));
+  const target = share(first);
+  const gains = Array.from({ length: count }, (_, w) => {
+    if (w <= first) {
+      return 0;
+    }
+    const now = share(w);
+    return now > 0 ? Math.max(0, Math.min(most, 10 * Math.log10(target / now))) : 0;
+  });
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i += 1) {
+    const position = Math.max(0, i / size - 0.5);
+    const a = Math.min(count - 1, Math.floor(position));
+    const b = Math.min(count - 1, a + 1);
+    const db = gains[a] + (gains[b] - gains[a]) * (position - a);
+    out[i] = other[i] + kept[i] * dbToGain(db);
   }
-  const loudest = peak(out);
-  return { samples: loudest > 0 ? out.map((v) => (v / loudest) * 0.5) : out, period };
+  return out;
 }
 
 // A held note of a struck instrument that rolls: its strike as it is,
@@ -742,6 +806,12 @@ export function describeInstrument(candidate, recordings, rate) {
       hits.push({ file: recording.file, ...(recording.tune ? { tune: recording.tune } : {}) });
       description.sounds[recording.sound] = hits;
     }
+  } else if (candidate.synth) {
+    // Made in code: a recipe the game plays with oscillators.
+    description.range = candidate.range;
+    description.slide = candidate.slide;
+    description.release = candidate.release;
+    description.synth = candidate.synth;
   } else {
     description.range = candidate.range;
     description.slide = candidate.slide;

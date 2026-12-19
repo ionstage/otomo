@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyEnvelope, attributionList, peak, rms, envelope, evenOut, renderRecipe, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
+  applyEnvelope, attributionList, peak, rms, envelope, evenOut, evenTone, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
@@ -451,26 +451,6 @@ test('evenOut holds the level a falling recording had, from its point on', () =>
   assert.ok(capped[0] - capped[50] > 15);
 });
 
-test('renderRecipe makes a note that repeats every cycle, in tune, softened and rising', () => {
-  // A rate at which A2's cycle is a whole 400 samples.
-  const rate = 44000;
-  const recipe = { oscillators: [{ wave: 'saw' }, { wave: 'pulse', width: 0.38, gain: 0.7 }], cutoff: 1200, attack: 0.03 };
-  const { samples, period } = renderRecipe(recipe, 45, 1, rate);
-  assert.equal(samples.length, rate);
-  assert.ok(Math.abs(period - rate / 110) < 1e-9);
-  // Each cycle is the same, once it has risen.
-  const at = Math.round(10 * period);
-  assert.ok(Math.abs(samples[at] - samples[at + 4 * period]) < 1e-4);
-  assert.ok(Math.abs(estimatePitch(samples.subarray(rate / 4), rate) - 45) < 0.05);
-  // It starts from silence.
-  assert.equal(samples[0], 0);
-  // A darker filter leaves less above the cutoff: a smaller step between samples.
-  const roughness = (s) => s.slice(1000, 5000).reduce((sum, v, i, a) => sum + (i ? Math.abs(v - a[i - 1]) : 0), 0);
-  const dark = renderRecipe({ ...recipe, cutoff: 300 }, 45, 1, rate).samples;
-  assert.ok(roughness(dark) < roughness(samples));
-  assert.throws(() => renderRecipe({ oscillators: [{ wave: 'noise' }] }, 45, 1, rate));
-});
-
 test('rollNote keeps the strike, then repeats it in a roll that loops exactly', () => {
   const rate = 1000;
   // A strike: a click falling over a second.
@@ -495,4 +475,73 @@ test('rollNote keeps the strike, then repeats it in a roll that loops exactly', 
   assert.ok(Math.abs(struck - rolled - 6) < 0.5);
   // The same seed makes the same note.
   assert.deepEqual([...rollNote(strike, rate, roll, seededRandom(1), 0.05).samples], [...samples]);
+});
+
+test('evenTone keeps a dulling sound\'s upper part at its share from a time on', () => {
+  const rate = 44100;
+  // A low tone steady, and a high one fading 20 dB a second.
+  const samples = Float32Array.from({ length: rate * 2 }, (_, i) => {
+    const t = i / rate;
+    return 0.5 * Math.sin(2 * Math.PI * 200 * t) + 0.2 * 10 ** (-t) * Math.sin(2 * Math.PI * 6000 * t);
+  });
+  const share = (x, from, to) => {
+    let high = 0;
+    let all = 0;
+    for (let i = Math.round(from * rate); i < Math.round(to * rate); i += 1) {
+      const h = x[i] - (x[i - 1] + x[i + 1]) / 2;
+      high += h * h;
+      all += x[i] * x[i];
+    }
+    return 10 * Math.log10(high / all);
+  };
+  const even = evenTone(samples, rate, { from: 0.3 });
+  // Before its time, the sound is as it was.
+  assert.ok(Math.abs(even[4410] - samples[4410]) < 1e-3);
+  // After it, the share holds, where the recording's falls.
+  assert.ok(share(samples, 0.3, 0.4) - share(samples, 1, 1.1) > 12);
+  assert.ok(Math.abs(share(even, 0.3, 0.4) - share(even, 1, 1.1)) < 1);
+  // A raise is limited, by default to 24 dB.
+  const limited = evenTone(samples, rate, { from: 0.3, most: 6 });
+  assert.ok(share(limited, 0.3, 0.4) - share(limited, 1, 1.1) > 6);
+  assert.ok(share(even, 0.3, 0.4) - share(even, 1.8, 1.9) > 4);
+});
+
+test('evenTone can keep the lower part instead, as a body that sags', () => {
+  const rate = 44100;
+  // A low tone that sags 12 dB from 0.2 to 0.6 s, under a steady high one.
+  const sag = (t) => (t > 0.2 && t < 0.6 ? 10 ** (-12 / 20) : 1);
+  const samples = Float32Array.from({ length: rate }, (_, i) => {
+    const t = i / rate;
+    return 0.3 * sag(t) * Math.sin(2 * Math.PI * 150 * t) + 0.3 * Math.sin(2 * Math.PI * 3000 * t);
+  });
+  const lowLevel = (x, from, to) => {
+    let total = 0;
+    let smooth = 0;
+    for (let i = 0; i < Math.round(to * rate); i += 1) {
+      smooth += (x[i] - smooth) * 0.02;
+      if (i >= Math.round(from * rate)) {
+        total += smooth * smooth;
+      }
+    }
+    return 10 * Math.log10(total);
+  };
+  const even = evenTone(samples, rate, { from: 0, split: 500, raise: 'lower' });
+  assert.ok(lowLevel(samples, 0.05, 0.15) - lowLevel(samples, 0.35, 0.45) > 10);
+  assert.ok(Math.abs(lowLevel(even, 0.05, 0.15) - lowLevel(even, 0.35, 0.45)) < 1.5);
+});
+
+test('crossfadeLoop can keep a blend of one sound partly in step at its level', () => {
+  const rate = 8000;
+  // One tone, so that the loop's end and the stretch before its start are
+  // 150° apart, and a plain crossfade dips about 9 dB in its middle.
+  const samples = Float32Array.from({ length: rate * 2 }, (_, i) => Math.sin(2 * Math.PI * 100 * i / rate));
+  const [start, end, fade] = [4000, 12033, 2000];
+  const rms = (x, from, to) => Math.sqrt(x.slice(from, to).reduce((t, v) => t + v * v, 0) / (to - from));
+  const middle = [end - fade / 2 - 200, end - fade / 2 + 200];
+  const plain = crossfadeLoop(samples, start, end, fade);
+  const kept = crossfadeLoop(samples, start, end, fade, { level: 200 });
+  assert.ok(rms(plain, ...middle) < 0.4);
+  assert.ok(Math.abs(rms(kept, ...middle) - Math.SQRT1_2) < 0.1);
+  // Outside the blend, nothing changes.
+  assert.equal(kept[1000], samples[1000]);
 });

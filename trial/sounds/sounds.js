@@ -27,7 +27,10 @@ const FAMILIES = [
   ['ensemble', 'Ensemble', { strings: 'Strings', 'pizzicato-strings': 'Pizzicato strings', 'brass-section': 'Brass section', choir: 'Choir', 'orchestra-hit': 'Orchestra hit' }],
   ['mallets', 'Mallet percussion', { 'music-box': 'Music box', vibraphone: 'Vibraphone', marimba: 'Marimba', timpani: 'Timpani', 'steel-drums': 'Steel drums' }],
   ['ethnic', 'Ethnic', { harmonica: 'Harmonica', 'pan-flute': 'Pan flute', shakuhachi: 'Shakuhachi', ocarina: 'Ocarina', banjo: 'Banjo', shamisen: 'Shamisen', koto: 'Koto' }],
-  ['synth', 'Synthesizer', { 'synth-bell': 'Synth bell', 'synth-pad': 'Synth pad' }],
+  ['synth', 'Synthesizer', {
+    'square-lead': 'Square lead', 'sine-wave-synth': 'Sine wave synth', 'synth-lead': 'Synth lead', supersaw: 'Supersaw',
+    '8-bit-synth': '8-bit synth', '8-bit-synth-bass': '8-bit synth bass', 'synth-bell': 'Synth bell', 'synth-pad': 'Synth pad',
+  }],
   ['kit', 'Drum kit', { 'pop-kit': 'Drum kit' }],
   ['synth-kit', 'Synth drums', { 'synth-drums': 'Synth drums' }],
 ];

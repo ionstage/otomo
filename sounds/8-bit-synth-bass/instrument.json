@@ -1,0 +1,32 @@
+{
+  "name": "8-bit-synth-bass",
+  "label": "8-bit synth bass",
+  "title": "Made in code: the NES triangle",
+  "description": "the triangle-wave bass of 1980s game consoles",
+  "program": 38,
+  "range": [
+    28,
+    67
+  ],
+  "slide": "bend",
+  "release": 0.001,
+  "synth": {
+    "oscillators": [
+      {
+        "wave": "nes-triangle"
+      }
+    ],
+    "attack": 0.001,
+    "release": 0.001,
+    "gain": 0.1905
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code from its recipe, played live with oscillators, its level matched"
+  },
+  "candidate": "8-bit-synth-bass-code"
+}

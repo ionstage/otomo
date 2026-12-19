@@ -227,10 +227,10 @@ test('MIDI programs map to the instrument with that program, or the nearest in i
   assert.deepEqual([25, 19, 40, 89, 34, 60, 65].map(instrumentForProgram),
     ['acoustic-guitar', 'pipe-organ', 'violin', 'synth-pad', 'picked-bass', 'french-horn', 'alto-sax']);
   // Two instruments with one program: the first in the design's table.
-  assert.equal(instrumentForProgram(30), 'distortion-guitar');
-  // A bright piano, a viola, a fretless bass and a square lead play the
+  assert.deepEqual([30, 80, 81].map(instrumentForProgram), ['distortion-guitar', 'square-lead', 'synth-lead']);
+  // A bright piano, a viola, a fretless bass and a calliope lead play the
   // nearest in their group.
-  assert.deepEqual([1, 41, 35, 80].map(instrumentForProgram), ['piano', 'violin', 'picked-bass', 'ocarina']);
+  assert.deepEqual([1, 41, 35, 82].map(instrumentForProgram), ['piano', 'violin', 'picked-bass', 'synth-lead']);
   // Sound effects are like none of them.
   assert.equal(instrumentForProgram(122), null);
 });

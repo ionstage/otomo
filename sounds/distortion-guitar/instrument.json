@@ -1,7 +1,7 @@
 {
   "name": "distortion-guitar",
   "label": "Distortion guitar",
-  "title": "MuseScore General distortion guitar, held at full level",
+  "title": "MuseScore General distortion guitar, its body and tone kept",
   "description": "an electric guitar through a distortion pedal",
   "program": 30,
   "range": [
@@ -12,12 +12,12 @@
   "release": 0.3886832026771237,
   "recordings": [
     {
-      "file": "e2.0c2b1ba36d.m4a",
+      "file": "e2.1445e4d485.m4a",
       "note": 40,
       "tune": 0,
       "loop": [
-        11.273447,
-        13.384649
+        11.273129,
+        13.384331
       ],
       "release": 0.388683,
       "keys": [
@@ -26,12 +26,12 @@
       ]
     },
     {
-      "file": "a2.370457b3e3.m4a",
+      "file": "a2.7027259755.m4a",
       "note": 45,
       "tune": -4,
       "loop": [
-        4.193741,
-        5.600113
+        4.193515,
+        5.599887
       ],
       "release": 0.388683,
       "keys": [
@@ -40,12 +40,12 @@
       ]
     },
     {
-      "file": "d3.22113fafb6.m4a",
+      "file": "d3.cda2dba2f7.m4a",
       "note": 50,
       "tune": 0,
       "loop": [
-        4.03415,
-        5.7978
+        4.034195,
+        5.797868
       ],
       "release": 0.388683,
       "keys": [
@@ -54,12 +54,12 @@
       ]
     },
     {
-      "file": "g3.f3e9781722.m4a",
+      "file": "g3.f372d60ac0.m4a",
       "note": 55,
       "tune": -1,
       "loop": [
         4.083696,
-        5.139388
+        5.13941
       ],
       "release": 0.388683,
       "keys": [
@@ -68,7 +68,7 @@
       ]
     },
     {
-      "file": "b3.33b6df69af.m4a",
+      "file": "b3.3f2b76c0ea.m4a",
       "note": 59,
       "tune": -2,
       "loop": [
@@ -82,11 +82,11 @@
       ]
     },
     {
-      "file": "e4.6d76af4224.m4a",
+      "file": "e4.7451e7227d.m4a",
       "note": 64,
       "tune": -1,
       "loop": [
-        2.621814,
+        2.621791,
         4.381134
       ],
       "release": 0.388683,
@@ -96,12 +96,12 @@
       ]
     },
     {
-      "file": "a4.bf6425f20e.m4a",
+      "file": "a4.10e556fc72.m4a",
       "note": 69,
       "tune": 1,
       "loop": [
-        2.622721,
-        3.678322
+        2.621927,
+        3.677528
       ],
       "release": 0.388683,
       "keys": [
@@ -110,12 +110,12 @@
       ]
     },
     {
-      "file": "b4.f3ccd875f4.m4a",
+      "file": "b4.50f355b2a5.m4a",
       "note": 71,
       "tune": 4,
       "loop": [
-        2.622562,
-        4.029569
+        2.62161,
+        4.028617
       ],
       "release": 0.388683,
       "keys": [
@@ -124,12 +124,12 @@
       ]
     },
     {
-      "file": "e5.d931218e5d.m4a",
+      "file": "e5.24017c325e.m4a",
       "note": 76,
       "tune": 5,
       "loop": [
         2.621791,
-        5.0878
+        5.087778
       ],
       "release": 0.388683,
       "keys": [
@@ -138,12 +138,12 @@
       ]
     },
     {
-      "file": "g5.21b47372a0.m4a",
+      "file": "g5.2dcea8c743.m4a",
       "note": 79,
       "tune": 10,
       "loop": [
-        2.622336,
-        4.033991
+        2.621791,
+        4.033469
       ],
       "release": 0.388683,
       "keys": [
@@ -158,7 +158,7 @@
     "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
-    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, Distortion layers held rather than fading, each note's body, below 1.5 times its pitch, kept at its share from 0 s, raised where it sags, each note's tone kept as it is at 0.3 s, its part above 2000 Hz raised as it dulls, each note's fall evened out from 0.3 s, so it holds, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
-  "candidate": "distortion-guitar-musescore"
+  "candidate": "distortion-guitar-musescore-body"
 }
