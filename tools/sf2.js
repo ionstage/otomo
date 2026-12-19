@@ -51,6 +51,7 @@ const GEN = {
   fineTune: 52,
   sampleID: 53,
   sampleModes: 54,
+  scaleTuning: 56,
   overridingRootKey: 58,
 };
 
@@ -450,6 +451,8 @@ function resolveZone(mapping, zone, key) {
     loop: looped ? [loopStart - start, loopEnd - start] : null,
     note: root,
     tune: get(GEN.coarseTune) * 100 + get(GEN.fineTune) + sample.pitchCorrection,
+    // Cents a key moves the pitch, 100 unless the zone says.
+    scaleTuning: zone.has(GEN.scaleTuning) ? zone.get(GEN.scaleTuning) : 100,
     attenuation: get(GEN.initialAttenuation) / 10,
     pan: Math.max(-500, Math.min(500, get(GEN.pan))) / 1000,
     release: seconds(zone.get(GEN.releaseVolEnv)),

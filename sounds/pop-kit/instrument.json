@@ -8,52 +8,52 @@
   "sounds": {
     "kick": [
       {
-        "file": "kick-1.232db358c4.m4a"
+        "file": "kick-1.23bfbd2465.m4a"
       }
     ],
     "snare": [
       {
-        "file": "snare-1.0eb092fb9e.m4a"
+        "file": "snare-1.47dee9a599.m4a"
       }
     ],
     "rim": [
       {
-        "file": "rim-1.3d131d088a.m4a"
+        "file": "rim-1.5239c8d670.m4a"
       }
     ],
     "tom-low": [
       {
-        "file": "tom-low-1.d33b1197df.m4a"
+        "file": "tom-low-1.8562ff1c22.m4a"
       }
     ],
     "tom-mid": [
       {
-        "file": "tom-mid-1.fee930e5e3.m4a"
+        "file": "tom-mid-1.0a24e94326.m4a"
       }
     ],
     "tom-high": [
       {
-        "file": "tom-high-1.de7e4e4ed3.m4a"
+        "file": "tom-high-1.c444186825.m4a"
       }
     ],
     "hihat": [
       {
-        "file": "hihat-1.6ba87ff87c.m4a"
+        "file": "hihat-1.8515b9d6ac.m4a"
       }
     ],
     "open-hihat": [
       {
-        "file": "open-hihat-1.80041b0a75.m4a"
+        "file": "open-hihat-1.30da114329.m4a"
       }
     ],
     "cymbal": [
       {
-        "file": "cymbal-1.4b8603f077.m4a"
+        "file": "cymbal-1.29d3b4bd1e.m4a"
       }
     ],
     "tambourine": [
       {
-        "file": "tambourine-1.e158e2417d.m4a"
+        "file": "tambourine-1.36aebfdbff.m4a"
       }
     ]
   },

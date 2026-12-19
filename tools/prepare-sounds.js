@@ -26,11 +26,12 @@ import { fileURLToPath } from 'node:url';
 import { CANDIDATES, CHOSEN, SOUNDFONT_VELOCITY, SOURCE_LIST, STEP, VELOCITY } from './sound-candidates.js';
 import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { readRecipe, renderNote } from '../js/synth.js';
+import { renderNoise } from './nes-noise.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
   applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
-  estimatePitch, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
-  recordingGains, rollNote, evenTone, seededRandom, soundBounds, steadyPart, unrollLoop, evenOut,
+  estimatePitch, gainToDb, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
+  recordingGains, rollNote, evenLevel, evenTone, seededRandom, steadiestStretch, soundBounds, steadyPart, unrollLoop, evenOut,
 } from './sound-prep.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,9 +57,19 @@ const PEAK_LIMIT = dbToGain(-1);
 // The drum sounds keep the balance of the synthesised kit in js/audio.js:
 // each sound's loudest hit peaks at its level there, the kick at
 // PEAK_LIMIT.
+// Every kit is as loud as the built kit, pop-kit, over one hit of each of
+// its sounds in turn, keeping its own balance between them, as pitched
+// instruments are all brought to TARGET_LOUDNESS.
+const KIT_LOUDNESS = -25.4;
+// The longest recording a kit sound's stretch is looked for in, in seconds.
+const EXCERPT_LONGEST = 15;
+
+// The sounds a kit has in place of the built kit's take the level of the
+// sound they replace, a ride or brush swirl that of the cymbal.
 const DRUM_LEVELS = {
   kick: 1.4, snare: 0.9, 'tom-low': 1, 'tom-mid': 1, 'tom-high': 1,
   hihat: 0.45, 'open-hihat': 0.45, cymbal: 0.5, rim: 0.7, tambourine: 0.5,
+  ride: 0.5, scratch: 0.7, 'brush-swirl': 0.5, hiss: 0.7,
 };
 
 // The longest a note may be, for one that never fades, in seconds. Notes
@@ -236,6 +247,17 @@ async function decodePcm16(samples, rate) {
     '-v', 'quiet', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-i', '-', '-ar', String(RATE), '-f', 'f32le', '-',
   ], Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
   return floats(stdout);
+}
+
+// The loudness of a sound too short for the measure's 0.4 s blocks, such
+// as a short swirl: over the sound repeated to a second.
+async function shortLoudness(samples) {
+  const repeats = Math.max(1, Math.ceil(RATE / samples.length));
+  const long = new Float32Array(samples.length * repeats);
+  for (let i = 0; i < repeats; i += 1) {
+    long.set(samples, i * samples.length);
+  }
+  return loudness(long);
 }
 
 async function loudness(samples) {
@@ -749,6 +771,24 @@ async function drumHits(candidate) {
   for (const [sound, spec] of Object.entries(candidate.keys)) {
     const setting = typeof spec === 'number' ? { key: spec } : spec;
     const list = [];
+    if (setting.excerpt) {
+      // Stretches of long recordings from another source, a hit from each
+      // file, such as a brush stirred on a snare (see `excerpt` in
+      // tools/sound-candidates.js).
+      const { source, files, from, length, steadiest } = setting.excerpt;
+      for (const file of files) {
+        // The steadiest stretch is looked for in the whole recording.
+        list.push([{
+          type: 'file',
+          url: rawUrl(SOURCE_LIST[source], file),
+          from: steadiest ? 0 : Math.round(from * RATE),
+          to: steadiest ? null : Math.round((from + length) * RATE),
+          gain: 0,
+        }]);
+      }
+      hits[sound] = { layers: list, tune: 0, excerpt: setting.excerpt };
+      continue;
+    }
     if (candidate.type === 'sf2') {
       // A sound may join several keys into one recording, each starting
       // `at` seconds in, as the scratch is a push and then a pull.
@@ -759,7 +799,15 @@ async function drumHits(candidate) {
         if (zones.length === 0) {
           throw new Error(`${candidate.id}: nothing plays ${sound} at key ${part.key}.`);
         }
-        layers.push(...sf2Layers(font, zones, candidate.attenuationScale).map((layer) => ({ ...layer, at: part.at ?? 0 })));
+        // Each layer at the key's pitch, as a synth plays it: its distance
+        // from the sample's root, by the zone's scale tuning, and its tune.
+        // Some kits play one sample on several keys, as the electronic
+        // kit's toms are one tom.
+        layers.push(...sf2Layers(font, zones, candidate.attenuationScale).map((layer, i) => ({
+          ...layer,
+          at: part.at ?? 0,
+          shift: ((part.key - zones[i].note) * zones[i].scaleTuning + zones[i].tune) / 100,
+        })));
       }
       list.push(layers);
     } else if (setting.join) {
@@ -794,11 +842,43 @@ async function drumHits(candidate) {
 async function prepareDrums(candidate, folder) {
   const recordings = [];
   const warnings = [];
-  const hits = await drumHits(candidate);
+  // The NES noise drums are rendered whole, a hit each.
+  const hits = candidate.type === 'noise' ? {} : await drumHits(candidate);
   const prepared = {};
-  for (const [sound, { layers }] of Object.entries(hits)) {
+  for (const [sound, setting] of Object.entries(candidate.noise ?? {})) {
+    prepared[sound] = [renderNoise(setting, RATE)];
+  }
+  for (const [sound, { layers, excerpt }] of Object.entries(hits)) {
     prepared[sound] = [];
+    let firstLevel = null;
     for (const hit of layers) {
+      if (excerpt) {
+        // A stretch of a longer sound, its steadiest from `from` on if it
+        // says, held at one level and one tone if it says, and faded in
+        // and out over its length.
+        const length = Math.round(excerpt.length * RATE);
+        const { samples } = await mixedRecording(hit, excerpt.steadiest ? EXCERPT_LONGEST : excerpt.from + excerpt.length);
+        const start = excerpt.steadiest ? steadiestStretch(samples, RATE, { length: excerpt.length, from: excerpt.from }) : 0;
+        let stretch = samples.slice(start, start + length);
+        if (excerpt.even) {
+          stretch = evenLevel(stretch, RATE);
+        }
+        if (excerpt.tone) {
+          stretch = evenLevel(evenTone(stretch, RATE, { from: excerpt.length / 2, split: excerpt.tone, most: 12, raise: 'upper' }), RATE);
+        }
+        stretch = fadeEnds(stretch, excerpt.fadeIn, excerpt.fadeOut);
+        const level = await shortLoudness(stretch);
+        if (prepared[sound].length === 0) {
+          firstLevel = level;
+        }
+        // Held level, each take is as loud as the first, so that one swirl
+        // sounds as the next.
+        if (excerpt.even && prepared[sound].length > 0) {
+          stretch = stretch.map((value) => value * dbToGain(firstLevel - level));
+        }
+        prepared[sound].push(stretch);
+        continue;
+      }
       const { samples: mixed } = await mixedRecording(hit, LONGEST, candidate.type === 'sf2' ? LONGEST : 0);
       const bounds = soundBounds(mixed, { floor: -60, lead: Math.round(RATE * 0.001) });
       const longest = Math.round(LONGEST * RATE);
@@ -815,6 +895,31 @@ async function prepareDrums(candidate, folder) {
   // by the kit's balance between its sounds (see drumGains).
   const peaks = Object.fromEntries(Object.entries(prepared).map(([sound, list]) => [sound, Math.max(...list.map((samples) => peak(samples)))]));
   const { gains, limited } = drumGains(peaks, candidate.balance ?? 'match', { levels: DRUM_LEVELS, peakLimit: PEAK_LIMIT });
+  // The whole kit to KIT_LOUDNESS, no louder than its peaks allow, measured
+  // without the sounds that set their own loudness.
+  const own = (sound) => hits[sound]?.excerpt?.loudness !== undefined;
+  const firsts = Object.entries(prepared).filter(([sound]) => !own(sound)).map(([sound, list]) => list[0].map((value) => value * gains[sound]));
+  const joined = new Float32Array(firsts.reduce((sum, samples) => sum + samples.length, 0));
+  firsts.reduce((at, samples) => (joined.set(samples, at), at + samples.length), 0);
+  const level = await loudness(joined);
+  // A kit within a twentieth of a dB of it, as the built kit is, is left
+  // as it is.
+  let kitGain = Math.min(dbToGain(KIT_LOUDNESS - level), PEAK_LIMIT / peak(joined));
+  if (Math.abs(gainToDb(kitGain)) < 0.05) {
+    kitGain = 1;
+  } else {
+    warnings.push(`the kit is ${gainToDb(kitGain) > 0 ? 'raised' : 'lowered'} ${Math.abs(gainToDb(kitGain)).toFixed(1)} dB to the built kit's loudness`);
+  }
+  for (const sound of Object.keys(gains)) {
+    gains[sound] *= kitGain;
+  }
+  // A stretch of another source's recording is set to its loudness, over
+  // its first hit, as it has no balance with the kit's own sounds.
+  for (const sound of Object.keys(prepared).filter(own)) {
+    const first = prepared[sound][0];
+    const peaks = Math.max(...prepared[sound].map((samples) => peak(samples)));
+    gains[sound] = Math.min(dbToGain(hits[sound].excerpt.loudness - await shortLoudness(first)), PEAK_LIMIT / peaks);
+  }
   // Less than a twentieth of a dB is rounding, not a peak held down.
   for (const { sound, by } of limited.filter((entry) => entry.by >= 0.05)) {
     warnings.push(`${sound}: its peak holds it ${by.toFixed(1)} dB below the kit's balance`);
@@ -823,7 +928,7 @@ async function prepareDrums(candidate, folder) {
     for (const [i, samples] of list.entries()) {
       const file = `${sound}-${i + 1}.${EXTENSION}`;
       await encode(samples.map((value) => value * gains[sound]), path.join(folder, file));
-      recordings.push({ sound, file, tune: hits[sound].tune });
+      recordings.push({ sound, file, tune: hits[sound]?.tune ?? 0 });
     }
   }
   return { recordings, warnings };
@@ -874,10 +979,28 @@ async function hashFiles(folder, description) {
   }
 }
 
+// Samples faded in over `fadeIn` seconds and out over `fadeOut`, each a
+// half cosine.
+function fadeEnds(samples, fadeIn, fadeOut) {
+  const out = Float32Array.from(samples);
+  const rise = Math.round(fadeIn * RATE);
+  const fall = Math.round(fadeOut * RATE);
+  for (let i = 0; i < rise && i < out.length; i += 1) {
+    out[i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / rise);
+  }
+  for (let i = 0; i < fall && i < out.length; i += 1) {
+    out[out.length - 1 - i] *= 0.5 - 0.5 * Math.cos((Math.PI * i) / fall);
+  }
+  return out;
+}
+
 // What was done to a candidate's recordings, for its credit.
 function changesMade(candidate) {
   if (candidate.type === 'synth') {
     return 'made in code from its recipe, played live with oscillators, its level matched';
+  }
+  if (candidate.type === 'noise') {
+    return 'made in code: the NES noise channel, rendered, each sound at its level in the built kit';
   }
   const changes = ['trimmed', 'mixed to mono'];
   if (candidate.type === 'sf2') {
@@ -914,7 +1037,7 @@ function changesMade(candidate) {
   if (candidate.evenOut) {
     changes.push(`each note's fall evened out from ${candidate.evenOut.from} s, so it holds`);
   }
-  if (candidate.kind === 'drums' && Object.values(candidate.keys).some((spec) => spec.join)) {
+  if (candidate.kind === 'drums' && Object.values(candidate.keys ?? {}).some((spec) => spec.join)) {
     changes.push('sounds joined');
   }
   changes.push('loudness matched', 'held notes looped with a crossfade', 'encoded as AAC');
@@ -1033,14 +1156,22 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
   }
   // The tambourine of a kit may come from another source, credited too.
   const others = candidate.kind === 'drums'
-    ? [...new Set(Object.values(candidate.keys).map((spec) => spec.source).filter(Boolean))]
+    ? [...new Set(Object.values(candidate.keys ?? {}).map((spec) => spec.source ?? spec.excerpt?.source).filter(Boolean))]
     : [];
   const licenceTexts = [licence];
   if (others.length > 0) {
     description.otherSources = [];
     for (const other of others) {
       const { repo, branch, file, licenceFile, licenceMark, ...credit } = SOURCE_LIST[other];
-      description.otherSources.push({ ...credit, changes: settings.source.changes });
+      // Stretches of its recordings, as a stirred brush, say what was done
+      // to them rather than to the kit's own.
+      const excerpts = Object.values(candidate.keys ?? {}).filter((spec) => spec.excerpt?.source === other).map((spec) => spec.excerpt);
+      const changes = excerpts.length > 0
+        ? ['a stretch of each recording taken', ...(excerpts.some((e) => e.steadiest) ? ['its steadiest'] : []),
+          ...(excerpts.some((e) => e.even) ? ['held at one level'] : []), ...(excerpts.some((e) => e.tone) ? ['its tone kept'] : []),
+          'faded in and out', 'its loudness set', 'encoded as AAC'].join(', ')
+        : settings.source.changes;
+      description.otherSources.push({ ...credit, changes });
       licenceTexts.push(await checkLicence(other));
     }
   }

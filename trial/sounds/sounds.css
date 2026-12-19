@@ -72,3 +72,40 @@
   font-size: 0.875rem;
   margin: 0;
 }
+
+/* A kit's ten buttons, each playing its sound once. */
+.pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0.75em 0;
+}
+
+.pads > .small {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.pad {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 64px;
+}
+
+.pad.group-b {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.pad-number,
+.pad-code {
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+
+@media (min-width: 640px) {
+  .pads {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}

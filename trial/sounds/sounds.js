@@ -3,6 +3,7 @@
 // See step 3 of docs/sounds-plan.md. It is not part of the game.
 
 import { AudioEngine } from '../../js/audio.js';
+import { DEFAULT_KIT, drumGroup } from '../../js/drums.js';
 import { isBass } from '../../js/instruments.js';
 import { resolveSong } from '../../js/song.js';
 
@@ -31,8 +32,10 @@ const FAMILIES = [
     'square-lead': 'Square lead', 'sine-wave-synth': 'Sine wave synth', 'synth-lead': 'Synth lead', supersaw: 'Supersaw',
     '8-bit-synth': '8-bit synth', '8-bit-synth-bass': '8-bit synth bass', 'synth-bell': 'Synth bell', 'synth-pad': 'Synth pad',
   }],
-  ['kit', 'Drum kit', { 'pop-kit': 'Drum kit' }],
-  ['synth-kit', 'Synth drums', { 'synth-drums': 'Synth drums' }],
+  ['kit', 'Drum kits', {
+    'pop-kit': 'Drum kit', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
+    'jazz-drums': 'Jazz drums', '8-bit-drums': '8-bit drums',
+  }],
 ];
 const INSTRUMENTS = Object.assign({}, ...FAMILIES.map(([, , labels]) => labels));
 
@@ -71,7 +74,6 @@ const PASSAGES = {
   ethnic: [ode('Melody'), rondo, range, held, slide],
   synth: [ode('Melody'), ode('Chords'), range, held, slide],
   kit: [saints('Drums'), kit],
-  'synth-kit': [saints('Drums'), kit],
 };
 const GROUPS = FAMILIES.map(([id, title, labels]) => ({ id, title, instruments: Object.keys(labels), passages: PASSAGES[id] }));
 
@@ -401,6 +403,50 @@ function showPassages() {
     buttons.push(label);
   }
   passagesBox.replaceChildren(...buttons);
+  showPads();
+}
+
+// A kit's ten buttons, as in the game, each playing its sound once on
+// the selected candidate, by the names its kit gives them.
+async function showPads() {
+  const box = document.getElementById('pads');
+  const kits = group.passages.some((passage) => passage.kind === 'kit');
+  box.hidden = !kits || !selected;
+  if (box.hidden) {
+    box.replaceChildren();
+    return;
+  }
+  const id = selected;
+  try {
+    await load(id);
+  } catch {
+    // The engine plays its synthesised kit.
+  }
+  if (selected !== id) {
+    return;
+  }
+  const kit = engine.instruments.get(id)?.instrument.kit ?? DEFAULT_KIT;
+  const pads = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((button) => {
+    const sound = kit.buttons[button];
+    const pad = document.createElement('button');
+    pad.type = 'button';
+    pad.className = `pad group-${drumGroup(button).toLowerCase()}`;
+    pad.innerHTML = '<span class="pad-number"></span><span class="pad-name"></span><span class="pad-code"></span>';
+    pad.querySelector('.pad-number').textContent = String(button);
+    pad.querySelector('.pad-name').textContent = sound.name;
+    pad.querySelector('.pad-code').textContent = sound.code;
+    pad.setAttribute('aria-label', `Button ${button}: ${sound.name}`);
+    pad.addEventListener('click', () => {
+      startAudio();
+      engine.drumHit(button, engine.now() + 0.01, LEVEL, 'pads', engine.output, selected);
+      playingLine.textContent = `Button ${button}: ${sound.name} (${sound.code})`;
+    });
+    return pad;
+  });
+  const heading = document.createElement('p');
+  heading.className = 'small';
+  heading.textContent = 'Each button alone, as in the game: group A in grey, group B in blue.';
+  box.replaceChildren(heading, ...pads);
 }
 
 function showSummary() {

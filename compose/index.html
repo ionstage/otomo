@@ -229,6 +229,11 @@ A part of single notes or a chord part can play any of:
   synth-pad                a warm synthesizer pad
 A drums part's instrument is its drum kit:
   pop-kit                  a drum kit for pop
+  rock-drums               a powerful drum kit for rock
+  electronic-drums         an electronic drum kit, with a ride
+  synth-drums              a drum machine of the 1980s, with a scratch
+  jazz-drums               a drum kit played with brushes, as in jazz
+  8-bit-drums              the noise drums of 8-bit game consoles
 With "part:" alone, the instrument is piano for a part of single notes, strings for a chord part and pop-kit for a drums part. Setting names, instrument names and "melody" are lowercase.
 
 Parts have no names: players see each part by its instrument, such as Flute or Double bass, numbered where several parts play the same one, as Piano 1 and Piano 2. After the instrument, ", melody" marks the part that plays the song's tune, so that players can find it: one part at most, and a part of single notes. Older songs named each part, as "part: Melody", and gave its instrument with "sound: flute"; they still read, and the names are left out.
@@ -313,6 +318,14 @@ A drums part is written on two kinds of line: A lines and B lines.
   B | BD SD BD SD | BD SD [BD BD] SD |
 
 Each line plays one sound at a time, so at any moment there is at most one A sound and one B sound, which then play together. A hit has no length, so - is not used: write . where nothing is hit. Each group's lines are read in order and must cover the same bars, so write an A line and a B line for the same bars, one after the other. A drums part may have only A lines or only B lines. Its instrument is its drum kit (section 2).
+
+Some kits have other sounds in place of these, named by the kit:
+  electronic-drums         B line: RD ride, in place of RS
+  synth-drums              B line: SC scratch, in place of RS
+  jazz-drums               A line: BW brush swirl, in place of MT
+                           B line: RD ride, in place of RS, and BW brush swirl, in place of TB
+  8-bit-drums              B line: HS hiss, in place of RS
+A name the part's kit does not have is a mistake. Changing a part's kit may mean changing these names.
 
 9. SCALE POSITIONS (usually left out)
 

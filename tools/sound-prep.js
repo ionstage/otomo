@@ -300,6 +300,41 @@ export function steadyPart(samples, rate, { settle = 0.15, longest = 2.5 } = {})
   return { from, to };
 }
 
+// The steadiest stretch of `length` seconds in a recording, from `from`
+// seconds on: where its level, measured every `window` seconds, moves
+// least. Returns its start in samples.
+export function steadiestStretch(samples, rate, { length, from = 0, window = 0.05 }) {
+  const { levels, size } = envelope(samples, rate, window);
+  const count = Math.max(1, Math.round((length * rate) / size));
+  let best = { start: Math.round(from * rate), swing: Infinity };
+  for (let first = Math.ceil((from * rate) / size); first + count <= levels.length; first += 1) {
+    const stretch = levels.slice(first, first + count);
+    const swing = Math.max(...stretch) - Math.min(...stretch);
+    if (swing < best.swing) {
+      best = { start: first * size, swing };
+    }
+  }
+  return best.start;
+}
+
+// A sound held at one level, its median, measured every `window` seconds,
+// each window raised or lowered by at most `most` dB, the gain eased
+// between windows' middles, as a brush stirred in circles swells and dips.
+export function evenLevel(samples, rate, { window = 0.05, most = 12 } = {}) {
+  const { levels, size } = envelope(samples, rate, window);
+  const finite = levels.filter(Number.isFinite).sort((a, b) => a - b);
+  const target = finite[Math.floor(finite.length / 2)];
+  const gains = levels.map((level) => (Number.isFinite(level) ? Math.max(-most, Math.min(most, target - level)) : 0));
+  const out = Float32Array.from(samples);
+  for (let i = 0; i < samples.length; i += 1) {
+    const position = Math.max(0, i / size - 0.5);
+    const a = Math.min(gains.length - 1, Math.floor(position));
+    const b = Math.min(gains.length - 1, a + 1);
+    out[i] = samples[i] * dbToGain(gains[a] + (gains[b] - gains[a]) * (position - a));
+  }
+  return out;
+}
+
 // A recording whose fall is evened out from `from` seconds on, so that it
 // holds the level it had there, as a held note of a sound that dies away.
 // Its level is measured every `window` seconds and the gain between is

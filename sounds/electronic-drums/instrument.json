@@ -1,0 +1,141 @@
+{
+  "name": "electronic-drums",
+  "label": "Electronic drums",
+  "title": "MuseScore General electronic kit, with the ride",
+  "description": "an electronic drum kit, with a ride",
+  "program": 24,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "cymbal",
+      "code": "CY",
+      "name": "Cymbal",
+      "note": 49
+    },
+    "1": {
+      "sound": "tom-low",
+      "code": "LT",
+      "name": "Low tom",
+      "note": 41
+    },
+    "2": {
+      "sound": "tom-mid",
+      "code": "MT",
+      "name": "Mid tom",
+      "note": 45
+    },
+    "3": {
+      "sound": "tom-high",
+      "code": "HT",
+      "name": "High tom",
+      "note": 48
+    },
+    "4": {
+      "sound": "hihat",
+      "code": "HH",
+      "name": "Closed hi-hat",
+      "note": 42
+    },
+    "5": {
+      "sound": "kick",
+      "code": "BD",
+      "name": "Bass drum",
+      "note": 36
+    },
+    "6": {
+      "sound": "snare",
+      "code": "SD",
+      "name": "Snare",
+      "note": 38
+    },
+    "7": {
+      "sound": "ride",
+      "code": "RD",
+      "name": "Ride",
+      "note": 51
+    },
+    "8": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "9": {
+      "sound": "open-hihat",
+      "code": "OH",
+      "name": "Open hi-hat",
+      "note": 46
+    }
+  },
+  "slides": [
+    1,
+    2,
+    3
+  ],
+  "cuts": {
+    "hihat": [
+      "open-hihat"
+    ]
+  },
+  "sounds": {
+    "kick": [
+      {
+        "file": "kick-1.9afe9e80df.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.b1aa991747.m4a"
+      }
+    ],
+    "tom-low": [
+      {
+        "file": "tom-low-1.df74212c4a.m4a"
+      }
+    ],
+    "tom-mid": [
+      {
+        "file": "tom-mid-1.f604620782.m4a"
+      }
+    ],
+    "tom-high": [
+      {
+        "file": "tom-high-1.58638d4d55.m4a"
+      }
+    ],
+    "hihat": [
+      {
+        "file": "hihat-1.b331304bb8.m4a"
+      }
+    ],
+    "open-hihat": [
+      {
+        "file": "open-hihat-1.7ca79416ab.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.80a848266f.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.f4534cf06d.m4a"
+      }
+    ],
+    "ride": [
+      {
+        "file": "ride-1.e5894e3fb7.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "electronic-drums-musescore"
+}

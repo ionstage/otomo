@@ -1,0 +1,69 @@
+{
+  "name": "rock-drums",
+  "label": "Rock drums",
+  "title": "MuseScore General power kit",
+  "description": "a powerful drum kit for rock",
+  "program": 16,
+  "kind": "drums",
+  "sounds": {
+    "kick": [
+      {
+        "file": "kick-1.db608d231d.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.0afba13c8d.m4a"
+      }
+    ],
+    "rim": [
+      {
+        "file": "rim-1.c85ef550e9.m4a"
+      }
+    ],
+    "tom-low": [
+      {
+        "file": "tom-low-1.a902a17957.m4a"
+      }
+    ],
+    "tom-mid": [
+      {
+        "file": "tom-mid-1.27ba9c88b0.m4a"
+      }
+    ],
+    "tom-high": [
+      {
+        "file": "tom-high-1.7d62412f0c.m4a"
+      }
+    ],
+    "hihat": [
+      {
+        "file": "hihat-1.4e13fab014.m4a"
+      }
+    ],
+    "open-hihat": [
+      {
+        "file": "open-hihat-1.313e7494d1.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.85e7cc311c.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.c1e5bbe6b8.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "rock-drums-musescore-power"
+}

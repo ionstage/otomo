@@ -109,11 +109,13 @@ by ear.
    and export writes each sound's note (see the technical notes). Colours
    stay with the buttons. Check: tests for each kit's names in the
    notation, the converter and the MIDI writer, and a song on each kit
-   (done; until step 5 builds the kits, the tests use two made-up ones).
+   (done; the tests now use the built kits, and one made-up set).
 5. **The kits.** `rock-drums`, `electronic-drums`, `synth-drums`, `jazz-drums`
    from MuseScore General, with the replaced sounds and the joined
    scratch, and `8-bit-drums` rendered by the tool from the NES noise
-   settings below. Check, by the user: each kit in the game.
+   settings below. Check, by the user: each kit in the game (done; the
+   jazz drums' swirl is a brush stirred on a snare from Unruly Drums, and
+   the 8-bit drums' tambourine and toms were changed by ear).
 6. **The percussion sets.** For each set, first find its sources: which
    sounds MuseScore General has (General MIDI notes, its Orchestra kit
    (bank 128, program 48), and any Roland GS extras), and for the rest,
@@ -184,13 +186,13 @@ test/instruments.test.js   recipes and drum maps
   |---|---|---|---|
   | Kick | 12 to 15 over 0.05 s | 0.14 s | long |
   | Snare | 6 to 8 over 0.12 s | 0.20 s | long |
-  | Tom L | 11 to 13 over 0.15 s | 0.26 s | long |
-  | Tom M | 10 to 12 over 0.15 s | 0.24 s | long |
-  | Tom H | 9 to 11 over 0.15 s | 0.22 s | long |
+  | Tom L | 11 to 13 over 0.15 s | 0.2 s (first 0.26 s) | long |
+  | Tom M | 10 to 12 over 0.15 s | 0.18 s (first 0.24 s) | long |
+  | Tom H | 9 to 11 over 0.15 s | 0.16 s (first 0.22 s; the toms shortened by ear in step 5) | long |
   | Hi-hat | 1 | 0.05 s | long |
   | Open hi-hat | 1 | 0.42 s | long |
   | Cymbal | 3 to 5 over 0.9 s | 1.3 s | long |
-  | Tambourine | 2 | 0.13 s | short |
+  | Tambourine | 0 | 0.25 s | long (first 2, 0.13 s, short; changed by ear in step 5) |
   | Hiss (rim's place) | 2 | 0.10 s | long |
 
   The kit played at about a third of the other kits' level on the

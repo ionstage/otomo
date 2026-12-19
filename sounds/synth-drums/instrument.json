@@ -1,0 +1,141 @@
+{
+  "name": "synth-drums",
+  "label": "Synth drums",
+  "title": "MuseScore General TR-808 kit, with the scratch",
+  "description": "a drum machine of the 1980s, with a scratch",
+  "program": 25,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "cymbal",
+      "code": "CY",
+      "name": "Cymbal",
+      "note": 49
+    },
+    "1": {
+      "sound": "tom-low",
+      "code": "LT",
+      "name": "Low tom",
+      "note": 41
+    },
+    "2": {
+      "sound": "tom-mid",
+      "code": "MT",
+      "name": "Mid tom",
+      "note": 45
+    },
+    "3": {
+      "sound": "tom-high",
+      "code": "HT",
+      "name": "High tom",
+      "note": 48
+    },
+    "4": {
+      "sound": "hihat",
+      "code": "HH",
+      "name": "Closed hi-hat",
+      "note": 42
+    },
+    "5": {
+      "sound": "kick",
+      "code": "BD",
+      "name": "Bass drum",
+      "note": 36
+    },
+    "6": {
+      "sound": "snare",
+      "code": "SD",
+      "name": "Snare",
+      "note": 38
+    },
+    "7": {
+      "sound": "scratch",
+      "code": "SC",
+      "name": "Scratch",
+      "note": 29
+    },
+    "8": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "9": {
+      "sound": "open-hihat",
+      "code": "OH",
+      "name": "Open hi-hat",
+      "note": 46
+    }
+  },
+  "slides": [
+    1,
+    2,
+    3
+  ],
+  "cuts": {
+    "hihat": [
+      "open-hihat"
+    ]
+  },
+  "sounds": {
+    "kick": [
+      {
+        "file": "kick-1.0cbd4b093d.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.f7e5aced0f.m4a"
+      }
+    ],
+    "tom-low": [
+      {
+        "file": "tom-low-1.a867f17fbb.m4a"
+      }
+    ],
+    "tom-mid": [
+      {
+        "file": "tom-mid-1.732451cc01.m4a"
+      }
+    ],
+    "tom-high": [
+      {
+        "file": "tom-high-1.b74cec9325.m4a"
+      }
+    ],
+    "hihat": [
+      {
+        "file": "hihat-1.55adc96f14.m4a"
+      }
+    ],
+    "open-hihat": [
+      {
+        "file": "open-hihat-1.97ebe5e782.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.74fabe6b89.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.191fcb993f.m4a"
+      }
+    ],
+    "scratch": [
+      {
+        "file": "scratch-1.f454498fa3.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, sounds joined, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "candidate": "synth-drums-musescore"
+}

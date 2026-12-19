@@ -1,0 +1,141 @@
+{
+  "name": "8-bit-drums",
+  "label": "8-bit drums",
+  "title": "Made in code: the NES noise channel",
+  "description": "the noise drums of 8-bit game consoles",
+  "program": 0,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "cymbal",
+      "code": "CY",
+      "name": "Cymbal",
+      "note": 49
+    },
+    "1": {
+      "sound": "tom-low",
+      "code": "LT",
+      "name": "Low tom",
+      "note": 41
+    },
+    "2": {
+      "sound": "tom-mid",
+      "code": "MT",
+      "name": "Mid tom",
+      "note": 45
+    },
+    "3": {
+      "sound": "tom-high",
+      "code": "HT",
+      "name": "High tom",
+      "note": 48
+    },
+    "4": {
+      "sound": "hihat",
+      "code": "HH",
+      "name": "Closed hi-hat",
+      "note": 42
+    },
+    "5": {
+      "sound": "kick",
+      "code": "BD",
+      "name": "Bass drum",
+      "note": 36
+    },
+    "6": {
+      "sound": "snare",
+      "code": "SD",
+      "name": "Snare",
+      "note": 38
+    },
+    "7": {
+      "sound": "hiss",
+      "code": "HS",
+      "name": "Hiss",
+      "note": 37
+    },
+    "8": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "9": {
+      "sound": "open-hihat",
+      "code": "OH",
+      "name": "Open hi-hat",
+      "note": 46
+    }
+  },
+  "slides": [
+    1,
+    2,
+    3
+  ],
+  "cuts": {
+    "hihat": [
+      "open-hihat"
+    ]
+  },
+  "sounds": {
+    "kick": [
+      {
+        "file": "kick-1.3cc8528fa6.m4a"
+      }
+    ],
+    "snare": [
+      {
+        "file": "snare-1.1e503584a7.m4a"
+      }
+    ],
+    "tom-low": [
+      {
+        "file": "tom-low-1.a176fa9483.m4a"
+      }
+    ],
+    "tom-mid": [
+      {
+        "file": "tom-mid-1.048c7a6147.m4a"
+      }
+    ],
+    "tom-high": [
+      {
+        "file": "tom-high-1.ad69c91b7d.m4a"
+      }
+    ],
+    "hihat": [
+      {
+        "file": "hihat-1.cad0bb0dff.m4a"
+      }
+    ],
+    "open-hihat": [
+      {
+        "file": "open-hihat-1.5e73c3e22f.m4a"
+      }
+    ],
+    "cymbal": [
+      {
+        "file": "cymbal-1.2956335c43.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.1fbde0f91e.m4a"
+      }
+    ],
+    "hiss": [
+      {
+        "file": "hiss-1.686511a2af.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "Otomo",
+    "author": "The Otomo contributors",
+    "url": "https://github.com/ionstage/otomo",
+    "local": true,
+    "licence": "MIT",
+    "changes": "made in code: the NES noise channel, rendered, each sound at its level in the built kit"
+  },
+  "candidate": "8-bit-drums-code"
+}

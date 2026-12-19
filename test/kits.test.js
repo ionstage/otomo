@@ -1,7 +1,7 @@
 // Kits with sounds of their own: their buttons, slides and cut-offs, and
-// their names in the text and notes in MIDI. See step 4 of
-// docs/instruments-plan.md. The only kit built so far has the built kit's
-// sounds, so these tests add two to the instrument list.
+// their names in the text and notes in MIDI. See steps 4 and 5 of
+// docs/instruments-plan.md. Until the percussion sets are built, these
+// tests add one like the conga set to the instrument list.
 
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
@@ -15,8 +15,9 @@ import { readSong } from '../js/notation.js';
 import { writeSong } from '../js/notation-write.js';
 import { resolveSong } from '../js/song.js';
 
-// A kit like the jazz drums: a ride in place of the rim, and a brush
-// swirl on Tom M and the tambourine, one in each group.
+// The jazz drums' buttons, for kits with something wrong: a ride in
+// place of the rim, and a brush swirl on Tom M and the tambourine, one in
+// each group.
 const SWIRL = { sound: 'brush-swirl', code: 'BW', name: 'Brush swirl', note: 40 };
 const JAZZ = {
   buttons: {
@@ -47,7 +48,6 @@ const CONGAS = {
   cuts: { 'wood-block-high': ['wood-block-low'] },
 };
 const ADDED = [
-  { name: 'test-jazz-drums', label: 'Test jazz drums', kind: 'drums', program: 40, description: 'a test kit', kit: JAZZ },
   { name: 'test-conga-set', label: 'Test conga set', kind: 'drums', program: 0, description: 'a test set', kit: CONGAS },
 ];
 INSTRUMENTS.push(...ADDED);
@@ -62,11 +62,35 @@ test('a kit that gives no buttons has the built kit\'s', () => {
 });
 
 test('a kit gives each button its sound, name in the text, name and note', () => {
-  const kit = kitNamed('test-jazz-drums');
+  const kit = kitNamed('jazz-drums');
+  assert.deepEqual(kit, readKit('jazz-drums', JAZZ));
   assert.deepEqual(kit.buttons[7], { sound: 'ride', code: 'RD', name: 'Ride', note: 51 });
   assert.equal(kit.buttons[2].code, 'BW');
   assert.equal(kit.buttons[8].code, 'BW');
   assert.deepEqual(kitNamed('test-conga-set').slides, [5, 6, 7]);
+});
+
+test('each kit has the built kit\'s sounds but those the design replaces', () => {
+  const codes = (name) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((button) => kitNamed(name).buttons[button].code).join(' ');
+  assert.equal(codes('pop-kit'), 'LT MT HT HH BD SD RS TB OH CY');
+  assert.equal(codes('rock-drums'), 'LT MT HT HH BD SD RS TB OH CY');
+  assert.equal(codes('electronic-drums'), 'LT MT HT HH BD SD RD TB OH CY');
+  assert.equal(codes('synth-drums'), 'LT MT HT HH BD SD SC TB OH CY');
+  assert.equal(codes('jazz-drums'), 'LT BW HT HH BD SD RD BW OH CY');
+  assert.equal(codes('8-bit-drums'), 'LT MT HT HH BD SD HS TB OH CY');
+  // Their General MIDI notes: the ride 51, the scratch 29 (the scratch
+  // push), the brush swirl 40 and the hiss 37, the rim it replaces.
+  assert.deepEqual(['electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums'].map((name) => kitNamed(name).buttons[7].note), [51, 29, 51, 37]);
+  assert.equal(kitNamed('jazz-drums').buttons[2].note, 40);
+  // Every kit's toms slide, the jazz kit's but its swirl, and a closed
+  // hi-hat ends an open one.
+  for (const name of ['rock-drums', 'electronic-drums', 'synth-drums', '8-bit-drums']) {
+    assert.deepEqual(kitNamed(name).slides, [1, 2, 3], name);
+  }
+  assert.deepEqual(kitNamed('jazz-drums').slides, [1, 3]);
+  for (const name of ['electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums']) {
+    assert.deepEqual(kitNamed(name).cuts, { hihat: ['open-hihat'] }, name);
+  }
 });
 
 test('a kit with something wrong says what', () => {
@@ -90,7 +114,7 @@ test('a kit with something wrong says what', () => {
 });
 
 test('a kit\'s description has recordings only for its buttons\' sounds', () => {
-  const description = { name: 'test-jazz-drums', label: 'J', program: 40, kind: 'drums', ...JAZZ };
+  const description = { name: 'jazz-drums', label: 'J', program: 40, kind: 'drums', ...JAZZ };
   const kit = readInstrument({ ...description, sounds: { ride: [{ file: 'r.m4a' }], 'brush-swirl': [{ file: 'b.m4a' }] } });
   assert.equal(kit.kit.buttons[7].sound, 'ride');
   assert.throws(() => readInstrument({ ...description, sounds: { rim: [{ file: 'r.m4a' }] } }), /rim is not one of its buttons' sounds/);
@@ -103,7 +127,7 @@ const JAZZ_TEXT = `title: Brushes
 tempo: 120
 time: 4/4
 
-part: test-jazz-drums
+part: jazz-drums
 A | HH BW HH BW |
 B | BD RD BW SD |
 `;
@@ -112,7 +136,7 @@ test('the text names a drums part\'s sounds by its kit, the same name in each gr
   const { song, mistakes } = readSong(JAZZ_TEXT);
   assert.deepEqual(mistakes, []);
   const part = song.parts[0];
-  assert.equal(part.sound, 'test-jazz-drums');
+  assert.equal(part.sound, 'jazz-drums');
   assert.deepEqual(part.events.map((event) => [event.at, event.button]), [
     [0, 4], [0, 5], [1, 2], [1, 7], [2, 4], [2, 8], [3, 2], [3, 6],
   ]);
@@ -122,20 +146,21 @@ test('the text names a drums part\'s sounds by its kit, the same name in each gr
 
 test('a name the part\'s kit does not have is a mistake that says which kit has it', () => {
   const mistakes = (text) => readSong(`title: T\ntempo: 120\ntime: 4/4\n\n${text}`).mistakes.map((mistake) => mistake.message);
-  assert.deepEqual(mistakes('part: test-jazz-drums\nA | HH HH HH HH |\nB | BD RS BD RS |\n'), [
-    'RS is not in test-jazz-drums: pop-kit has it.',
-    'RS is not in test-jazz-drums: pop-kit has it.',
+  assert.deepEqual(mistakes('part: jazz-drums\nA | HH HH HH HH |\nB | BD RS BD RS |\n'), [
+    'RS is not in jazz-drums: pop-kit and rock-drums have it.',
+    'RS is not in jazz-drums: pop-kit and rock-drums have it.',
   ]);
-  assert.deepEqual(mistakes('part: pop-kit\nA | HH HH HH HH |\nB | BD RD BD SD |\n'), ['RD is not in pop-kit: test-jazz-drums has it.']);
+  assert.deepEqual(mistakes('part: pop-kit\nA | HH HH HH HH |\nB | BD RD BD SD |\n'), ['RD is not in pop-kit: electronic-drums and jazz-drums have it.']);
+  assert.deepEqual(mistakes('part: synth-drums\nA | HH HH HH HH |\nB | BD HS BD SD |\n'), ['HS is not in synth-drums: 8-bit-drums has it.']);
   // With no kit written, the part's kit is the default.
-  assert.deepEqual(mistakes('part:\nA | HH HH HH HH |\nB | BD RD BD SD |\n'), ['RD is not in pop-kit: test-jazz-drums has it.']);
-  assert.match(mistakes('part: test-conga-set\nA | FS . . . |\nB | LC RD . . |\n')[0], /RD is not in test-conga-set: test-jazz-drums has it/);
+  assert.deepEqual(mistakes('part:\nA | HH HH HH HH |\nB | BD SC BD SD |\n'), ['SC is not in pop-kit: synth-drums has it.']);
+  assert.match(mistakes('part: test-conga-set\nA | FS . . . |\nB | LC RD . . |\n')[0], /RD is not in test-conga-set: electronic-drums and jazz-drums have it/);
   // In the other group, in lowercase, or in no kit.
-  assert.deepEqual(mistakes('part: test-jazz-drums\nA | RD . . . |\nB | rd . . . |\n'), [
+  assert.deepEqual(mistakes('part: jazz-drums\nA | RD . . . |\nB | rd . . . |\n'), [
     'RD is in group B: write it on the B line.',
     'Drum names are uppercase: RD.',
   ]);
-  assert.match(mistakes('part: test-jazz-drums\nA | QQ . . . |\nB | . . . . |\n')[0], /QQ is not a drum sound\. In test-jazz-drums line A has LT, BW, HT, HH, OH and CY, and line B BD, SD, RD and BW\./);
+  assert.match(mistakes('part: jazz-drums\nA | QQ . . . |\nB | . . . . |\n')[0], /QQ is not a drum sound\. In jazz-drums line A has LT, BW, HT, HH, OH and CY, and line B BD, SD, RD and BW\./);
 });
 
 // MIDI as readMidi gives it, from the song's own MIDI file.
@@ -154,14 +179,14 @@ test('MIDI writes each sound\'s note and the kit\'s program, and reads them back
   // The kit is found by its program. The brush swirl's note plays its
   // first button, Tom M, or its other, the tambourine's, where a sound of
   // group A is already playing.
-  assert.equal(read.parts[0].sound, 'test-jazz-drums');
-  assert.match(Object.values(report).flat().join(' '), /Program 40 plays as "test-jazz-drums"/);
+  assert.equal(read.parts[0].sound, 'jazz-drums');
+  assert.match(Object.values(report).flat().join(' '), /Program 40 plays as "jazz-drums"/);
   const hits = (events) => events.map((event) => [event.at, event.button]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   assert.deepEqual(hits(read.parts[0].events), hits(song.parts[0].events));
 });
 
 test('a General MIDI note plays the kit\'s sound with that note, or the nearest it has, or none', () => {
-  const jazz = kitNamed('test-jazz-drums');
+  const jazz = kitNamed('jazz-drums');
   assert.equal(drumButtonFor(jazz, 51), 7);
   assert.equal(drumButtonFor(jazz, 59), 7);
   assert.equal(drumButtonFor(jazz, 40), 2);
@@ -181,7 +206,7 @@ test('a General MIDI note plays the kit\'s sound with that note, or the nearest 
 });
 
 test('a song plays on each kit, its buttons and groups the same', () => {
-  for (const name of ['pop-kit', 'test-jazz-drums', 'test-conga-set']) {
+  for (const name of ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'test-conga-set']) {
     const song = resolveSong({
       format: 1,
       title: 'Test',

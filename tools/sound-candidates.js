@@ -232,7 +232,22 @@ const INSTRUMENTS = {
   'supersaw': { label: 'Supersaw', description: 'a wide, rich synthesizer lead, as in dance music', program: 81, range: [48, 96], slide: 'bend', release: 0.04, sustained: true },
   '8-bit-synth': { label: '8-bit synth', description: 'the square-wave lead of 1980s game consoles', program: 80, range: [48, 96], slide: 'bend', release: 0.001, sustained: true },
   '8-bit-synth-bass': { label: '8-bit synth bass', description: 'the triangle-wave bass of 1980s game consoles', program: 38, range: [28, 67], slide: 'bend', release: 0.001, sustained: true },
-  'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s', program: 25 },
+  'rock-drums': { kind: 'drums', label: 'Rock drums', description: 'a powerful drum kit for rock', program: 16 },
+  'electronic-drums': { kind: 'drums', label: 'Electronic drums', description: 'an electronic drum kit, with a ride', program: 24,
+    buttons: { 7: { sound: 'ride', code: 'RD', name: 'Ride', note: 51 } } },
+  'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s, with a scratch', program: 25,
+    buttons: { 7: { sound: 'scratch', code: 'SC', name: 'Scratch', note: 29 } } },
+  // The brush swirl is on Tom M and the tambourine, one in each group, so
+  // only the low and high toms slide.
+  'jazz-drums': { kind: 'drums', label: 'Jazz drums', description: 'a drum kit played with brushes, as in jazz', program: 40,
+    buttons: {
+      2: { sound: 'brush-swirl', code: 'BW', name: 'Brush swirl', note: 40 },
+      7: { sound: 'ride', code: 'RD', name: 'Ride', note: 51 },
+      8: { sound: 'brush-swirl', code: 'BW', name: 'Brush swirl', note: 40 },
+    },
+    slides: [1, 3] },
+  '8-bit-drums': { kind: 'drums', label: '8-bit drums', description: 'the noise drums of 8-bit game consoles', program: 0,
+    buttons: { 7: { sound: 'hiss', code: 'HS', name: 'Hiss', note: 37 } } },
 };
 
 // The keys of General MIDI's percussion map for the ten sounds.
@@ -240,6 +255,33 @@ const GM_KIT = {
   kick: 36, snare: 38, rim: 37, 'tom-low': 41, 'tom-mid': 45, 'tom-high': 48,
   hihat: 42, 'open-hihat': 46, cymbal: 49, tambourine: 54,
 };
+
+// The NES noise drums, by the settings chosen by ear: the period index
+// (from, to, over how long), the length, and the short mode, metallic,
+// used by none of them now.
+const NES_DRUMS = {
+  kick: { from: 12, to: 15, sweep: 0.05, length: 0.14 },
+  snare: { from: 6, to: 8, sweep: 0.12, length: 0.2 },
+  // The toms 0.06 s shorter than first set, chosen by ear.
+  'tom-low': { from: 11, to: 13, sweep: 0.15, length: 0.2 },
+  'tom-mid': { from: 10, to: 12, sweep: 0.15, length: 0.18 },
+  'tom-high': { from: 9, to: 11, sweep: 0.15, length: 0.16 },
+  hihat: { from: 1, length: 0.05 },
+  'open-hihat': { from: 1, length: 0.42 },
+  cymbal: { from: 3, to: 5, sweep: 0.9, length: 1.3 },
+  // The tambourine a sizzle, chosen by ear over the short mode's ring.
+  tambourine: { from: 0, length: 0.25 },
+  hiss: { from: 2, length: 0.1 },
+};
+
+// A kit's keys: General MIDI's, with sounds added and others taken away.
+function kitKeys(added, removed) {
+  const keys = { ...GM_KIT, ...added };
+  for (const sound of removed) {
+    delete keys[sound];
+  }
+  return keys;
+}
 
 // The pitch check of an instrument whose recordings MuseScore General
 // maps rightly, but some of whose low or breathy notes have a fundamental
@@ -454,10 +496,98 @@ const LIST = [
     parts: [{ sfz: 'EGuitarFSBS-dist1 bridge 20220911.sfz' }],
     join: [{ interval: 0, gain: -3.1 }, { interval: 7, gain: -3.1 }, { interval: 12, gain: -3.1 }], evenTone: { from: 0.3, split: 2000 }, evenOut: { from: 0.3, fade: 1 }, levelFade: true,
     pitchCheck: { mode: 'skip', reason: 'a root and its fifth repeat together an octave below the root, so every chord measures an octave low, and distortion confuses the measure from C2 to A2; each note of the chord was measured alone instead, the fifths 7 and the octaves 12 semitones above their roots' } },
+  // Step 5 of the plan: the kits, from MuseScore General but the 8-bit
+  // drums, each keeping its own balance as the standard kit does.
+  // The Room kit is the standard kit's samples, balanced for a room, with
+  // its own kick. The Power kit, chosen by ear, has its own kick, snare
+  // and toms.
+  { id: 'rock-drums-musescore', instrument: 'rock-drums', title: 'MuseScore General room kit', source: 'musescore', type: 'sf2',
+    bank: 128, program: 8, keys: GM_KIT, balance: 'source', attenuationScale: 0.4 },
+  { id: 'rock-drums-musescore-power', instrument: 'rock-drums', title: 'MuseScore General power kit', source: 'musescore', type: 'sf2',
+    bank: 128, program: 16, keys: GM_KIT, balance: 'source', attenuationScale: 0.4 },
+  // The electronic kit, its rim replaced by the ride.
+  { id: 'electronic-drums-musescore', instrument: 'electronic-drums', title: 'MuseScore General electronic kit, with the ride', source: 'musescore', type: 'sf2',
+    bank: 128, program: 24, keys: kitKeys({ ride: 51 }, ['rim']), balance: 'source', attenuationScale: 0.4 },
   // The TR-808 kit, its rim replaced by the scratch: the push, and the
   // pull 100 ms later.
   { id: 'synth-drums-musescore', instrument: 'synth-drums', title: 'MuseScore General TR-808 kit, with the scratch', source: 'musescore', type: 'sf2',
-    bank: 128, program: 25, keys: { ...GM_KIT, rim: { join: [{ key: 29 }, { key: 30, at: 0.1 }] } }, balance: 'source', attenuationScale: 0.4 },
+    bank: 128, program: 25, keys: kitKeys({ scratch: { join: [{ key: 29 }, { key: 30, at: 0.1 }] } }, ['rim']), balance: 'source', attenuationScale: 0.4 },
+  // The brush kit, its snare the brushed hit, its rim replaced by the ride,
+  // and its brush swirl on Tom M and the tambourine.
+  { id: 'jazz-drums-musescore', instrument: 'jazz-drums', title: 'MuseScore General brush kit, with the ride and the brush swirl', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, keys: kitKeys({ ride: 51, 'brush-swirl': 40 }, ['rim', 'tom-mid', 'tambourine']), balance: 'source', attenuationScale: 0.4 },
+  // Trials: the brush swirl as a brush stirred on a snare, with no impact,
+  // from Unruly Drums' 13-inch snare (its top microphone): a stretch of
+  // each of its four takes, faded in and out, as loud as MuseScore
+  // General's swirl in this kit.
+  { id: 'jazz-drums-musescore-stir-smooth', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred slow and soft, 1.0 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl2_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl2_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl2_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl2_rr4.wav'], from: 1.0, length: 1.0, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-normal', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, 0.8 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 1.0, length: 0.8, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-fast', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred faster and louder, 0.6 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl4_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl4_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl4_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl4_rr4.wav'], from: 1.0, length: 0.6, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  // Trials: the stirred swirl held steady: the steadiest stretch of each
+  // take, its level held at its median, and its tone kept too.
+  { id: 'jazz-drums-musescore-stir-even-level', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level, 0.8 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.8, steadiest: true, even: true, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-tone', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level and tone, 0.8 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.8, steadiest: true, even: true, tone: 2000, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-smooth-tone', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred slow and soft, held level and tone, 1.0 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl2_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl2_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl2_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl2_rr4.wav'], from: 0.5, length: 1.0, steadiest: true, even: true, tone: 2000, fadeIn: 0.08, fadeOut: 0.25, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  // Trials: the steady swirls shorter, with shorter fades.
+  { id: 'jazz-drums-musescore-stir-even-level-05', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level, 0.5 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.5, steadiest: true, even: true, fadeIn: 0.04, fadeOut: 0.15, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-level-03', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level, 0.3 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.3, steadiest: true, even: true, fadeIn: 0.04, fadeOut: 0.1, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-tone-05', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level and tone, 0.5 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.5, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.15, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-tone-03', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level and tone, 0.3 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.3, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.1, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-smooth-tone-05', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred slow and soft, held level and tone, 0.5 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl2_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl2_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl2_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl2_rr4.wav'], from: 0.5, length: 0.5, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.15, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-smooth-tone-03', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred slow and soft, held level and tone, 0.3 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl2_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl2_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl2_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl2_rr4.wav'], from: 0.5, length: 0.3, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.1, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  // Trials: the steady swirls fading out over 0.4 s from their start.
+  { id: 'jazz-drums-musescore-stir-even-level-fade04', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level, fading over 0.4 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.44, steadiest: true, even: true, fadeIn: 0.04, fadeOut: 0.4, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-tone-fade04', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred steady, held level and tone, fading over 0.4 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl3_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl3_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl3_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl3_rr4.wav'], from: 0.5, length: 0.44, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.4, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  { id: 'jazz-drums-musescore-stir-even-smooth-tone-fade04', instrument: 'jazz-drums', title: 'MuseScore General brush kit, its swirl Unruly Drums\' brush stirred slow and soft, held level and tone, fading over 0.4 s', source: 'musescore', type: 'sf2',
+    bank: 128, program: 40, balance: 'source', attenuationScale: 0.4,
+    keys: kitKeys({ ride: 51, 'brush-swirl': { excerpt: { source: 'unruly', files: ['Samples/s13/top/rr1/s13_stir_dl2_rr1.wav', 'Samples/s13/top/rr2/s13_stir_dl2_rr2.wav', 'Samples/s13/top/rr3/s13_stir_dl2_rr3.wav', 'Samples/s13/top/rr4/s13_stir_dl2_rr4.wav'], from: 0.5, length: 0.44, steadiest: true, even: true, tone: 2000, fadeIn: 0.04, fadeOut: 0.4, loudness: -35.8 } } }, ['rim', 'tom-mid', 'tambourine']) },
+  // The NES noise channel, by the settings chosen by ear: the period index
+  // (from, to, over how long), the length, and the short mode, metallic.
+  // Balanced to the built kit's levels, as it has none of its own.
+  { id: '8-bit-drums-code', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel', source: 'otomo', type: 'noise', balance: 'match',
+    noise: NES_DRUMS },
+  // Trials: the tambourine closer to a real one: the short mode's
+  // metallic ring at rate 0 or 1, and the bright ring struck again 35 ms
+  // in, as jingles rattle. The long mode's sizzle at rate 0 was chosen.
+  { id: '8-bit-drums-code-tambourine-bright-ring', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel, its tambourine a bright ring', source: 'otomo', type: 'noise', balance: 'match',
+    noise: { ...NES_DRUMS, tambourine: { from: 0, length: 0.25, short: true } } },
+  { id: '8-bit-drums-code-tambourine-ring', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel, its tambourine a ring', source: 'otomo', type: 'noise', balance: 'match',
+    noise: { ...NES_DRUMS, tambourine: { from: 1, length: 0.25, short: true } } },
+  { id: '8-bit-drums-code-tambourine-shake', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel, its tambourine a bright ring struck twice', source: 'otomo', type: 'noise', balance: 'match',
+    noise: { ...NES_DRUMS, tambourine: { from: 0, length: 0.3, short: true, strikes: [{ at: 0.035, volume: 12 }] } } },
+  // Trial: every sound at the same peak, as the listening page that tuned
+  // them played them, the whole kit then brought to the built kit's
+  // loudness.
+  { id: '8-bit-drums-code-even', instrument: '8-bit-drums', title: 'Made in code: the NES noise channel, every sound at full volume', source: 'otomo', type: 'noise', balance: 'source',
+    noise: NES_DRUMS },
   // Step 2 of the plan: each pitched instrument whose source is MuseScore
   // General, by its preset.
   musescore('electric-piano', 5, { layers: true }),
@@ -608,6 +738,11 @@ export const CHOSEN = {
   'synth-bell': 'synth-bell-musescore-open',
   'synth-pad': 'synth-pad-musescore',
   'pop-kit': 'pop-kit-musescore',
+  'rock-drums': 'rock-drums-musescore-power',
+  'electronic-drums': 'electronic-drums-musescore',
+  'synth-drums': 'synth-drums-musescore',
+  'jazz-drums': 'jazz-drums-musescore-stir-even-tone-fade04',
+  '8-bit-drums': '8-bit-drums-code',
 };
 
 // Every candidate with its instrument's settings and its source.

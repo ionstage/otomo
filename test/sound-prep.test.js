@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   applyEnvelope, attributionList, peak, rms, envelope, evenOut, evenTone, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
-  steadyPart, unrollLoop,
+  steadyPart, steadiestStretch, evenLevel, unrollLoop,
 } from '../tools/sound-prep.js';
 import { readInstrument } from '../js/instruments.js';
 
@@ -564,4 +564,31 @@ test('a kit with sounds of its own is described with all its buttons, and listed
   const plain = describeInstrument({ ...candidate, buttons: undefined }, [], 44100);
   assert.equal(plain.buttons, undefined);
   assert.doesNotMatch(instrumentList([plain]), /kit:/);
+});
+
+test('the steadiest stretch of a swelling sound is where its level moves least', () => {
+  // A tone that swells and dips for 2 s, then holds for 1 s, then swells again.
+  const samples = Float32Array.from({ length: RATE * 4 }, (_, i) => {
+    const t = i / RATE;
+    const swell = t >= 2 && t < 3 ? 1 : 1 + 0.8 * Math.sin(2 * Math.PI * 1.5 * t);
+    return 0.2 * swell * Math.sin(2 * Math.PI * 220 * t);
+  });
+  const start = steadiestStretch(samples, RATE, { length: 0.8, from: 0.2 });
+  assert.ok(start / RATE >= 1.95 && start / RATE <= 2.25, String(start / RATE));
+});
+
+test('a sound held at its median level stops swelling', () => {
+  const samples = Float32Array.from({ length: RATE * 2 }, (_, i) => {
+    const t = i / RATE;
+    return 0.2 * (1 + 0.6 * Math.sin(2 * Math.PI * 1.5 * t)) * Math.sin(2 * Math.PI * 440 * t);
+  });
+  const swing = (x) => {
+    const levels = [];
+    for (let at = RATE * 0.2; at + RATE * 0.05 <= RATE * 1.8; at += RATE * 0.05) {
+      levels.push(20 * Math.log10(rms(x, at, at + RATE * 0.05)));
+    }
+    return Math.max(...levels) - Math.min(...levels);
+  };
+  assert.ok(swing(samples) > 10);
+  assert.ok(swing(evenLevel(samples, RATE)) < 1.5, String(swing(evenLevel(samples, RATE))));
 });

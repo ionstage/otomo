@@ -2123,7 +2123,7 @@ The song tools follow once the format has settled.
     | Label | Name | Program | Kit | In place of |
     |---|---|---|---|---|
     | Pop drums | `pop-drums` | 0 | Standard (built, as `pop-kit`) | — |
-    | Rock drums | `rock-drums` | 8 | Room | — |
+    | Rock drums | `rock-drums` | 16 | Power | — |
     | Electronic drums | `electronic-drums` | 24 | Electronic | rim: ride |
     | Synth drums | `synth-drums` | 25 | TR-808 | rim: scratch |
     | Jazz drums | `jazz-drums` | 40 | Brush | rim: ride; Tom M and tambourine: brush swirl |
@@ -2135,8 +2135,12 @@ The song tools follow once the format has settled.
       so it can be played by either hand and paired with any sound of
       the other group. Its snare is the brush kit's brushed hit.
     - The 8-bit drums are the NES noise channel: its 15-bit shift
-      register at one of its 16 rates, the tambourine in its short,
-      metallic mode, with volume stepped down in 16 steps. The hiss is
+      register at one of its 16 rates, with volume stepped down in 16
+      steps. The tambourine is a sizzle, rate 0 for 0.25 s, chosen by
+      ear over the short, metallic mode it first had and over rings and
+      a double strike in that mode. The toms are 0.06 s shorter than
+      first tuned, 0.2, 0.18 and 0.16 s, chosen by ear over 0.04 s
+      shorter. The hiss is
       rate 2 for 0.1 s. Tuned by ear on the listening page; the
       implementation keeps those settings.
     - Each kit names its sounds in the text by the two-letter rule in
@@ -2168,6 +2172,45 @@ The song tools follow once the format has settled.
         tom, a ride the cymbal), or it is dropped. A sound on two
         buttons plays on its first, 1 to 9 then 0, or its other where
         another sound of that group plays at the same moment.
+    - **Building the kits** (step 5). Each MuseScore General kit keeps
+      its own balance between its sounds, as the built kit does, and
+      the 8-bit drums take the built kit's levels by the tool's drum
+      rule. Defaults of this step:
+      - Every kit is brought to the built kit's loudness, measured over
+        one hit of each sound in turn, as pitched instruments are all
+        brought to one loudness. Without it the kits were 1 to 3 LU
+        louder than `pop-kit`, the synth drums 8 (the TR-808's long
+        kick sets its balance) and the 8-bit drums 15, as noise is as
+        loud as it can be for its peak; the listening page played them
+        at about a third. `pop-kit` is already there and is unchanged.
+      - A kit's hits are pitched as a synth plays them: by the key's
+        distance from its sample's root, times the zone's scale tuning,
+        and by the zone's tune. Before, each played its sample as
+        recorded, so the electronic kit's three toms, one sample on
+        every tom key, sounded alike, which the user heard; they are now
+        7 semitones apart as MuseScore General has them. The TR-808's
+        toms take their tunings (−30, −180 and +100 cents), and
+        `pop-kit`'s kick, snare and toms move by their 3 to 5 cents.
+      - The jazz drums' toms slide but their brush swirl: buttons 1
+        and 3.
+      - The jazz drums' brush swirl is not MuseScore General's, a
+        brushed hit that dies away, but a brush stirred on a snare with
+        no impact, from Unruly Drums (Karoryfer, CC0): its 13-inch
+        snare's moderate stir, top microphone, chosen by ear over
+        longer, softer and unsteadied versions. Each of its four takes
+        gives a hit: the steadiest stretch of the take, held at its
+        median level and its tone above 2 kHz kept, faded in over
+        0.04 s and out over 0.4 s, 0.44 s in all, each take as loud as
+        MuseScore General's swirl was in the kit (−35.8 LUFS).
+      - MuseScore General's Room kit is the Standard kit's samples,
+        balanced for a room, with its own kick, so the rock drums
+        sounded close to the pop drums. By ear the user chose its Power
+        kit (program 16), with its own kick, snare and toms, so the rock
+        drums' program in MIDI is 16, as in GS and General MIDI 2.
+      - The 8-bit drums are rendered by `tools/nes-noise.js` as the
+        listening page played them, at the built kit's levels, which
+        the user chose by ear over every sound at the same peak, as that
+        page had them.
   - **Percussion sets.** Instruments for drums parts like the kits. Each
     keeps the ten buttons, the two groups (A is buttons 1 to 4, 9 and 0,
     B is 5 to 8), pairs and timing-only scoring, and places its sounds
