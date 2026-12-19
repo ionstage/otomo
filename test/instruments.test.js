@@ -89,7 +89,7 @@ test('a description with something wrong says what', () => {
   assert.throws(broken({ recordings: [{ file: 'a.m4a', note: 200 }] }), /recording 1 needs its note/);
   assert.throws(broken({ recordings: [{ file: '../a.m4a', note: 60 }] }), /file in its folder/);
   assert.throws(broken({ recordings: [{ file: 'a.m4a', note: 60, loop: [2, 1] }] }), /loop/);
-  assert.throws(() => readInstrument({ ...KIT, sounds: { cowbell: [{ file: 'c.m4a' }] } }), /not one of the drum sounds/);
+  assert.throws(() => readInstrument({ ...KIT, sounds: { cowbell: [{ file: 'c.m4a' }] } }), /not one of its buttons' sounds/);
   assert.throws(() => readInstrument({ ...KIT, sounds: { kick: [] } }), /at least one hit/);
   assert.throws(() => readInstrument(null), /object/);
 });

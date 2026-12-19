@@ -108,7 +108,8 @@ by ear.
    has it. MIDI import maps General MIDI drum notes to the kit's sounds,
    and export writes each sound's note (see the technical notes). Colours
    stay with the buttons. Check: tests for each kit's names in the
-   notation, the converter and the MIDI writer, and a song on each kit.
+   notation, the converter and the MIDI writer, and a song on each kit
+   (done; until step 5 builds the kits, the tests use two made-up ones).
 5. **The kits.** `rock-drums`, `electronic-drums`, `synth-drums`, `jazz-drums`
    from MuseScore General, with the replaced sounds and the joined
    scratch, and `8-bit-drums` rendered by the tool from the NES noise

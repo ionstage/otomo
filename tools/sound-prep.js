@@ -3,6 +3,8 @@
 // looping, finding a recording's pitch and writing an instrument's
 // description. tools/prepare-sounds.js fetches, decodes and encodes.
 
+import { DEFAULT_KIT } from '../js/drums.js';
+
 const NOTE_STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 // A note name such as C4, F#2 or Db4 as a MIDI number, C4 being 60.
@@ -787,6 +789,21 @@ function seconds(value) {
   return Math.round(value * 1e6) / 1e6;
 }
 
+// A kit candidate's buttons, slides and cut-offs in full: the buttons it
+// gives over the built kit's, and the built kit's slides and cut-offs
+// where it gives none.
+export function kitDescription(candidate) {
+  const buttons = {};
+  for (const [button, sound] of Object.entries(DEFAULT_KIT.buttons)) {
+    buttons[button] = { ...sound, ...(candidate.buttons?.[button] ?? {}) };
+  }
+  return {
+    buttons,
+    slides: candidate.slides ?? DEFAULT_KIT.slides,
+    cuts: candidate.cuts ?? DEFAULT_KIT.cuts,
+  };
+}
+
 // An instrument's description, as instrument.json holds it. Pitched
 // recordings are { file, note, tune, loop } and drum sounds are a list of
 // hits for each sound, by its name in js/drums.js.
@@ -800,6 +817,12 @@ export function describeInstrument(candidate, recordings, rate) {
   };
   if (candidate.kind === 'drums') {
     description.kind = 'drums';
+    // A kit with sounds of its own gives all its buttons, slides and
+    // cut-offs (see readKit in js/drums.js). A candidate gives only the
+    // buttons it changes from the built kit's.
+    if (candidate.buttons || candidate.slides || candidate.cuts) {
+      Object.assign(description, kitDescription(candidate));
+    }
     description.sounds = {};
     for (const recording of recordings) {
       const hits = description.sounds[recording.sound] ?? [];
@@ -880,7 +903,9 @@ export function instrumentList(descriptions) {
   const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   const entries = descriptions.map((d) => {
     const kind = d.kind === 'drums' ? 'drums' : 'pitched';
-    return `  { name: ${quote(d.name)}, label: ${quote(d.label)}, kind: '${kind}', program: ${d.program}, description: ${quote(d.description)} },`;
+    // A kit with sounds of its own lists them, for the text and MIDI.
+    const kit = d.buttons ? `, kit: ${JSON.stringify({ buttons: d.buttons, slides: d.slides, cuts: d.cuts })}` : '';
+    return `  { name: ${quote(d.name)}, label: ${quote(d.label)}, kind: '${kind}', program: ${d.program}, description: ${quote(d.description)}${kit} },`;
   });
   return [
     '// The instruments in sounds/, from their descriptions. Written by',

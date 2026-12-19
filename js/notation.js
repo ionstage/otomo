@@ -12,7 +12,7 @@
 //   | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4 [- E4] E4 - |
 
 import { arrangeWithShifts, planNotesAt, ways } from './arrange.js';
-import { DRUM_KIT, drumGroup } from './drums.js';
+import { drumGroup, drumKits, kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentsFor } from './instruments.js';
 import { parseNoteName, scalePosition } from './pitch.js';
 import { partLabels } from './part-labels.js';
@@ -28,8 +28,15 @@ const TRIPLET_TICKS = 4;
 const SPLITS = [2, 3, 4];
 
 
-// Each drum sound by its two-letter name, with its button and group.
-const DRUMS = new Map(Object.entries(DRUM_KIT).map(([button, sound]) => [sound.code, { button: Number(button), group: drumGroup(Number(button)) }]));
+// A kit's sounds by group, each by its two-letter name with its button.
+// The same sound may be on a button in each group.
+function kitCodes(kit) {
+  const codes = { A: new Map(), B: new Map() };
+  for (const button of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
+    codes[drumGroup(button)].set(kit.buttons[button].code, button);
+  }
+  return codes;
+}
 
 // Do's letter for each major key, those with fewest sharps or flats first.
 const KEYS = ['C', 'G', 'F', 'D', 'Bb', 'A', 'Eb', 'E', 'Ab', 'B', 'Db', 'F#'];
@@ -676,6 +683,9 @@ function readMelody(part, data, bpb, chords, mistake) {
 
 // A drums part's hits, from its A and B lines.
 function readDrums(part, data, bpb, mistake) {
+  // The names are the part's kit's, as its heading comes first.
+  const kitName = data.sound ?? DEFAULT_INSTRUMENTS.drums;
+  const codes = kitCodes(kitNamed(kitName));
   const read = {};
   for (const group of ['A', 'B']) {
     if (part.drums[group].length === 0) {
@@ -700,19 +710,12 @@ function readDrums(part, data, bpb, mistake) {
         mistake(unit.line, at, 'A hit has no length, so - is not used in drums. A rest is written as .');
         continue;
       }
-      const sound = DRUMS.get(item.name) ?? null;
-      if (!sound) {
-        const upper = item.name.toUpperCase();
-        mistake(unit.line, at, DRUMS.has(upper)
-          ? `Drum names are uppercase: ${upper}.`
-          : `${item.name} is not a drum sound. Line A has ${listWords(soundCodes('A'))}, and line B ${listWords(soundCodes('B'))}.`);
+      const button = codes[group].get(item.name);
+      if (button === undefined) {
+        mistake(unit.line, at, drumMistake(item.name, group, codes, kitName));
         continue;
       }
-      if (sound.group !== group) {
-        mistake(unit.line, at, `${item.name} is in group ${sound.group}: write it on the ${sound.group} line.`);
-        continue;
-      }
-      data.notes.push({ ticks: unit.ticks, group, button: sound.button, velocity: item.velocity });
+      data.notes.push({ ticks: unit.ticks, group, button, velocity: item.velocity });
     }
   }
   if (read.A && read.B && read.A.bars !== read.B.bars) {
@@ -722,8 +725,24 @@ function readDrums(part, data, bpb, mistake) {
   data.notes.sort((a, b) => a.ticks - b.ticks || (a.group === 'A' ? -1 : 1));
 }
 
-function soundCodes(group) {
-  return [...DRUMS].filter(([, sound]) => sound.group === group).map(([code]) => code);
+// Why `name` is not a sound on line `group` of the kit `kitName`: in the
+// other group, in lowercase, another kit's, or no drum sound at all.
+function drumMistake(name, group, codes, kitName) {
+  const other = group === 'A' ? 'B' : 'A';
+  if (codes[other].has(name)) {
+    return `${name} is in group ${other}: write it on the ${other} line.`;
+  }
+  const upper = name.toUpperCase();
+  if (codes.A.has(upper) || codes.B.has(upper)) {
+    return `Drum names are uppercase: ${upper}.`;
+  }
+  const others = drumKits().filter(([kit]) => kit !== kitName)
+    .filter(([, kit]) => Object.values(kit.buttons).some((sound) => sound.code === name))
+    .map(([kit]) => kit);
+  if (others.length > 0) {
+    return `${name} is not in ${kitName}: ${listWords(others)} ${others.length === 1 ? 'has' : 'have'} it.`;
+  }
+  return `${name} is not a drum sound. In ${kitName} line A has ${listWords([...codes.A.keys()])}, and line B ${listWords([...codes.B.keys()])}.`;
 }
 
 // --- Scale positions ---------------------------------------------------------

@@ -5,7 +5,7 @@
 // it can be tested.
 
 import { chordName } from './chords.js';
-import { DRUM_KIT, drumGroup } from './drums.js';
+import { drumGroup, kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS } from './instruments.js';
 import { positionName, positionText } from './notation.js';
 import { buttonMidi, buttonPitchName, scalePosition } from './pitch.js';
@@ -81,7 +81,7 @@ function writePart(part, bpb, label) {
   }
   const notes = part.events.filter((event) => !('do' in event) && !('volume' in event));
   if (part.buttons === 'drums') {
-    lines.push(...writeDrums(label, notes, bpb));
+    lines.push(...writeDrums(label, notes, bpb, sound));
   } else if (part.buttons === 'chords') {
     lines.push(...writeChords(label, notes, bpb));
   } else {
@@ -153,11 +153,13 @@ function writeChords(name, notes, bpb) {
   return [...definitions, ...musicLines(name, items, bpb, '')];
 }
 
-function writeDrums(name, notes, bpb) {
+// A drums part's hits, by the names of its kit's sounds.
+function writeDrums(name, notes, bpb, kitName) {
+  const kit = kitNamed(kitName);
   const groups = { A: [], B: [] };
   for (const event of notes) {
     const start = ticksOf(event.at);
-    groups[drumGroup(event.button)].push({ start, end: start, text: withVelocity(DRUM_KIT[event.button].code, event) });
+    groups[drumGroup(event.button)].push({ start, end: start, text: withVelocity(kit.buttons[event.button].code, event) });
   }
   const bars = barCount(notes.map((event) => ticksOf(event.at) + 1), bpb);
   const written = Object.fromEntries(

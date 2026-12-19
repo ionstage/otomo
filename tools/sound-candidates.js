@@ -8,8 +8,10 @@
 //   `parts` lets sections cover their own ranges, as strings do.
 // - sf2: a SoundFont preset, read by range requests.
 // - files: one file per note, named by note, as midi-js-soundfonts has.
-// Drum kits give, for each of the ten sounds in js/drums.js, the key that
-// plays it.
+// Drum kits give, for each of their sounds, the key that plays it. A kit
+// with sounds of its own also gives `buttons`, those it changes from the
+// built kit's in js/drums.js, each { sound, code, name, note }, and may
+// give `slides` and `cuts` (see readKit there).
 //
 // Some SoundFont presets are synths, a short looped sample shaped by a
 // volume envelope, and others are several layers at once (see "What the

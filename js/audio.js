@@ -8,7 +8,7 @@
 // in section 9 of docs/design.md.
 
 import { retimeStep } from './clock.js';
-import { DRUM_KIT } from './drums.js';
+import { DEFAULT_KIT, kitNamed } from './drums.js';
 import {
   bendRecording, chooseHit, chooseRecording, instrumentFiles, playbackRate, readInstrument, takeOverOffset,
 } from './instruments.js';
@@ -137,7 +137,8 @@ export class AudioEngine {
     this.noiseBuffer = null;
     // The ringing open hi-hat of each player or autoplay part, which its
     // closed hi-hat cuts off.
-    this.openHats = new Map();
+    // By source, each sound another can cut off, as its last voice.
+    this.cuttable = new Map();
     // Loaded instruments by name, each its description and its decoded
     // recordings by file, and those being loaded.
     this.instruments = new Map();
@@ -336,7 +337,7 @@ export class AudioEngine {
     }
     const buses = [...this.buses.values(), this.playerBus].filter(Boolean);
     this.voices.clear();
-    this.openHats.clear();
+    this.cuttable.clear();
     this.queue = [];
     this.buses.clear();
     this.playerBus = null;
@@ -867,25 +868,31 @@ export class AudioEngine {
     return voice;
   }
 
-  // A drum sound at `time`, from the kit loaded as `kitName` or else the
-  // synthesised kit. `source` is who plays it, the player or an autoplay
-  // part, so that a closed hi-hat cuts off only that source's open hi-hat.
+  // A drum sound at `time`: the sound of `button` in the kit `kitName`,
+  // from its recordings when loaded, or else synthesised as the built
+  // kit's sound for that button. `source` is who plays it, the player or
+  // an autoplay part, so that a sound cuts off only that source's sounds,
+  // as a closed hi-hat ends an open one.
   drumHit(button, time, level, source, destination = this.output, kitName = 'pop-kit') {
-    const id = DRUM_KIT[button]?.id;
-    if (!DRUMS[id]) {
+    const loaded = this.instruments.get(kitName);
+    const kit = loaded?.instrument.kind === 'drums' ? loaded.instrument.kit : kitNamed(kitName);
+    const id = kit.buttons[button]?.sound;
+    if (!id) {
       return;
     }
-    const kit = this.instruments.get(kitName);
-    const voice = kit?.instrument.kind === 'drums' && kit.instrument.sounds[id]
-      ? this.sampledDrum(kit, kitName, id, time, level * DRUM_SAMPLE_LEVEL, destination)
-      : this.synthDrum(id, time, level, destination);
-    if (id === 'hihat') {
-      const open = this.openHats.get(source);
-      if (open && open.time < time) {
-        open.voice.choke(time);
+    const voice = loaded?.instrument.kind === 'drums' && loaded.instrument.sounds[id]
+      ? this.sampledDrum(loaded, kitName, id, time, level * DRUM_SAMPLE_LEVEL, destination)
+      : this.synthDrum(DEFAULT_KIT.buttons[button].sound, time, level, destination);
+    const sounding = this.cuttable.get(source) ?? new Map();
+    this.cuttable.set(source, sounding);
+    for (const ended of kit.cuts[id] ?? []) {
+      const last = sounding.get(ended);
+      if (last && last.time < time) {
+        last.voice.choke(time);
       }
-    } else if (id === 'open-hihat') {
-      this.openHats.set(source, { voice, time });
+    }
+    if (Object.values(kit.cuts).some((ended) => ended.includes(id))) {
+      sounding.set(id, { voice, time });
     }
   }
 

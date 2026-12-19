@@ -5,7 +5,7 @@ import { AudioEngine } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
-import { DRUM_KIT, drumPressSounds } from './drums.js';
+import { drumPressSounds, kitNamed } from './drums.js';
 import { SINK, sinkLength } from './ending.js';
 import { LATE_MODIFIER_WINDOW, createPartJudge, playedNotes, pressChord, pressLoudness, pressPitch } from './judge.js';
 import { autoplayShare } from './mix.js';
@@ -941,7 +941,9 @@ const PAD_BUTTONS = { sharp: 9, octave: 0 };
 function enableInput() {
   const drums = game.part.buttons === 'drums';
   const beginner = game.difficulty === 'beginner';
-  input.enable({ modifiers: game.difficulty === 'advanced', drums, pads: drums && !beginner, slides: !beginner });
+  // A finger slides between the kit's buttons that slide, as its toms.
+  const slides = drums && !beginner ? kitNamed(game.part.sound).slides : [];
+  input.enable({ modifiers: game.difficulty === 'advanced', drums, pads: drums && !beginner, slides });
 }
 
 // The modifiers show "♯" and "↑" for a scale part. For a chord part they
@@ -952,7 +954,7 @@ function labelModifiers(part) {
     const modifier = element.dataset.modifier;
     if (part.buttons === 'drums') {
       element.textContent = String(PAD_BUTTONS[modifier]);
-      element.setAttribute('aria-label', DRUM_KIT[PAD_BUTTONS[modifier]].name);
+      element.setAttribute('aria-label', kitNamed(part.sound).buttons[PAD_BUTTONS[modifier]].name);
     } else if (part.buttons === 'chords') {
       element.textContent = modifier === 'sharp' ? '9' : '0';
       element.setAttribute('aria-label', modifier === 'sharp' ? '9' : '0');

@@ -8,12 +8,13 @@
 // played) and its loop in seconds, or null for a recording played once.
 // It also gives the instrument's range, whether a slide bends a sounding
 // note or starts it afresh, and how long a released note takes to fade.
-// A drum kit gives a list of hits for each of the ten sounds, by their
-// names in js/drums.js, each with its tuning. An instrument made in code
+// A drum kit gives a list of hits for each of its sounds, each with its
+// tuning, and may give its buttons, slides and cut-offs (see readKit in
+// js/drums.js); one that gives none has the built kit's. An instrument made in code
 // gives a recipe (`synth`, see js/synth.js) in place of recordings, and
 // the game plays it with oscillators.
 
-import { DRUM_KIT } from './drums.js';
+import { readKit } from './drums.js';
 import { INSTRUMENTS } from './instrument-list.js';
 import { readRecipe } from './synth.js';
 
@@ -78,11 +79,18 @@ export function readInstrument(json) {
     if (!json.sounds || typeof json.sounds !== 'object') {
       fail(name, 'a drum kit needs its sounds.');
     }
-    const ids = new Set(Object.values(DRUM_KIT).map((drum) => drum.id));
+    // Its buttons, or the built kit's.
+    let kit;
+    try {
+      kit = readKit(name, json);
+    } catch (error) {
+      throw new Error(`Instrument ${error.message}`);
+    }
+    const ids = new Set(Object.values(kit.buttons).map((drum) => drum.sound));
     const sounds = {};
     for (const [sound, hits] of Object.entries(json.sounds)) {
       if (!ids.has(sound)) {
-        fail(name, `${sound} is not one of the drum sounds.`);
+        fail(name, `${sound} is not one of its buttons' sounds.`);
       }
       if (!Array.isArray(hits) || hits.length === 0) {
         fail(name, `${sound} needs at least one hit.`);
@@ -92,7 +100,7 @@ export function readInstrument(json) {
         tune: readTune(name, hit.tune, `${sound} hit ${i + 1}`),
       }));
     }
-    return { ...common, kind: 'drums', sounds };
+    return { ...common, kind: 'drums', sounds, kit };
   }
   if (!SLIDES.includes(json.slide)) {
     fail(name, 'its slide must be "bend" or "afresh".');

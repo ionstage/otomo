@@ -15,16 +15,13 @@
 // js/convert.js reads such a file back into the same notes, tempo and
 // dynamics.
 
+import { kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentProgram } from './instruments.js';
 import { resolveSong } from './song.js';
 
 // Ticks to a beat. Divisible by 3 and by 4, so sixteenth notes and
 // triplets fall on whole ticks.
 export const DIVISION = 480;
-
-// General MIDI drum notes for the drum buttons, which the converter maps
-// back to the same buttons.
-export const DRUM_NOTES = { 1: 41, 2: 45, 3: 48, 4: 42, 5: 36, 6: 38, 7: 37, 8: 54, 9: 46, 0: 49 };
 
 const DRUM_CHANNEL = 9;
 // A drum hit has no length. Its note lasts a sixteenth note.
@@ -116,11 +113,12 @@ function partTrack(part, channel) {
   const status = (high) => high | channel;
   // Each track is named as players see the part, such as "Piano 2".
   const events = [{ tick: 0, order: SETTING, data: text(0x03, part.label) }];
-  if (part.buttons !== 'drums') {
-    // The instrument's General MIDI program, from its description.
-    const program = instrumentProgram(part.sound) ?? instrumentProgram(DEFAULT_INSTRUMENTS[part.buttons]);
-    events.push({ tick: 0, order: SETTING, data: [status(0xc0), program] });
-  }
+  // The instrument's General MIDI program, from its description: for a
+  // drum kit, its kit on channel 10.
+  const program = instrumentProgram(part.sound) ?? instrumentProgram(DEFAULT_INSTRUMENTS[part.buttons]);
+  events.push({ tick: 0, order: SETTING, data: [status(0xc0), program] });
+  // Each drum sound's General MIDI note, as its kit gives it.
+  const kit = kitNamed(part.sound ?? DEFAULT_INSTRUMENTS.drums);
   events.push(
     { tick: 0, order: SETTING, data: [status(0xb0), 7, controller(part.mix.volume)] },
     { tick: 0, order: SETTING, data: [status(0xb0), 10, Math.max(0, Math.min(127, Math.round(64 + part.mix.pan * 63)))] },
@@ -132,7 +130,7 @@ function partTrack(part, channel) {
   for (const note of part.notes) {
     const start = ticks(note.startBeat);
     const end = part.buttons === 'drums' ? start + DRUM_LENGTH : ticks(note.startBeat + note.lengthBeats);
-    const pitches = part.buttons === 'drums' ? note.sounds.map((button) => DRUM_NOTES[button])
+    const pitches = part.buttons === 'drums' ? note.sounds.map((button) => kit.buttons[button].note)
       : part.buttons === 'chords' ? note.midis
         : [note.midi];
     for (const pitch of pitches) {

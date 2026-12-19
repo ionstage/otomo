@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { convertMidi } from '../js/convert.js';
 import { readMidi } from '../js/midi.js';
-import { DIVISION, DRUM_NOTES, writeMidi } from '../js/midi-write.js';
+import { DRUM_KIT } from '../js/drums.js';
+import { DIVISION, writeMidi } from '../js/midi-write.js';
+
+const DRUM_NOTES = Object.fromEntries(Object.entries(DRUM_KIT).map(([button, sound]) => [button, sound.note]));
 import { readSong } from '../js/notation.js';
 import { resolveSong } from '../js/song.js';
 
@@ -75,7 +78,8 @@ B | BD SD . |
   // strings.
   assert.deepEqual(melody.programs.map((p) => p.program), [32]);
   assert.deepEqual(chords.programs.map((p) => p.program), [48]);
-  assert.deepEqual(drums.programs, []);
+  // A drum kit's program, on channel 10.
+  assert.deepEqual(drums.programs.map((p) => [p.channel, p.program]), [[9, 0]]);
   // Channels in order, the drums on channel 10.
   assert.deepEqual([melody, chords, drums].map((track) => track.channels), [[0], [1], [9]]);
   // The mix volume as controller 7, and the part's volume as 11.

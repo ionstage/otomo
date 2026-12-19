@@ -5,6 +5,7 @@
 // song. Pure, so it can be tested.
 
 import { arrangeWithShifts } from './arrange.js';
+import { drumGroup, kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentForProgram, instrumentsFor, isBass } from './instruments.js';
 import { chooseDo } from './notation.js';
 import { partLabels } from './part-labels.js';
@@ -33,19 +34,41 @@ const MAX_CHORD_NOTES = 8;
 const DEFAULT_CC = { 7: 100, 11: 127 };
 const DRUM_CHANNEL = 9;
 
-// General MIDI drum notes, by button: toms to the nearest of the three,
-// ride and crash to the cymbal, clap to the snare and side stick to the
-// rim. Others are dropped.
+// General MIDI drum notes, each to the sounds it may play, nearest first:
+// toms to the nearest of the three, rides to a ride or else the cymbal,
+// crashes to the cymbal, clap to the snare and side stick to the rim. A
+// note a kit gives one of its sounds plays that sound before these. A
+// note the kit has none of these for is dropped.
+const TOMS = ['tom-low', 'tom-mid', 'tom-high'];
 const GM_DRUMS = {
-  35: 5, 36: 5,
-  37: 7,
-  38: 6, 39: 6, 40: 6,
-  41: 1, 43: 1, 45: 2, 47: 2, 48: 3, 50: 3,
-  42: 4, 44: 4,
-  46: 9,
-  49: 0, 51: 0, 52: 0, 53: 0, 55: 0, 57: 0, 59: 0,
-  54: 8,
+  35: ['kick'], 36: ['kick'],
+  37: ['rim'],
+  38: ['snare'], 39: ['snare'], 40: ['snare'],
+  41: TOMS, 43: TOMS, 45: ['tom-mid', 'tom-low', 'tom-high'], 47: ['tom-mid', 'tom-high', 'tom-low'], 48: ['tom-high', 'tom-mid', 'tom-low'], 50: ['tom-high', 'tom-mid', 'tom-low'],
+  42: ['hihat'], 44: ['hihat'],
+  46: ['open-hihat'],
+  49: ['cymbal'], 52: ['cymbal'], 55: ['cymbal'], 57: ['cymbal'],
+  51: ['ride', 'cymbal'], 53: ['ride', 'cymbal'], 59: ['ride', 'cymbal'],
+  54: ['tambourine'],
 };
+
+// The button a General MIDI drum note plays on `kit`, or undefined: the
+// first button whose sound has that note, else the first of the nearest
+// sound it has.
+export function drumButtonFor(kit, pitch) {
+  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+  const exact = order.find((button) => kit.buttons[button].note === pitch);
+  if (exact !== undefined) {
+    return exact;
+  }
+  for (const sound of GM_DRUMS[pitch] ?? []) {
+    const button = order.find((b) => kit.buttons[b].sound === sound);
+    if (button !== undefined) {
+      return button;
+    }
+  }
+  return undefined;
+}
 // When two sounds of one group fall at the same moment, the one first in
 // this order is kept (see "Percussion parts" in section 9 of the design).
 const DRUM_PRIORITY = [6, 5, 7, 8, 0, 3, 2, 1, 9, 4];
@@ -403,23 +426,33 @@ function convertChordPart(notes, flats, report) {
   }, chord.velocity));
 }
 
-function convertDrumPart(notes, report) {
+function convertDrumPart(notes, report, kit) {
   const dropped = new Map();
   let collided = 0;
   let close = 0;
   const hits = [];
   for (const note of notes) {
-    const button = GM_DRUMS[note.pitch];
+    const button = drumButtonFor(kit, note.pitch);
     if (button === undefined) {
       dropped.set(note.pitch, (dropped.get(note.pitch) ?? 0) + 1);
       continue;
     }
-    hits.push({ at: snapMoment(note.start), button, velocity: note.velocity, group: button >= 5 && button <= 8 ? 'B' : 'A' });
+    // A sound on a button in each group, as a brush swirl may be, can
+    // play on the other where the first is taken.
+    const other = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].find((b) => b !== button && kit.buttons[b].sound === kit.buttons[button].sound);
+    hits.push({ at: snapMoment(note.start), button, other, velocity: note.velocity, group: drumGroup(button) });
   }
-  hits.sort((a, b) => a.at - b.at || DRUM_PRIORITY.indexOf(a.button) - DRUM_PRIORITY.indexOf(b.button));
+  // At each moment, sounds with one button take theirs first.
+  hits.sort((a, b) => a.at - b.at || (a.other !== undefined) - (b.other !== undefined)
+    || DRUM_PRIORITY.indexOf(a.button) - DRUM_PRIORITY.indexOf(b.button));
   const kept = [];
   const last = { A: null, B: null };
   for (const hit of hits) {
+    const taken = (group) => last[group] && Math.abs(last[group].at - hit.at) < EPSILON;
+    if (hit.other !== undefined && taken(hit.group) && !taken(drumGroup(hit.other))) {
+      hit.button = hit.other;
+      hit.group = drumGroup(hit.other);
+    }
     const previous = last[hit.group];
     if (previous && Math.abs(previous.at - hit.at) < EPSILON) {
       // The same moment: the first in priority order stays, and the louder
@@ -571,6 +604,16 @@ export function convertMidi(midi, options) {
         partReport.push('Instrument changes during the song are ignored.');
       }
     }
+    if (spec.kind === 'drums' && !spec.sound) {
+      // A kit whose program is the part's plays it, as the game writes
+      // each kit's program; otherwise the default kit, left unwritten.
+      const program = source.programs.find((change) => change.tick <= source.notes[0].start) ?? source.programs[0];
+      const kit = program ? instrumentsFor('drums').find((instrument) => instrument.program === program.program) : null;
+      if (kit && kit.name !== DEFAULT_INSTRUMENTS.drums) {
+        part.sound = kit.name;
+        partReport.push(`Program ${program.program} plays as "${part.sound}".`);
+      }
+    }
     if (spec.kind === 'drums' && source.notes.some((note) => note.channel !== DRUM_CHANNEL)) {
       partReport.push('Some notes are not on channel 10, and are read as General MIDI drums anyway.');
     }
@@ -584,7 +627,7 @@ export function convertMidi(midi, options) {
     } else if (spec.kind === 'chords') {
       events = convertChordPart(notes, flats, partReport);
     } else {
-      events = convertDrumPart(notes, partReport);
+      events = convertDrumPart(notes, partReport, kitNamed(part.sound ?? DEFAULT_INSTRUMENTS.drums));
     }
     const volumes = volumeChanges(curve, beatOf, peaks[index]);
     if (volumes.dropped > 0) {

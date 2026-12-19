@@ -2142,6 +2142,32 @@ The song tools follow once the format has settled.
     - Each kit names its sounds in the text by the two-letter rule in
       "Percussion sets" below: ride `RD`, scratch `SC`, brush swirl `BW`
       and hiss `HS`.
+    - **How a kit gives its sounds** (step 4 of
+      `docs/instruments-plan.md`). A kit's `instrument.json` may give
+      `buttons`, all ten, each with its `sound`, its two-letter `code`,
+      its `name` (said for its button) and its General MIDI `note`;
+      `slides`, the buttons a finger slides between; and `cuts`, for a
+      sound the sounds it ends, as `{ "hihat": ["open-hihat"] }`. A kit
+      that gives none has the built kit's: the toms slide and the closed
+      hi-hat ends the open one, so `pop-kit` and every song are
+      unchanged. `js/instrument-list.js` carries them, so the text and
+      MIDI know each kit's sounds without fetching it. In the sound
+      tool a kit's candidate gives only the buttons it changes. The
+      unused button labels ("Tom L") were dropped. A sound may be on two
+      buttons, one in each group, with one name; a name is one sound.
+      A kit that is not loaded plays the built kit's synthesised sound
+      for each button, as before. Defaults of this step:
+      - The text reads a drums part's names by its kit, from its
+        heading. A name another kit has is a mistake naming it: "RD is
+        not in pop-kit: jazz-drums has it."
+      - MIDI export writes each sound's note, and the kit's program on
+        channel 10. Import plays a part on the kit whose program its
+        channel 10 gives, else the default kit. A note a kit gives one
+        of its sounds plays that sound; otherwise the nearest sound it
+        has, as before (a mid tom on a kit with none plays the nearest
+        tom, a ride the cymbal), or it is dropped. A sound on two
+        buttons plays on its first, 1 to 9 then 0, or its other where
+        another sound of that group plays at the same moment.
   - **Percussion sets.** Instruments for drums parts like the kits. Each
     keeps the ten buttons, the two groups (A is buttons 1 to 4, 9 and 0,
     B is 5 to 8), pairs and timing-only scoring, and places its sounds

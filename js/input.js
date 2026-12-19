@@ -85,15 +85,13 @@ export function drumPadTarget(point, rect) {
   return point.x < (rect.left + rect.right) / 2 ? 9 : 0;
 }
 
-// The toms, which a finger can slide between in a drums part.
-const TOMS = [1, 2, 3];
-
 // The drum button a finger holds after moving over button `over` (or null
-// off the buttons) while holding `held`: a different tom when it slides
-// from one tom to another, and otherwise `held`. Without `slides`, as in
-// beginner mode, it is always `held`.
-export function drumSlideTarget(held, over, slides = true) {
-  return slides && TOMS.includes(held) && TOMS.includes(over) ? over : held;
+// off the buttons) while holding `held`: a different one when it slides
+// between two of `slides`, the kit's buttons a finger slides between, such
+// as its toms, and otherwise `held`. With none, as in beginner mode, it is
+// always `held`.
+export function drumSlideTarget(held, over, slides = [1, 2, 3]) {
+  return slides.includes(held) && slides.includes(over) ? over : held;
 }
 
 // How old an event time stamp may be, in milliseconds, and still be used. An
@@ -132,7 +130,7 @@ export class Input {
     this.modifiersAllowed = false;
     this.drums = false;
     this.padsAllowed = false;
-    this.drumSlides = true;
+    this.drumSlides = [];
     this.sources = new Map();
     this.activeSource = null;
     this.modifiers = { sharp: false, octave: false };
@@ -173,9 +171,9 @@ export class Input {
   }
 
   // `modifiers` allows the modifiers. With `drums` the buttons are a drums
-  // part's, `pads` allows its sound buttons 9 and 0, and `slides` lets a
-  // finger slide between its toms.
-  enable({ modifiers = false, drums = false, pads = false, slides = true } = {}) {
+  // part's, `pads` allows its sound buttons 9 and 0, and `slides` lists
+  // the buttons a finger slides between, its kit's.
+  enable({ modifiers = false, drums = false, pads = false, slides = [] } = {}) {
     this.enabled = true;
     this.modifiersAllowed = modifiers && !drums;
     this.drums = drums;

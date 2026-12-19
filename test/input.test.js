@@ -127,7 +127,16 @@ test('in a drums part a finger slides only from one tom to another', () => {
 });
 
 test('in beginner mode a finger does not slide between the toms', () => {
-  assert.equal(drumSlideTarget(3, 2, false), 3);
-  assert.equal(drumSlideTarget(1, 2, false), 1);
-  assert.equal(drumSlideTarget(4, 5, false), 4);
+  assert.equal(drumSlideTarget(3, 2, []), 3);
+  assert.equal(drumSlideTarget(1, 2, []), 1);
+  assert.equal(drumSlideTarget(4, 5, []), 4);
+});
+
+test('a finger slides between the buttons its kit gives', () => {
+  // A kit that slides across its group B buttons 5 to 7, as a conga set.
+  const slides = [5, 6, 7];
+  assert.equal(drumSlideTarget(5, 7, slides), 7);
+  assert.equal(drumSlideTarget(6, 5, slides), 5);
+  assert.equal(drumSlideTarget(7, 8, slides), 7);
+  assert.equal(drumSlideTarget(1, 2, slides), 1);
 });

@@ -5,6 +5,7 @@ import {
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
+import { readInstrument } from '../js/instruments.js';
 
 const RATE = 44100;
 
@@ -544,4 +545,23 @@ test('crossfadeLoop can keep a blend of one sound partly in step at its level', 
   assert.ok(Math.abs(rms(kept, ...middle) - Math.SQRT1_2) < 0.1);
   // Outside the blend, nothing changes.
   assert.equal(kept[1000], samples[1000]);
+});
+
+test('a kit with sounds of its own is described with all its buttons, and listed with them', () => {
+  const candidate = {
+    name: 'k', label: 'K', title: 'T', description: 'a kit', program: 40, kind: 'drums', source: { work: 'W' },
+    buttons: { 7: { sound: 'ride', code: 'RD', name: 'Ride', note: 51 } },
+  };
+  const description = describeInstrument(candidate, [{ sound: 'ride', file: 'ride-1.m4a' }], 44100);
+  assert.deepEqual(description.buttons[7], { sound: 'ride', code: 'RD', name: 'Ride', note: 51 });
+  assert.deepEqual(description.buttons[6], { sound: 'snare', code: 'SD', name: 'Snare', note: 38 });
+  assert.deepEqual(description.slides, [1, 2, 3]);
+  assert.deepEqual(description.cuts, { hihat: ['open-hihat'] });
+  assert.equal(readInstrument(description).kit.buttons[7].sound, 'ride');
+  const list = instrumentList([description]);
+  assert.match(list, /kit: \{"buttons":\{"0":\{"sound":"cymbal"/);
+  // The built kit gives none.
+  const plain = describeInstrument({ ...candidate, buttons: undefined }, [], 44100);
+  assert.equal(plain.buttons, undefined);
+  assert.doesNotMatch(instrumentList([plain]), /kit:/);
 });
