@@ -2282,6 +2282,17 @@ The song tools follow once the format has settled.
       loudness. A borrowed sound peaks at a share of the lead, the
       set's deep sound on button 5 (the conga set's, being borrowed,
       leads by the cowbell), first set by estimate and then by ear.
+      The taiko set was then built with stand-ins, at the user's
+      choice: MuseScore General's long taiko hit for don, its rim tap
+      for ka (chosen by ear over its sticks), its claves for the
+      hyoshigi, its short taiko hit for the shime-daiko (chosen by ear
+      over its melodic taiko drum an octave up), and VCSL's large and
+      small frame drums for the tsuzumi. Its Chinese gong is MuseScore
+      General's china cymbal (6 s, faded over its last 2 s), 3 dB below
+      its place, chosen by ear over VCSL's gongs, alone or mixed with
+      the cymbal, and over 5 dB lower. Real recordings may replace them later. Its notes, as General MIDI
+      has no taiko: hyoshigi 75, shime-daiko 65, ka 37, don 35, Chinese
+      gong 52, tsuzumi 61 and 60.
       The conga set's sleigh bells and vibraslap are 6 dB below their
       place in MuseScore General's balance, chosen by ear over 3 dB.
     - MIDI notes follow General MIDI, or the nearest: the gong 52

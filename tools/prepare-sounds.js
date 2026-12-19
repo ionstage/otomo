@@ -1003,6 +1003,11 @@ async function hashFiles(folder, description) {
   }
 }
 
+// A kit's sound settings that are objects, rather than a key alone.
+function kitSpecs(candidate) {
+  return Object.values(candidate.keys ?? {}).filter((spec) => typeof spec === 'object');
+}
+
 // Samples faded in over `fadeIn` seconds and out over `fadeOut`, each a
 // half cosine.
 function fadeEnds(samples, fadeIn, fadeOut) {
@@ -1180,7 +1185,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
   }
   // The tambourine of a kit may come from another source, credited too.
   const others = candidate.kind === 'drums'
-    ? [...new Set(Object.values(candidate.keys ?? {}).map((spec) => spec.source ?? spec.excerpt?.source).filter(Boolean))]
+    ? [...new Set(kitSpecs(candidate).map((spec) => spec.source ?? spec.excerpt?.source).filter(Boolean))]
     : [];
   const licenceTexts = [licence];
   if (others.length > 0) {
@@ -1190,7 +1195,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
       // Stretches of its recordings, as a stirred brush, say what was done
       // to them rather than to the kit's own.
       const excerpts = Object.values(candidate.keys ?? {}).filter((spec) => spec.excerpt?.source === other).map((spec) => spec.excerpt);
-      const whole = Object.values(candidate.keys ?? {}).filter((spec) => spec.files && spec.source === other);
+      const whole = kitSpecs(candidate).filter((spec) => spec.files && spec.source === other);
       const changes = whole.length > 0
         ? ['trimmed', 'mixed to mono', ...(whole.some((spec) => spec.length !== undefined) ? ['shortened with a fade'] : []),
           ...(whole.some((spec) => spec.shift) ? ['retuned'] : []), 'balanced with the set', 'its loudness set', 'encoded as AAC'].join(', ')

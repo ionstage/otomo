@@ -303,6 +303,24 @@ const INSTRUMENTS = {
       0: { sound: 'wood-block-high', code: 'HW', name: 'High wood block', note: 76 },
     },
     slides: [5, 6, 7], cuts: {} },
+  // The taiko set's notes, as no General MIDI note is a taiko: the
+  // hyoshigi 75 (claves), the shime-daiko 65 (high timbale), ka 37 (side
+  // stick), don 35 (the second bass drum), the Chinese gong 52 (Chinese
+  // cymbal), and the tsuzumi 61 and 60 (low and high bongo).
+  'taiko-set': { kind: 'drums', label: 'Taiko set', description: 'Japanese taiko drums and percussion', program: 0,
+    buttons: {
+      1: { sound: 'hyoshigi', code: 'HY', name: 'Hyoshigi', note: 75 },
+      2: { sound: 'shime-daiko', code: 'SM', name: 'Shime-daiko', note: 65 },
+      3: { sound: 'ka', code: 'KA', name: 'Ka', note: 37 },
+      4: { sound: 'don', code: 'DN', name: 'Don', note: 35 },
+      5: { sound: 'don', code: 'DN', name: 'Don', note: 35 },
+      6: { sound: 'ka', code: 'KA', name: 'Ka', note: 37 },
+      7: { sound: 'tambourine', code: 'TB', name: 'Tambourine', note: 54 },
+      8: { sound: 'gong-chinese', code: 'GC', name: 'Chinese gong', note: 52 },
+      9: { sound: 'tsuzumi-low', code: 'LZ', name: 'Low tsuzumi', note: 61 },
+      0: { sound: 'tsuzumi-high', code: 'HZ', name: 'High tsuzumi', note: 60 },
+    },
+    slides: [], cuts: {} },
 };
 
 // The keys of General MIDI's percussion map for the ten sounds.
@@ -723,6 +741,47 @@ const LIST = [
       'conga-low': 64, 'conga-middle': { key: 63, shift: -3 }, 'conga-high': 63,
       vibraslap: { key: 58, level: -6 }, 'wood-block-low': 77, 'wood-block-high': 76,
     } },
+  // The taiko set, with stand-ins, as no source under CC0, MIT or CC BY
+  // has a shime-daiko, ka, tsuzumi or hyoshigi: MuseScore General's long
+  // taiko hit for don, its rim tap for ka (chosen by ear over its
+  // sticks), its claves for the hyoshigi, its short taiko hit for the
+  // shime-daiko (chosen by ear over its melodic taiko drum an octave
+  // up), its china cymbal 3 dB lower for the Chinese gong, chosen by
+  // ear over VCSL's gongs alone and mixed with it, and VCSL's large and
+  // small frame drums for the tsuzumi.
+  { id: 'taiko-set-musescore', instrument: 'taiko-set', title: 'MuseScore General taiko hits, rim tap, claves and china cymbal, with VCSL\'s frame drums', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'don', attenuationScale: 0.4,
+    keys: {
+      hyoshigi: 75, 'shime-daiko': 86, ka: 37, don: 87, tambourine: 54,
+      'gong-chinese': { key: 52, length: 6, fadeOut: 2, peak: 0.6, level: -3 },
+      'tsuzumi-low': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+      'tsuzumi-high': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+    } },
+  // Trials: other stand-ins.
+  { id: 'taiko-set-musescore-slapstick', instrument: 'taiko-set', title: 'MuseScore General taiko set, its hyoshigi VCSL\'s slapstick', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'don', attenuationScale: 0.4,
+    keys: {
+      hyoshigi: { source: 'vcsl', files: ['Idiophones/Struck Idiophones/Slapstick/slapstick_rr1.wav', 'Idiophones/Struck Idiophones/Slapstick/slapstick_rr2.wav', 'Idiophones/Struck Idiophones/Slapstick/slapstick_rr3.wav'], peak: 0.6 }, 'shime-daiko': 86, ka: 37, don: 87, tambourine: 54,
+      'gong-chinese': { key: 52, length: 6, fadeOut: 2, peak: 0.6, level: -3 },
+      'tsuzumi-low': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+      'tsuzumi-high': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+    } },
+  { id: 'taiko-set-musescore-drum-don', instrument: 'taiko-set', title: 'MuseScore General taiko set, its don the taiko drum an octave down', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'don', attenuationScale: 0.4,
+    keys: {
+      hyoshigi: 75, 'shime-daiko': 86, ka: 37, don: { bank: 0, program: 116, key: 48 }, tambourine: 54,
+      'gong-chinese': { key: 52, length: 6, fadeOut: 2, peak: 0.6, level: -3 },
+      'tsuzumi-low': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+      'tsuzumi-high': { source: 'vcsl', files: ['Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr1_Sum.wav', 'Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v2_rr2_Sum.wav'], peak: 0.6 },
+    } },
+  { id: 'taiko-set-musescore-taiko-tsuzumi', instrument: 'taiko-set', title: 'MuseScore General taiko set, its tsuzumi the taiko drum raised', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'don', attenuationScale: 0.4,
+    keys: {
+      hyoshigi: 75, 'shime-daiko': 86, ka: 37, don: 87, tambourine: 54,
+      'gong-chinese': { key: 52, length: 6, fadeOut: 2, peak: 0.6, level: -3 },
+      'tsuzumi-low': { bank: 0, program: 116, key: 79 },
+      'tsuzumi-high': { bank: 0, program: 116, key: 84 },
+    } },
   // Step 2 of the plan: each pitched instrument whose source is MuseScore
   // General, by its preset.
   musescore('electric-piano', 5, { layers: true }),
@@ -881,6 +940,7 @@ export const CHOSEN = {
   'orchestral-percussion': 'orchestral-percussion-musescore',
   'bongo-set': 'bongo-set-musescore',
   'conga-set': 'conga-set-musescore',
+  'taiko-set': 'taiko-set-musescore',
 };
 
 // Every candidate with its instrument's settings and its source.

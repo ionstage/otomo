@@ -49,6 +49,9 @@ test('each percussion set has the design\'s layout, slides and cut-offs', () => 
   assert.equal(codes('orchestral-percussion'), 'GO TS TB SD BD SD SR TO CR CY');
   assert.equal(codes('bongo-set'), 'CP CV TB CA LB HB TM TO LI HI');
   assert.equal(codes('conga-set'), 'FS SB CB SH LC MC HC VS LW HW');
+  assert.equal(codes('taiko-set'), 'HY SM KA DN DN KA TB GC LZ HZ');
+  assert.deepEqual(kitNamed('taiko-set').slides, []);
+  assert.deepEqual(kitNamed('taiko-set').cuts, {});
   assert.deepEqual(kitNamed('orchestral-percussion').slides, []);
   assert.deepEqual(kitNamed('bongo-set').slides, [5, 6]);
   assert.deepEqual(kitNamed('conga-set').slides, [5, 6, 7]);
@@ -198,7 +201,7 @@ test('a General MIDI note plays the kit\'s sound with that note, or the nearest 
 });
 
 test('a song plays on each kit, its buttons and groups the same', () => {
-  for (const name of ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set']) {
+  for (const name of ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set', 'taiko-set']) {
     const song = resolveSong({
       format: 1,
       title: 'Test',

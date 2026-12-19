@@ -36,7 +36,7 @@ const FAMILIES = [
     'pop-kit': 'Drum kit', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
     'jazz-drums': 'Jazz drums', '8-bit-drums': '8-bit drums',
   }],
-  ['sets', 'Percussion sets', { 'orchestral-percussion': 'Orchestral percussion', 'bongo-set': 'Bongo set', 'conga-set': 'Conga set' }],
+  ['sets', 'Percussion sets', { 'orchestral-percussion': 'Orchestral percussion', 'bongo-set': 'Bongo set', 'conga-set': 'Conga set', 'taiko-set': 'Taiko set' }],
 ];
 const INSTRUMENTS = Object.assign({}, ...FAMILIES.map(([, , labels]) => labels));
 

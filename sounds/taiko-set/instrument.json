@@ -1,0 +1,139 @@
+{
+  "name": "taiko-set",
+  "label": "Taiko set",
+  "title": "MuseScore General taiko hits, rim tap, claves and china cymbal, with VCSL's frame drums",
+  "description": "Japanese taiko drums and percussion",
+  "program": 0,
+  "kind": "drums",
+  "buttons": {
+    "0": {
+      "sound": "tsuzumi-high",
+      "code": "HZ",
+      "name": "High tsuzumi",
+      "note": 60
+    },
+    "1": {
+      "sound": "hyoshigi",
+      "code": "HY",
+      "name": "Hyoshigi",
+      "note": 75
+    },
+    "2": {
+      "sound": "shime-daiko",
+      "code": "SM",
+      "name": "Shime-daiko",
+      "note": 65
+    },
+    "3": {
+      "sound": "ka",
+      "code": "KA",
+      "name": "Ka",
+      "note": 37
+    },
+    "4": {
+      "sound": "don",
+      "code": "DN",
+      "name": "Don",
+      "note": 35
+    },
+    "5": {
+      "sound": "don",
+      "code": "DN",
+      "name": "Don",
+      "note": 35
+    },
+    "6": {
+      "sound": "ka",
+      "code": "KA",
+      "name": "Ka",
+      "note": 37
+    },
+    "7": {
+      "sound": "tambourine",
+      "code": "TB",
+      "name": "Tambourine",
+      "note": 54
+    },
+    "8": {
+      "sound": "gong-chinese",
+      "code": "GC",
+      "name": "Chinese gong",
+      "note": 52
+    },
+    "9": {
+      "sound": "tsuzumi-low",
+      "code": "LZ",
+      "name": "Low tsuzumi",
+      "note": 61
+    }
+  },
+  "slides": [],
+  "cuts": {},
+  "sounds": {
+    "hyoshigi": [
+      {
+        "file": "hyoshigi-1.d3b75d222a.m4a"
+      }
+    ],
+    "shime-daiko": [
+      {
+        "file": "shime-daiko-1.479de9c27d.m4a"
+      }
+    ],
+    "ka": [
+      {
+        "file": "ka-1.4ac96180b2.m4a"
+      }
+    ],
+    "don": [
+      {
+        "file": "don-1.ca70c0373f.m4a"
+      }
+    ],
+    "tambourine": [
+      {
+        "file": "tambourine-1.55a123c3e0.m4a"
+      }
+    ],
+    "gong-chinese": [
+      {
+        "file": "gong-chinese-1.4ec7e4d852.m4a"
+      }
+    ],
+    "tsuzumi-low": [
+      {
+        "file": "tsuzumi-low-1.7c604a8b80.m4a"
+      },
+      {
+        "file": "tsuzumi-low-2.bf0de57bd2.m4a"
+      }
+    ],
+    "tsuzumi-high": [
+      {
+        "file": "tsuzumi-high-1.5449dc23fe.m4a"
+      },
+      {
+        "file": "tsuzumi-high-2.004cdeaf04.m4a"
+      }
+    ]
+  },
+  "source": {
+    "work": "MuseScore_General.sf2 0.2",
+    "author": "S. Christian Collins, from FluidR3Mono by Michael Cowgill and Fluid (R3) by Frank Wen",
+    "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+    "licence": "MIT",
+    "licenceUrl": "https://opensource.org/license/mit",
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
+  },
+  "otherSources": [
+    {
+      "work": "Versilian Community Sample Library (VCSL)",
+      "author": "Versilian Studios",
+      "url": "https://github.com/sgossner/VCSL",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "trimmed, mixed to mono, balanced with the set, its loudness set, encoded as AAC"
+    }
+  ],
+  "candidate": "taiko-set-musescore"
+}
