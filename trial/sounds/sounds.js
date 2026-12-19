@@ -33,7 +33,7 @@ const FAMILIES = [
     '8-bit-synth': '8-bit synth', '8-bit-synth-bass': '8-bit synth bass', 'synth-bell': 'Synth bell', 'synth-pad': 'Synth pad',
   }],
   ['kit', 'Drum kits', {
-    'pop-kit': 'Drum kit', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
+    'pop-drums': 'Pop drums', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
     'jazz-drums': 'Jazz drums', '8-bit-drums': '8-bit drums',
   }],
   ['sets', 'Percussion sets', { 'orchestral-percussion': 'Orchestral percussion', 'bongo-set': 'Bongo set', 'conga-set': 'Conga set', 'taiko-set': 'Taiko set' }],
@@ -494,7 +494,7 @@ function wholeSongPicks() {
     melody: choose('piano'),
     chords: choose('strings'),
     bass: picks['acoustic-bass'] ?? picks['electric-bass'] ?? choose('acoustic-bass'),
-    drums: choose('pop-kit'),
+    drums: choose('pop-drums'),
   };
 }
 

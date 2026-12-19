@@ -57,7 +57,7 @@ const PEAK_LIMIT = dbToGain(-1);
 // The drum sounds keep the balance of the synthesised kit in js/audio.js:
 // each sound's loudest hit peaks at its level there, the kick at
 // PEAK_LIMIT.
-// Every kit is as loud as the built kit, pop-kit, over one hit of each of
+// Every kit is as loud as the built kit, pop-drums, over one hit of each of
 // its sounds in turn, keeping its own balance between them, as pitched
 // instruments are all brought to TARGET_LOUDNESS.
 const KIT_LOUDNESS = -25.4;

@@ -68,7 +68,7 @@ B | BD SD . |
   assert.equal(midi.format, 1);
   assert.equal(midi.division, DIVISION);
   assert.equal(midi.tracks.length, 4);
-  assert.deepEqual(midi.tracks.map((track) => track.name), ['Mixed', 'Double bass', 'Strings', 'Drum kit']);
+  assert.deepEqual(midi.tracks.map((track) => track.name), ['Mixed', 'Acoustic bass', 'Strings', 'Pop drums']);
   assert.deepEqual(midi.timeSignatures.map((s) => [s.numerator, s.denominator]), [[3, 4]]);
   assert.deepEqual(midi.tempos.map((t) => [t.tick, Math.round(t.tempo)]), [[0, 100], [3 * DIVISION, 80]]);
   // G major: one sharp.

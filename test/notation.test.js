@@ -357,13 +357,13 @@ test('an unknown chord name', () => {
 test('an unknown instrument is a mistake', () => {
   hasMistake(`${HEAD}part: P\nsound: lead\n| C4 D4 E4 F4 |\n`, 5, null, /"lead" is not an instrument. The instruments are piano, electric-piano, harpsichord, /);
   hasMistake(`${HEAD}part: P\nsound: Piano\n| C4 D4 E4 F4 |\n`, 5, null, /lowercase: "piano"/);
-  hasMistake(`${HEAD}part: P\nsound: pop-kit\n| C4 D4 E4 F4 |\n`, 5, null, /"pop-kit" is not an instrument/);
-  hasMistake(`${HEAD}part: D\nsound: piano\nB | BD SD BD SD |\n`, 5, null, /"piano" is not a drum kit. The kits are pop-kit, rock-drums, electronic-drums, synth-drums, jazz-drums, 8-bit-drums, orchestral-percussion, bongo-set, conga-set and taiko-set\./);
+  hasMistake(`${HEAD}part: P\nsound: pop-drums\n| C4 D4 E4 F4 |\n`, 5, null, /"pop-drums" is not an instrument/);
+  hasMistake(`${HEAD}part: D\nsound: piano\nB | BD SD BD SD |\n`, 5, null, /"piano" is not a drum kit. The kits are pop-drums, rock-drums, electronic-drums, synth-drums, jazz-drums, 8-bit-drums, orchestral-percussion, bongo-set, conga-set and taiko-set\./);
 });
 
 test('a drums part may name its kit', () => {
-  const song = read(`${HEAD}part: D\nsound: pop-kit\nB | BD SD BD SD |\n`);
-  assert.equal(song.parts[0].sound, 'pop-kit');
+  const song = read(`${HEAD}part: D\nsound: pop-drums\nB | BD SD BD SD |\n`);
+  assert.equal(song.parts[0].sound, 'pop-drums');
 });
 
 test('read as the game reads, an unknown instrument is kept as written', () => {

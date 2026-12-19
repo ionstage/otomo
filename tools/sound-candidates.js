@@ -168,8 +168,8 @@ const INSTRUMENTS = {
   flute: { label: 'Flute', description: 'a concert flute', program: 73, range: [59, 98], slide: 'bend', release: 0.15, sustained: true },
   trumpet: { label: 'Trumpet', description: 'a trumpet', program: 56, range: [52, 86], slide: 'bend', release: 0.12, sustained: true },
   'electric-bass': { label: 'Electric bass', description: 'an electronic bass with a steady, buzzing tone', program: 33, range: [28, 67], slide: 'bend', release: 0.1, sustained: true },
-  'acoustic-bass': { label: 'Double bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15 },
-  'pop-kit': { kind: 'drums', label: 'Drum kit', description: 'a drum kit for pop', program: 0 },
+  'acoustic-bass': { label: 'Acoustic bass', description: 'a plucked double bass, as in jazz', program: 32, range: [28, 67], slide: 'afresh', release: 0.15 },
+  'pop-drums': { kind: 'drums', label: 'Pop drums', description: 'a drum kit for pop', program: 0 },
   // Added by docs/instruments-plan.md. Their settings are first tries,
   // to hear the sound tool's fixes, and are settled with the rest in
   // its steps 2 and 5.
@@ -436,12 +436,12 @@ const LIST = [
 
   // Virtuosity Drums has two toms, so its mid tom is the high tom played
   // three semitones lower.
-  { id: 'pop-kit-virtuosity', instrument: 'pop-kit', title: 'Virtuosity Drums', source: 'virtuosity', type: 'sfz',
+  { id: 'pop-drums-virtuosity', instrument: 'pop-drums', title: 'Virtuosity Drums', source: 'virtuosity', type: 'sfz',
     sfz: 'Programs/01-basic-kit.sfz',
     keys: { ...GM_KIT, 'tom-mid': { key: 48, tune: -300 } } },
   // Unruly Drums' toms are snare drums with their snares off. Its dirty
   // layer is left out, and the tambourine is VCSL's.
-  { id: 'pop-kit-unruly', instrument: 'pop-kit', title: 'Unruly Drums with the VCSL tambourine', source: 'unruly', type: 'sfz',
+  { id: 'pop-drums-unruly', instrument: 'pop-drums', title: 'Unruly Drums with the VCSL tambourine', source: 'unruly', type: 'sfz',
     sfz: 'Programs/01-kit-sticks.sfz', exclude: 'dirty',
     keys: {
       ...GM_KIT, 'tom-mid': 45, 'tom-high': 47,
@@ -450,7 +450,7 @@ const LIST = [
   // MuseScore General's kit keeps its own balance between its sounds, its
   // attenuation at 0.4 as FluidSynth plays it, which the user preferred by
   // ear to the synthesised kit's balance the other kits keep.
-  { id: 'pop-kit-musescore', instrument: 'pop-kit', title: 'MuseScore General standard kit', source: 'musescore', type: 'sf2',
+  { id: 'pop-drums-musescore', instrument: 'pop-drums', title: 'MuseScore General standard kit', source: 'musescore', type: 'sf2',
     bank: 128, program: 0, keys: GM_KIT, balance: 'source', attenuationScale: 0.4 },
 
   // Synth Bass 1 is a short looped wave shaped by its envelope.
@@ -931,7 +931,7 @@ export const CHOSEN = {
   '8-bit-synth-bass': '8-bit-synth-bass-code',
   'synth-bell': 'synth-bell-musescore-open',
   'synth-pad': 'synth-pad-musescore',
-  'pop-kit': 'pop-kit-musescore',
+  'pop-drums': 'pop-drums-musescore',
   'rock-drums': 'rock-drums-musescore-power',
   'electronic-drums': 'electronic-drums-musescore',
   'synth-drums': 'synth-drums-musescore',

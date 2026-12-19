@@ -8,13 +8,13 @@ test('a part is shown by its instrument, with its kind', () => {
     { buttons: 'scale', sound: 'piano' },
     { buttons: 'chords', sound: 'strings' },
     { buttons: 'scale', sound: 'acoustic-bass' },
-    { buttons: 'drums', sound: 'pop-kit' },
+    { buttons: 'drums', sound: 'pop-drums' },
   ]), [
     { label: 'Flute', kind: 'melody' },
     { label: 'Piano', kind: 'scale' },
     { label: 'Strings', kind: 'chords' },
-    { label: 'Double bass', kind: 'scale' },
-    { label: 'Drum kit', kind: 'drums' },
+    { label: 'Acoustic bass', kind: 'scale' },
+    { label: 'Pop drums', kind: 'drums' },
   ]);
 });
 

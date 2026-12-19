@@ -222,7 +222,7 @@ test('a description gives each recording\'s note, tuning and loop in seconds, an
 });
 
 test('a drum kit\'s description lists each sound\'s hits', () => {
-  const kit = { name: 'pop-kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
+  const kit = { name: 'pop-drums', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
   const description = describeInstrument(kit, [
     { sound: 'kick', file: 'kick-1.m4a', tune: 0 },
     { sound: 'kick', file: 'kick-2.m4a', tune: 0 },
@@ -244,13 +244,13 @@ test('a hashed name keeps the name and extension', () => {
 test('the attribution list names each source once, with the instruments using it', () => {
   const strings = { ...piano, name: 'strings', title: 'Some strings' };
   const kit = {
-    name: 'pop-kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source,
+    name: 'pop-drums', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source,
     otherSources: [{ work: 'Tambourines', author: 'Another', url: 'https://example.org', licence: 'CC0 1.0' }],
   };
   const list = attributionList([piano, strings, kit].map((x) => describeInstrument(x, [], RATE)).map((d, i) => (i === 2 ? { ...d, otherSources: kit.otherSources } : d)));
   assert.equal((list.match(/^## /gm) ?? []).length, 2);
-  assert.match(list, /## Piano samples\n\n- By: Someone\n- From: https:\/\/example\.com\n- Licence: CC BY 3\.0 \(https:\/\/creativecommons\.org\/licenses\/by\/3\.0\/\)\n- Changed: trimmed\n- Used for: `piano` \(A piano\), `strings` \(Some strings\), `pop-kit` \(A kit\)/);
-  assert.match(list, /## Tambourines[\s\S]*- Used for: `pop-kit` \(A kit\)/);
+  assert.match(list, /## Piano samples\n\n- By: Someone\n- From: https:\/\/example\.com\n- Licence: CC BY 3\.0 \(https:\/\/creativecommons\.org\/licenses\/by\/3\.0\/\)\n- Changed: trimmed\n- Used for: `piano` \(A piano\), `strings` \(Some strings\), `pop-drums` \(A kit\)/);
+  assert.match(list, /## Tambourines[\s\S]*- Used for: `pop-drums` \(A kit\)/);
 });
 
 test('an instrument whose recordings have their own credit is credited with it', () => {
@@ -259,12 +259,12 @@ test('an instrument whose recordings have their own credit is credited with it',
 });
 
 test('the instrument list gives each instrument\'s name, label, kind, program and description', async () => {
-  const kit = { name: 'pop-kit', label: 'Drum kit', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
+  const kit = { name: 'pop-drums', label: 'Pop drums', kind: 'drums', title: 'A kit', description: 'a drum kit for pop', program: 0, source: piano.source };
   const text = instrumentList([piano, kit].map((x) => describeInstrument(x, [], RATE)));
   const { INSTRUMENTS } = await import(`data:text/javascript,${encodeURIComponent(text)}`);
   assert.deepEqual(INSTRUMENTS, [
     { name: 'piano', label: 'Piano', kind: 'pitched', program: 0, description: 'an acoustic grand piano' },
-    { name: 'pop-kit', label: 'Drum kit', kind: 'drums', program: 0, description: 'a drum kit for pop' },
+    { name: 'pop-drums', label: 'Pop drums', kind: 'drums', program: 0, description: 'a drum kit for pop' },
   ]);
 });
 

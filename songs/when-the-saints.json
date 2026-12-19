@@ -292,7 +292,7 @@
     },
     {
       "buttons": "drums",
-      "sound": "pop-kit",
+      "sound": "pop-drums",
       "mix": {"pan": 0.3, "reverb": 0.2},
       "events": [
         {"at": 0, "volume": 0.7},

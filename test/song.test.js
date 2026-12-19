@@ -177,7 +177,7 @@ test('every song in the index is valid', () => {
 
 test('Ode to Joy has the expected melody', () => {
   const song = resolveSong(readSong('ode-to-joy.json'));
-  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Flute', true], ['Piano', false], ['Strings', false], ['Double bass', false]]);
+  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Flute', true], ['Piano', false], ['Strings', false], ['Acoustic bass', false]]);
   const melody = song.parts[0].notes.map((note) => note.midi);
   // F♯ F♯ G A | A G F♯ E | D D E F♯ | F♯ E E
   assert.deepEqual(melody.slice(0, 15), [66, 66, 67, 69, 69, 67, 66, 64, 62, 62, 64, 66, 66, 64, 64]);
@@ -199,7 +199,7 @@ test('the chord part of Ode to Joy fits on buttons 1 to 8 with no modifier', () 
 test('When the Saints has melody, chords, bass and drums, using every drum sound', () => {
   const song = resolveSong(readSong('when-the-saints.json'));
   assert.deepEqual(song.parts.map((part) => [part.label, part.buttons, part.melody]), [
-    ['Trumpet', 'scale', true], ['Piano', 'chords', false], ['Double bass', 'scale', false], ['Drum kit', 'drums', false],
+    ['Trumpet', 'scale', true], ['Piano', 'chords', false], ['Acoustic bass', 'scale', false], ['Pop drums', 'drums', false],
   ]);
   // "Oh when the saints": F A B♭ C, after an empty first beat.
   assert.deepEqual(song.parts[0].notes.slice(0, 4).map((note) => [note.startBeat, note.midi]), [[1, 65], [2, 69], [3, 70], [4, 72]]);
@@ -462,7 +462,7 @@ test('a part that names no instrument plays its kind\'s default, silently', () =
       { name: 'Drums', buttons: 'drums', events: [{ at: 0, button: 5 }] },
     ],
   });
-  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
+  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-drums']);
   assert.deepEqual(soundMessages(song), []);
 });
 
@@ -471,15 +471,15 @@ test('an unknown instrument plays the default for its kind, and says which name 
     ...songWith([]),
     parts: [
       { name: 'Tune', buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }] },
-      { name: 'Chords', buttons: 'chords', sound: 'pop-kit', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] },
+      { name: 'Chords', buttons: 'chords', sound: 'pop-drums', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] },
       { name: 'Drums', buttons: 'drums', sound: 'piano', events: [{ at: 0, button: 5 }] },
     ],
   });
-  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-kit']);
+  assert.deepEqual(song.parts.map((part) => part.sound), ['piano', 'strings', 'pop-drums']);
   assert.deepEqual(soundMessages(song), [
     'There\'s no instrument "lead" in the game, so that part plays as Piano.',
-    'There\'s no instrument "pop-kit" in the game, so that part plays as Strings.',
-    'There\'s no drum kit "piano" in the game, so that part plays as Drum kit.',
+    'There\'s no instrument "pop-drums" in the game, so that part plays as Strings.',
+    'There\'s no drum kit "piano" in the game, so that part plays as Pop drums.',
   ]);
 });
 

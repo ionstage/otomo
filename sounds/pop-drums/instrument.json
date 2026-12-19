@@ -1,6 +1,6 @@
 {
-  "name": "pop-kit",
-  "label": "Drum kit",
+  "name": "pop-drums",
+  "label": "Pop drums",
   "title": "MuseScore General standard kit",
   "description": "a drum kit for pop",
   "program": 0,
@@ -65,5 +65,5 @@
     "licenceUrl": "https://opensource.org/license/mit",
     "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
-  "candidate": "pop-kit-musescore"
+  "candidate": "pop-drums-musescore"
 }

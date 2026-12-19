@@ -160,7 +160,7 @@ test('General MIDI drums map to the ten sounds, and others are dropped', () => {
     [3, 0], [3.5, 7], [3.5, 0],
     [4, 6], [4, 9], [4.5, 8],
   ]);
-  assert.match(report['Drum kit'].join(' '), /1 of note 56/);
+  assert.match(report['Pop drums'].join(' '), /1 of note 56/);
 });
 
 test('two drum sounds of one group together keep one, and hits too close are dropped', () => {
@@ -172,7 +172,7 @@ test('two drum sounds of one group together keep one, and hits too close are dro
   ].map((note) => [...note, 100, 9]);
   const { song, report } = convert(midiWith({ tracks: [{ notes: drums }] }), [{ kind: 'drums', source: { track: 0 } }]);
   assert.deepEqual(song.parts[0].events.map((event) => [event.at, event.button]), [[0, 6], [1.25, 6]]);
-  const messages = report['Drum kit'].join(' ');
+  const messages = report['Pop drums'].join(' ');
   assert.match(messages, /1 hits were dropped where two sounds of one group fell together/);
   assert.match(messages, /1 hits closer than a sixteenth note/);
 });
@@ -273,7 +273,7 @@ test('an instrument given is kept, and must be one for the part\'s kind', () => 
   const midi = midiWith({ tracks: [{ notes: [[60, 0, 1]], programs: [[0, 0]] }] });
   assert.equal(convert(midi, [melody({ sound: 'trumpet' })]).song.parts[0].sound, 'trumpet');
   assert.throws(() => convert(midi, [melody({ sound: 'lead' })]), /"lead" is not an instrument\. The instruments are piano, /);
-  assert.throws(() => convert(midi, [melody({ sound: 'pop-kit' })]), /not an instrument/);
+  assert.throws(() => convert(midi, [melody({ sound: 'pop-drums' })]), /not an instrument/);
 });
 
 test('a part is given by its track and channel, with no name', () => {

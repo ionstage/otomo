@@ -468,7 +468,7 @@ export class AudioEngine {
 
   // Plays a player's drum sound now, at `loudness`, on `kit`. It rings
   // out on its own.
-  drumOn(button, loudness = 1, kit = 'pop-kit') {
+  drumOn(button, loudness = 1, kit = 'pop-drums') {
     this.drumHit(button, this.context.currentTime, PLAYER_LEVEL * loudness, 'player', this.playerInput(), kit);
   }
 
@@ -873,7 +873,7 @@ export class AudioEngine {
   // kit's sound for that button. `source` is who plays it, the player or
   // an autoplay part, so that a sound cuts off only that source's sounds,
   // as a closed hi-hat ends an open one.
-  drumHit(button, time, level, source, destination = this.output, kitName = 'pop-kit') {
+  drumHit(button, time, level, source, destination = this.output, kitName = 'pop-drums') {
     const loaded = this.instruments.get(kitName);
     const kit = loaded?.instrument.kind === 'drums' ? loaded.instrument.kit : kitNamed(kitName);
     const id = kit.buttons[button]?.sound;

@@ -175,11 +175,11 @@ test('a part\'s heading names its instrument, a drums part\'s kit only when it n
     format: 1, title: 'T', tempo: 100, beatsPerBar: 4,
     parts: [
       { buttons: 'scale', sound: 'lead', events: [{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }] },
-      { buttons: 'drums', sound: 'pop-kit', events: [{ at: 0, button: 5 }] },
+      { buttons: 'drums', sound: 'pop-drums', events: [{ at: 0, button: 5 }] },
     ],
   };
   const text = writeSong(song);
   assert.match(text, /part: lead\n/);
-  assert.match(text, /part: pop-kit\n/);
-  assert.match(writeSong({ ...song, parts: [song.parts[1], { buttons: 'drums', events: [{ at: 0, button: 5 }] }] }), /part: pop-kit\nB \| BD \. \. \. \|\n\npart:\nB/);
+  assert.match(text, /part: pop-drums\n/);
+  assert.match(writeSong({ ...song, parts: [song.parts[1], { buttons: 'drums', events: [{ at: 0, button: 5 }] }] }), /part: pop-drums\nB \| BD \. \. \. \|\n\npart:\nB/);
 });

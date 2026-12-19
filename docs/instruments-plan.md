@@ -136,7 +136,9 @@ by ear.
    its guide, the instrument choosers and the converter's defaults show
    every instrument, ungrouped, in the design's order. Check: the
    project's songs still play with the same instruments, and the
-   composition page lists them all.
+   composition page lists them all (done; the lists were
+   already built from `js/instrument-list.js` in the design's order, so
+   only the rename and the two labels changed).
 
 Steps 2, 3 and 4 do not depend on each other and can be done in any order
 after step 1. Step 5 needs 4, and step 6 needs 4.

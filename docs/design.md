@@ -2117,6 +2117,10 @@ The song tools follow once the format has settled.
     `pop-drums`, labelled "Pop drums", now that there are several kits.
     `pop-kit` is not kept as an old name: the game's users are still
     only developers, so the project's songs and tests change with it.
+    Done in step 7 of `docs/instruments-plan.md`; the notes of earlier
+    steps below name the kit `pop-kit`, as it was then. A player's own
+    song that still names `pop-kit` plays on the default kit, which is
+    the same kit, and says it did not know the name.
   - **Drum kits.** Each has the ten sounds of a drums part, from
     MuseScore General unless said, with some sounds replaced:
 

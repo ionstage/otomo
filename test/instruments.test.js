@@ -23,8 +23,8 @@ const PIANO = {
 };
 
 const KIT = {
-  name: 'pop-kit',
-  label: 'Drum kit',
+  name: 'pop-drums',
+  label: 'Pop drums',
   kind: 'drums',
   description: 'a drum kit for pop',
   program: 0,
@@ -203,9 +203,9 @@ test('the instrument list matches the instruments in sounds/', async () => {
 });
 
 test('each kind of part names its own instruments, and has a default among them', () => {
-  assert.deepEqual(instrumentsFor('drums').map((i) => i.name), ['pop-kit', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set', 'taiko-set']);
+  assert.deepEqual(instrumentsFor('drums').map((i) => i.name), ['pop-drums', 'rock-drums', 'electronic-drums', 'synth-drums', 'jazz-drums', '8-bit-drums', 'orchestral-percussion', 'bongo-set', 'conga-set', 'taiko-set']);
   assert.ok(instrumentsFor('scale').some((i) => i.name === 'piano'));
-  assert.ok(!instrumentsFor('chords').some((i) => i.name === 'pop-kit'));
+  assert.ok(!instrumentsFor('chords').some((i) => i.name === 'pop-drums'));
   for (const [kind, name] of Object.entries(DEFAULT_INSTRUMENTS)) {
     assert.ok(instrumentsFor(kind).some((i) => i.name === name), kind);
   }
@@ -214,7 +214,7 @@ test('each kind of part names its own instruments, and has a default among them'
 test('a part plays the instrument it names, or its kind\'s default for an unknown or missing name', () => {
   assert.deepEqual(partInstrument('flute', 'scale'), { name: 'flute', unknown: false });
   assert.deepEqual(partInstrument('lead', 'scale'), { name: 'piano', unknown: true });
-  assert.deepEqual(partInstrument('piano', 'drums'), { name: 'pop-kit', unknown: true });
+  assert.deepEqual(partInstrument('piano', 'drums'), { name: 'pop-drums', unknown: true });
   assert.deepEqual(partInstrument(undefined, 'chords'), { name: 'strings', unknown: false });
 });
 
@@ -243,6 +243,6 @@ test('the basses are the instruments with General MIDI\'s bass programs', () => 
 });
 
 test('a song plays each instrument its parts name, once', () => {
-  const song = { parts: [{ sound: 'flute' }, { sound: 'piano' }, { sound: 'piano' }, { sound: 'pop-kit' }] };
-  assert.deepEqual(songInstruments(song), ['flute', 'piano', 'pop-kit']);
+  const song = { parts: [{ sound: 'flute' }, { sound: 'piano' }, { sound: 'piano' }, { sound: 'pop-drums' }] };
+  assert.deepEqual(songInstruments(song), ['flute', 'piano', 'pop-drums']);
 });

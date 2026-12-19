@@ -232,7 +232,7 @@ export function chooseHit(kit, sound, round = 0) {
 
 // The instrument a part plays when it names none, or names one the game
 // does not have for its kind.
-export const DEFAULT_INSTRUMENTS = { scale: 'piano', chords: 'strings', drums: 'pop-kit' };
+export const DEFAULT_INSTRUMENTS = { scale: 'piano', chords: 'strings', drums: 'pop-drums' };
 
 // The instruments a kind of part can name: drum kits for a drums part,
 // and the others for scale and chord parts.
