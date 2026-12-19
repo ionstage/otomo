@@ -202,10 +202,9 @@ test/instruments.test.js   recipes and drum maps
   It fades, as a plucked guitar does, and starts afresh on a slide.
 - **Fading or held.** Each new instrument is held (looped, bends on a
   slide) or fading (starts afresh), by how it is played. Held: organs,
-  accordion, strings, brass, woodwinds, choir, harmonica, the synth leads
-  and pad. Fading: the synth bell (which still bends on a slide), as
-  MuseScore General's dies away even while held, pianos, harpsichord,
-  guitars, basses but
+  accordion, strings, brass, woodwinds, choir, harmonica, the synth leads,
+  synth bell (its pad held, see section 9 of the design) and pad. Fading:
+  pianos, harpsichord, guitars, basses but
   `contrabass`, harp, pizzicato strings, orchestra hit, the mallets,
   timpani, steel drums, banjo, shamisen, koto. `contrabass` is bowed, so
   held.

@@ -22,6 +22,8 @@
 // - pitchCheck: { mode, reason }: a check that only warns, keeping every
 //   recording, or is skipped, for recordings that confuse the measure,
 //   with the reason.
+// - holdLayers: the starts of the names of samples whose layers hold
+//   their level once risen, rather than falling to their sustain level, as a pad does.
 // - join: each note made of several, as [{ interval, gain }], such as a
 //   power chord: each other note is taken from the key `interval`
 //   semitones above the root's recording and pitched to fit. A drum kit's
@@ -153,7 +155,7 @@ const INSTRUMENTS = {
   // to hear the sound tool's fixes, and are settled with the rest in
   // its steps 2 and 5.
   'synth-bass': { label: 'Synth bass', description: 'a synthesizer bass', program: 38, range: [28, 67], slide: 'afresh', release: 0.1 },
-  'synth-bell': { label: 'Synth bell', description: 'a synthesizer bell over a soft pad', program: 88, range: [48, 96], slide: 'bend', release: 0.4 },
+  'synth-bell': { label: 'Synth bell', description: 'a synthesizer bell over a soft pad', program: 88, range: [48, 96], slide: 'bend', release: 0.4, sustained: true },
   'distortion-guitar': { label: 'Distortion guitar', description: 'an electric guitar through a distortion pedal', program: 30, range: [40, 86], slide: 'afresh', release: 0.15 },
   'rock-guitar': { label: 'Rock guitar', description: 'a distorted electric guitar playing power chords', program: 30, range: [36, 85], slide: 'afresh', release: 0.15 },
   'synth-drums': { kind: 'drums', label: 'Synth drums', description: 'a drum machine of the 1980s', program: 25 },
@@ -245,8 +247,12 @@ const LIST = [
   { id: 'synth-bass-musescore', instrument: 'synth-bass', title: 'MuseScore General Synth Bass 1', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 38 },
   // Fantasia is three layers: a DX7 bell, a synth bell and a sawtooth pad.
-  { id: 'synth-bell-musescore', instrument: 'synth-bell', title: 'MuseScore General Fantasia', source: 'musescore', type: 'sf2',
-    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true,
+  // Fantasia's pad, its sawstack recordings, is held rather than fading,
+  // so that a held note lasts, its bells ringing out over it, as the user
+  // chose over Bowed Glass (92), which holds its pad under a bell that
+  // swells in.
+  { id: 'synth-bell-musescore', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'],
     pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
   { id: 'distortion-guitar-musescore', instrument: 'distortion-guitar', title: 'MuseScore General distortion guitar', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 30 },

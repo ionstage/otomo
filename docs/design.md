@@ -2204,8 +2204,9 @@ The song tools follow once the format has settled.
       opening, before the SoundFont's own loop, and their crossfade
       reached back into the attack, so each repeat blurred. A SoundFont
       note now loops only after its layers' own loops have begun, with
-      room for the crossfade, after it has settled (the trumpet's filter
-      sweep takes 2.8 s) and after any LFO has begun. When all its layers
+      room for the crossfade, after it has settled, also before the
+      crossfade (the trumpet's filter sweep takes 2.8 s, so its loops
+      start at 3.0 s), and after any LFO has begun. When all its layers
       repeat loops of one length, as the flute's and trumpet's do, its
       loop is a whole number of them, the number that comes nearest a
       whole number of the LFO's cycles, so it joins exactly. Its
@@ -2214,12 +2215,24 @@ The song tools follow once the format has settled.
       3 dB at each repeat, which the user heard. The
       strings' two sides loop at different lengths, so theirs is still
       found in the sound.
-    - The synth bell fades, as MuseScore General's dies away even while
-      held: looping it made it jump back up by about 10 dB at each
-      repeat. It still bends on a slide.
+    - The synth bell first faded, as MuseScore General's Fantasia dies
+      away even while held: looping it whole made it jump back up by
+      about 10 dB at each repeat. The user then wanted it held, a
+      departure from the plan, and chose, by ear over Bowed Glass (92),
+      Fantasia with its pad held: its sawstack layers hold their level
+      rather than fading over 25 s (`holdLayers`), as MuseScore
+      General's own pads hold the same recordings, and its two bells
+      ring out over the pad as before. A layer that dies away beside
+      lasting ones is let fall 40 dB before the note loops, about 8 s
+      in, and the loop is a whole number of the pad's own. Short notes
+      sound as before. It is held again, and bends on a slide.
     - The sound tool reports a loop whose level changes by more than
       2 dB from its start to its end, or whose end is more than 15%
-      brighter or duller than its start. It reports 9 of the strings' 15
+      brighter or duller than its start. A loop that repeats its
+      layers' own loops exactly is instead reported if the two stretches
+      its crossfade blends differ by more than 0.5 dB, as the level
+      changing across it, such as the synth bell's pad swelling as its
+      sawtooths beat, is the sound's own. It reports 9 of the strings' 15
       notes, as their two sides loop at different lengths and drift
       against each other in the mono mix. A trial that searched for
       better loops helped some notes and harmed others, and the user

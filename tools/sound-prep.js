@@ -505,6 +505,19 @@ export function loopRepeats(period, frequency = null, { shortest = 1, longest = 
   return best;
 }
 
+// How much louder, in dB, `length` samples from `b` are than as many
+// from `a`.
+export function levelDifference(samples, a, b, length) {
+  const level = (from) => {
+    let sum = 0;
+    for (let i = from; i < from + length; i += 1) {
+      sum += samples[i] * samples[i];
+    }
+    return 10 * Math.log10(sum / length + 1e-20);
+  };
+  return level(b) - level(a);
+}
+
 // How well a held note's loop joins, measured before its crossfade: how
 // much its level changes from its start to its end, in dB (negative if it
 // falls), and how much brighter, as a ratio, the sound just before its end

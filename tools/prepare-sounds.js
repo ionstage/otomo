@@ -27,7 +27,7 @@ import { CANDIDATES, CHOSEN, SOUNDFONT_VELOCITY, SOURCE_LIST, STEP, VELOCITY } f
 import { readMapping, sf2Layout, sf2ListSize, sf2Zones } from './sf2.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
-  applyEnvelope, attributionList, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
+  applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
   estimatePitch, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
   recordingGains, soundBounds, steadyPart, unrollLoop,
 } from './sound-prep.js';
@@ -68,6 +68,12 @@ const LONGEST = 60;
 // seconds once it has settled.
 const SETTLED_LOOP = 2;
 
+// A volume envelope whose sustain is this many dB down dies away while
+// held, and a layer that does so beside lasting ones is let fall this many
+// dB before the note loops (see soundFontLoopPlan).
+const SILENT_SUSTAIN = 96;
+const FADED_BY = 40;
+
 // A SoundFont note's loop starts this many seconds in at the earliest.
 const MIN_LOOP_START = 0.2;
 
@@ -76,6 +82,7 @@ const MIN_LOOP_START = 0.2;
 // this share, is reported, as it would be heard at each repeat.
 const LOOP_LEVEL_CHANGE = 2;
 const LOOP_BRIGHTNESS_CHANGE = 0.15;
+const SAME_WAVE_DIFFERENCE = 0.5;
 
 // An LFO that starts within this many seconds is looped smoothly.
 const LFO_WITHIN = 2;
@@ -313,7 +320,10 @@ async function loadSf2(sourceName) {
 // modulators add. Each keeps its volume envelope, shaping and release, to
 // be played as a synth plays it (see "Short looped samples" in
 // docs/instruments-plan.md).
-function sf2Layers(font, zones, scale = 1) {
+// A layer whose sample's name starts with one in `held` holds its level
+// once it has risen, rather than falling to its sustain level (see `holdLayers` in
+// tools/sound-candidates.js).
+function sf2Layers(font, zones, scale = 1, held = []) {
   return zones.map((zone) => ({
     type: 'sf2',
     font,
@@ -324,7 +334,7 @@ function sf2Layers(font, zones, scale = 1) {
     gain: -zone.attenuation * scale - zone.modulatedAttenuation,
     note: zone.note,
     tune: zone.tune,
-    envelope: zone.envelope,
+    envelope: held.some((name) => zone.sample.name.startsWith(name)) ? { ...zone.envelope, sustain: 0 } : zone.envelope,
     shaping: zone.shaping,
     release: zone.release,
   }));
@@ -345,7 +355,7 @@ async function layersAt(candidate, key, part) {
   // or fading alike. A held note's sides loop differently, so each is
   // written out and the mix is looped afresh (see mixedRecording).
   const zones = sf2Zones(font.mapping, candidate.bank, candidate.program, key, SOUNDFONT_VELOCITY);
-  return sf2Layers(font, zones, candidate.attenuationScale);
+  return sf2Layers(font, zones, candidate.attenuationScale, candidate.holdLayers);
 }
 
 // The layers of one recording for a key, and its pitch. Most are the
@@ -493,14 +503,25 @@ async function mixedRecording(layers, seconds, unrollTo = 0) {
 // bends its pitch, the sound repeats exactly from there, so the loop is a
 // whole number of those (see loopRepeats); otherwise `period` is null and
 // the loop is found in the sound.
-function soundFontLoopPlan(layers) {
+function soundFontLoopPlan(allLayers) {
+  // A layer that dies away while held, beside others that last, such as a
+  // bell's strike over a pad, is let fade first, FADED_BY dB, and the loop
+  // is made of the others.
+  const dies = (layer) => layer.envelope && layer.envelope.sustain >= SILENT_SUSTAIN;
+  const lasting = allLayers.filter((layer) => !dies(layer));
+  const layers = lasting.length > 0 ? lasting : allLayers;
+  const faded = lasting.length > 0
+    ? allLayers.filter(dies).map(({ at = 0, envelope: e }) => at + e.delay + e.attack + e.hold + (e.decay * FADED_BY) / 100)
+    : [];
   const rateOf = (layer) => layer.rate * 2 ** ((layer.shift ?? 0) / 12);
   const looped = layers.filter((layer) => layer.loop);
   const starts = looped.map((layer) => (layer.at ?? 0) + layer.loop[0] / rateOf(layer));
   const periods = looped.map((layer) => (layer.loop[1] - layer.loop[0]) / rateOf(layer));
   const settled = Math.max(0, ...layers.filter((layer) => layer.envelope).map((layer) => settleTime(layer.envelope, layer.shaping)));
   const lfo = loopLfo(layers.map((layer) => layer.shaping).filter(Boolean), LFO_WITHIN);
-  const from = Math.max(MIN_LOOP_START, settled, lfo ? lfo.delay : 0, ...starts.map((start) => start + LOOP_FADE));
+  // The crossfade takes in the sound before the loop's start, so that too
+  // must have settled and be inside the layers' own loops.
+  const from = Math.max(MIN_LOOP_START, lfo ? lfo.delay : 0, ...[settled, ...faded, ...starts].map((t) => t + LOOP_FADE));
   const repeating = looped.length > 0 && looped.length === layers.length
     && periods.every((period) => Math.abs(period - periods[0]) < 1e-6)
     && !layers.some((layer) => layer.shaping && movesPitch(layer.shaping, from + 4));
@@ -546,7 +567,18 @@ async function preparePitched(candidate, recording) {
   // A loop is crossfaded into the sound just before its start, and the
   // join is checked first (see loopJoin).
   // A planned loop's ends are the same wave (see crossfadeLoop).
+  // A loop whose ends should be the same wave is checked for being so:
+  // the two stretches the crossfade blends must match.
   const join = (chosen, fade, same = false) => {
+    if (same) {
+      const differ = levelDifference(samples, chosen.start - fade, chosen.end - fade, fade);
+      if (Math.abs(differ) > SAME_WAVE_DIFFERENCE) {
+        warnings.push(`${note}: its loop's ends should match, but differ by ${Math.abs(differ).toFixed(1)} dB`);
+      }
+      samples = crossfadeLoop(samples, chosen.start, chosen.end, fade, { same });
+      loop = [chosen.start, chosen.end];
+      return;
+    }
     const { level, brightness } = loopJoin(samples, RATE, chosen.start, chosen.end, fade);
     if (Math.abs(level) > LOOP_LEVEL_CHANGE) {
       warnings.push(`${note}: its loop ${level < 0 ? 'falls' : 'rises'} by ${Math.abs(level).toFixed(1)} dB, so it jumps at each repeat`);
@@ -785,6 +817,9 @@ function changesMade(candidate) {
   }
   if (candidate.layers) {
     changes.push('layers pitched to one note and mixed');
+  }
+  if (candidate.holdLayers) {
+    changes.push(`${candidate.holdLayers.join(', ')} layers held rather than fading`);
   }
   if (candidate.join) {
     changes.push('notes joined into chords');

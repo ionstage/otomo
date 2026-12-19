@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyEnvelope, attributionList, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
+  applyEnvelope, attributionList, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
   hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, unrollLoop,
 } from '../tools/sound-prep.js';
@@ -428,3 +428,10 @@ test('a loop whose ends are the same wave is crossfaded without a swell', () => 
   assert.ok(Math.abs(level(crossfadeLoop(tone, start, end, fade)) - 0.5 * Math.SQRT2) < 0.01);
 });
 
+
+test('the level of one stretch against another is measured in dB', () => {
+  const tone = Float32Array.from(sine(441, 1), (v, i) => (i < RATE / 2 ? v : v / 2));
+  // Whole cycles: 100 samples each.
+  assert.ok(Math.abs(levelDifference(tone, 0, RATE / 2, 4400) + 6.02) < 0.01);
+  assert.ok(Math.abs(levelDifference(tone, 0, 4400, 4400)) < 0.01);
+});
