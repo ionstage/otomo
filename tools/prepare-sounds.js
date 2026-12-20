@@ -249,6 +249,13 @@ async function decodePcm16(samples, rate) {
   return floats(stdout);
 }
 
+// Samples followed by silence to at least `length` samples.
+function padded(samples, length) {
+  const out = new Float32Array(Math.max(length, samples.length));
+  out.set(samples);
+  return out;
+}
+
 // The loudness of a sound too short for the measure's 0.4 s blocks, such
 // as a short swirl: over the sound repeated to a second.
 async function shortLoudness(samples) {
@@ -925,14 +932,20 @@ async function prepareDrums(candidate, folder) {
   const firsts = Object.entries(prepared).filter(([sound]) => !own(sound)).map(([sound, list]) => list[0].map((value) => value * gains[sound]));
   const joined = new Float32Array(firsts.reduce((sum, samples) => sum + samples.length, 0));
   firsts.reduce((at, samples) => (joined.set(samples, at), at + samples.length), 0);
-  const level = await loudness(joined);
+  // The count-in's click is as loud as the beep it replaces, measured as
+  // one hit in a second of silence, as the beep was (see `loudness` in
+  // tools/sound-candidates.js).
+  const level = candidate.loudness !== undefined ? await loudness(padded(joined, RATE)) : await loudness(joined);
+  const target = candidate.loudness ?? KIT_LOUDNESS;
   // A kit within a twentieth of a dB of it, as the built kit is, is left
   // as it is.
-  let kitGain = Math.min(dbToGain(KIT_LOUDNESS - level), PEAK_LIMIT / peak(joined));
-  if (Math.abs(gainToDb(kitGain)) < 0.05) {
-    kitGain = 1;
-  } else {
-    warnings.push(`the kit is ${gainToDb(kitGain) > 0 ? 'raised' : 'lowered'} ${Math.abs(gainToDb(kitGain)).toFixed(1)} dB to the built kit's loudness`);
+  let kitGain = Math.min(dbToGain(target - level), PEAK_LIMIT / peak(joined));
+  if (candidate.loudness === undefined) {
+    if (Math.abs(gainToDb(kitGain)) < 0.05) {
+      kitGain = 1;
+    } else {
+      warnings.push(`the kit is ${gainToDb(kitGain) > 0 ? 'raised' : 'lowered'} ${Math.abs(gainToDb(kitGain)).toFixed(1)} dB to the built kit's loudness`);
+    }
   }
   for (const sound of Object.keys(gains)) {
     gains[sound] *= kitGain;
@@ -1125,7 +1138,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
   let description;
   let warnings = [];
   const settings = { ...candidate, source: { ...candidate.source, changes: changesMade(candidate) } };
-  if (candidate.kind === 'drums') {
+  if (candidate.kind === 'drums' || candidate.kind === 'click') {
     const result = await prepareDrums(candidate, folder);
     warnings = result.warnings;
     description = describeInstrument(settings, result.recordings, RATE);
@@ -1302,7 +1315,7 @@ async function main() {
         chosen: CHOSEN[candidate.instrument] ? CHOSEN[candidate.instrument] === candidate.id : null,
         // Whether its notes are held, looping while the key is down, or
         // fade; null for a kit.
-        held: candidate.kind === 'drums' ? null : Boolean(candidate.sustained),
+        held: candidate.kind === 'drums' || candidate.kind === 'click' ? null : Boolean(candidate.sustained),
       });
     } catch {
       // Not prepared yet.

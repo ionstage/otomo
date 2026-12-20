@@ -1,7 +1,7 @@
 // Wires the screens together: setup, and play with its score at the end,
 // and a guest's screen when playing together.
 
-import { AudioEngine } from './audio.js';
+import { AudioEngine, COUNT_IN } from './audio.js';
 import { Group } from './group.js';
 import { Input } from './input.js';
 import { INTRO_FADE, INTRO_PAUSE, LONGEST_REVEAL, REVEAL, introStrength, revealLength } from './intro.js';
@@ -407,8 +407,10 @@ function loadSongSounds(song) {
   }
   const audioEngine = engine();
   const names = songInstruments(song);
+  // The count-in's sound is loaded with the first song, and kept.
+  audioEngine.loadCountIn(`${SOUNDS}${COUNT_IN}/`);
   for (const name of audioEngine.instruments.keys()) {
-    if (!names.includes(name)) {
+    if (!names.includes(name) && name !== COUNT_IN) {
       audioEngine.unloadInstrument(name);
     }
   }

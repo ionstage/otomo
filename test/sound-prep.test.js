@@ -601,3 +601,13 @@ test('a set keeps its library\'s balance from its loudest sound, and a borrowed 
   assert.ok(Math.abs(peaks.snap * gains.snap - 0.5 * peaks.conga * gains.conga) < 1e-9);
   assert.deepEqual(limited, []);
 });
+
+test('the count-in is described as a click of its hits, and left out of the instrument list', () => {
+  const candidate = { name: 'count-in', label: 'Count-in', kind: 'click', title: 'Sticks', description: 'drumsticks clicked together', source: { work: 'Sticks' } };
+  const description = describeInstrument(candidate, [{ sound: 'click', file: 'click-1.abc.m4a', tune: 0 }], RATE);
+  assert.equal(description.kind, 'click');
+  assert.deepEqual(description.sounds, { click: [{ file: 'click-1.abc.m4a' }] });
+  assert.equal(description.buttons, undefined);
+  assert.equal(readInstrument(description).kind, 'click');
+  assert.doesNotMatch(instrumentList([description]), /count-in/);
+});

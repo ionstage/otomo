@@ -9,7 +9,7 @@
 // are kept while it is open, also across a reload or the browser unloading
 // it, leaving asks first, and closing it discards them.
 
-import { AudioEngine } from '../js/audio.js';
+import { AudioEngine, COUNT_IN } from '../js/audio.js';
 import { songInstruments } from '../js/instruments.js';
 import { playedNotes } from '../js/judge.js';
 import { openMidiImport } from '../js/midi-import.js';
@@ -565,7 +565,12 @@ function audibleParts() {
 // The audio engine. It is made before a tap, to load and decode the
 // song's instruments, but is resumed only during one.
 function engine() {
-  audio ??= new AudioEngine();
+  if (!audio) {
+    audio = new AudioEngine();
+    // The count-in's sound, for playing from the start and the click when
+    // recording a phrase.
+    audio.loadCountIn(`${SOUNDS}${COUNT_IN}/`);
+  }
   return audio;
 }
 

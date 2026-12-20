@@ -307,6 +307,9 @@ const INSTRUMENTS = {
   // hyoshigi 75 (claves), the shime-daiko 65 (high timbale), ka 37 (side
   // stick), don 35 (the second bass drum), the Chinese gong 52 (Chinese
   // cymbal), and the tsuzumi 61 and 60 (low and high bongo).
+  // The count-in's sound, sticks clicked together, in place of the beep:
+  // in sounds/ but no part's instrument, so not in js/instrument-list.js.
+  'count-in': { kind: 'click', label: 'Count-in', description: 'drumsticks clicked together, counting in a song' },
   'taiko-set': { kind: 'drums', label: 'Taiko set', description: 'Japanese taiko drums and percussion', program: 0,
     buttons: {
       1: { sound: 'hyoshigi', code: 'HY', name: 'Hyoshigi', note: 75 },
@@ -782,6 +785,13 @@ const LIST = [
       'tsuzumi-low': { bank: 0, program: 116, key: 79 },
       'tsuzumi-high': { bank: 0, program: 116, key: 84 },
     } },
+  // The count-in: MuseScore General's sticks, or its marching snare's
+  // stick click, each as loud as the beep it replaces (-30.7 LUFS, one
+  // hit in a second of silence).
+  { id: 'count-in-sticks', instrument: 'count-in', title: 'MuseScore General sticks', source: 'musescore', type: 'sf2',
+    bank: 128, program: 0, balance: 'source', lead: 'click', attenuationScale: 0.4, loudness: -30.7, keys: { click: 31 } },
+  { id: 'count-in-marching', instrument: 'count-in', title: 'MuseScore General marching snare\'s stick click', source: 'musescore', type: 'sf2',
+    bank: 128, program: 56, balance: 'source', lead: 'click', attenuationScale: 0.4, loudness: -30.7, keys: { click: 55 } },
   // Step 2 of the plan: each pitched instrument whose source is MuseScore
   // General, by its preset.
   musescore('electric-piano', 5, { layers: true }),
@@ -941,6 +951,7 @@ export const CHOSEN = {
   'bongo-set': 'bongo-set-musescore',
   'conga-set': 'conga-set-musescore',
   'taiko-set': 'taiko-set-musescore',
+  'count-in': 'count-in-marching',
 };
 
 // Every candidate with its instrument's settings and its source.

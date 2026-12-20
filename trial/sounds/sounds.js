@@ -36,6 +36,7 @@ const FAMILIES = [
     'pop-drums': 'Pop drums', 'rock-drums': 'Rock drums', 'electronic-drums': 'Electronic drums', 'synth-drums': 'Synth drums',
     'jazz-drums': 'Jazz drums', '8-bit-drums': '8-bit drums',
   }],
+  ['count', 'Count-in', { 'count-in': 'Count-in' }],
   ['sets', 'Percussion sets', { 'orchestral-percussion': 'Orchestral percussion', 'bongo-set': 'Bongo set', 'conga-set': 'Conga set', 'taiko-set': 'Taiko set' }],
 ];
 const INSTRUMENTS = Object.assign({}, ...FAMILIES.map(([, , labels]) => labels));
@@ -59,6 +60,10 @@ const range = { kind: 'range', title: 'Notes across the range' };
 const held = { kind: 'held', title: 'A note held for 8 s' };
 const slide = { kind: 'slide', title: 'A slide' };
 const kit = { kind: 'kit', title: 'Each sound in turn' };
+// The game's count-in before a 4/4 song: a silent bar, two counts, then
+// four. The beep is the count-in as it was.
+const countIn = (tempo) => ({ kind: 'count', title: `The count-in at ${tempo} a minute`, tempo });
+const beep = { kind: 'count', title: 'The beep, as before, at 100 a minute', tempo: 100, beep: true };
 
 // A group per family, with passages suited to what its instruments
 // play: melodies, chords or a bass line. A song's passage is moved by
@@ -75,6 +80,7 @@ const PASSAGES = {
   ethnic: [ode('Melody'), rondo, range, held, slide],
   synth: [ode('Melody'), ode('Chords'), range, held, slide],
   kit: [saints('Drums'), kit],
+  count: [countIn(100), countIn(140), beep],
   // The drums part on a set plays the set's sounds on the kit's buttons.
   sets: [saints('Drums'), kit],
 };
@@ -605,6 +611,16 @@ function watchEnd(mine, end) {
 function syntheticEvents(passage) {
   const c = candidate(selected);
   const events = [];
+  if (passage.kind === 'count') {
+    const beat = 60 / passage.tempo;
+    const beats = [4, 6, 8, 9, 10, 11];
+    for (let round = 0; round < 2; round += 1) {
+      for (const at of beats) {
+        events.push({ at: (round * 14 + at) * beat, click: passage.beep ? null : selected });
+      }
+    }
+    return { events, length: 28 * beat };
+  }
   if (passage.kind === 'kit') {
     let at = 0;
     for (const button of [5, 6, 7, 1, 2, 3, 4, 9, 0, 8]) {
@@ -661,6 +677,10 @@ function playSynthetic(passage) {
     timers.add(timer);
   };
   const startEvent = (event, time) => {
+    if (event.click !== undefined) {
+      engine.click(time, event.click);
+      return;
+    }
     if (event.drum !== undefined) {
       engine.drumHit(event.drum, time, LEVEL, 'trial', engine.output, selected);
       return;

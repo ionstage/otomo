@@ -191,7 +191,11 @@ test('every instrument in sounds/ reads, has its files and is in the attribution
 test('the instrument list matches the instruments in sounds/', async () => {
   const fs = await import('node:fs/promises');
   const folder = new URL('../sounds/', import.meta.url);
-  const names = (await fs.readdir(folder, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const folders = (await fs.readdir(folder, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const kinds = new Map(await Promise.all(folders.map(async (name) => [name, JSON.parse(await fs.readFile(new URL(`${name}/instrument.json`, folder), 'utf8')).kind])));
+  // The count-in's click is in sounds/ but is no part's instrument.
+  assert.deepEqual(folders.filter((name) => kinds.get(name) === 'click'), ['count-in']);
+  const names = folders.filter((name) => kinds.get(name) !== 'click');
   assert.deepEqual(INSTRUMENTS.map((i) => i.name).sort(), names);
   for (const instrument of INSTRUMENTS) {
     const json = JSON.parse(await fs.readFile(new URL(`${instrument.name}/instrument.json`, folder), 'utf8'));
@@ -245,4 +249,17 @@ test('the basses are the instruments with General MIDI\'s bass programs', () => 
 test('a song plays each instrument its parts name, once', () => {
   const song = { parts: [{ sound: 'flute' }, { sound: 'piano' }, { sound: 'piano' }, { sound: 'pop-drums' }] };
   assert.deepEqual(songInstruments(song), ['flute', 'piano', 'pop-drums']);
+});
+
+test('the count-in is a click of its hits, not an instrument a part can play', () => {
+  const click = readInstrument({
+    name: 'count-in', label: 'Count-in', kind: 'click', description: 'drumsticks clicked together',
+    sounds: { click: [{ file: 'click-1.abc.m4a' }, { file: 'click-2.def.m4a' }] },
+  });
+  assert.equal(click.kind, 'click');
+  assert.deepEqual(instrumentFiles(click), ['click-1.abc.m4a', 'click-2.def.m4a']);
+  assert.throws(() => readInstrument({ name: 'count-in', kind: 'click', sounds: {} }), /at least one hit/);
+  assert.ok(!INSTRUMENTS.some((instrument) => instrument.name === 'count-in'));
+  assert.equal(partInstrument('count-in', 'scale').unknown, true);
+  assert.equal(partInstrument('count-in', 'drums').unknown, true);
 });

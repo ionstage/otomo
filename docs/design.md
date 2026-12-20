@@ -523,7 +523,8 @@ set its timing. It is not part of the song data.
   first bar is silent, the second counts twice at half-note intervals, and
   the third counts four times at quarter-note intervals.
 - The counts are heard as clicks only, all with the same sound and no accent
-  on the first beat. No count is shown, but the line's triangles bounce and
+  on the first beat: drumsticks clicked together, as a band counts in (see
+  "Count-in" in section 9). No count is shown, but the line's triangles bounce and
   the current beat is highlighted, as during the song.
 - On the roll the count-in is empty bars before bar 1, in the same rows as
   the song, with bar lines in the song's own time signature and beat marks:
@@ -1758,7 +1759,7 @@ The song tools follow once the format has settled.
       beats on a large Tap button or the space bar, which can be cleared
       and tapped again. Against a click, the tempo starts at the song's,
       can be changed for the recording, and one bar of clicks comes
-      first. The phrase, as lines of music, is inserted at the cursor
+      first. The clicks are the count-in's sticks (see "Count-in"). The phrase, as lines of music, is inserted at the cursor
       for the person to correct.
     - **An estimate before tapping.** As soon as the notes are found,
       the beats are estimated from them alone, so the phrase shows
@@ -2304,6 +2305,18 @@ The song tools follow once the format has settled.
       (Roland GS's shaker), the snare roll 40, the cymbal roll 57, the
       finger snap 39 (hand clap), the sleigh bells 83, and the congas
       64, 63 and 62.
+  - **Count-in.** The count-in's clicks, and the click when recording a
+    phrase against a fixed tempo, are drumsticks clicked together, as a
+    band counts in, in place of the synthesised beep. The user chose by
+    ear MuseScore General's marching snare stick click (bank 128,
+    program 56, key 55) over its kit's sticks (key 31); no other source
+    under CC0, MIT or CC BY has sticks clicked together. It is as loud
+    as the beep was (−30.7 LUFS, one hit in a second of silence). It is
+    in `sounds/count-in/`, described as a `click` of its hits, and is no
+    part's instrument, so it is not in `js/instrument-list.js`. The game
+    loads it with the first song and keeps it; the composition page
+    loads it when its audio starts. Until it is loaded, or if it cannot
+    be, the count is the beep, as before.
   - **The sound tool's four gaps** (step 1 of
     `docs/instruments-plan.md`). Decided while building them:
     - Every MuseScore General instrument, fading, held or a kit, is

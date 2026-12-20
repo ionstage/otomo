@@ -27,6 +27,12 @@ const PLAYER_LEVEL = 0.3;
 const AUTOPLAY_LEVEL = 0.2;
 const CLICK_LEVEL = 0.25;
 
+// The count-in's sound, sticks clicked together, loaded as an instrument
+// by this name from its folder (see loadCountIn). Until it is loaded, or
+// if it cannot be, the count-in is a beep, as it was. See "Count-in" in
+// section 9 of docs/design.md.
+export const COUNT_IN = 'count-in';
+
 // The shared reverb: one impulse of noise that dies away, made in code so
 // that no audio file is needed. It is a short room, the same for every
 // song. Each part sends to it as much as its mix's reverb says.
@@ -1091,7 +1097,44 @@ export class AudioEngine {
     return this.noiseBuffer;
   }
 
-  click(time) {
+  // Loads the count-in's sound from `folder`, once; failing, the count-in
+  // stays a beep.
+  loadCountIn(folder) {
+    if (!this.isInstrumentLoaded(COUNT_IN) && !this.loading.has(COUNT_IN)) {
+      this.loadInstrument(COUNT_IN, folder).catch(() => {});
+    }
+  }
+
+  // A count at `time`: the count-in's sound if `name` is loaded, its hits
+  // in turn, or a beep. The listening page names a candidate instead.
+  click(time, name = COUNT_IN) {
+    const loaded = this.instruments.get(name);
+    if (loaded?.instrument.kind === 'click') {
+      const hits = loaded.instrument.sounds.click;
+      const round = this.drumRounds.get(name) ?? 0;
+      this.drumRounds.set(name, round + 1);
+      const source = this.context.createBufferSource();
+      source.buffer = loaded.buffers.get(hits[round % hits.length].file);
+      source.connect(this.output);
+      source.start(time);
+      const voice = {
+        kill: () => {
+          try {
+            source.stop(0);
+          } catch {
+            // Already stopped.
+          }
+          source.disconnect();
+          this.voices.delete(voice);
+        },
+      };
+      source.onended = () => {
+        source.disconnect();
+        this.voices.delete(voice);
+      };
+      this.voices.add(voice);
+      return;
+    }
     const context = this.context;
     const oscillator = context.createOscillator();
     const envelope = context.createGain();

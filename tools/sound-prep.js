@@ -850,12 +850,13 @@ export function describeInstrument(candidate, recordings, rate) {
     description: candidate.description,
     program: candidate.program,
   };
-  if (candidate.kind === 'drums') {
-    description.kind = 'drums';
+  if (candidate.kind === 'drums' || candidate.kind === 'click') {
+    // The count-in's click is described as a kit of one sound, `click`.
+    description.kind = candidate.kind;
     // A kit with sounds of its own gives all its buttons, slides and
     // cut-offs (see readKit in js/drums.js). A candidate gives only the
     // buttons it changes from the built kit's.
-    if (candidate.buttons || candidate.slides || candidate.cuts) {
+    if (candidate.kind === 'drums' && (candidate.buttons || candidate.slides || candidate.cuts)) {
       Object.assign(description, kitDescription(candidate));
     }
     description.sounds = {};
@@ -936,7 +937,8 @@ export function attributionList(descriptions) {
 // the instruments without fetching their folders.
 export function instrumentList(descriptions) {
   const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-  const entries = descriptions.map((d) => {
+  // The count-in's click is in sounds/ but is no part's instrument.
+  const entries = descriptions.filter((d) => d.kind !== 'click').map((d) => {
     const kind = d.kind === 'drums' ? 'drums' : 'pitched';
     // A kit with sounds of its own lists them, for the text and MIDI.
     const kit = d.buttons ? `, kit: ${JSON.stringify({ buttons: d.buttons, slides: d.slides, cuts: d.cuts })}` : '';

@@ -67,6 +67,22 @@ export function readInstrument(json) {
     throw new Error('An instrument\'s description must be an object.');
   }
   const name = typeof json.name === 'string' && json.name !== '' ? json.name : fail('(no name)', 'it needs a name.');
+  if (json.kind === 'click') {
+    // The count-in's sound, sticks clicked together: not an instrument a
+    // part plays, so it has no program, only its hits, taken in turn.
+    const hits = json.sounds?.click;
+    if (!Array.isArray(hits) || hits.length === 0) {
+      fail(name, 'a click needs at least one hit.');
+    }
+    return {
+      name,
+      label: typeof json.label === 'string' ? json.label : name,
+      description: typeof json.description === 'string' ? json.description : '',
+      kind: 'click',
+      source: json.source ?? null,
+      sounds: { click: hits.map((hit, i) => ({ file: readFile(name, hit?.file, `click hit ${i + 1}`), tune: readTune(name, hit.tune, `click hit ${i + 1}`) })) },
+    };
+  }
   const common = {
     name,
     // The common name players see for a part that plays it.
@@ -166,7 +182,7 @@ export function readInstrument(json) {
 
 // The files an instrument needs.
 export function instrumentFiles(instrument) {
-  const files = instrument.kind === 'drums'
+  const files = instrument.kind === 'drums' || instrument.kind === 'click'
     ? Object.values(instrument.sounds).flat().map((hit) => hit.file)
     : instrument.recordings.map((recording) => recording.file);
   return [...new Set(files)];
