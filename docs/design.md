@@ -612,6 +612,12 @@ a note button's colour.
 A note held when Quit is pressed is released at that moment, and its
 duration stops counting there. There is no separate pause button.
 
+Leaving the page while playing alone, as by switching to another tab or
+app, pauses the song the same way, so the player comes back to the
+question. Otherwise the song would play on unseen, and in bursts where the
+browser slows a hidden page. Keep playing is also the tap iOS needs before
+the audio runs again. With several devices nothing pauses, as for Quit.
+
 The browser's own back button, or back gesture, does the same as the back
 icon while a song plays, also with several devices. While the question is
 showing, it keeps playing, as Escape does. See

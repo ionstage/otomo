@@ -1028,6 +1028,16 @@ screens.play.addEventListener('touchstart', (event) => {
 }, { passive: false });
 
 document.getElementById('quit-button').addEventListener('click', pauseGame);
+// Leaving the page, as for another tab, pauses a song played alone as Quit
+// does, and coming back finds the question. Otherwise the song would play on
+// unseen, or in bursts where the browser slows the page. Keep playing is
+// also the tap iOS needs before the audio runs again. With several devices
+// the song carries on, as it does for Quit.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && game && !game.together) {
+    pauseGame();
+  }
+});
 document.getElementById('keep-playing-button').addEventListener('click', resumeGame);
 document.getElementById('confirm-quit-button').addEventListener('click', quitGame);
 // Escape keeps playing, like the button that has focus.
