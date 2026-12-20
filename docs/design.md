@@ -2739,15 +2739,13 @@ The song tools follow once the format has settled.
     lobby; on the guest's screen after the Leave button; and on the
     composition page at the very end. A song plays on its own screen, so
     the footer is out of sight while playing.
-- **Dropping a song file.** A song file dropped anywhere on the setup
-  screen does what choosing it with "Play a song from a file…" does,
-  with the same checks and messages. The page is outlined while a file
-  is held over it. In a group, a drop works only for the player whose
-  turn it is, while the lobby shows that button, and is otherwise
-  ignored. Only the first of several dropped files is taken, with a
-  short message that the rest were ignored. Dropping adds to the button
-  rather than replacing it, since phones cannot drag files. The
-  composition page takes no drops.
+- **Dropping a song file.** Set aside. Dropping a song file on the
+  setup screen, to do what "Play a song from a file…" does, was agreed
+  and then dropped before it was built. Nothing on the screen would say
+  that a file can be dropped, and a hint would add words to a spare
+  screen for something most players, on phones, cannot do. Loading a
+  song from a file is occasional, and the button takes two clicks. It
+  can come back if players ask for it.
 - **Other languages.** The game and the composition page in more
   languages, starting with two or three and adding more over time. The
   languages are still to be chosen, weighing both places where playing
