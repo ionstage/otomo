@@ -2775,6 +2775,17 @@ The song tools follow once the format has settled.
   dropped until then, since it covered only part of this and was shown
   nowhere. MIDI has no field for such information but the title, only
   free text and a copyright notice.
+- **More built-in songs.** None for now: the four songs already show
+  what the game is about, and players add their own through the
+  composition tool and MIDI. A few songs may be added in the future,
+  each to bring in instruments no song uses yet, a different musical
+  character or a new style. Agreed for then:
+  - A few, not a large number.
+  - An original song written for Otomo is acceptable, as well as a
+    public-domain piece arranged for the project.
+  - Any of them may be somewhat longer or harder than the "short and
+    easy" built-in songs (see "The songs arranged again for the new
+    instruments").
 - **Online play.** Deferred because of network latency.
 
 ## 10. Open questions
