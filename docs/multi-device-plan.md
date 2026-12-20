@@ -240,5 +240,6 @@ The outcome, recorded in section 9 of the design: the approach stands.
   200 ms late, back into line. Safari's output timestamp leaves the output
   latency out, so `AudioEngine.audibleTime` takes off what it misses. That
   fix also corrected the scoring when playing alone on Bluetooth.
-- The trial page stays in `trial/`, no longer published. Serve the
-  repository and open `/trial/` to use it again.
+- The trial page stayed in `trial/`, no longer published, and was later
+  removed. To use it again, take it from the git history, for example at
+  commit 8b3323a.

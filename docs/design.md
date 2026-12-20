@@ -856,9 +856,11 @@ later composition tool and MIDI converter will address.
   A workflow deploys each push to `main`, copying only the files the game
   needs to run (`index.html`, `css/`, `js/`, `songs/`, the composition
   page in `compose/` and the instruments in `sounds/`). Documentation and
-  tests are left out. The trial pages (`trial/`), for multiple devices
-  and for listening to sound candidates, are kept in the repository but
-  not published.
+  tests are left out. The listening page for sound candidates
+  (`trial/sounds/`) is kept in the repository but not published. The
+  connection trial page for multiple devices, once in `trial/`, has been
+  removed; it is in the git history before its removal, for example at
+  commit 8b3323a.
 - The Web Audio clock is the single time reference. Autoplay
   notes are scheduled slightly ahead on that clock, and key and touch events
   are converted to the same clock for judging.
@@ -1094,8 +1096,8 @@ The song tools follow once the format has settled.
     connection can take half a minute to be reported, so a player the host
     has not heard from for 5 seconds is left out, and a guest that has not
     heard from the host for 5 seconds shows only its own score.
-  - The work started with a trial page (`trial/`), before the game screens
-    depended on it. An iPad with an iPhone, and a Mac running Chrome with an
+  - The work started with a trial page, before the game screens depended
+    on it. It has since been removed (see the publishing note above). An iPad with an iPhone, and a Mac running Chrome with an
     iPhone, connected on home Wi-Fi by QR code and by copied text. Clicks
     and songs on every device sounded as one. Android phones and phone
     hotspots were not tested, and are looked at if problems arise.

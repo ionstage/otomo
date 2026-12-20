@@ -61,8 +61,8 @@ const STAMP_LEAD_LIMIT = 1;
 // The recordings are prepared at a matched loudness, and a kit's sounds
 // peak where the synthesised kit's do relative to each other. Measured so
 // that the project's songs are about as loud as with the synthesised
-// sounds they were mixed with (step 7 of docs/sounds-plan.md, with
-// trial/levels/), then checked by ear.
+// sounds they were mixed with (step 7 of docs/sounds-plan.md), then
+// checked by ear.
 const SAMPLE_LEVEL = 3;
 
 // The time constant of a release that falls by 100 dB over its time, as a
