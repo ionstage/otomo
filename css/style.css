@@ -427,6 +427,20 @@ h1 {
   margin: 0.5rem 0;
 }
 
+/* The footer at the end of the setup, guest and composition pages: one
+   line, smaller than the hints and well apart from the buttons. It is in
+   the page's flow, not fixed, so it never covers the controls. */
+.site-footer {
+  margin-top: 3rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;
