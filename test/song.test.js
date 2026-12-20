@@ -391,6 +391,16 @@ test('every note, chord and drum hit carries its velocity and the volume at its 
   assert.deepEqual(drums.notes.map((note) => note.loudnesses), [[loudness(1)], [1]]);
 });
 
+test('a chord has at most eight notes', () => {
+  const chordSong = (notes) => songWith([], {
+    parts: [{ name: 'Chords', buttons: 'chords', sound: 'strings', events: [{ at: 0, length: 1, notes }] }],
+  });
+  const eight = ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'];
+  assert.deepEqual(resolveSong(chordSong(eight)).parts[0].notes[0].midis, [48, 50, 52, 53, 55, 57, 59, 60]);
+  assert.throws(() => resolveSong(chordSong([...eight, 'D4'])), (error) => error instanceof SongError &&
+    error.message === 'Part 1, beat 0: the chord has 9 notes, and a chord has at most 8.');
+});
+
 test('velocity and volume changes must be from 0 to 1, and volume changes on the sixteenth-note or triplet grid', () => {
   const melody = (events) => songWith([{ at: 0, do: 'C4' }, { at: 0, length: 4, button: 1 }, ...events]);
   const invalid = [

@@ -47,6 +47,9 @@ test('a song from a file: the notation, or JSON written as the notation', () => 
   assert.match(checkSongFile('a.json', '{').error, /not valid JSON/);
   assert.match(checkSongFile('a.json', '{"format": 1}').error, /not valid: The song needs a title/);
   assert.match(checkSongFile('a.json', ' '.repeat(LIMITS.jsonLength + 1)).error, /too long/);
+  const nine = ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4'];
+  const chords = { format: 1, title: 'T', tempo: 100, beatsPerBar: 4, parts: [{ buttons: 'chords', events: [{ at: 0, length: 1, notes: nine }] }] };
+  assert.match(checkSongFile('a.json', JSON.stringify(chords)).error, /not valid: .*the chord has 9 notes, and a chord has at most 8\./);
 });
 
 test('a composer in an older JSON file is ignored', () => {

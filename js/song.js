@@ -1,7 +1,7 @@
 // Loads and validates song data, and resolves each part's events into notes
 // with absolute pitch and time. See section 6 of docs/design.md.
 
-import { assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
+import { MAX_CHORD_NOTES, assignChords, chordKey, chordSections, withDummyChords } from './chords.js';
 import { drumGroup, isDrumButton } from './drums.js';
 import { partInstrument } from './instruments.js';
 import { partLabels } from './part-labels.js';
@@ -428,6 +428,9 @@ function resolveChordNotes(events, label, tempoMap) {
     const span = noteSpan(event, at, where, tempoMap);
     if (!Array.isArray(event.notes) || event.notes.length === 0) {
       fail(`${where}: the chord needs a list of notes.`);
+    }
+    if (event.notes.length > MAX_CHORD_NOTES) {
+      fail(`${where}: the chord has ${event.notes.length} notes, and a chord has at most ${MAX_CHORD_NOTES}.`);
     }
     const pitches = event.notes.map((name) => {
       const pitch = typeof name === 'string' ? parseNoteName(name) : null;
