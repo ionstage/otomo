@@ -26,16 +26,16 @@ export function arrangeSong(data) {
   data.parts.forEach((part, index) => {
     const resolved = song.parts[index];
     if (resolved.buttons === 'chords') {
-      report.push({ name: part.name, chords: chordCounts(resolved), skipped: 'it is a chord part' });
+      report.push({ label: resolved.label, chords: chordCounts(resolved), skipped: 'it is a chord part' });
       return;
     }
     if (resolved.buttons !== 'scale') {
-      report.push({ name: part.name, skipped: `it is a ${resolved.buttons} part` });
+      report.push({ label: resolved.label, skipped: `it is a ${resolved.buttons} part` });
       return;
     }
     const before = measure(resolved.notes);
     if (resolved.positions.length > 1) {
-      report.push({ name: part.name, before, skipped: 'it has shifts' });
+      report.push({ label: resolved.label, before, skipped: 'it has shifts' });
       return;
     }
     const doLetter = resolved.positions[0].doName.replace(/-?\d+$/, '');
@@ -63,7 +63,7 @@ export function arrangeSong(data) {
       }
       return e;
     });
-    report.push({ name: part.name, before, after: arranged.counts, doEvent: arranged.doEvent });
+    report.push({ label: resolved.label, before, after: arranged.counts, doEvent: arranged.doEvent });
   });
   return report;
 }
@@ -91,7 +91,7 @@ function main(args) {
     const report = arrangeSong(data);
     console.log(file);
     for (const part of report) {
-      console.log(`  ${part.name}`);
+      console.log(`  ${part.label}`);
       if (part.chords) {
         const sections = part.chords.sections > 1 ? ` in ${part.chords.sections} sections` : '';
         console.log(`    chords ${part.chords.chords}${sections}, presses with a modifier ${part.chords.modifierPresses}`);
