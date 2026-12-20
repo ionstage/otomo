@@ -1941,7 +1941,8 @@ The song tools follow once the format has settled.
   - **Sound settings and presets** come after the samples.
 - **More instruments.** About seventy instruments, drum kits and
   percussion sets, chosen by the user and then by ear on listening pages
-  (round by round, outside the repository). Not yet built. Agreed:
+  (round by round, outside the repository). Done, and recorded in
+  `docs/instruments-plan.md`. Agreed:
   - **An instrument is a sound source.** It is anything that arrives as a
     recording or as a fixed recipe of waveforms, whatever was done to it
     before it was recorded, so a distortion guitar or a recorded synth
