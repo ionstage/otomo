@@ -833,8 +833,9 @@ later composition tool and MIDI converter will address.
   is considered (see "Metadata" in section 10). Until then, a `composer`
   in an older file is accepted and ignored.
 - A chord event has `at`, `length` and `notes`, a list of note names such as
-  `["D3", "F#3", "A3"]` in any order, and no button or modifiers. A chord
-  part has no `do` events. Its notes must not overlap.
+  `["D3", "F#3", "A3"]` in any order, at most eight and no pitch twice,
+  and no button or modifiers. Eight is as many as a chord sends to other
+  devices. A chord part has no `do` events. Its notes must not overlap.
 - A drum event has `at` and `button` (0 to 9) and no `length`. A drums part
   has no `do` events.
 - `sound` names the part's instrument, such as `piano` or `acoustic-bass`,
