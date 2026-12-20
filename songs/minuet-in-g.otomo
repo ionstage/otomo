@@ -1,8 +1,12 @@
 title: Minuet in G
 tempo: 112
 time: 3/4
+tempo changes:
+  31: 104
+  32: 96
 
-part: piano, melody
+part: violin, melody
+reverb: 30
 positions:
   1: G from D4
 | D5 [G4 A4] [B4 C5] | D5 G4 G4 | E5 [C5 D5] [E5 F#5] | G5 G4 G4 |
@@ -14,7 +18,9 @@ positions:
 | D5 [G4 F#4] G4 | E5 [G4 F#4] G4 | D5 C5 B4 | [A4 G4] [F#4 G4] A4 |
 | [D4 E4] [F#4 G4] [A4 B4] | C5 B4 A4 | [B4 D5] G4 F#4 | G4 - - |
 
-part: piano
+part: oboe
+pan: -30
+reverb: 30
 positions:
   1: G3
 | D4 - C4 | D4 - - | E4 - F#4 | G4 D4 - |
@@ -26,7 +32,30 @@ positions:
 | D4 - - | E4 - - | G4 E4 D4 | D4 - C4 |
 | B3 - C4 | E4 D4 - | D4 - C4 | B3 - - |
 
-part: piano
+part: harpsichord
+volume: 75
+pan: 30
+reverb: 25
+G = G3 B3 D4
+C = G3 C4 E4
+D = F#3 A3 D4
+D7 = F#3 A3 C4
+Am = A3 C4 E4
+Em = G3 B3 E4
+A = A3 C#4 E4
+A7 = G3 C#4 E4
+| G - Am | G G G | C C D7 | G G G |
+| Am Am Am | G - G | D G G | D - - |
+| G - Am | G G G | C C D7 | G - G |
+| D7 - D | G - G | C D D7 | G - - |
+| G G G | D D D | Em Em Em | A A A |
+| A A A7 | Em D A7 | D D A | D D D7 |
+| G G G | C C C | G Am G | D D D7 |
+| G D D7 | C G D | G G D7 | G - - |
+
+part: cello
+pan: -10
+reverb: 30
 positions:
   1: G2
 | G3 - A3 | B3 - - | C4 - - | B3 - - |

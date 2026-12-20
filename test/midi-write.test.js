@@ -126,7 +126,7 @@ for (const file of SONGS) {
     assert.equal(back.beatsPerBar, original.beatsPerBar);
     assert.equal(back.parts.length, original.parts.length);
     original.parts.forEach((part, index) => {
-      assert.deepEqual(played(back.parts[index]), played(part), part.name);
+      assert.deepEqual(played(back.parts[index]), played(part), part.label);
     });
   });
 }

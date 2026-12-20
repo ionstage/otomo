@@ -3,6 +3,7 @@ tempo: 80
 time: 2/4
 
 part: piano, melody
+reverb: 25
 positions:
   1: C from G4
 | . [B4 A4 G#4 A4] | [C5 .] [D5 C5 B4 C5] | [E5 .] [F5 E5 D#5 E5] | [B5 A5 G#5 A5] [B5 A5 G#5 A5] |
@@ -15,28 +16,61 @@ positions:
 | C6 [A5 B5] | [C6 B5] [A5 G#5] | [A5 E5] [F5 D5] | C5 B4 |
 | A4 . |
 
-part: piano
-positions:
-  1: C from G3
-| . . | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [. E4] |
-| [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] . |
-| . . | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [. E4] |
-| [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] . |
-| . . | [. C4] [. E4] | . . | [. C4] [. E4] |
-| . . | [. A3] [. C4] | . . | [. A3] [. C4] |
-| . . | [. E4] [E4 E4] | [. E4] [E4 E4] | [. E4] [. E4] |
-| [. D#4] [D#4 D#4] | [. E4] [. B3] | [. A3] [. B3] | [A3 A3] [G#3 G#3] |
-| A3 . |
+part: pizzicato-strings
+pan: -30
+reverb: 25
+Am = C4 E4
+E = B3 E4
+Aug6 = A3 D#4
+Am/E = A3 E4
+Bdim = F3 B3
+A5 = E3 A3
+E-low = E3 G#3
+| . . | [. Am] [Am Am] | [. Am] [Am Am] | [. Am] [. Am] |
+| [. Am] [Am Am] | [. E] [E E] | [. E] [E E] | [. E] . |
+| . . | [. Am] [Am Am] | [. Am] [Am Am] | [. Am] [. Am] |
+| [. Am] [Am Am] | [. E] [E E] | [. E] [E E] | [. E] . |
+| . . | . . | . . | . . |
+| . . | . . | . . | . . |
+| . . | [. Am] [Am Am] | [. Am] [Am Am] | [. Am] [. Am] |
+| [. Aug6] [Aug6 Aug6] | [. Am/E] [. Bdim] | [. A5] [. Bdim] | [A5 A5] [E-low E-low] |
+| A5 . |
 
-part: piano
+part: bassoon
+pan: 25
+reverb: 25
 positions:
-  1: C from A2
-| . . | [A3 C4] [C4 C4] | [A3 C4] [C4 C4] | [A3 C4] [A3 C4] |
-| [A3 C4] [C4 C4] | [E3 B3] [B3 B3] | [E3 B3] [B3 B3] | [E3 B3] [B2 B3] |
-| E3 . | [A3 C4] [C4 C4] | [A3 C4] [C4 C4] | [A3 C4] [A3 C4] |
-| [A3 C4] [C4 C4] | [E3 B3] [B3 B3] | [E3 B3] [B3 B3] | [E3 B3] [B2 B3] |
-| E3 . | [C3 .] [E3 .] | G3 . | [C3 .] [E3 .] |
-| G3 . | [A2 .] [C3 .] | E3 . | [A2 .] [C3 .] |
-| E3 . | [A3 C4] [C4 C4] | [A3 C4] [C4 C4] | [A3 C4] [A3 C4] |
-| [F3 A3] [A3 A3] | [E3 A3] [D3 F3] | [C3 E3] [D3 F3] | [E3 E3] [E3 E3] |
+  1: C from B1
+  18: C3
+  22: C2
+| . . | [A2 .] [A2 .] | [A2 .] [A2 .] | [A2 .] [A2 .] |
+| [A2 .] [A2 .] | [E2 .] [E2 .] | [E2 .] [E2 .] | [E2 .] [B1 B2] |
+| E2 . | [A2 .] [A2 .] | [A2 .] [A2 .] | [A2 .] [A2 .] |
+| [A2 .] [A2 .] | [E2 .] [E2 .] | [E2 .] [E2 .] | [E2 .] [B1 B2] |
+| E2 . | [C3 C4] [E3 E4] | G3 . | [C3 C4] [E3 E4] |
+| G3 . | [A2 A3] [C3 C4] | E3 . | [A2 A3] [C3 C4] |
+| E3 . | [A2 .] [A2 .] | [A2 .] [A2 .] | [A2 .] [A2 .] |
+| [F2 .] [F2 .] | [E2 .] [D2 .] | [C2 .] [D2 .] | [E2 E2] [E2 E2] |
 | A2 . |
+
+part: orchestral-percussion
+pan: 15
+reverb: 30
+A | . . | CY@70 . | . . | . . |
+B | . . | [BD@60 TO@45] [. TO@45] | [BD@60 TO@45] [. TO@45] | [BD@60 TO@45] [. TO@45] |
+A | . . | . . | . . | . . |
+B | [BD@60 TO@45] [. TO@45] | [BD@60 TO@45] [. TO@45] | [BD@60 TO@45] [. TO@45] | [BD@60 TO@45] [. TO@45] |
+A | CY . | CY TB | TB TB | TB TB |
+B | BD@60 . | [BD TO] [BD TO] | [BD TO] [BD TO] | [BD TO] [BD TO] |
+A | TB TB | TB TB | TB TB | TB TB |
+B | [BD TO] [BD TO] | [BD TO] [BD TO] | [BD TO] [BD TO] | [BD TO] [BD TO] |
+A | CY . | . SD | . SD | . SD |
+B | BD . | [BD TO] [. TO] | [BD TO] [. TO] | [BD TO] [. TO] |
+A | . SD | . SD | . SD | . . |
+B | [BD TO] [. TO] | [BD TO] [. TO] | [BD TO] [. TO] | [BD TO] SR |
+A | CY . | CY TB | TB TB | TB TB |
+B | BD . | [BD TO] [BD TO] | [BD TO] [BD TO] | [BD TO] [BD TO] |
+A | TB TB | TB TB | TB TB | TB [SD SD] |
+B | [BD TO] [BD TO] | [BD TO] [BD TO] | [BD TO] [BD TO] | BD . |
+A | CY . |
+B | BD . |

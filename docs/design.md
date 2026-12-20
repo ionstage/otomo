@@ -1304,7 +1304,8 @@ The song tools follow once the format has settled.
   are tried with a chord part added to "Ode to Joy", and a new song, "When
   the Saints Go Marching In", arranged for the project with melody, chords,
   bass and drums. "Ode to Joy" has no drums in the original, so it gets no
-  drums part. Agreed so far:
+  drums part (a rule later dropped; see "The songs arranged again for the
+  new instruments"). Agreed so far:
   - A chord is the exact set of pitches written, octaves included, and it
     sounds exactly as written. Two chords are the same only when their
     pitches match exactly, so C3–E3–G3, E3–G3–C4 and C4–E4–G4 are three
@@ -2638,6 +2639,47 @@ The song tools follow once the format has settled.
       instrument's range, such as the piccolo two octaves up.
     - Together they are about 41 MB, the largest the saxophones and the
       jazz guitar at about 3 MB each.
+- **The songs arranged again for the new instruments.** Done. Each
+  part has an instrument of its own, so each player can hear their own
+  part, and each song has an easy part, such as a bass line or
+  percussion, for a beginner. Agreed by listening to drafts:
+  - The songs keep their lengths, since the built-in songs should be
+    short and easy to play casually. Longer drafts (two verses of Ode to
+    Joy, the Rondo's theme twice, the Minuet's repeats, three choruses
+    of Saints) were tried and set aside.
+  - Whether the original has drums no longer decides whether a song
+    has percussion.
+  - **Ode to Joy**, as Beethoven's orchestra: the flute on the tune an
+    octave higher, so it stays in the flute's range (its lowest note,
+    B3, was above the tune's A3), a bassoon countermelody, the choir
+    joining at bar 9 with a harmony under the tune, strings chords,
+    a contrabass and timpani on D and A. The first half is quiet,
+    the second the full orchestra, and it slows over the last two
+    bars. The choir on the tune, with a horn on its harmony, was
+    tried; the flute was preferred.
+  - **Rondo alla Turca**, as the piano with the Turkish band Mozart
+    imitated: the piano on the tune; the left hand's off-beat chords
+    on pizzicato strings, a chord part; its bass notes on a bassoon,
+    a note on each beat; and orchestral percussion, light in the first
+    phrase (bass drum and triangle), then with tambourine and cymbals,
+    the snare on the left hand in the C major section.
+  - **Minuet in G**, as a baroque group: the violin on the tune, the
+    oboe on the middle line, the cello on the bass line, and a
+    harpsichord chord part (new), a chord a beat, at a mix volume of
+    0.75 as it sounded a little loud. The tune, middle line and bass
+    are unchanged.
+  - **When the Saints Go Marching In**, as a New Orleans jazz band:
+    the trumpet on the tune, a clarinet filling around it, a trombone
+    with long notes and runs under it, a banjo chord part on every
+    beat, a tuba, and the pop drums. The second time through is louder
+    and faster, as before, with the trumpet's own fills and the
+    clarinet higher. Straight eighths were preferred to a swung draft.
+  - A part's scale positions are the tool's choices, written out in
+    the text. The Rondo's bassoon shifts at bars 18 and 22, where the
+    C major section and its second phrase begin.
+  - Volume changes and mix volumes are chosen so that they survive a
+    MIDI round trip, which keeps them to steps of 1/127: the strings'
+    quiet half is 70, not 65.
 - **Parts named by their instruments.** Done, after the setup screen and
   lobby were redesigned, and recorded in `docs/part-labels-plan.md`. It
   changed the song format, the text notation, MIDI import and export and
@@ -2672,7 +2714,8 @@ The song tools follow once the format has settled.
     "2:scale:flute"` and `--melody 2`.
   - A song played on one instrument loses the names that said which part
     is the bass line, as in Minuet in G's Piano 1, 2 and 3. This was
-    accepted.
+    accepted. (The Minuet's parts were later given instruments of their
+    own; see "The songs arranged again for the new instruments".)
 - **A footer with the source and the credits.** A small footer with
   two links: one to the repository on GitHub
   (github.com/ionstage/otomo), and one to the sound credits,

@@ -177,12 +177,14 @@ test('every song in the index is valid', () => {
 
 test('Ode to Joy has the expected melody', () => {
   const song = resolveSong(readSong('ode-to-joy.json'));
-  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Flute', true], ['Piano', false], ['Strings', false], ['Acoustic bass', false]]);
+  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [
+    ['Flute', true], ['Bassoon', false], ['Choir', false], ['Strings', false], ['Contrabass', false], ['Timpani', false],
+  ]);
   const melody = song.parts[0].notes.map((note) => note.midi);
-  // F♯ F♯ G A | A G F♯ E | D D E F♯ | F♯ E E
-  assert.deepEqual(melody.slice(0, 15), [66, 66, 67, 69, 69, 67, 66, 64, 62, 62, 64, 66, 66, 64, 64]);
-  // The lowest note is the A below Do.
-  assert.equal(Math.min(...melody), 57);
+  // F♯ F♯ G A | A G F♯ E | D D E F♯ | F♯ E E, in the flute's octave
+  assert.deepEqual(melody.slice(0, 15), [78, 78, 79, 81, 81, 79, 78, 76, 74, 74, 76, 78, 78, 76, 76]);
+  // The lowest note is the A below Do, within the flute's range.
+  assert.equal(Math.min(...melody), 69);
   assert.equal(song.lengthBeats, 64);
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
@@ -199,14 +201,15 @@ test('the chord part of Ode to Joy fits on buttons 1 to 8 with no modifier', () 
 test('When the Saints has melody, chords, bass and drums, using every drum sound', () => {
   const song = resolveSong(readSong('when-the-saints.json'));
   assert.deepEqual(song.parts.map((part) => [part.label, part.buttons, part.melody]), [
-    ['Trumpet', 'scale', true], ['Piano', 'chords', false], ['Acoustic bass', 'scale', false], ['Pop drums', 'drums', false],
+    ['Trumpet', 'scale', true], ['Clarinet', 'scale', false], ['Trombone', 'scale', false],
+    ['Banjo', 'chords', false], ['Tuba', 'scale', false], ['Pop drums', 'drums', false],
   ]);
   // "Oh when the saints": F A B♭ C, after an empty first beat.
   assert.deepEqual(song.parts[0].notes.slice(0, 4).map((note) => [note.startBeat, note.midi]), [[1, 65], [2, 69], [3, 70], [4, 72]]);
-  const drums = song.parts[3];
+  const drums = song.parts[5];
   assert.deepEqual([...new Set(drums.notes.map((note) => note.button))].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  // The tambourine plays only the second time through.
-  const secondTime = 17 * 4;
+  // The tambourine plays only the second time through, from bar 17.
+  const secondTime = 16 * 4;
   assert.ok(drums.notes.filter((note) => note.button === 8).every((note) => note.startBeat >= secondTime));
   for (const part of song.parts) {
     const last = part.notes[part.notes.length - 1];
@@ -216,7 +219,7 @@ test('When the Saints has melody, chords, bass and drums, using every drum sound
 
 test('Minuet in G has the expected melody', () => {
   const song = resolveSong(readSong('minuet-in-g.json'));
-  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Piano 1', true], ['Piano 2', false], ['Piano 3', false]]);
+  assert.deepEqual(song.parts.map((part) => [part.label, part.melody]), [['Violin', true], ['Oboe', false], ['Harpsichord', false], ['Cello', false]]);
   const melody = song.parts[0].notes.map((note) => note.midi);
   // D G A B C | D G G
   assert.deepEqual(melody.slice(0, 8), [74, 67, 69, 71, 72, 74, 67, 67]);
@@ -418,8 +421,9 @@ test('songs with no velocity or volume changes sound as before', () => {
     if (marked) {
       continue;
     }
+    // A part's mix volume still applies, as a level the song chose.
     for (const part of resolveSong(data).parts) {
-      assert.ok(part.notes.every((note) => note.loudness === 1), `${file} ${part.name}`);
+      assert.ok(part.notes.every((note) => note.loudness === part.mix.volume ** 2), `${file} ${part.label}`);
     }
   }
 });
