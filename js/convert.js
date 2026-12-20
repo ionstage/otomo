@@ -5,6 +5,7 @@
 // song. Pure, so it can be tested.
 
 import { arrangeWithShifts } from './arrange.js';
+import { MAX_CHORD_NOTES } from './chords.js';
 import { drumGroup, kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentForProgram, instrumentsFor, isBass } from './instruments.js';
 import { chooseDo } from './notation.js';
@@ -28,8 +29,6 @@ const VOLUME_THRESHOLD_DB = 1;
 // default.
 const VELOCITY_STEP = 0.05;
 const DEFAULT_VELOCITY = 0.8;
-// More notes than a chord sends to other devices (see js/remote.js).
-const MAX_CHORD_NOTES = 8;
 // General MIDI's default channel volume and expression.
 const DEFAULT_CC = { 7: 100, 11: 127 };
 const DRUM_CHANNEL = 9;

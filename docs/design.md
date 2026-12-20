@@ -1578,7 +1578,9 @@ recording and turning it into notes. Agreed:
   the part's music, such as `D = D3 F#3 A3`, and the music uses its
   name: `| D - A/C# - |`. A name is any word without spaces, such as
   `Open` for a chord with no standard name, so every pitch is still
-  written exactly, and a voicing changes everywhere with one edit.
+  written exactly, and a voicing changes everywhere with one edit. A
+  chord has at most eight different notes, as many as a chord sends to
+  other devices, and the tool reports one with more as a mistake.
 - **Drums** are written on two lines of beat cells, one for each group,
   `A` for buttons 1 to 4, 9 and 0 and `B` for 5 to 8. Each group plays
   one sound at a time, so each line reads like a melody. Sounds have

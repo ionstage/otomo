@@ -12,6 +12,7 @@
 //   | F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4 [- E4] E4 - |
 
 import { arrangeWithShifts, planNotesAt, ways } from './arrange.js';
+import { MAX_CHORD_NOTES } from './chords.js';
 import { drumGroup, drumKits, kitNamed } from './drums.js';
 import { DEFAULT_INSTRUMENTS, instrumentsFor } from './instruments.js';
 import { parseNoteName, scalePosition } from './pitch.js';
@@ -147,7 +148,7 @@ function readLines(text, mistake) {
     if (content.startsWith('|') || drums) {
       list = null;
       if (!part) {
-        mistake(line, null, 'Music goes under a part. Start one above it with a line such as "part: Melody".');
+        mistake(line, null, 'Music goes under a part. Start one above it with a line such as "part: piano".');
         return;
       }
       if (drums) {
@@ -215,7 +216,7 @@ function readLines(text, mistake) {
     if (chord) {
       list = null;
       if (!part) {
-        mistake(line, null, 'A chord is defined in its part. Start one above it with a line such as "part: Chords".');
+        mistake(line, null, 'A chord is defined in its part. Start one above it with a line such as "part: strings".');
         return;
       }
       part.chords.push({ line, name: chord[1], notes: chord[2].trim() });
@@ -492,6 +493,10 @@ function readChordDefinitions(part, mistake) {
       } else {
         midis.add(pitch.midi);
       }
+    }
+    if (ok && midis.size > MAX_CHORD_NOTES) {
+      mistake(line, null, `The chord ${name} has ${midis.size} notes. A chord has at most ${MAX_CHORD_NOTES}.`);
+      ok = false;
     }
     chords.set(name, ok ? { notes: names, line } : null);
   }

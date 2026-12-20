@@ -420,6 +420,8 @@ test('mistakes in note names, velocity and splits', () => {
   hasMistake(`${HEAD}part:\n| C4 D4 E4 F4\n`, 5, null, /ends with \|/);
   hasMistake(`${HEAD}part:\nD = D3 F#3 D3\n| D - - - |\n`, 5, null, /same pitch twice/);
   hasMistake(`${HEAD}part:\nD = D3 F#3 A3\nD = D3 F3 A3\n| D - - - |\n`, 6, null, /defined twice/);
+  hasMistake(`${HEAD}part:\nX = C3 D3 E3 F3 G3 A3 B3 C4 D4\n| X - - - |\n`, 5, null, /has 9 notes\. A chord has at most 8/);
+  assert.deepEqual(readSong(`${HEAD}part:\nX = C3 D3 E3 F3 G3 A3 B3 C4\n| X - - - |\n`).mistakes, []);
 });
 
 test('mistakes in headings are reported at their line', () => {

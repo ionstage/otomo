@@ -14,6 +14,11 @@ export const CHORD_GROUPS = [
 
 export const MAX_CHORDS = CHORD_GROUPS.length * 8;
 
+// The most different notes a chord may have. A chord part's text with more
+// is a mistake, a MIDI file's chord keeps its lowest, and a message from
+// another device with more is not played (see js/remote.js).
+export const MAX_CHORD_NOTES = 8;
+
 // Chords are the same only when their pitches match exactly, octaves
 // included, whatever order the notes were written in.
 export function chordKey(midis) {

@@ -14,9 +14,11 @@
 // The loudness is the one the player's own device plays it at (see
 // song.js). Devices from before loudness was added send none, which is 1.
 
-// More notes than any chord needs, so a bad message cannot start hundreds
+// No chord has more notes than this, so a bad message cannot start hundreds
 // of voices.
-export const MAX_CHORD_NOTES = 8;
+import { MAX_CHORD_NOTES } from './chords.js';
+
+export { MAX_CHORD_NOTES };
 
 // Louder than any note can be, so a bad message cannot blast the speakers.
 export const MAX_LOUDNESS = 2;
