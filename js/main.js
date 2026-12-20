@@ -1032,11 +1032,20 @@ document.getElementById('quit-button').addEventListener('click', pauseGame);
 // does, and coming back finds the question. Otherwise the song would play on
 // unseen, or in bursts where the browser slows the page. Keep playing is
 // also the tap iOS needs before the audio runs again. With several devices
-// the song carries on, as it does for Quit.
+// the song carries on, as it does for Quit. Otherwise the audio is
+// suspended, which iOS needs for it to sound again (see suspend in
+// audio.js), and the next Start or tap in the lobby resumes it.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && game && !game.together) {
-    pauseGame();
+  if (document.visibilityState !== 'hidden' || !audio) {
+    return;
   }
+  if (game && game.score === null) {
+    if (!game.together) {
+      pauseGame();
+    }
+    return;
+  }
+  audio.suspend();
 });
 document.getElementById('keep-playing-button').addEventListener('click', resumeGame);
 document.getElementById('confirm-quit-button').addEventListener('click', quitGame);

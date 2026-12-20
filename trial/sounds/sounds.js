@@ -770,6 +770,19 @@ async function stop() {
   await engine.fadeOutSong();
 }
 
+// Leaving the page, as for another tab, stops what is playing and then
+// suspends the audio, which iOS needs for it to sound again (see suspend in
+// js/audio.js). The next play resumes it.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'hidden') {
+    return;
+  }
+  await stop();
+  if (document.visibilityState === 'hidden') {
+    engine.suspend();
+  }
+});
+
 // --- Blind mode ---
 
 gameOnlyBox.addEventListener('change', () => chooseGroup(group));

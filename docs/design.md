@@ -618,6 +618,14 @@ question. Otherwise the song would play on unseen, and in bursts where the
 browser slows a hidden page. Keep playing is also the tap iOS needs before
 the audio runs again. With several devices nothing pauses, as for Quit.
 
+Every page suspends its audio while hidden, except during a song played
+with several devices, and the next tap that plays resumes it: Start, a tap
+in the lobby, or Play. iOS otherwise loses the sound of audio left running
+in a hidden page. Back on the page it reports running, and its notes are
+scheduled, but nothing is heard. The composition tool first stops its
+playback, and a recording, keeping what was recorded. The listening page
+first stops its playback.
+
 The browser's own back button, or back gesture, does the same as the back
 icon while a song plays, also with several devices. While the question is
 showing, it keeps playing, as Escape does. See

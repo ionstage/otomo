@@ -219,6 +219,15 @@ export class AudioEngine {
     return this.context.resume();
   }
 
+  // Suspends the context as its page is hidden, once the page's own sound
+  // has stopped. iOS loses the output of a context left running in a
+  // hidden page: back on the page it reports running, its clock moves and
+  // its notes are scheduled, but nothing is heard. One the page suspended
+  // itself plays again on resume, at the next tap.
+  suspend() {
+    return this.context.state === 'running' ? this.context.suspend() : Promise.resolve();
+  }
+
   // The count-in starts at `countInStart` on the context's clock, or
   // shortly after now. With several devices it is a time the host sent,
   // which may already have passed if the message was slow: anything due

@@ -20,7 +20,8 @@ const $ = (id) => document.getElementById(id);
 // `startAudio()` starts the page's audio engine during a tap and returns
 // it. `songInfo()` gives { bpb, tempo, flats } for the song being written.
 // `insert(lines)` puts lines of music at the cursor. `beforeSound()` stops
-// the preview's playback.
+// the preview's playback. Returns { stop() }, which stops a recording and
+// the phrase playing.
 export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
   let recording = null;
   // Basic Pitch (js/note-model.js), loaded and warmed up when the panel is
@@ -426,4 +427,13 @@ export function setupRecording({ startAudio, songInfo, insert, beforeSound }) {
       insert(phrase.lines);
     }
   });
+
+  // Stops a recording, keeping what it has, and the phrase playing, as
+  // when the page is hidden.
+  return {
+    stop() {
+      stopRecording();
+      stopPlayback();
+    },
+  };
 }

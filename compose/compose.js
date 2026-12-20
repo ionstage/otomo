@@ -817,7 +817,21 @@ function insertLines(lines) {
   text.dispatchEvent(new Event('input'));
 }
 
-setupRecording({ startAudio, songInfo, insert: insertLines, beforeSound: stop });
+const recorder = setupRecording({ startAudio, songInfo, insert: insertLines, beforeSound: stop });
+
+// Leaving the page, as for another tab, stops what is playing or being
+// recorded, and then suspends the audio, which iOS needs for it to sound
+// again (see suspend in js/audio.js). The next Play resumes it.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'hidden' || !audio) {
+    return;
+  }
+  recorder.stop();
+  await stop();
+  if (document.visibilityState === 'hidden') {
+    audio.suspend();
+  }
+});
 
 // --- Start -------------------------------------------------------------------
 
