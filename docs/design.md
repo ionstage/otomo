@@ -2716,15 +2716,29 @@ The song tools follow once the format has settled.
     is the bass line, as in Minuet in G's Piano 1, 2 and 3. This was
     accepted. (The Minuet's parts were later given instruments of their
     own; see "The songs arranged again for the new instruments".)
-- **A footer with the source and the credits.** A small footer with
-  two links: one to the repository on GitHub
-  (github.com/ionstage/otomo), and one to the sound credits,
-  `sounds/ATTRIBUTION.md` shown on its GitHub page, since GitHub Pages
-  would serve it as plain Markdown text. It replaces the sounds plan's
-  credits link beside the song list. It is on the setup screen, the
-  guest's screen and the composition page. Both links open in a new tab.
-  A song plays on its own screen, so the footer is out of sight while
-  playing.
+- **A footer with the source and the credits.** One centred line of
+  small, muted text, quieter than the hints and clearly apart from the
+  game's buttons: "© 2026 iOnStage · Source on GitHub · Credits".
+  - The copyright notice matches `LICENSE`, and changes only with it.
+  - "Source on GitHub" links to the repository
+    (github.com/ionstage/otomo).
+  - "Credits" links to `CREDITS.md` at the repository's root, shown on
+    its GitHub page, since GitHub Pages would serve it as plain Markdown
+    text. It has two sections. Code names the third-party libraries
+    (jsQR, Nayuki's QR Code generator, TensorFlow.js and Basic Pitch with
+    its model), each with its author, link and licence, while
+    `js/vendor/README.md` keeps their technical details. Sounds says the
+    sounds come from the works in `sounds/ATTRIBUTION.md` and links to
+    it. That list stays as `tools/prepare-sounds.js` writes it, so
+    nothing is copied that could drift.
+  - Both links open in a new tab.
+  - It replaces the sounds plan's credits link beside the song list.
+  - It sits at the end of each page's content, not fixed to the bottom
+    of the screen, where it would take room from the controls on phones:
+    on the setup screen after "Song writer", so also below the host's
+    lobby; on the guest's screen after the Leave button; and on the
+    composition page at the very end. A song plays on its own screen, so
+    the footer is out of sight while playing.
 - **Dropping a song file.** A song file dropped anywhere on the setup
   screen does what choosing it with "Play a song from a file…" does,
   with the same checks and messages. The page is outlined while a file
