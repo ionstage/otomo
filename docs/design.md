@@ -891,6 +891,25 @@ later composition tool and MIDI converter will address.
   its label being selected: buttons turn off double-tap zoom and text
   selection. Pinch zoom still works everywhere, and the viewport does not
   limit zooming.
+- On an iPhone or iPad with a 120 Hz screen, the roll stutters briefly when
+  a finger taps the screen. It is clearest for the first finger, and
+  slighter for a finger added while another is held. A finger sliding onto
+  another button, or a key, does not do it. It is a known limitation of iOS
+  Safari, left as it is. It is very slight, seen only when looked for, and
+  in play it feels almost like a hit-stop on the tap. Safari draws pages at
+  60 frames a second by default, and as a touch begins iOS changes the
+  screen's rate, so one frame of everything on screen reaches it late: a gap
+  of about 34 ms followed at once by one of about 3 ms. Turning off Safari's
+  "Prefer Page Rendering Updates near 60fps" feature flag removes it, but
+  players cannot be expected to change it. Measured on the devices in
+  December 2026 with a temporary on-screen diagnostic. The stutter stayed
+  with the play screen's touchstart cancelling removed, with the buttons
+  doing nothing and no sound, and with the roll drawn at the frame's time
+  stamp, so neither the audio nor the game's input or display code causes
+  it. Neither moving the roll by a steady step each frame nor a CSS
+  animation helped: a CSS animation stutters at the same moment, so moving
+  the roll to CSS animations would not help either. A CSS animation stutters
+  even on the setup screen, with no script drawing anything.
 - Scoring and pitch calculation are kept as pure functions, separate from
   audio and display, so they can be unit tested with Node's built-in test
   runner without adding dependencies.
