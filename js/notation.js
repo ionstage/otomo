@@ -42,7 +42,7 @@ function kitCodes(kit) {
 const KEYS = ['C', 'G', 'F', 'D', 'Bb', 'A', 'Eb', 'E', 'Ab', 'B', 'Db', 'F#'];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 
-const SONG_SETTINGS = ['title', 'composer', 'tempo', 'time'];
+const SONG_SETTINGS = ['title', 'tempo', 'time'];
 // `sound:` is how older files named a part's instrument, under a heading
 // that gave the part a name (see readPart).
 const PART_SETTINGS = ['sound', 'volume', 'pan', 'reverb'];
@@ -98,9 +98,6 @@ export function readSong(text, { unknownInstruments = false } = {}) {
   }
 
   const json = { format: 1, title: head.title };
-  if (head.composer !== undefined) {
-    json.composer = head.composer;
-  }
   json.tempo = head.tempo;
   if (head.tempoChanges.length > 0) {
     json.tempoChanges = head.tempoChanges;
@@ -185,8 +182,11 @@ function readLines(text, mistake) {
           drums: { A: [], B: [] },
         };
         parts.push(part);
+      } else if (name === 'composer' && !part) {
+        // An older file's composer, in the song's heading, is ignored: the
+        // format has no composer for now.
       } else if (!SONG_SETTINGS.includes(name) && !SONG_LISTS.includes(name) && !PART_SETTINGS.includes(name) && !PART_LISTS.includes(name)) {
-        mistake(line, null, `"${written}:" is not a setting. ${part ? `A part has ${listWords(['volume:', 'pan:', 'reverb:', 'volume changes:', 'positions:'])}.` : `The song has ${listWords(['title:', 'composer:', 'tempo:', 'time:', 'tempo changes:'])}.`}`);
+        mistake(line, null, `"${written}:" is not a setting. ${part ? `A part has ${listWords(['volume:', 'pan:', 'reverb:', 'volume changes:', 'positions:'])}.` : `The song has ${listWords(['title:', 'tempo:', 'time:', 'tempo changes:'])}.`}`);
       } else if (written !== name) {
         mistake(line, null, `Setting names are written in lowercase: "${name}:".`);
       } else if (!part && (PART_SETTINGS.includes(name) || PART_LISTS.includes(name))) {
@@ -319,10 +319,6 @@ function readSongHeading(song, bpb, mistake) {
     mistake(title?.line ?? null, null, 'The song needs a title, such as "title: Ode to Joy", above the first part.');
   } else {
     head.title = title.value;
-  }
-  const composer = song.settings.get('composer');
-  if (composer && composer.value !== '') {
-    head.composer = composer.value;
   }
   const tempo = song.settings.get('tempo');
   if (!tempo) {

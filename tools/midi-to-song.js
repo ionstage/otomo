@@ -17,8 +17,8 @@
 // instruments in js/instrument-list.js, or a drum kit for a drums part.
 // Parts have no names: players see each by its instrument. --melody gives
 // the source of the part that is the song's melody, a part of single
-// notes. --composer gives the composer, and --do gives Do, such as Bb,
-// where the file has no key signature or should not use it.
+// notes. --do gives Do, such as Bb, where the file has no key signature
+// or should not use it.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -66,7 +66,7 @@ function markMelody(parts, text) {
 }
 
 export function parseArgs(args) {
-  const options = { file: null, out: null, title: null, composer: null, do: null, parts: [] };
+  const options = { file: null, out: null, title: null, do: null, parts: [] };
   let melody = null;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -82,9 +82,6 @@ export function parseArgs(args) {
         break;
       case '--title':
         options.title = value();
-        break;
-      case '--composer':
-        options.composer = value();
         break;
       case '--do':
         options.do = value();

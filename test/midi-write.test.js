@@ -29,7 +29,7 @@ function roundTrip(json) {
     source: { track: index + 1, channel: null },
     ...(part.sound ? { sound: part.sound } : {}),
   }));
-  return convertMidi(midi, { title: json.title, composer: json.composer, parts }).song;
+  return convertMidi(midi, { title: json.title, parts }).song;
 }
 
 // What a part plays: each note's start, length, pitches and velocity, and

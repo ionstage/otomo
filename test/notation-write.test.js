@@ -19,7 +19,6 @@ function roundTrip(song) {
 }
 
 const SONG = `title: Test
-composer: Someone
 tempo: 110
 time: 4/4
 tempo changes:

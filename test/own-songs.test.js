@@ -49,6 +49,14 @@ test('a song from a file: the notation, or JSON written as the notation', () => 
   assert.match(checkSongFile('a.json', ' '.repeat(LIMITS.jsonLength + 1)).error, /too long/);
 });
 
+test('a composer in an older JSON file is ignored', () => {
+  const song = JSON.parse(songFile('when-the-saints.json'));
+  const result = checkSongFile('old.json', JSON.stringify({ ...song, composer: 'x'.repeat(LIMITS.titleLength + 1) }));
+  assert.equal(result.error, undefined);
+  assert.deepEqual(result.song, song);
+  assert.doesNotMatch(result.text, /composer/);
+});
+
 test('the text sent to other players gives the same song', () => {
   for (const file of ['ode-to-joy.json', 'when-the-saints.json']) {
     const song = JSON.parse(songFile(file));

@@ -58,9 +58,8 @@ test('positions are written bar.beat.sixteenth or bar.beat.tN, leaving out trail
   assert.match(readPosition('x', 4).error, /not a position/);
 });
 
-test('the song heading gives the title, composer, tempo, time and tempo changes', () => {
+test('the song heading gives the title, tempo, time and tempo changes', () => {
   const song = read(`title: Ode to Joy
-composer: Ludwig van Beethoven
 tempo: 96.5
 time: 3/4
 tempo changes:
@@ -72,16 +71,22 @@ part:
 `);
   assert.equal(song.format, 1);
   assert.equal(song.title, 'Ode to Joy');
-  assert.equal(song.composer, 'Ludwig van Beethoven');
   assert.equal(song.tempo, 96.5);
   assert.equal(song.beatsPerBar, 3);
   assert.deepEqual(song.tempoChanges, [{ at: 3, tempo: 100 }, { at: 7.5, tempo: 80 }]);
-  assert.deepEqual(Object.keys(song), ['format', 'title', 'composer', 'tempo', 'tempoChanges', 'beatsPerBar', 'parts']);
+  assert.deepEqual(Object.keys(song), ['format', 'title', 'tempo', 'tempoChanges', 'beatsPerBar', 'parts']);
 });
 
-test('the composer and tempo changes are optional', () => {
+test('tempo changes are optional', () => {
   const song = read(`${HEAD}part:\n| C4 D4 E4 F4 |\n`);
   assert.deepEqual(Object.keys(song), ['format', 'title', 'tempo', 'beatsPerBar', 'parts']);
+});
+
+test('a composer in an older file\'s song heading is ignored', () => {
+  const { song, mistakes } = readSong(`title: Test\ncomposer: Ludwig van Beethoven\ntempo: 120\ntime: 4/4\npart:\n| C4 D4 E4 F4 |\n`);
+  assert.deepEqual(mistakes, []);
+  assert.deepEqual(song, read(`${HEAD}part:\n| C4 D4 E4 F4 |\n`));
+  assert.equal('composer' in song, false);
 });
 
 test('beat cells: whole beats, splits into 2, 3 and 4, holds and rests', () => {
@@ -311,7 +316,6 @@ test('Do is the key that holds most of the notes, and on a tie the last note or 
 
 test('every kind of part in one song', () => {
   const song = read(`title: Song
-composer: Someone
 tempo: 110
 time: 4/4
 tempo changes:

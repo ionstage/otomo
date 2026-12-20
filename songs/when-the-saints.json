@@ -1,7 +1,6 @@
 {
   "format": 1,
   "title": "When the Saints Go Marching In",
-  "composer": "Traditional",
   "tempo": 110,
   "tempoChanges": [
     {"at": 64, "tempo": 126}

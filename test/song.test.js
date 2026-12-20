@@ -490,6 +490,13 @@ test('a part needs no name, and a name in an older file is ignored', () => {
   assert.equal(resolveSong(songWith(events)).parts[0].label, 'Piano');
 });
 
+test('a composer in an older file is ignored', () => {
+  const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
+  const song = resolveSong({ ...songWith(events), composer: 'Ludwig van Beethoven' });
+  assert.deepEqual(Object.keys(song), Object.keys(resolveSong(songWith(events))));
+  assert.equal('composer' in song, false);
+});
+
 test('one scale part can be marked as the melody', () => {
   const events = [{ at: 0, do: 'C4' }, { at: 0, length: 1, button: 1 }];
   const chords = { buttons: 'chords', events: [{ at: 0, length: 1, notes: ['C3', 'E3', 'G3'] }] };

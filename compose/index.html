@@ -60,7 +60,6 @@
     <div id="midi-import" class="midi-import stack" hidden>
       <h3>From a MIDI file: <span id="midi-file-name"></span></h3>
       <label>Title <input id="midi-title" type="text" maxlength="80"></label>
-      <label>Composer <input id="midi-composer" type="text" maxlength="80" placeholder="Optional"></label>
       <p class="hint">Choose the kind of each part to bring in, and leave out the rest. Players see each part by its instrument.</p>
       <ul id="midi-sources" class="midi-sources"></ul>
       <label>The melody <select id="midi-melody"></select></label>
@@ -146,7 +145,6 @@ Otomo is a music game for the web browser. Players perform a song together, each
 The song starts with its settings, one per line as "name: value":
 
   title: Ode to Joy        required
-  composer: Beethoven      optional
   tempo: 120               required: beats a minute; a beat is a quarter note
   time: 4/4                required: 2/4, 3/4 or 4/4, for the whole song
   tempo changes:           optional: a list, one change a line
@@ -361,7 +359,6 @@ A part lists all its positions or none. The first applies from the start; each l
 11. A COMPLETE EXAMPLE
 
 title: Example
-composer: Traditional
 tempo: 100
 time: 4/4
 

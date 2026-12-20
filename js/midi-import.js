@@ -40,7 +40,6 @@ export async function openMidiImport(file, onAdd) {
   current = { midi, sources, onAdd, name: file.name };
   $('midi-file-name').textContent = file.name;
   $('midi-title').value = midi.tracks[0]?.name || file.name.replace(/\.midi?$/i, '');
-  $('midi-composer').value = '';
   $('midi-message').textContent = '';
   const flats = (midi.keySignatures[0]?.sharps ?? 0) < 0;
   $('midi-sources').replaceChildren(...sources.map((source, index) => {
@@ -131,10 +130,9 @@ function add() {
     $('midi-message').textContent = chosen.error;
     return;
   }
-  const composer = $('midi-composer').value.trim();
   let result;
   try {
-    result = convertMidi(current.midi, { title, composer: composer || undefined, parts: chosen.parts });
+    result = convertMidi(current.midi, { title, parts: chosen.parts });
   } catch (error) {
     if (error instanceof ConvertError) {
       $('midi-message').textContent = error.message;

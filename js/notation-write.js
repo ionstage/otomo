@@ -37,9 +37,6 @@ function level(value) {
 export function writeSong(song) {
   const bpb = song.beatsPerBar;
   const lines = [`title: ${song.title}`];
-  if (song.composer) {
-    lines.push(`composer: ${song.composer}`);
-  }
   lines.push(`tempo: ${song.tempo}`, `time: ${bpb}/4`);
   if (song.tempoChanges?.length) {
     lines.push('tempo changes:');

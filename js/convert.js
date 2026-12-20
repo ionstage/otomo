@@ -503,8 +503,8 @@ function reportCounts(counts, bottom, report) {
   }
 }
 
-// Converts `midi`, as readMidi gives it. `options` are { title, composer,
-// do, parts }, where `do` is Do's letter, such as "Bb", when the file has
+// Converts `midi`, as readMidi gives it. `options` are { title, do,
+// parts }, where `do` is Do's letter, such as "Bb", when the file has
 // no key signature, and each part is { kind, source: { track, channel },
 // sound, melody }, with track and channel from 0, channel and sound
 // optional, and `melody` true for the one scale part that is the song's
@@ -640,9 +640,6 @@ export function convertMidi(midi, options) {
   });
 
   const song = { format: 1, title: options.title };
-  if (options.composer) {
-    song.composer = options.composer;
-  }
   song.tempo = tempo;
   if (changes.length > 0) {
     song.tempoChanges = changes;

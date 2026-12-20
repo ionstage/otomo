@@ -164,7 +164,6 @@ export function resolveSong(data) {
   const beatsPerGroup = data.beatsPerBar === 2 ? 4 : data.beatsPerBar;
   return {
     title: data.title,
-    composer: typeof data.composer === 'string' ? data.composer : '',
     tempo: data.tempo,
     beatsPerBar: data.beatsPerBar,
     beatsPerGroup,

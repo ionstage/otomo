@@ -53,9 +53,6 @@ function checkLimits(song) {
   if (song.title.length > LIMITS.titleLength) {
     return `The title is longer than ${LIMITS.titleLength} characters.`;
   }
-  if ((song.composer ?? '').length > LIMITS.titleLength) {
-    return `The composer is longer than ${LIMITS.titleLength} characters.`;
-  }
   if (song.parts.length > LIMITS.parts) {
     return `The song has ${song.parts.length} parts, and a song has at most ${LIMITS.parts}.`;
   }
