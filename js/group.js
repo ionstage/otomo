@@ -20,7 +20,7 @@
 // also to those who join before the song, and chooses it. It is forgotten
 // when the turn passes on, so no player can choose another's song.
 
-import { clockSample, estimateOffset, recentSamples, toLocalTime } from './clock.js';
+import { clockSample, estimateOffset, GroupClock, recentSamples, toLocalTime } from './clock.js';
 import { checkSongFile, checkSongText, sharedText } from './own-songs.js';
 import {
   addLobbyPlayer,
@@ -75,6 +75,17 @@ const START_LEAD = 1;
 // During a song, a guest retimes it to the latest offset this often, in
 // milliseconds.
 const RETIME_INTERVAL = 1000;
+// The host's audio clock settles for this long after it runs again, in
+// milliseconds, before the group's clock follows it again: the output
+// timestamp can still be the one from before.
+const CLOCK_SETTLE = 300;
+// A device rejoining a song waits at most this long, in milliseconds, for
+// its clock to follow the group's again.
+const REJOIN_LIMIT = 3000;
+// A rejoining guest takes this many fresh pings before it follows the
+// group's clock again: a reply to a ping sent before its audio stopped
+// gives a wrong offset, which the next ones correct.
+const REJOIN_SAMPLES = 3;
 // A playing guest pings ten times a second, and the host replies. One the
 // host has not heard from for this long, in milliseconds, is left out of
 // the group score, and a guest that has not heard from the host for this
@@ -127,6 +138,14 @@ export class Group {
     this.loadSounds = loadSounds;
     this.role = null;
     this.wakeLock = null;
+    // The group's clock, on the host (see GroupClock in clock.js).
+    this.clock = new GroupClock();
+    this.clockSettle = null;
+    // While a song is played, the count-in's time on the group's clock and
+    // how to find it on this device's.
+    this.following = null;
+    // Resolves a rejoin, once this device's song follows the group again.
+    this.rejoined = null;
     // What the group dialog's red button does while it is asking.
     this.confirmed = null;
     this.reset();
@@ -537,14 +556,18 @@ export class Group {
   // song can start.
   //
   // A suspended audio clock stops, and carries on from there when it
-  // resumes, while the host's runs on. iOS can suspend it while a guest
-  // waits in the lobby. So a guest whose audio stops running sets its clock
-  // again from fresh pings.
+  // resumes. The page suspends it while hidden, and iOS can too. So a guest
+  // whose audio stops running sets its clock again from fresh pings, and
+  // the host's group clock runs on without it (see GroupClock).
   tap() {
-    const audio = this.startAudio();
+    this.listen(this.startAudio());
+  }
+
+  listen(audio) {
     if (!this.listening) {
       this.listening = true;
       audio.context.addEventListener('statechange', () => {
+        this.followAudioClock(audio);
         if (this.role === 'host') {
           this.maybeStart();
         } else if (this.role === 'guest' && audio.context.state !== 'running') {
@@ -552,6 +575,34 @@ export class Group {
         }
       });
     }
+  }
+
+  // The group's clock stops following the host's audio clock when it
+  // stops, and follows it again once it has run for a moment.
+  followAudioClock(audio) {
+    clearTimeout(this.clockSettle);
+    this.clockSettle = null;
+    if (audio.context.state !== 'running') {
+      this.clock.stop(audio.audibleTime(performance.now()), performance.now() / 1000);
+      return;
+    }
+    this.clockSettle = setTimeout(() => {
+      this.clockSettle = null;
+      if (audio.context.state === 'running') {
+        this.clock.start(audio.audibleTime(performance.now()), performance.now() / 1000);
+        if (this.role === 'host') {
+          this.retimeNow();
+          this.finishRejoin();
+          this.maybeStart();
+        }
+      }
+    }, CLOCK_SETTLE);
+  }
+
+  // The time on the group's clock, on the host.
+  groupTime() {
+    const audio = this.audio();
+    return this.clock.time(audio ? audio.audibleTime(performance.now()) : 0, performance.now() / 1000);
   }
 
   // A tap in the lobby. The host applies it, and a guest sends it.
@@ -649,7 +700,8 @@ export class Group {
         this.maybeStart();
       }, SOUND_WAIT * 1000);
     }
-    if (audio?.context.state !== 'running') {
+    // The group's clock must follow the host's audio clock again first.
+    if (audio?.context.state !== 'running' || this.clock.stopped || this.clockSettle) {
       return;
     }
     if (!playing(this.lobby).every((number) => number === HOST || this.synced.has(number))) {
@@ -660,14 +712,15 @@ export class Group {
     }
     this.cancelSoundWait();
     const lobby = startSong(this.lobby);
-    const at = audio.audibleTime(performance.now()) + START_LEAD + this.startPause();
+    const at = this.groupTime() + START_LEAD + this.startPause();
     this.lobby = lobby;
     // Extra players' scores are left out of the group score.
     this.startTally(owners(lobby));
     this.sendAll({ type: 'lobby', lobby });
     this.sendAll({ type: 'start', at });
     this.render();
-    this.startHere(at);
+    this.startHere(this.clock.toLocal(at));
+    this.follow(at, (time) => this.clock.toLocal(time));
   }
 
   cancelSoundWait() {
@@ -716,6 +769,10 @@ export class Group {
   startHere(at) {
     if (!hasChosen(this.lobby, this.me)) {
       return;
+    }
+    const audio = this.audio();
+    if (audio) {
+      this.listen(audio);
     }
     const choice = this.lobby.choices[this.me];
     this.onStart({
@@ -869,7 +926,7 @@ export class Group {
         peer.send({
           type: 'pong',
           t0: message.t0,
-          th: audio ? audio.audibleTime(performance.now()) : 0,
+          th: this.groupTime(),
           running: audio?.context.state === 'running',
         });
       } else if (message.type === 'synced') {
@@ -1137,6 +1194,10 @@ export class Group {
       this.syncSent = true;
       this.peer.send({ type: 'synced' });
     }
+    if (this.rejoined && this.samples.length >= REJOIN_SAMPLES) {
+      this.retimeNow();
+      this.finishRejoin();
+    }
   }
 
   // Drops the clock samples, after a clock has jumped, and tells the host
@@ -1165,20 +1226,59 @@ export class Group {
       return;
     }
     this.startHere(toLocalTime(at, offset));
-    // The clocks drift apart during the song, so it follows the latest
-    // offset.
-    this.stopRetiming();
-    this.retimer = setInterval(() => {
+    this.follow(at, (time) => {
       const latest = this.offset();
-      if (latest !== null) {
-        this.onRetime(toLocalTime(at, latest));
-      }
-    }, RETIME_INTERVAL);
+      return latest === null ? null : toLocalTime(time, latest);
+    });
+  }
+
+  // During a song, this device follows the group's clock, on which the
+  // count-in starts at `at`: the clocks drift apart, and this device's
+  // stops while its audio is suspended. `toLocal(time)` gives a time on
+  // the group's clock on this device's, or null while it is not known.
+  follow(at, toLocal) {
+    this.stopRetiming();
+    this.following = { at, toLocal };
+    this.retimer = setInterval(() => this.retimeNow(), RETIME_INTERVAL);
+  }
+
+  retimeNow() {
+    const local = this.following?.toLocal(this.following.at) ?? null;
+    if (local !== null) {
+      this.onRetime(local);
+    }
   }
 
   stopRetiming() {
     clearInterval(this.retimer);
     this.retimer = null;
+    this.following = null;
+    this.finishRejoin();
+  }
+
+  // This device's audio runs again after being suspended during a song.
+  // Resolves once the song follows the group's clock again: on the host
+  // once its audio clock has settled, and on a guest once it has fresh
+  // pings. Gives up waiting after a while, as without a connection.
+  rejoin() {
+    this.finishRejoin();
+    // A host whose audio did not stop has nothing to wait for.
+    if (this.role === 'host' && !this.clock.stopped && !this.clockSettle) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => this.finishRejoin(), REJOIN_LIMIT);
+      this.rejoined = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  }
+
+  finishRejoin() {
+    const rejoined = this.rejoined;
+    this.rejoined = null;
+    rejoined?.();
   }
 
   status(text) {

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clockSample, driftRate, estimateOffset, recentSamples, retimeStep, toHostTime, toLocalTime } from '../js/clock.js';
+import {
+  clockSample, driftRate, estimateOffset, GroupClock, recentSamples, retimeStep, toHostTime, toLocalTime,
+} from '../js/clock.js';
 
 const near = (actual, expected, tolerance = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not near ${expected}`);
@@ -75,4 +77,46 @@ test('170 ppm of drift is followed with steps once a second', () => {
     current = retimeStep(current, target);
   }
   near(current, target, 1e-9);
+});
+
+test('the group clock follows the host\'s audio clock while it runs', () => {
+  const clock = new GroupClock();
+  near(clock.time(12.5, 1000), 12.5);
+  near(clock.toLocal(14), 14);
+});
+
+test('the group clock runs on while the host\'s audio clock is stopped', () => {
+  const clock = new GroupClock();
+  // The audio stops at 10 s, with the system clock at 1000 s.
+  clock.stop(10, 1000);
+  near(clock.time(10, 1030), 40);
+  // A second stop, as from another state change, changes nothing.
+  clock.stop(10, 1030);
+  near(clock.time(10, 1031), 41);
+});
+
+test('after a stop the group clock carries on without a jump', () => {
+  const clock = new GroupClock();
+  clock.stop(10, 1000);
+  // The audio runs again 30 s later, its own clock having moved on 0.2 s
+  // since it started again.
+  clock.start(10.2, 1030);
+  near(clock.time(10.2, 1030), 40);
+  near(clock.time(11.2, 1031), 41);
+  near(clock.offset, 29.8);
+  // A song set for 45 s on the group's clock is at 15.2 s on the host's.
+  near(clock.toLocal(45), 15.2);
+  // Starting again while running changes nothing.
+  clock.start(12, 1040);
+  near(clock.offset, 29.8);
+});
+
+test('stops add up', () => {
+  const clock = new GroupClock();
+  clock.stop(10, 1000);
+  clock.start(10, 1005);
+  clock.stop(20, 1015);
+  clock.start(20, 1025);
+  near(clock.offset, 15);
+  near(clock.time(21, 1026), 36);
 });

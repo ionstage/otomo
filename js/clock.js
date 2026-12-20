@@ -75,3 +75,43 @@ export function retimeStep(current, target, { maxStep = 0.002, jump = 0.03 } = {
   }
   return current + Math.max(-maxStep, Math.min(maxStep, gap));
 }
+
+// The group's clock on the host: the host's audio clock, carried on by a
+// clock that never stops while the audio clock is stopped, as when the
+// host's page is hidden and its audio suspended. Guests sync to it, so it
+// must not stop or jump. `local` is the host's audio time and `system` the
+// time on the never-stopping clock, both in seconds.
+export class GroupClock {
+  constructor() {
+    // The group's time minus the host's audio time.
+    this.offset = 0;
+    // While the audio clock is stopped, the group's time and the system
+    // time when it stopped.
+    this.stopped = null;
+  }
+
+  time(local, system) {
+    return this.stopped ? this.stopped.time + (system - this.stopped.system) : local + this.offset;
+  }
+
+  // The audio clock has stopped, at `local`.
+  stop(local, system) {
+    if (!this.stopped) {
+      this.stopped = { time: local + this.offset, system };
+    }
+  }
+
+  // The audio clock runs again, now at `local`: the group's time carries
+  // on from the system clock, and the offset takes up the difference.
+  start(local, system) {
+    if (this.stopped) {
+      this.offset = this.time(local, system) - local;
+      this.stopped = null;
+    }
+  }
+
+  // A time on the group's clock as a time on the host's audio clock.
+  toLocal(time) {
+    return time - this.offset;
+  }
+}

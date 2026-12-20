@@ -616,11 +616,19 @@ Leaving the page while playing alone, as by switching to another tab or
 app, pauses the song the same way, so the player comes back to the
 question. Otherwise the song would play on unseen, and in bursts where the
 browser slows a hidden page. Keep playing is also the tap iOS needs before
-the audio runs again. With several devices nothing pauses, as for Quit.
+the audio runs again.
 
-Every page suspends its audio while hidden, except during a song played
-with several devices, and the next tap that plays resumes it: Start, a tap
-in the lobby, or Play. iOS otherwise loses the sound of audio left running
+With several devices the song carries on for the others, but the player who
+leaves the page drops out of the sound: their device fades out, and plays
+nothing, not even the others' notes, until they come back. They find Quit's
+question for several devices, and Keep playing rejoins the song where the
+group has reached, with their buttons back once it has. Their notes missed
+meanwhile count as missed. The others hear their part fall silent. This
+holds for the host too: the group's clock, which the guests follow, runs on
+while the host's audio is stopped.
+
+Every page suspends its audio while hidden, and the next tap that plays
+resumes it: Start, a tap in the lobby, Keep playing, or Play. iOS otherwise loses the sound of audio left running
 in a hidden page. Back on the page it reports running, and its notes are
 scheduled, but nothing is heard. The composition tool first stops its
 playback, and a recording, keeping what was recorded. The listening page
@@ -1093,7 +1101,8 @@ The song tools follow once the format has settled.
   - After a song with several devices, the score area has one button,
     Continue, back to the lobby, where the turn has passed on. Leaving the
     group is in the lobby. Play again and Change song stay for one device.
-  - Nothing pauses with several devices. A guest's Quit asks to confirm with
+  - Nothing pauses with several devices (but see leaving the page under
+    [Quitting a song](#quitting-a-song)). A guest's Quit asks to confirm with
     the music still playing ("Leave this song? The others play on."), and
     takes only that player out of the song, back to the lobby. The host's
     Quit asks the same way ("End this song for everyone?") and ends the song

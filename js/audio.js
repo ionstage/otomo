@@ -19,6 +19,10 @@ import { fetchWithRetry } from './retry.js';
 const SCHEDULE_AHEAD = 0.15;
 const TICK_INTERVAL = 25;
 const START_DELAY = 0.2;
+// An autoplay note due longer ago than this, in seconds, is left out
+// rather than played late, as when a song with several devices jumps ahead
+// to where the group is after this device's audio was suspended.
+const LATE_LIMIT = 0.1;
 
 // The player's own part is slightly louder than autoplay. Each note is
 // played at these levels times its loudness, which is 1 for a note with no
@@ -426,14 +430,19 @@ export class AudioEngine {
   }
 
   // Schedules autoplay notes a short time ahead, so timer jitter does not
-  // affect when they sound.
+  // affect when they sound. Notes already well past are left out.
   schedule() {
-    const until = this.context.currentTime + SCHEDULE_AHEAD;
+    const now = this.context.currentTime;
+    const until = now + SCHEDULE_AHEAD;
     while (this.queueIndex < this.queue.length) {
       const { note, part } = this.queue[this.queueIndex];
       const start = this.songStart + note.start;
       if (start > until) {
         break;
+      }
+      if (start < now - LATE_LIMIT) {
+        this.queueIndex++;
+        continue;
       }
       const level = this.autoplayLevel * note.loudness;
       const bus = this.busFor(part);

@@ -645,11 +645,44 @@ function pauseGame() {
   askToQuit('alone');
 }
 
-// Carries on from exactly where the song paused, with no count-in.
-// Called from the user gesture, which resuming audio needs.
+// Leaving the page during a song with several devices: the song carries
+// on for the others, but this device's sound must stop, as iOS loses the
+// sound of audio left running in a hidden page. It fades out and is
+// suspended, and other players' notes are not played meanwhile, as they
+// would all sound at once when it runs again. Coming back finds Quit's
+// question, whose Keep playing rejoins the song where the group is.
+function leaveTogether() {
+  if (!game.confirming) {
+    pauseGame();
+  }
+  if (game.away) {
+    return;
+  }
+  game.away = true;
+  for (const voice of otherVoices.values()) {
+    voice.release();
+  }
+  otherVoices.clear();
+  audio.pause();
+}
+
+// Carries on from exactly where the song paused, with no count-in. With
+// several devices, after leaving the page, it rejoins the song where the
+// group is, and the buttons wait until it has. Called from the user
+// gesture, which resuming audio needs.
 async function resumeGame() {
   quitDialog.close();
   if (game?.confirming) {
+    const resumed = game;
+    if (game.away) {
+      const rejoined = group.rejoin();
+      game.away = false;
+      await audio.resume();
+      await rejoined;
+    }
+    if (game !== resumed || !game.confirming || game.score !== null) {
+      return;
+    }
     game.confirming = false;
     enableInput();
     return;
@@ -709,7 +742,7 @@ function quitGame() {
 // A chord sounds all its notes, and a drum hit rings out on its own.
 function playOtherNote(number, message) {
   const note = readNote(message);
-  if (!game?.together || !note) {
+  if (!game?.together || game.away || !note) {
     return;
   }
   // Their part's mix: its stereo position and reverb.
@@ -1032,15 +1065,18 @@ document.getElementById('quit-button').addEventListener('click', pauseGame);
 // does, and coming back finds the question. Otherwise the song would play on
 // unseen, or in bursts where the browser slows the page. Keep playing is
 // also the tap iOS needs before the audio runs again. With several devices
-// the song carries on, as it does for Quit. Otherwise the audio is
-// suspended, which iOS needs for it to sound again (see suspend in
-// audio.js), and the next Start or tap in the lobby resumes it.
+// the song carries on for the others, and this device rejoins it (see
+// leaveTogether). Otherwise the audio is suspended, which iOS needs for it
+// to sound again (see suspend in audio.js), and the next Start or tap in
+// the lobby resumes it.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden' || !audio) {
     return;
   }
   if (game && game.score === null) {
-    if (!game.together) {
+    if (game.together) {
+      leaveTogether();
+    } else {
       pauseGame();
     }
     return;
