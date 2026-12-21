@@ -877,8 +877,9 @@ later composition tool and MIDI converter will address.
   served over HTTP, by any static file server or a static host.
 - The game is published with GitHub Pages at https://www.ionstage.org/otomo/.
   A workflow deploys each push to `main`, copying only the files the game
-  needs to run (`index.html`, `css/`, `js/`, `songs/`, the composition
-  page in `compose/` and the instruments in `sounds/`). Documentation and
+  needs to run (`index.html`, the icons `icon.svg` and
+  `apple-touch-icon.png`, `css/`, `js/`, `songs/`, the composition page
+  in `compose/` and the instruments in `sounds/`). Documentation and
   tests are left out. The listening page for sound candidates
   (`trial/sounds/`) is kept in the repository but not published. The
   connection trial page for multiple devices, once in `trial/`, has been
