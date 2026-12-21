@@ -56,37 +56,39 @@
       <ul id="lobby-players" class="players"></ul>
     </section>
     <form id="setup-form" class="setup-form">
-      <ol class="steps">
-        <li class="step">
-          <label class="step-title" for="song-select">Choose a song</label>
-          <select id="song-select"></select>
-          <div class="buttons">
-            <label class="file-button">Play a song from a file… <input id="own-file" type="file"></label>
-          </div>
-          <p id="setup-message" class="message" role="alert"></p>
-          <p id="own-message" class="message" role="alert"></p>
-        </li>
-        <li class="step">
-          <p class="step-title" id="part-title">Choose a part of it</p>
-          <div id="part-choices" class="part-choices" role="group" aria-labelledby="part-title"></div>
-          <p class="described">
-            <span data-kind="melody" hidden>The melody, on the notes of a scale.</span><span data-kind="scale">A part on the notes of a scale.</span><span data-kind="chords" hidden>Chords, one on each button.</span><span data-kind="drums" hidden>Drum sounds, one on each button.</span>
-          </p>
-        </li>
-        <li class="step">
-          <p class="step-title" id="difficulty-title">Choose a difficulty</p>
-          <div id="difficulty-choices" class="difficulty-choices" role="group" aria-labelledby="difficulty-title">
-            <button type="button" data-difficulty="beginner" aria-pressed="false">Beginner</button>
-            <button type="button" data-difficulty="intermediate" aria-pressed="true">Intermediate</button>
-            <button type="button" data-difficulty="advanced" aria-pressed="false">Advanced</button>
-          </div>
-          <p class="described">
-            <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate">Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
-          </p>
-          <p class="described keys"><span data-level="beginner" hidden>On a keyboard: any of <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-level="intermediate"><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>.</span></span><span data-level="advanced" hidden><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd> for ♯ and <kbd>V</kbd> or <kbd>0</kbd> for ↑.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd>, <kbd>V</kbd> or <kbd>0</kbd>, or both.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>, both keys for a pair.</span></span></p>
-        </li>
-      </ol>
-      <button type="submit" class="primary start">Start</button>
+      <fieldset id="setup-choices" class="choices">
+        <ol class="steps">
+          <li class="step">
+            <label class="step-title" for="song-select">Choose a song</label>
+            <select id="song-select"></select>
+            <div class="buttons">
+              <label class="file-button">Play a song from a file… <input id="own-file" type="file"></label>
+            </div>
+            <p id="setup-message" class="message" role="alert"></p>
+            <p id="own-message" class="message" role="alert"></p>
+          </li>
+          <li class="step">
+            <p class="step-title" id="part-title">Choose a part of it</p>
+            <div id="part-choices" class="part-choices" role="group" aria-labelledby="part-title"></div>
+            <p class="described">
+              <span data-kind="melody" hidden>The melody, on the notes of a scale.</span><span data-kind="scale">A part on the notes of a scale.</span><span data-kind="chords" hidden>Chords, one on each button.</span><span data-kind="drums" hidden>Drum sounds, one on each button.</span>
+            </p>
+          </li>
+          <li class="step">
+            <p class="step-title" id="difficulty-title">Choose a difficulty</p>
+            <div id="difficulty-choices" class="difficulty-choices" role="group" aria-labelledby="difficulty-title">
+              <button type="button" data-difficulty="beginner" aria-pressed="false">Beginner</button>
+              <button type="button" data-difficulty="intermediate" aria-pressed="true">Intermediate</button>
+              <button type="button" data-difficulty="advanced" aria-pressed="false">Advanced</button>
+            </div>
+            <p class="described">
+              <span data-level="beginner" hidden>Only timing matters. Any button plays.</span><span data-level="intermediate">Press the right number.</span><span data-level="advanced" hidden><span data-for="scale">Numbers, plus ♯ and ↑.</span><span data-for="chords" hidden>Numbers, plus 9 and 0.</span><span data-for="drums" hidden>Every sound, both of a pair.</span></span>
+            </p>
+            <p class="described keys"><span data-level="beginner" hidden>On a keyboard: any of <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-level="intermediate"><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>.</span></span><span data-level="advanced" hidden><span data-for="scale">On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd> for ♯ and <kbd>V</kbd> or <kbd>0</kbd> for ↑.</span><span data-for="chords" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, with <kbd>C</kbd> or <kbd>9</kbd>, <kbd>V</kbd> or <kbd>0</kbd>, or both.</span><span data-for="drums" hidden>On a keyboard: <kbd>1</kbd>–<kbd>8</kbd>, and <kbd>C</kbd> or <kbd>9</kbd> and <kbd>V</kbd> or <kbd>0</kbd>, both keys for a pair.</span></span></p>
+          </li>
+        </ol>
+      </fieldset>
+      <button id="start-button" type="submit" class="primary start">Start</button>
       <p id="sound-status" class="hint" aria-live="polite"></p>
     </form>
     <section id="together" class="together" aria-labelledby="together-title">

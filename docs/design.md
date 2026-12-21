@@ -1934,7 +1934,10 @@ presets" in section 10). Agreed:
 - **Loading.** The game loads a song's instruments as soon as it is
   chosen, and lets go of those it does not use, to free their memory.
   Alone, a line under Start counts the instruments as they load, and
-  Start waits for them before the count-in, ten seconds at most. It
+  Start waits for them before the count-in, ten seconds at most. While
+  it waits, Start reads "Loading…" and is disabled, with the choices
+  above it, so the tap has an answer and what was chosen is what plays.
+  With the instruments loaded, Start starts at once. The line
   stays under Start, apart from the song's other messages under the
   song choice, because it explains the wait after Start is pressed.
   Any that could not be loaded are named there afterwards. When

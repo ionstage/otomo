@@ -32,6 +32,8 @@ const partChoices = document.getElementById('part-choices');
 const difficultyChoices = document.getElementById('difficulty-choices');
 const setupMessage = document.getElementById('setup-message');
 const soundStatus = document.getElementById('sound-status');
+const setupChoices = document.getElementById('setup-choices');
+const startButton = document.getElementById('start-button');
 const playSong = document.getElementById('play-song');
 const playPart = document.getElementById('play-part');
 const noteButtons = [...document.querySelectorAll('[data-button]')];
@@ -1031,21 +1033,26 @@ difficultyChoices.addEventListener('click', (event) => {
 });
 
 // Start resumes the audio during the tap, then waits for the song's
-// instruments before the count-in.
-let starting = false;
+// instruments before the count-in. While it waits it reads Loading…, and
+// it and the choices above it are disabled, so what was chosen is what
+// plays. With the instruments loaded it starts at once.
 setupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const song = songs[songSelect.value];
-  if (!song || starting) {
+  if (!song || startButton.disabled) {
     return;
   }
   startAudio();
   const difficulty = chosenDifficulty;
   const partIndex = chosenPart;
   if (!soundsReady(song)) {
-    starting = true;
+    setupChoices.disabled = true;
+    startButton.disabled = true;
+    startButton.textContent = 'Loading…';
     await waitForSounds(song);
-    starting = false;
+    setupChoices.disabled = false;
+    startButton.disabled = false;
+    startButton.textContent = 'Start';
   }
   startGame({ song, partIndex, difficulty });
 });

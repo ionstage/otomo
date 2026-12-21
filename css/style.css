@@ -392,6 +392,26 @@ h1 {
   padding: 0.7em;
 }
 
+/* The choices above Start, disabled while Start waits for the song's
+   instruments. The part and difficulty not chosen fade as after Ready in
+   the lobby. */
+.setup-form .choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.setup-form .choices:disabled :is(select, .file-button),
+.setup-form .part-choices button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.setup-form .choices:disabled .file-button input {
+  cursor: default;
+}
+
 .message {
   white-space: pre-line;
   color: #c0392b;
@@ -542,7 +562,7 @@ h1 {
   padding: 0.7em;
 }
 
-.lobby .start:disabled {
+:is(.lobby, .setup-form) .start:disabled {
   opacity: 0.6;
   cursor: default;
 }
