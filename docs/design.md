@@ -2757,20 +2757,13 @@ Credits".
   composition page at the very end. A song plays on its own screen, so
   the footer is out of sight while playing.
 
-## 10. Later
+### Release 1.0.0
 
-Additions and improvements still to come. Those under "Next" are taken
-up in the order listed. The others wait until their requirements, or
-their place in that order, are discussed.
-
-### Next
-
-#### Release 1.0.0
-
-The game is complete enough to be called a release: a milestone in its
-development, marked by the version tag `v1.0.0`. Development continues
-after it, and from then on each change is made on a branch rather than
-straight on `main`. Before the tag:
+Done: the version tag `v1.0.0` was pushed on 21 December 2026. The game
+was complete enough to be called a release, a milestone in its
+development. Development continues after it, and from then on each
+change is made on a branch rather than straight on `main`.
+Added for it:
 - **An icon.** Four short horizontal bars stepping up to the right, like
   notes in the roll playing a rising tune, in buttons 1, 3, 4 and 6's
   colours (red at the bottom, then yellow, green and blue), on a soft
@@ -2792,6 +2785,14 @@ straight on `main`. Before the tag:
   microphone are used only on the device.
 - **The repository's description** on GitHub, the same line as the
   pages' description.
+
+## 10. Later
+
+Additions and improvements still to come. Those under "Next" are taken
+up in the order listed. The others wait until their requirements, or
+their place in that order, are discussed.
+
+### Next
 
 #### Sound settings and presets
 
