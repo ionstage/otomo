@@ -1,7 +1,7 @@
 {
   "name": "synth-bell",
   "label": "Synth bell",
-  "title": "MuseScore General Fantasia, pad held, its filter held open",
+  "title": "MuseScore General Fantasia, pad held and open, released over 1.5 s",
   "description": "a synthesizer bell over a soft pad",
   "program": 88,
   "range": [
@@ -9,7 +9,7 @@
     96
   ],
   "slide": "bend",
-  "release": 4.999094040915632,
+  "release": 1.5,
   "recordings": [
     {
       "file": "c3.159c5ae333.m4a",
@@ -19,7 +19,7 @@
         8.122381,
         12.575488
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "ds3.762d33efd8.m4a",
@@ -29,7 +29,7 @@
         8.123379,
         11.867982
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "fs3.55738aa418.m4a",
@@ -39,7 +39,7 @@
         8.120249,
         11.269048
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "a3.f2c6208ab6.m4a",
@@ -49,7 +49,7 @@
         8.120204,
         12.078277
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "c4.824d02bffe.m4a",
@@ -59,7 +59,7 @@
         8.120658,
         11.449048
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "ds4.85058dbc54.m4a",
@@ -69,7 +69,7 @@
         8.121769,
         10.920567
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "fs4.f6fc9ac0f1.m4a",
@@ -79,7 +79,7 @@
         8.119932,
         10.473379
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "a4.f50aa6a810.m4a",
@@ -89,7 +89,7 @@
         8.120045,
         12.701429
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "c5.ef0629e8b3.m4a",
@@ -99,7 +99,7 @@
         8.119592,
         11.972109
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "ds5.61c6facee0.m4a",
@@ -109,7 +109,7 @@
         8.120816,
         11.360363
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "fs5.6e1239bb05.m4a",
@@ -119,7 +119,7 @@
         8.120363,
         10.844444
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "a5.221e6cf93d.m4a",
@@ -129,7 +129,7 @@
         8.120499,
         14.18059
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "c6.6b4d745346.m4a",
@@ -139,7 +139,7 @@
         8.120181,
         13.216122
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "ds6.e1d19d237e.m4a",
@@ -149,7 +149,7 @@
         8.119728,
         12.404898
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "fs6.0b8c05295a.m4a",
@@ -159,7 +159,7 @@
         8.120204,
         11.723537
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "a6.5d4f84b076.m4a",
@@ -169,7 +169,7 @@
         8.120068,
         12.470159
       ],
-      "release": 4.999094
+      "release": 1.5
     },
     {
       "file": "c7.5a73bc747b.m4a",
@@ -179,7 +179,7 @@
         8.137438,
         11.795488
       ],
-      "release": 4.999094
+      "release": 1.5
     }
   ],
   "source": {
@@ -188,7 +188,7 @@
     "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
-    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, sawstack layers' filter held open, sawstack layers held rather than fading, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, sawstack layers' filter held open, sawstack layers held rather than fading, fading on release over 1.5 s, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
-  "candidate": "synth-bell-musescore-open"
+  "candidate": "synth-bell-musescore-release1"
 }

@@ -2511,6 +2511,16 @@ repository). Done, and recorded in `docs/instruments-plan.md`. Agreed:
     closing halfway, the pad's filter held open (`filterSustain`):
     held at C5 it is −21.4 dB rather than −29.1, at C6 −25.2 rather
     than −35.0, and the pad keeps the brighter tone it starts with.
+  - The synth bell's notes then rang over the next ones, which the
+    user heard: it faded on release over its Synth Bell layer's 5 s,
+    still audible about 2 s after a note ended. The user chose, over
+    2.5 s and over its two bells 3 or 6 dB louder against the pad
+    (`layerLevels`) for a stronger attack, a release of 1.5 s alone
+    (`releaseTime`), audible about 0.3 s after a note ends. Its
+    recordings are unchanged, so held notes and the balance with other
+    instruments are as before. Louder bells would have raised the
+    strike by 1 to 4 dB, the whole then lowered by 0.6 or 1.9 dB to
+    keep its first second at the shared loudness, held notes with it.
   - The sound tool reports a loop whose level changes by more than
     2 dB from its start to its end, or whose end is more than 15%
     brighter or duller than its start. A loop that repeats its
