@@ -1703,7 +1703,12 @@ recording and turning it into notes. Agreed:
   the game does, at a chosen difficulty, and plays the song from a
   chosen bar, with no count-in, with parts muted or played alone. The
   roll waits at that bar until its sound is heard. While the text has
-  mistakes, the preview keeps the last song without them.
+  mistakes, the preview keeps the last song without them. Opening a
+  file starts the preview afresh, as when the page opens: playback
+  stops, and the part shown, the difficulty, the position and each
+  part's mute and solo go back to their first values, with no preview
+  until the new song reads without mistakes. A recorded phrase not yet
+  put in the text is kept, for the song opened.
 - **The preview's instruments.** Each part plays its sampled
   instrument, as in the game. The page loads a song's instruments as
   soon as its text reads without mistakes, and again whenever a part
