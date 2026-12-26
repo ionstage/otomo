@@ -885,6 +885,24 @@ later composition tool and MIDI converter will address.
   connection trial page for multiple devices, once in `trial/`, has been
   removed; it is in the git history before its removal, for example at
   commit 8b3323a.
+- Versions follow semantic versioning, measured against what players and
+  song writers rely on: song files and their text notation, playing
+  together, and the game itself. A major version means a song file or
+  text that used to work no longer does; a new `format` that the game
+  reads alongside the old one is not. A minor version brings something
+  new, such as an item under "Next" in section 10, new instruments or
+  songs, or a format addition that older files do not need. A patch is
+  fixes, wording and small adjustments. A change to the connection data
+  between devices also raises `VERSION` in `js/signal.js`, apart from
+  the release number.
+- Each change is made on a branch named for it and merged into `main`
+  through a pull request with a merge commit, which keeps the branch's
+  own commits. Every merge deploys, so `main` is always the published
+  game. A release is a milestone, usually after an item under "Next" or
+  a group of fixes, with no fixed schedule. It is an annotated tag such
+  as `v1.0.0` on `main`, with a GitHub Release saying for players what
+  is new. Section 9 keeps the detailed record, so there is no changelog
+  file.
 - The Web Audio clock is the single time reference. Autoplay
   notes are scheduled slightly ahead on that clock, and key and touch events
   are converted to the same clock for judging.
@@ -2794,6 +2812,20 @@ their place in that order, are discussed.
 
 ### Next
 
+#### The version in the game
+
+The game shows its version, so that a report of a problem can say which
+one it was:
+- The version, such as `1.0.0`, is in a small module, `js/version.js`,
+  and nowhere else in the code. It is changed by hand on the branch that
+  prepares a release, before the tag.
+- The footer on every screen that has one shows it as "v1.0.0", after
+  the copyright notice: "© 2026 iOnStage · v1.0.0 · Source on GitHub ·
+  Credits". It links to that version's GitHub Release, in a new tab, like
+  the footer's other links.
+- Between releases the published game shows the last release's version,
+  with any changes merged since.
+
 #### Sound settings and presets
 
 Each part's sound characteristics (envelope, modulation, effects and
@@ -2873,6 +2905,15 @@ a different musical character or a new style. Agreed for then:
 - Any of them may be somewhat longer or harder than the "short and
   easy" built-in songs (see "The songs arranged again for the new
   instruments").
+
+#### Checking versions when joining
+
+A page left open from an older deploy could join a group running a newer
+one. The connection data carries its own version (see section 7), but
+the messages during play do not. Once the game shows its version (see
+"The version in the game"), a device joining could compare it with the
+host's and be told to reload. Whether it is needed is still to be
+discussed.
 
 #### Online play
 
