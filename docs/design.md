@@ -455,6 +455,13 @@ A finger or mouse held on a note button can slide onto another without lifting:
   octave, changing the held modifiers as it crosses. Leaving the modifiers
   keeps what it held until the finger lifts.
 
+Turning the screen releases every held button at that moment, as Quit
+does, even under a finger still on the screen, since the buttons all move.
+A note held through it scores as released there. A finger's lift and
+cancel are heard wherever they land: on iPhone Safari a finger held still
+through a rotation is cancelled on whatever lies under its old position on
+the turned screen, and a button listening only to itself stayed lit.
+
 ### Button colours
 
 Each note button has its own colour, a rainbow by button position, so a bar
