@@ -31,6 +31,8 @@
 // - pitchCheck: { mode, reason }: a check that only warns, keeping every
 //   recording, or is skipped, for recordings that confuse the measure,
 //   with the reason.
+// - sourceTuning: { reason }: every recording keeps its source's tuning,
+//   rather than the pitch it is measured at, with the reason.
 // - holdLayers: the starts of the names of samples whose layers hold
 //   their level once risen, rather than falling to their sustain level, as a pad does.
 // - roll: { from, speed, level, rise, cut, loop, release }, a held note
@@ -394,7 +396,8 @@ const LIST = [
   // each recording's loudness undid that (see recordingGains). Its
   // attenuation counts at 0.4, as FluidSynth, and so MuseScore, plays it.
   { id: 'piano-musescore', instrument: 'piano', title: 'MuseScore General grand piano', source: 'musescore', type: 'sf2',
-    balance: 'source', attenuationScale: 0.4, bank: 0, program: 0, credit: '"Splendid Grand" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain' },
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 0, credit: '"Splendid Grand" for AKAI S5000, a Steinway Model D, by AKAI, edited by S. Christian Collins, public domain',
+    sourceTuning: { reason: 'a piano is tuned progressively sharper towards its treble, and its strings\' overtones confuse the measure there' } },
 
   { id: 'strings-vsco', instrument: 'strings', title: 'VSCO 2 CE violins, violas and cellos', source: 'vsco', type: 'sfz',
     parts: [

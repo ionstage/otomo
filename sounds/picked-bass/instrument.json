@@ -14,7 +14,7 @@
     {
       "file": "e1.aa368e03f8.m4a",
       "note": 28,
-      "tune": -8,
+      "tune": -11,
       "loop": null,
       "release": 0.200036,
       "keys": [
@@ -25,7 +25,7 @@
     {
       "file": "fs1.bf858a54ea.m4a",
       "note": 30,
-      "tune": -10,
+      "tune": -14,
       "loop": null,
       "release": 0.200036,
       "keys": [
@@ -47,7 +47,7 @@
     {
       "file": "as1.fdccb184a9.m4a",
       "note": 34,
-      "tune": 0,
+      "tune": -2,
       "loop": null,
       "release": 0.200036,
       "keys": [
@@ -58,7 +58,7 @@
     {
       "file": "c2.b793f1a367.m4a",
       "note": 36,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.200036,
       "keys": [
@@ -80,7 +80,7 @@
     {
       "file": "f2.6d454b3b88.m4a",
       "note": 41,
-      "tune": 1,
+      "tune": 2,
       "loop": null,
       "release": 0.200036,
       "keys": [
@@ -91,7 +91,7 @@
     {
       "file": "g2.2255ee369e.m4a",
       "note": 43,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.200036,
       "keys": [

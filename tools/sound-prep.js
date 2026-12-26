@@ -266,6 +266,35 @@ export function estimatePitch(samples, rate, { lowest = 25, highest = 4200 } = {
   return null;
 }
 
+// A recording's tuning in cents, the `tune` that plays it at `note`, from
+// its pitch measured every `step` seconds between samples `from` and `to`,
+// its steady part: the middle of the readings within `near` semitones of
+// the pitch it is expected to sound. Null, with the reason, unless there
+// are at least `fewest` readings and they lie within `steady` semitones
+// of one another: a sound whose pitch wobbles, beats or has overtones out
+// of tune, such as a choir, a pad or a marimba's low bars, has no one
+// pitch to tune by.
+export function measureTuning(samples, rate, { from, to, note, expected, step = 0.1, near = 0.4, fewest = 3, steady = 0.1 }) {
+  const span = Math.round(rate * 0.25);
+  const readings = [];
+  for (let at = from; at + span <= to; at += Math.round(rate * step)) {
+    const pitch = estimatePitch(samples.subarray(at, at + span), rate);
+    if (pitch !== null && Math.abs(pitch - expected) <= near) {
+      readings.push(pitch);
+    }
+  }
+  if (readings.length < fewest) {
+    return { tune: null, reason: `its pitch was measured only ${readings.length} times` };
+  }
+  readings.sort((a, b) => a - b);
+  const spread = readings[readings.length - 1] - readings[0];
+  if (spread > steady) {
+    return { tune: null, reason: `its pitch moves over ${Math.round(spread * 100)} cents` };
+  }
+  const middle = readings[Math.floor(readings.length / 2)];
+  return { tune: Math.round((note - middle) * 100), reason: null };
+}
+
 const NAMES = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
 
 // A note's name for a file, such as c4 or fs4.

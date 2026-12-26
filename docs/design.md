@@ -2843,6 +2843,39 @@ one it was:
 - Between releases the published game shows the last release's version,
   with any changes merged since.
 
+### Instruments tuned by their measured pitch
+
+The user heard the alto sax slightly out of tune with the other
+instruments, most around F#4. Measured, its recordings sounded up to
+11 cents from the pitch their SoundFont tuning gave, and the flute's
+up to 11 the other way: at F#4, where both play their G4 recording a
+semitone lower, they were 12 cents apart. A comparison page that played
+both with the stored and the measured tunings made the difference
+clear. Agreed:
+- **A recording's tuning is its measured pitch.** `tools/prepare-sounds.js`
+  measures each pitched recording over its steady part, its loop or,
+  played once, from 0.15 s to 1.5 s, every 0.1 s, and writes the tuning
+  that plays it at its note (`measureTuning` in `tools/sound-prep.js`),
+  in place of its source's. The game plays it as before, so only the
+  descriptions change, not the recordings.
+- **Only a steady pitch tunes it.** A recording keeps its source's
+  tuning, with a warning, when its pitch was measured fewer than three
+  times within 0.4 semitones of where it should sound, or when the
+  readings lie more than 10 cents apart, as a choir, a pad, a marimba's
+  low bars or a pizzicato does. One whose pitch check is skipped (the
+  bells, the timpani, the rock guitar's chords, the orchestra hit) or
+  above C7 keeps its source's too.
+- **The piano keeps its source's tuning** (`sourceTuning`, with its
+  reason). Its treble measured progressively flatter than its tuning,
+  to 89 cents at B7, which is mostly the stretch a piano is tuned with,
+  sharper towards the top, its strings' overtones misleading the
+  measure; its middle and low notes already matched.
+- Of the 53 sampled pitched instruments, 47 changed, most by up to 5
+  cents, some by 10 to 19 (the bassoon, the cello, the pizzicato
+  strings, the synth pad, the pipe organ, the alto sax and the flute).
+  65 recordings keep their source's tuning. Drum kits and the
+  instruments made in code are not changed.
+
 ## 10. Later
 
 Additions and improvements still to come. Those under "Next" are taken
