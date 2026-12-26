@@ -2876,6 +2876,18 @@ clear. Agreed:
   65 recordings keep their source's tuning. Drum kits and the
   instruments made in code are not changed.
 
+### Release 1.0.1
+
+A patch release, the version tag `v1.0.1`, gathering the fixes and
+small adjustments merged since 1.0.0, all recorded above or beside
+what they change:
+- The game's version shown in every footer (see "The version in the
+  game").
+- Held buttons released when the screen turns.
+- The composition page's preview started afresh when a file is opened.
+- The music box's octave sounding a fixed 49 ms after its strike.
+- The instruments tuned by their measured pitch (see above).
+
 ## 10. Later
 
 Additions and improvements still to come. Those under "Next" are taken

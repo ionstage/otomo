@@ -2,7 +2,7 @@
 // changed by hand on the branch that prepares a release, before the tag.
 // See "The version in the game" in section 9 of docs/design.md.
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 // The GitHub Release for this version.
 export const RELEASE_URL = `https://github.com/ionstage/otomo/releases/tag/v${VERSION}`;
