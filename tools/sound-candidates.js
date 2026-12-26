@@ -21,6 +21,13 @@
 // stereo pair mixed, held or fading alike.
 // - layers: keep every layer of a held preset, not only the first, each
 //   pitched to the recording's note and with its own envelope.
+// - step: one recording every this many semitones, rather than every
+//   STEP, so that 1 makes every key its own recording, never pitched by
+//   the game.
+// - leadDelay: seconds, for a layered preset. A layer whose sample begins
+//   with silence, as a delay, has it cut and starts this long after the
+//   note instead, with its envelope running from the note. Pitched, the
+//   silence would last longer below the sample's root and less above it.
 // - pitchCheck: { mode, reason }: a check that only warns, keeping every
 //   recording, or is skipped, for recordings that confuse the measure,
 //   with the reason.
@@ -848,7 +855,12 @@ const LIST = [
   musescore('brass-section', 61),
   musescore('choir', 52),
   musescore('orchestra-hit', 55, { pitchCheck: { mode: 'skip', reason: 'it is a chord of the whole orchestra, with no one pitch to measure' } }),
-  musescore('music-box', 10, { layers: true }),
+  // The music box's octave layer begins with 49 ms of silence, so that
+  // it sounds just after the strike. Pitched with the sample, that gap ran
+  // from 23 to 74 ms, jumping where the layer's sample changes, so it is
+  // played as a fixed delay, and each key is its own recording so that
+  // the game does not pitch it either.
+  musescore('music-box', 10, { layers: true, step: 1, leadDelay: 0.049 }),
   musescore('vibraphone', 11),
   // The rolls are made key by key (`layers`), the strike pitched to each
   // before it rolls, so that the game pitches a roll by at most 1.5
