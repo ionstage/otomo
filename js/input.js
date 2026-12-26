@@ -140,6 +140,24 @@ export class Input {
     window.addEventListener('keydown', (event) => this.handleKeyDown(event));
     window.addEventListener('keyup', (event) => this.handleKeyUp(event));
     window.addEventListener('blur', () => this.releaseAll(performance.now()));
+    // A finger's moves, lift and cancel are heard wherever they land and
+    // matched by pointer. Capture takes effect only at the pointer's next
+    // event, so a finger held still has none, and iOS sends the cancel for
+    // a rotation to whatever is under the finger's old position on the
+    // turned screen, often the page itself.
+    window.addEventListener('pointermove', (event) => this.slide(event));
+    const end = (event) => this.up(`pointer:${event.pointerId}`, timeOf(event));
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('lostpointercapture', end);
+    // Turning the screen moves every button, so whatever is held is
+    // released then, even under a finger still on the screen.
+    const turned = (event) => this.releaseAll(timeOf(event));
+    if (screen.orientation) {
+      screen.orientation.addEventListener('change', turned);
+    } else {
+      window.addEventListener('orientationchange', turned);
+    }
     for (const element of noteButtons) {
       this.attachPointer(element, () => ({ type: 'note', button: Number(element.dataset.button) }));
     }
@@ -204,15 +222,11 @@ export class Input {
   }
 
   // `controlAt` gives the control under a pointer going down on `element`.
-  // Only events that `accepts` are handled.
+  // Only presses that `accepts` are handled. What the pointer does next is
+  // heard on the window (see the constructor).
   attachPointer(element, controlAt, accepts = () => true) {
-    const listen = (type, handler) => element.addEventListener(type, (event) => {
-      if (accepts(event)) {
-        handler(event);
-      }
-    });
-    listen('pointerdown', (event) => {
-      const control = this.enabled && event.button === 0 ? controlAt(event) : null;
+    element.addEventListener('pointerdown', (event) => {
+      const control = this.enabled && event.button === 0 && accepts(event) ? controlAt(event) : null;
       if (!control) {
         return;
       }
@@ -220,12 +234,11 @@ export class Input {
       element.setPointerCapture(event.pointerId);
       this.down(`pointer:${event.pointerId}`, control, timeOf(event));
     });
-    listen('pointermove', (event) => this.slide(event));
-    const end = (event) => this.up(`pointer:${event.pointerId}`, timeOf(event));
-    listen('pointerup', end);
-    listen('pointercancel', end);
-    listen('lostpointercapture', end);
-    listen('contextmenu', (event) => event.preventDefault());
+    element.addEventListener('contextmenu', (event) => {
+      if (accepts(event)) {
+        event.preventDefault();
+      }
+    });
   }
 
   down(id, control, time) {
