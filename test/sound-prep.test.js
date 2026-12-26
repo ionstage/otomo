@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   applyEnvelope, attributionList, peak, rms, envelope, evenOut, evenTone, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
-  hashedName, instrumentList, layerShift, leadingSilence, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
+  hashedName, instrumentList, layerShift, leadingSilence, measureTuning, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, steadiestStretch, evenLevel, unrollLoop,
 } from '../tools/sound-prep.js';
 import { readInstrument } from '../js/instruments.js';
@@ -204,6 +204,31 @@ test('a steady tone\'s pitch is found', () => {
     assert.ok(Math.abs(found - midi) < 0.1, `${midi} was found as ${found}`);
   }
   assert.equal(estimatePitch(new Float32Array(RATE)), null);
+});
+
+test('a recording\'s tuning is the pitch it is measured at over its steady part', () => {
+  const freq = (midi) => 440 * 2 ** ((midi - 69) / 12);
+  const options = { from: 0, to: 2 * RATE, note: 66 };
+  // A recording of F#4 sounding 12 cents flat is tuned up by 12 cents.
+  assert.deepEqual(measureTuning(sine(freq(65.88), 2), RATE, { ...options, expected: 66 }), { tune: 12, reason: null });
+  // One named an octave below what it sounds, with its source's tuning
+  // saying so, is tuned from where it sounds.
+  assert.equal(measureTuning(sine(freq(78.05), 2), RATE, { ...options, expected: 78 }).tune, -1205);
+  // Silence has no pitch, and a note too short has too few readings.
+  assert.equal(measureTuning(new Float32Array(2 * RATE), RATE, { ...options, expected: 66 }).tune, null);
+  assert.equal(measureTuning(sine(freq(66), 0.4), RATE, { ...options, to: 0.4 * RATE, expected: 66 }).tune, null);
+});
+
+test('a recording whose pitch moves is not tuned by it', () => {
+  // A second whose pitch rises by 30 cents halfway.
+  const low = sine(440, 1);
+  const high = sine(440 * 2 ** (0.3 / 12), 1);
+  const both = new Float32Array(2 * RATE);
+  both.set(low);
+  both.set(high, RATE);
+  const result = measureTuning(both, RATE, { from: 0, to: 2 * RATE, note: 69, expected: 69 });
+  assert.equal(result.tune, null);
+  assert.match(result.reason, /moves over 30 cents/);
 });
 
 const piano = {

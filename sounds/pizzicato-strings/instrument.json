@@ -91,7 +91,7 @@
     {
       "file": "ds4.2a8db70e92.m4a",
       "note": 63,
-      "tune": 0,
+      "tune": -4,
       "loop": null,
       "release": 6.430576,
       "keys": [
@@ -124,7 +124,7 @@
     {
       "file": "d5.fc90af6bbf.m4a",
       "note": 74,
-      "tune": 0,
+      "tune": -15,
       "loop": null,
       "release": 5.315079,
       "keys": [
@@ -146,7 +146,7 @@
     {
       "file": "b5.60dbbf8e7d.m4a",
       "note": 83,
-      "tune": 0,
+      "tune": -10,
       "loop": null,
       "release": 4.627379,
       "keys": [
@@ -157,7 +157,7 @@
     {
       "file": "e6.6e4aa481f2.m4a",
       "note": 88,
-      "tune": 0,
+      "tune": -10,
       "loop": null,
       "release": 9.998188,
       "keys": [

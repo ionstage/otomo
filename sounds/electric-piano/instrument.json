@@ -28,42 +28,42 @@
     {
       "file": "as1.6a434a5863.m4a",
       "note": 34,
-      "tune": 0,
+      "tune": 2,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "cs2.5d911cea65.m4a",
       "note": 37,
-      "tune": 0,
+      "tune": 3,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "e2.35cdbfb7b8.m4a",
       "note": 40,
-      "tune": 0,
+      "tune": 2,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "g2.36155c1c41.m4a",
       "note": 43,
-      "tune": 0,
+      "tune": 2,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "as2.eed68762ec.m4a",
       "note": 46,
-      "tune": 0,
+      "tune": 1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "cs3.197f04dfc9.m4a",
       "note": 49,
-      "tune": 0,
+      "tune": 1,
       "loop": null,
       "release": 0.5
     },
@@ -77,7 +77,7 @@
     {
       "file": "g3.df62413e7a.m4a",
       "note": 55,
-      "tune": 0,
+      "tune": 1,
       "loop": null,
       "release": 0.5
     },
@@ -105,7 +105,7 @@
     {
       "file": "g4.4facd96d62.m4a",
       "note": 67,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
@@ -126,49 +126,49 @@
     {
       "file": "e5.b8240139ed.m4a",
       "note": 76,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "g5.175f9225ec.m4a",
       "note": 79,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "as5.46928586ef.m4a",
       "note": 82,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "cs6.4c41f5198f.m4a",
       "note": 85,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "e6.cbc54f48c0.m4a",
       "note": 88,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "g6.b79e472777.m4a",
       "note": 91,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },
     {
       "file": "as6.dcc8ab259a.m4a",
       "note": 94,
-      "tune": 0,
+      "tune": -1,
       "loop": null,
       "release": 0.5
     },

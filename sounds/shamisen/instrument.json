@@ -25,7 +25,7 @@
     {
       "file": "fs3.d7c9f85737.m4a",
       "note": 54,
-      "tune": 1,
+      "tune": 2,
       "loop": null,
       "release": 1.249774,
       "keys": [
@@ -36,7 +36,7 @@
     {
       "file": "c4.2d9542742f.m4a",
       "note": 60,
-      "tune": 0,
+      "tune": 1,
       "loop": null,
       "release": 1.249774,
       "keys": [
@@ -58,7 +58,7 @@
     {
       "file": "c5.3af76b782f.m4a",
       "note": 72,
-      "tune": 0,
+      "tune": 1,
       "loop": null,
       "release": 1.249774,
       "keys": [
@@ -69,7 +69,7 @@
     {
       "file": "fs5.eac85745a4.m4a",
       "note": 78,
-      "tune": 1,
+      "tune": 2,
       "loop": null,
       "release": 1.249774,
       "keys": [

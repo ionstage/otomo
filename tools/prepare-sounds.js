@@ -30,7 +30,7 @@ import { renderNoise } from './nes-noise.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
   applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
-  estimatePitch, gainToDb, hashedName, instrumentList, layerShift, leadingSilence, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
+  estimatePitch, gainToDb, hashedName, instrumentList, layerShift, leadingSilence, mixLayers, noteFileName, noteFromName, measureTuning, peak, pitchVerdict,
   recordingGains, rollNote, evenLevel, evenTone, seededRandom, steadiestStretch, soundBounds, steadyPart, unrollLoop, evenOut,
 } from './sound-prep.js';
 
@@ -116,6 +116,10 @@ const WRONG_NOTE = 1;
 // Above C7, a sample lasts too few samples for the measure to be sure,
 // so higher recordings are not checked.
 const HIGHEST_MEASURED = 96;
+
+// A recording's pitch must hold within this many semitones over its
+// steady part for it to be tuned by it (see measureTuning).
+const TUNING_STEADY = 0.1;
 
 const SECONDS_FETCHED_FOR_HELD_NOTES = 6;
 
@@ -784,6 +788,28 @@ async function preparePitched(candidate, recording) {
   if (verdict.warning) {
     warnings.push(`${noteFileName(recording.note)}: ${verdict.warning}`);
   }
+  // Its tuning is the pitch it is measured at over its steady part, its
+  // loop or, played once, from 0.15 s to 1.5 s, rather than its source's,
+  // which may leave it some cents out of tune with other instruments. A
+  // recording whose pitch cannot be measured steadily keeps its source's,
+  // as does one whose check is skipped, one above C7, and every one of a
+  // candidate that keeps its source's tuning (`sourceTuning`).
+  let tune = recording.tune;
+  if (!candidate.sourceTuning && check?.mode !== 'skip' && expected <= HIGHEST_MEASURED) {
+    const measuredTuning = measureTuning(samples, RATE, {
+      from: at,
+      to: loop ? loop[1] : Math.min(samples.length, Math.round(RATE * 1.5)),
+      note: recording.note,
+      expected,
+      near: PITCH_TOLERANCE,
+      steady: TUNING_STEADY,
+    });
+    if (measuredTuning.tune === null) {
+      warnings.push(`${noteFileName(recording.note)}: ${measuredTuning.reason}, so it keeps its source's tuning`);
+    } else {
+      tune = measuredTuning.tune;
+    }
+  }
   // Every note is measured over its first second, as a song's notes are
   // mostly short: a held note that swells slowly would otherwise sound
   // quieter in a song than one that starts at once. Its peak is measured
@@ -796,7 +822,7 @@ async function preparePitched(candidate, recording) {
   // release.
   const releases = recording.layers.map((layer) => layer.release).filter((r) => r !== undefined);
   const release = candidate.roll ? candidate.roll.release : releases.length > 0 ? Math.max(...releases) : null;
-  return { samples, measures, description: { note: recording.note, tune: recording.tune, loop, release }, warnings };
+  return { samples, measures, description: { note: recording.note, tune, loop, release }, warnings };
 }
 
 // The hits of each drum sound: each a list of layers.
@@ -1163,6 +1189,9 @@ async function prepareSynth(candidate) {
 async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
   if (candidate.pitchCheck && !candidate.pitchCheck.reason) {
     throw new Error(`${candidate.id}: a pitch check that only warns or is skipped needs its reason.`);
+  }
+  if (candidate.sourceTuning !== undefined && !candidate.sourceTuning?.reason) {
+    throw new Error(`${candidate.id}: keeping its source's tuning needs its reason.`);
   }
   const sourceName = candidate.sourceName;
   const licence = await checkLicence(sourceName);
