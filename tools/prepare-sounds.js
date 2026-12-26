@@ -363,9 +363,11 @@ async function loadSf2(sourceName) {
 // once it has risen, rather than falling to its sustain level (see `holdLayers` in
 // tools/sound-candidates.js). A layer named in `filters`, the same way,
 // has its modulation envelope settle at that share of its peak, so that a
-// filter it opens closes only so far (see `filterSustain`).
-function sf2Layers(font, zones, scale = 1, held = [], filters = {}) {
+// filter it opens closes only so far (see `filterSustain`). A layer named
+// in `levels`, the same way, is that many dB louder (see `layerLevels`).
+function sf2Layers(font, zones, scale = 1, held = [], filters = {}, levels = {}) {
   const sustainOf = (name) => Object.entries(filters).find(([prefix]) => name.startsWith(prefix))?.[1];
+  const levelOf = (name) => Object.entries(levels).find(([prefix]) => name.startsWith(prefix))?.[1] ?? 0;
   const shaped = (zone) => {
     const sustain = sustainOf(zone.sample.name);
     return sustain === undefined ? zone.shaping
@@ -378,7 +380,7 @@ function sf2Layers(font, zones, scale = 1, held = [], filters = {}) {
     end: zone.end,
     rate: zone.sample.rate,
     loop: zone.loop,
-    gain: -zone.attenuation * scale - zone.modulatedAttenuation,
+    gain: -zone.attenuation * scale - zone.modulatedAttenuation + levelOf(zone.sample.name),
     note: zone.note,
     tune: zone.tune,
     envelope: held.some((name) => zone.sample.name.startsWith(name)) ? { ...zone.envelope, sustain: 0 } : zone.envelope,
@@ -402,7 +404,7 @@ async function layersAt(candidate, key, part) {
   // or fading alike. A held note's sides loop differently, so each is
   // written out and the mix is looped afresh (see mixedRecording).
   const zones = sf2Zones(font.mapping, candidate.bank, candidate.program, key, SOUNDFONT_VELOCITY);
-  return sf2Layers(font, zones, candidate.attenuationScale, candidate.holdLayers, candidate.filterSustain);
+  return sf2Layers(font, zones, candidate.attenuationScale, candidate.holdLayers, candidate.filterSustain, candidate.layerLevels);
 }
 
 // A SoundFont layer whose sample begins with at least this long a
@@ -817,11 +819,11 @@ async function preparePitched(candidate, recording) {
   const level = await loudness(samples.subarray(0, Math.round(RATE * LOUDNESS_SPAN)));
   const measures = { level, peak: peak(samples) };
   // A SoundFont's note fades on release as its zones say, the longest of
-  // its layers'.
+  // its layers', unless the candidate sets its own (`releaseTime`).
   // A roll stops on release, its last strikes ringing over the roll's own
   // release.
   const releases = recording.layers.map((layer) => layer.release).filter((r) => r !== undefined);
-  const release = candidate.roll ? candidate.roll.release : releases.length > 0 ? Math.max(...releases) : null;
+  const release = candidate.roll ? candidate.roll.release : candidate.releaseTime ?? (releases.length > 0 ? Math.max(...releases) : null);
   return { samples, measures, description: { note: recording.note, tune, loop, release }, warnings };
 }
 
@@ -1116,6 +1118,12 @@ function changesMade(candidate) {
   }
   if (candidate.holdLayers) {
     changes.push(`${candidate.holdLayers.join(', ')} layers held rather than fading`);
+  }
+  if (candidate.layerLevels) {
+    changes.push(Object.entries(candidate.layerLevels).map(([name, db]) => `${name} layers ${Math.abs(db)} dB ${db > 0 ? 'louder' : 'quieter'}`).join(', '));
+  }
+  if (candidate.releaseTime !== undefined) {
+    changes.push(`fading on release over ${candidate.releaseTime} s`);
   }
   if (candidate.join) {
     changes.push('notes joined into chords');

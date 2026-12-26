@@ -534,6 +534,26 @@ const LIST = [
   { id: 'synth-bell-musescore-half', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held, its filter closing halfway', source: 'musescore', type: 'sf2',
     balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 0.5 },
     pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  // Trials: only a shorter release, its layers as they are, as its bell
+  // rings on for 5 s after a note ends, over the next.
+  { id: 'synth-bell-musescore-release2', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held and open, released over 2.5 s', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 1 }, releaseTime: 2.5,
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  { id: 'synth-bell-musescore-release1', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held and open, released over 1.5 s', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 1 }, releaseTime: 1.5,
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  // Trials: its two bells, the DX7 Wave and Synth Bell layers, louder
+  // against the pad, for a stronger attack, and a shorter release, as its
+  // bell rings on for 5 s after a note ends, over the next. A subtle and
+  // a stronger version, each set by ear against the chosen one.
+  { id: 'synth-bell-musescore-bells3', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held and open, its bells 3 dB louder, released over 2.5 s', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 1 },
+    layerLevels: { 'DX7 Wave': 3, 'Synth Bell': 3 }, releaseTime: 2.5,
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
+  { id: 'synth-bell-musescore-bells6', instrument: 'synth-bell', title: 'MuseScore General Fantasia, pad held and open, its bells 6 dB louder, released over 1.5 s', source: 'musescore', type: 'sf2',
+    balance: 'source', attenuationScale: 0.4, bank: 0, program: 88, layers: true, holdLayers: ['sawstack'], filterSustain: { sawstack: 1 },
+    layerLevels: { 'DX7 Wave': 6, 'Synth Bell': 6 }, releaseTime: 1.5,
+    pitchCheck: { mode: 'skip', reason: 'its bells are inharmonic, so the measure finds the wrong partial, an octave or more off' } },
   // The distorted guitars are held at full level, rather than falling to
   // MuseScore General's sustain level or dying away, as distortion
   // sustains a note for as long as it is played.
@@ -954,7 +974,7 @@ export const CHOSEN = {
   'supersaw': 'supersaw-code',
   '8-bit-synth': '8-bit-synth-code',
   '8-bit-synth-bass': '8-bit-synth-bass-code',
-  'synth-bell': 'synth-bell-musescore-open',
+  'synth-bell': 'synth-bell-musescore-release1',
   'synth-pad': 'synth-pad-musescore',
   'pop-drums': 'pop-drums-musescore',
   'rock-drums': 'rock-drums-musescore-power',
