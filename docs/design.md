@@ -2752,8 +2752,8 @@ MIDI import and export and the composition page. Agreed:
 ### A footer with the source and the credits
 
 One centred line of small, muted text, quieter than the hints and clearly
-apart from the game's buttons: "© 2026 iOnStage · Source on GitHub ·
-Credits".
+apart from the game's buttons: "© 2026 iOnStage · v1.0.0 · Source on
+GitHub · Credits", with the version as "The version in the game" says.
 - The copyright notice matches `LICENSE`, and changes only with it.
 - "Source on GitHub" links to the repository
   (github.com/ionstage/otomo).
@@ -2804,6 +2804,24 @@ Added for it:
 - **The repository's description** on GitHub, the same line as the
   pages' description.
 
+### The version in the game
+
+The game shows its version, so that a report of a problem can say which
+one it was:
+- The version, such as `1.0.0`, is in a small module, `js/version.js`,
+  and nowhere else in the code. It is changed by hand on the branch that
+  prepares a release, before the tag. A test checks that it is in the
+  form MAJOR.MINOR.PATCH.
+- The footer on every screen that has one (the setup screen, the
+  guest's screen and the composition page) shows it as "v1.0.0", after
+  the copyright notice: "© 2026 iOnStage · v1.0.0 · Source on GitHub ·
+  Credits". The pages fill it in from `js/version.js`, so the number is
+  not written in the HTML. It links to that version's GitHub Release
+  (github.com/ionstage/otomo/releases/tag/v1.0.0), in a new tab, styled
+  like the footer's other links.
+- Between releases the published game shows the last release's version,
+  with any changes merged since.
+
 ## 10. Later
 
 Additions and improvements still to come. Those under "Next" are taken
@@ -2811,20 +2829,6 @@ up in the order listed. The others wait until their requirements, or
 their place in that order, are discussed.
 
 ### Next
-
-#### The version in the game
-
-The game shows its version, so that a report of a problem can say which
-one it was:
-- The version, such as `1.0.0`, is in a small module, `js/version.js`,
-  and nowhere else in the code. It is changed by hand on the branch that
-  prepares a release, before the tag.
-- The footer on every screen that has one shows it as "v1.0.0", after
-  the copyright notice: "© 2026 iOnStage · v1.0.0 · Source on GitHub ·
-  Credits". It links to that version's GitHub Release, in a new tab, like
-  the footer's other links.
-- Between releases the published game shows the last release's version,
-  with any changes merged since.
 
 #### Sound settings and presets
 

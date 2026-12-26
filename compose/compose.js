@@ -21,6 +21,7 @@ import { checkSongFile } from '../js/own-songs.js';
 import { Roll } from '../js/roll.js';
 import { setupRecording } from './record.js';
 import { resolveSong } from '../js/song.js';
+import { showVersion } from '../js/version.js';
 
 // What this tab is editing, kept in its session storage: { text, base,
 // name }, where `base` is the text as last opened or saved and `name` the
@@ -868,4 +869,5 @@ function start() {
   openSong(NEW_SONG, null);
 }
 
+showVersion(document);
 start();
