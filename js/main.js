@@ -16,6 +16,7 @@ import { instrumentLabel, songInstruments } from './instruments.js';
 import { readNote } from './remote.js';
 import { Roll } from './roll.js';
 import { resolveSong, soundMessages } from './song.js';
+import { showVersion } from './version.js';
 
 // Once the roll has come to rest at the score, the score counts up over
 // this many seconds.
@@ -1114,6 +1115,7 @@ document.getElementById('continue-button').addEventListener('click', leaveScore)
 
 // A reload away from the top screen comes back to it, on an entry that
 // back would then only step off.
+showVersion(document);
 depth = Number(history.state?.otomo) || 0;
 syncHistory();
 loadSongs();
