@@ -30,7 +30,7 @@ import { renderNoise } from './nes-noise.js';
 import { defaultControllers, parseSfz, regionGain, regionPitch, regionsFor, sequenceLength, sfzIncludes } from './sfz.js';
 import {
   applyEnvelope, attributionList, levelDifference, loopJoin, loopLfo, loopRepeats, movesPitch, settleTime, shapeSound, chooseLoop, chooseRecordings, crossfadeLoop, cut, dbToGain, describeInstrument, drumGains,
-  estimatePitch, gainToDb, hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
+  estimatePitch, gainToDb, hashedName, instrumentList, layerShift, leadingSilence, mixLayers, noteFileName, noteFromName, peak, pitchVerdict,
   recordingGains, rollNote, evenLevel, evenTone, seededRandom, steadiestStretch, soundBounds, steadyPart, unrollLoop, evenOut,
 } from './sound-prep.js';
 
@@ -401,6 +401,32 @@ async function layersAt(candidate, key, part) {
   return sf2Layers(font, zones, candidate.attenuationScale, candidate.holdLayers, candidate.filterSustain);
 }
 
+// A SoundFont layer whose sample begins with at least this long a
+// silence, at its own rate, has it as a delay (see `leadDelay` in
+// tools/sound-candidates.js).
+const MIN_LEAD = 0.005;
+
+// A layer that begins with silence, starting past it and `delay` seconds
+// after the note, its envelope running from the note, so that the delay
+// does not change as it is pitched. Its shaping is not moved with it:
+// keep to presets whose delayed layers' modulation does not move.
+async function delayedLead(layer, delay) {
+  const frames = Math.min(layer.end - layer.start, Math.ceil(0.5 * layer.rate));
+  const from = layer.font.samples + layer.start * 2;
+  const { bytes } = await fetchBytes(layer.font.url, [from, from + frames * 2 - 1]);
+  const lead = leadingSilence(new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + frames * 2)));
+  if (lead < MIN_LEAD * layer.rate || lead >= frames) {
+    return layer;
+  }
+  return {
+    ...layer,
+    start: layer.start + lead,
+    loop: layer.loop && [layer.loop[0] - lead, layer.loop[1] - lead],
+    at: delay,
+    elapsed: delay,
+  };
+}
+
 // The layers of one recording for a key, and its pitch. Most are the
 // source's own layers as they are, at the first one's pitch. A preset
 // kept in layers is the key itself, as a synth plays it: each layer
@@ -416,7 +442,8 @@ async function recordingAt(candidate, key, part) {
   }
   if (candidate.layers) {
     const pitch = { note: key, tune: 0 };
-    return { pitch, layers: root.map((layer) => ({ ...layer, shift: layerShift(layer, pitch) })) };
+    const layers = root.map((layer) => ({ ...layer, shift: layerShift(layer, pitch) }));
+    return { pitch, layers: candidate.leadDelay === undefined ? layers : await Promise.all(layers.map((layer) => delayedLead(layer, candidate.leadDelay))) };
   }
   const pitch = { note: root[0].note, tune: root[0].tune };
   if (!candidate.join) {
@@ -523,7 +550,7 @@ async function decodeLayer(layer, seconds, unrollTo = 0) {
     decoded.samples = shapeSound(decoded.samples, RATE, layer.shaping);
   }
   if (layer.envelope) {
-    decoded.samples = applyEnvelope(decoded.samples, RATE, layer.envelope);
+    decoded.samples = applyEnvelope(decoded.samples, RATE, layer.envelope, layer.elapsed ?? 0);
   }
   return decoded;
 }
@@ -1051,6 +1078,12 @@ function changesMade(candidate) {
   if (candidate.layers) {
     changes.push('layers pitched to one note and mixed');
   }
+  if (candidate.leadDelay !== undefined) {
+    changes.push(`a layer's leading silence played as a fixed ${Math.round(candidate.leadDelay * 1000)} ms delay`);
+  }
+  if (candidate.step === 1) {
+    changes.push('one recording per key');
+  }
   if (candidate.filterSustain) {
     changes.push(Object.entries(candidate.filterSustain).map(([name, share]) => (share >= 1
       ? `${name} layers' filter held open` : `${name} layers' filter closing only ${Math.round((1 - share) * 100)}% of the way`)).join(', '));
@@ -1154,8 +1187,8 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
     const covered = [Math.min(...available.map((r) => r.low)), Math.max(...available.map((r) => r.high))];
     // A SoundFont keeps each of its zones' recordings, as it plays them;
     // a layered preset, made key by key, and the other sources keep one
-    // every STEP semitones.
-    const step = candidate.type === 'sf2' && !candidate.layers ? 1 : STEP;
+    // every STEP semitones, or every `step` if the candidate says.
+    const step = candidate.step ?? (candidate.type === 'sf2' && !candidate.layers ? 1 : STEP);
     const chosen = chooseRecordings(available, covered, step);
     const results = await inTurn(chosen, (recording) => preparePitched(candidate, recording).catch((error) => {
       throw new Error(`${candidate.id}, ${noteFileName(recording.note)}: ${error.message}`);
@@ -1182,7 +1215,7 @@ async function prepare(candidate, folder = path.join(OUT, candidate.id)) {
     // recording for a key as a synth would.
     const keysOf = (result) => {
       const recording = kept[prepared.indexOf(result)];
-      return step === 1 && candidate.type === 'sf2' ? { keys: [recording.low, recording.high] } : {};
+      return step === 1 && candidate.type === 'sf2' && !candidate.layers ? { keys: [recording.low, recording.high] } : {};
     };
     const descriptions = await inTurn(prepared, async (result) => {
       const gain = gains[prepared.indexOf(result)];

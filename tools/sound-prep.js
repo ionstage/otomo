@@ -524,6 +524,13 @@ export function mixLayers(layers) {
   return out;
 }
 
+// The frames of 16-bit samples before the first louder than `threshold`,
+// all of them if none is.
+export function leadingSilence(pcm, threshold = 0) {
+  const index = pcm.findIndex((value) => Math.abs(value) > threshold);
+  return index === -1 ? pcm.length : index;
+}
+
 // How far a layer must be pitched, in semitones, to sit `interval`
 // semitones above the recording it is mixed into. Each is a root note
 // and a tuning in cents, as a recording's description has them: played
@@ -538,12 +545,13 @@ export function layerShift(layer, reference, interval = 0) {
 // starting with the note: silent through the delay, rising in amplitude
 // over the attack, full through the hold, then falling by 100 dB over each
 // `decay` seconds until it reaches the sustain level, where it stays. A
-// sustain of 100 dB falls to silence.
-export function applyEnvelope(samples, rate, envelope) {
+// sustain of 100 dB falls to silence. Samples that begin `elapsed`
+// seconds after the note meet the envelope that far along.
+export function applyEnvelope(samples, rate, envelope, elapsed = 0) {
   const { delay, attack, hold, decay, sustain } = envelope;
   const out = new Float32Array(samples.length);
   for (let i = 0; i < samples.length; i += 1) {
-    const t = i / rate - delay;
+    const t = i / rate + elapsed - delay;
     let gain;
     if (t < 0) {
       gain = 0;

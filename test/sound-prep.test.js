@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   applyEnvelope, attributionList, peak, rms, envelope, evenOut, evenTone, rollNote, seededRandom, levelDifference, lfoAt, loopJoin, loopLfo, loopRepeats, movesPitch, lowpass, modEnvelopeAt, settleTime, shapeSound, varyPitch, chooseLoop, chooseRecordings, crossfadeLoop, cut, describeInstrument, drumGains, estimatePitch,
-  hashedName, instrumentList, layerShift, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
+  hashedName, instrumentList, layerShift, leadingSilence, mixLayers, noteFileName, noteFromName, pitchVerdict, recordingGains, soundBounds,
   steadyPart, steadiestStretch, evenLevel, unrollLoop,
 } from '../tools/sound-prep.js';
 import { readInstrument } from '../js/instruments.js';
@@ -170,6 +170,19 @@ test('a sustain of 100 dB decays to silence', () => {
   const out = applyEnvelope(ones, 1000, { delay: 0, attack: 0, hold: 0, decay: 1, sustain: 100 });
   assert.ok(out[500] > 0);
   assert.equal(out[1500], 0);
+});
+
+test('a layer that begins after the note meets its envelope that far along', () => {
+  const ones = new Float32Array(1000).fill(1);
+  const out = applyEnvelope(ones, 1000, { delay: 0, attack: 0, hold: 0, decay: 1, sustain: 100 }, 0.05);
+  // 0.05 s into a decay of 100 dB a second, 5 dB down from its first sample.
+  assert.ok(Math.abs(out[0] - 10 ** (-5 / 20)) < 1e-6);
+});
+
+test('a sample\'s leading silence is the frames before its first sound', () => {
+  assert.equal(leadingSilence(new Int16Array([0, 0, 0, 5, 0, -9])), 3);
+  assert.equal(leadingSilence(new Int16Array([2, -3, 1, 40, 0]), 3), 3);
+  assert.equal(leadingSilence(new Int16Array([0, 0])), 2);
 });
 
 test('the pitch check drops the wrong note, unless it only warns or is skipped', () => {

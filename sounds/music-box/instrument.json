@@ -12,91 +12,259 @@
   "release": 3.250886829070097,
   "recordings": [
     {
-      "file": "c4.d7cd91cb75.m4a",
+      "file": "c4.a21b49e3ca.m4a",
       "note": 60,
       "tune": 0,
       "loop": null,
       "release": 3.500352
     },
     {
-      "file": "ds4.3e14bfe0bd.m4a",
+      "file": "cs4.c90c252b3b.m4a",
+      "note": 61,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "d4.19cd9d2880.m4a",
+      "note": 62,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "ds4.7730e68331.m4a",
       "note": 63,
       "tune": 0,
       "loop": null,
       "release": 3.500352
     },
     {
-      "file": "fs4.eb9e9a64f2.m4a",
+      "file": "e4.de94994ea1.m4a",
+      "note": 64,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "f4.c67fa5b49f.m4a",
+      "note": 65,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "fs4.6f2f5b66a0.m4a",
       "note": 66,
       "tune": 0,
       "loop": null,
       "release": 3.500352
     },
     {
-      "file": "a4.530b8a38b8.m4a",
+      "file": "g4.ec1d7e772b.m4a",
+      "note": 67,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "gs4.d0462250c6.m4a",
+      "note": 68,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "a4.8cba28cc74.m4a",
       "note": 69,
       "tune": 0,
       "loop": null,
       "release": 3.500352
     },
     {
-      "file": "c5.14a021c8cc.m4a",
+      "file": "as4.fbbd8258ce.m4a",
+      "note": 70,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "b4.4fee6779f6.m4a",
+      "note": 71,
+      "tune": 0,
+      "loop": null,
+      "release": 3.500352
+    },
+    {
+      "file": "c5.b4becf71fc.m4a",
       "note": 72,
       "tune": 0,
       "loop": null,
       "release": 3.500352
     },
     {
-      "file": "ds5.954aae69c1.m4a",
+      "file": "cs5.d66d9e6651.m4a",
+      "note": 73,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "d5.fe6a333f62.m4a",
+      "note": 74,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "ds5.2a5d803b5b.m4a",
       "note": 75,
       "tune": 0,
       "loop": null,
       "release": 3.250887
     },
     {
-      "file": "fs5.5490882964.m4a",
+      "file": "e5.15bcbee983.m4a",
+      "note": 76,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "f5.4d83c833f1.m4a",
+      "note": 77,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "fs5.5a9d31f0dd.m4a",
       "note": 78,
       "tune": 0,
       "loop": null,
       "release": 3.250887
     },
     {
-      "file": "a5.51c9251600.m4a",
+      "file": "g5.17dd1fb3d5.m4a",
+      "note": 79,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "gs5.e50c3de3d3.m4a",
+      "note": 80,
+      "tune": 0,
+      "loop": null,
+      "release": 3.250887
+    },
+    {
+      "file": "a5.5e661f64c7.m4a",
       "note": 81,
       "tune": 0,
       "loop": null,
       "release": 2.899559
     },
     {
-      "file": "c6.8a68b2e54c.m4a",
+      "file": "as5.16e437f9f4.m4a",
+      "note": 82,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "b5.0bb98be53f.m4a",
+      "note": 83,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "c6.29c96b22d4.m4a",
       "note": 84,
       "tune": 0,
       "loop": null,
       "release": 2.899559
     },
     {
-      "file": "ds6.b3ba822ebb.m4a",
+      "file": "cs6.2c6b839b58.m4a",
+      "note": 85,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "d6.8f28e1867e.m4a",
+      "note": 86,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "ds6.1c6f22476c.m4a",
       "note": 87,
       "tune": 0,
       "loop": null,
       "release": 2.899559
     },
     {
-      "file": "fs6.69dacae485.m4a",
+      "file": "e6.9f356e2a10.m4a",
+      "note": 88,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "f6.c173a45103.m4a",
+      "note": 89,
+      "tune": 0,
+      "loop": null,
+      "release": 2.899559
+    },
+    {
+      "file": "fs6.df4f8bca11.m4a",
       "note": 90,
       "tune": 0,
       "loop": null,
       "release": 2.899559
     },
     {
-      "file": "a6.6a5c61fd8f.m4a",
+      "file": "g6.d1f2426f70.m4a",
+      "note": 91,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    },
+    {
+      "file": "gs6.62f4b3bc60.m4a",
+      "note": 92,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    },
+    {
+      "file": "a6.b8438809b8.m4a",
       "note": 93,
       "tune": 0,
       "loop": null,
       "release": 2.550594
     },
     {
-      "file": "c7.33d781c314.m4a",
+      "file": "as6.591efa5e25.m4a",
+      "note": 94,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    },
+    {
+      "file": "b6.33a7620a5d.m4a",
+      "note": 95,
+      "tune": 0,
+      "loop": null,
+      "release": 2.550594
+    },
+    {
+      "file": "c7.d2447bf516.m4a",
       "note": 96,
       "tune": 0,
       "loop": null,
@@ -109,7 +277,7 @@
     "url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
     "licence": "MIT",
     "licenceUrl": "https://opensource.org/license/mit",
-    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, loudness matched, held notes looped with a crossfade, encoded as AAC"
+    "changes": "trimmed, mixed to mono, played as a synth plays it, with its envelopes, filter, vibrato and tremolo, layers pitched to one note and mixed, a layer's leading silence played as a fixed 49 ms delay, one recording per key, loudness matched, held notes looped with a crossfade, encoded as AAC"
   },
   "candidate": "music-box-musescore"
 }

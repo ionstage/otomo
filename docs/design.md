@@ -2666,6 +2666,15 @@ repository). Done, and recorded in `docs/instruments-plan.md`. Agreed:
     cello's bow attack is a layer that does not loop: a held note
     loops once it has ended, as one that dies away beside lasting
     layers does.
+  - The music box's octave layer sounds just after its strike, because
+    its sample begins with 49 ms of silence. Pitched along with the
+    sample, that gap halved with each octave up, and jumped from 22 ms
+    to 70 ms where the layer changes from F#5 to D#7. In the game it ran
+    from 23 to 74 ms. The silence is now cut and the layer starts a
+    fixed 49 ms after the note (`leadDelay`), its envelope running from
+    the note as before. Each key is its own recording (`step`), 37
+    rather than 13, about 690 KB rather than 230, so that the game does
+    not pitch the gap either.
   - Some recordings measure an octave off, though MuseScore General
     maps them as MuseScore plays them: the rock and pipe organs' lowest
     drawbar or stop sounds an octave below the note, low or breathy
