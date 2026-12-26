@@ -836,9 +836,33 @@ document.addEventListener('visibilitychange', async () => {
 
 // --- Start -------------------------------------------------------------------
 
+// A song opened starts the preview afresh, as when the page opens: nothing
+// of the song before is kept, neither its playback, part shown,
+// difficulty, position, mute and solo, nor its roll while the new song has
+// mistakes. A recorded phrase not yet put in is kept, for the song opened.
+function startAfresh() {
+  stop();
+  current = null;
+  partModes.clear();
+  partSelect.replaceChildren();
+  difficultySelect.value = 'advanced';
+  fromPosition.value = '1';
+  mixer.replaceChildren();
+  rollSong.textContent = '';
+  rollPart.textContent = '';
+  const canvas = document.getElementById('roll');
+  const context = canvas.getContext('2d');
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+  showSounds();
+}
+
 // Shows `value` as the song's text, from the file `name`, or null, as saved
 // as `saved`, or not saved at all when null.
 function openSong(value, name, saved = value) {
+  startAfresh();
   fileName = name;
   base = saved ?? '';
   text.value = value;
