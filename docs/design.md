@@ -294,7 +294,10 @@ music.
   font (no font file). On a bar, the number is semibold (600) and 24/34 of the
   head's size, and the symbols are bold (700) at 18 px at full scale. Only
   the sizes were raised, not the weights. This was chosen by comparing
-  sizes, weights and fonts side by side. The on-screen buttons' numbers and
+  sizes, weights and fonts side by side. Each is centred by its own shape
+  in its badge, mark or drum head, from fixed positions in Apple's system
+  font, since Safari places text by its middle up to 2 px too low. With
+  another system font they may be slightly off centre. The on-screen buttons' numbers and
   symbols are described under [Buttons](#buttons).
 - In beginner mode, where any button plays, the bars show no numbers but
   keep their badge, empty. The keys show no numbers either.
