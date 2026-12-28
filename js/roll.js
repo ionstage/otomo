@@ -32,6 +32,11 @@ const BADGE_RADIUS = 4;
 // The number at the smallest head size, and the modifier symbols above a bar.
 const FONT_SIZE = 24;
 const SYMBOL_SIZE = 18;
+// How far above the baseline a symbol's centre is, as a fraction of the font
+// size, in Apple's system font (San Francisco). Digits and "↑" are centred
+// on half the height of a capital, and "♯" sits higher. See drawCentered.
+const SYMBOL_CENTER = 0.352;
+const SYMBOL_CENTERS = { '♯': 0.403 };
 // The modifiers' mark above a head: as wide as the head, in the space above
 // it with a small gap. Its top corner is rounded on the left for semitone, on
 // the right for octave and on both sides for both, like the modifier buttons.
@@ -313,6 +318,23 @@ function roundedRect(context, x, y, width, height, leftRadius, rightRadius = lef
   context.arcTo(x, y + height, x, y, left);
   context.arcTo(x, y, x + width, y, left);
   context.closePath();
+}
+
+// Draws a number or a symbol with its middle at (x, y), in the context's fill,
+// and outlined first where `outlined` is set. The baseline is placed from the
+// symbol's own centre rather than with the "middle" baseline, which WebKit
+// works out from heights rounded to whole pixels, up to 2 px too low, and
+// rather than from measureText, whose bounds for "♯" are wrong in WebKit.
+function drawCentered(context, text, x, y, weight, size, outlined = false) {
+  const baseline = y + (SYMBOL_CENTERS[text] ?? SYMBOL_CENTER) * size;
+  context.font = `${weight} ${size}px system-ui, sans-serif`;
+  context.textAlign = 'center';
+  context.textBaseline = 'alphabetic';
+  if (outlined) {
+    context.strokeText(text, x, baseline);
+  }
+  context.fillText(text, x, baseline);
+  context.textAlign = 'left';
 }
 
 // A rectangle with only its top corners rounded, each by its own radius.
@@ -807,12 +829,8 @@ export class Roll {
     roundedRect(context, x + inset, y + inset, badge, badge, BADGE_RADIUS * headScale);
     context.fill();
     if (this.difficulty !== 'beginner') {
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
       context.fillStyle = this.colors.badgeText;
-      context.fillText(String(note.button), x + this.headSize / 2, y + (HEAD_SIZE / 2 + 1) * headScale);
-      context.textAlign = 'left';
+      drawCentered(context, String(note.button), x + this.headSize / 2, y + this.headSize / 2, 600, FONT_SIZE * headScale);
     }
     if (this.difficulty === 'advanced' && (note.sharp || note.octave)) {
       this.drawMark(note, x, y);
@@ -858,18 +876,11 @@ export class Roll {
     context.stroke();
     context.globalAlpha = wrong ? DRUM_FADED_ALPHA : 1;
     if (this.difficulty !== 'beginner') {
-      const textX = x + size / 2;
-      const textY = y + (HEAD_SIZE / 2 + 1) * headScale;
-      context.textAlign = 'center';
-      context.textBaseline = 'middle';
-      context.font = `600 ${FONT_SIZE * headScale}px system-ui, sans-serif`;
       context.lineJoin = 'round';
       context.lineWidth = DRUM_NUMBER_OUTLINE * headScale;
       context.strokeStyle = this.colors.numberOutline;
-      context.strokeText(String(note.button), textX, textY);
       context.fillStyle = this.colors.onNote;
-      context.fillText(String(note.button), textX, textY);
-      context.textAlign = 'left';
+      drawCentered(context, String(note.button), x + size / 2, y + size / 2, 600, FONT_SIZE * headScale, true);
     }
     context.globalAlpha = 1;
   }
@@ -896,9 +907,6 @@ export class Roll {
     } else {
       pieces.push({ x, width: this.headSize, left: 0, right: round, modifier: 'octave' });
     }
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.font = `700 ${this.size(SYMBOL_SIZE)}px system-ui, sans-serif`;
     const both = this.modifiers.sharp && this.modifiers.octave;
     for (const piece of pieces) {
       const moved = both ? note.sharp && note.octave : this.modifiers[piece.modifier];
@@ -909,9 +917,8 @@ export class Roll {
       context.fill();
       context.fillStyle = this.colors.symbol;
       const symbols = this.part.buttons === 'chords' ? CHORD_MARK_SYMBOLS : MARK_SYMBOLS;
-      context.fillText(symbols[piece.modifier], piece.x + piece.width / 2, pieceTop + height / 2 + this.size(1));
+      drawCentered(context, symbols[piece.modifier], piece.x + piece.width / 2, pieceTop + height / 2, 700, this.size(SYMBOL_SIZE));
     }
-    context.textAlign = 'left';
   }
 
   // One row's piece of a note, from x0 to x1: a square head that curves into
