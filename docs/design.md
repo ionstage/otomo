@@ -2904,9 +2904,10 @@ what they change:
 ### Introducing the game
 
 To bring the game to more people, players first and then contributors:
-- **A picture in the README**, `docs/playing.png`: four phones side by
-  side, each playing its own part of "When the Saints Go Marching In" at
-  the same moment. The screens are captured from the game being played.
+- **A picture in the README**, `docs/playing.png`: four phones, each
+  playing its own part of "When the Saints Go Marching In" at the same
+  moment. The screens are captured from the game being played, in
+  landscape, which the game recommends on a phone.
 - **A link preview.** Both pages have Open Graph tags, so a link shared
   in a chat or a post shows `share.png`, a 1200 by 630 picture of the same
   four phones with the icon, the name and a line about the game. The
