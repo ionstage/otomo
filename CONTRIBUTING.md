@@ -25,10 +25,6 @@ useful:
 - **Section 7** is the technical approach.
 - **Section 10** is what is planned, still being discussed or set aside.
 
-The game is planned to be available in more languages. The support for
-that is not built yet, but if you are fluent in a language and would like
-to review a translation, please say so in an issue.
-
 You can write your own songs in the
 [song writer](https://www.ionstage.org/otomo/compose/?new) and share the
 files with anyone. The game itself keeps a small set of built-in songs, so
