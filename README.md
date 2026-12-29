@@ -5,6 +5,8 @@ your own part, with eight buttons.
 
 **Play it at https://www.ionstage.org/otomo/**
 
+![Four phones showing the trumpet, clarinet, banjo and drums parts of the same song, at the same moment](docs/playing.png)
+
 Otomo is for anyone, with or without musical knowledge. Each player
 takes one part of a song, such as the melody, the bass, the chords or
 the drums, and plays it on their own device. The parts nobody has taken
@@ -85,6 +87,11 @@ node --test
 The tools in `tools/` turn a song's text into its JSON and convert a MIDI
 file into a song (see the top of each file). The design, and the plans it
 was built from, are in `docs/`.
+
+## Contributing
+
+Reports of problems, ideas and changes are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and credits
 

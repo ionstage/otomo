@@ -888,7 +888,7 @@ later composition tool and MIDI converter will address.
 - The game is published with GitHub Pages at https://www.ionstage.org/otomo/.
   A workflow deploys each push to `main`, copying only the files the game
   needs to run (`index.html`, the icons `icon.svg` and
-  `apple-touch-icon.png`, `css/`, `js/`, `songs/`, the composition page
+  `apple-touch-icon.png`, the link preview `share.png`, `css/`, `js/`, `songs/`, the composition page
   in `compose/` and the instruments in `sounds/`). Documentation and
   tests are left out. The listening page for sound candidates
   (`trial/sounds/`) is kept in the repository but not published. The
@@ -2900,6 +2900,21 @@ what they change:
 - The composition page's preview started afresh when a file is opened.
 - The music box's octave sounding a fixed 49 ms after its strike.
 - The instruments tuned by their measured pitch (see above).
+
+### Introducing the game
+
+To bring the game to more people, players first and then contributors:
+- **A picture in the README**, `docs/playing.png`: four phones side by
+  side, each playing its own part of "When the Saints Go Marching In" at
+  the same moment. The screens are captured from the game being played.
+- **A link preview.** Both pages have Open Graph tags, so a link shared
+  in a chat or a post shows `share.png`, a 1200 by 630 picture of the same
+  four phones with the icon, the name and a line about the game. The
+  tags give the published page's full address, since previews need one.
+- **`CONTRIBUTING.md`**: how to report a problem, suggest a change and
+  work on the code, and which sections of this document to read first.
+  It asks for an issue before anything larger than a small fix, and
+  before preparing a built-in song.
 
 ## 10. Later
 
