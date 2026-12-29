@@ -895,6 +895,10 @@ later composition tool and MIDI converter will address.
   connection trial page for multiple devices, once in `trial/`, has been
   removed; it is in the git history before its removal, for example at
   commit 8b3323a.
+- The game is also on itch.io, as a ZIP of the same files uploaded by hand.
+  itch.io does not open a folder's `index.html` for a link to the folder,
+  so links between the pages name the file, such as
+  `compose/index.html?new`.
 - Versions follow semantic versioning, measured against what players and
   song writers rely on: song files and their text notation, playing
   together, and the game itself. A major version means a song file or
