@@ -1702,7 +1702,8 @@ recording and turning it into notes. Agreed:
   game. The text is a plain text area with line numbers, with no
   editor library, and lines with mistakes are marked in the numbers.
   The mistakes are listed by line and position as the text changes,
-  and choosing one selects its line. The song saves as an `.otomo` file, or, without mistakes, as a
+  and choosing one selects its line. Without mistakes, no list or
+  heading is shown. The song saves as an `.otomo` file, or, without mistakes, as a
   MIDI file. Players do not save JSON, which is the
   game's own data: for the project, `node tools/song-to-json.js`
   turns a text file into the JSON beside it, and Otomo's songs are
