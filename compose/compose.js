@@ -148,15 +148,11 @@ function readNow() {
   }
 }
 
+// Without mistakes, nothing is shown. The empty list itself is not hidden,
+// so that screen readers announce the mistakes added to it.
 function showMistakes(mistakes) {
-  mistakesTitle.textContent = mistakes.length === 0 ? 'Mistakes' : `Mistakes (${mistakes.length})`;
-  if (mistakes.length === 0) {
-    const item = document.createElement('li');
-    item.className = 'none';
-    item.textContent = 'None. The song is ready to play.';
-    mistakesList.replaceChildren(item);
-    return;
-  }
+  mistakesTitle.hidden = mistakes.length === 0;
+  mistakesTitle.textContent = `Mistakes (${mistakes.length})`;
   mistakesList.replaceChildren(...mistakes.map((mistake) => {
     const item = document.createElement('li');
     const button = document.createElement('button');

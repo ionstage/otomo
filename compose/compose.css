@@ -137,8 +137,8 @@
   margin-right: 0.5em;
 }
 
-.mistakes .none {
-  color: var(--muted);
+.notices:not(:empty) {
+  margin-top: 0.6rem;
 }
 
 .notices li {
